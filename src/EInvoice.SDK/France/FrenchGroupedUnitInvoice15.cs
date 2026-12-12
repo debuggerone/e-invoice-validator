@@ -35,6 +35,8 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, bool>? AdditionalUblHeaderFieldsByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of additional UBL process, party, statement and delivery terms fields.</summary>
     public IReadOnlyDictionary<string, bool>? AdditionalUblPartyFieldsByInvoice { get; init; }
+    /// <summary>For multi-seller units, source-bound applicability of all UBL header invoice periods.</summary>
+    public IReadOnlyDictionary<string, bool>? UblInvoicePeriodsByInvoice { get; init; }
     /// <summary>Per-occurrence applicability of source header prior-invoice references, keyed by invoice and zero-based source position.</summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>>? HeaderReferenceOccurrencesByInvoice { get; init; }
 }
@@ -175,6 +177,14 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             throw new InvalidDataException("Additional UBL party allocations do not match the captured multi-seller invoice.");
         if (multi && extraUblPartyPresent && extraUblPartyFacts is null)
             throw new InvalidDataException("Additional UBL party fields require source-bound allocation for every group.");
+        var ublPeriodsPresent = !cii && root.Elements(cac + "InvoicePeriod").Any();
+        var ublPeriodFacts = referenceContext?.UblInvoicePeriodsByInvoice is { } suppliedUblPeriods
+            ? new Dictionary<string, bool>(suppliedUblPeriods, StringComparer.Ordinal) : null;
+        if (ublPeriodFacts is not null && (cii || !multi || ublPeriodFacts.Count != viewIds.Count ||
+            ublPeriodFacts.Keys.Any(key => !viewIds.Contains(key)) || !ublPeriodsPresent))
+            throw new InvalidDataException("UBL invoice period allocations do not match the captured multi-seller invoice.");
+        if (multi && ublPeriodsPresent && ublPeriodFacts is null)
+            throw new InvalidDataException("UBL invoice periods require source-bound allocation for every group.");
         var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
@@ -242,6 +252,9 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreInvariantHeaderFields(xml, snapshot, cii, limits);
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, sharedSource, view, multi, cii, limits, headerFact);
+            if (!cii)
+                xml = RestoreUblHeaderPeriods(xml, sharedSource, multi ? ublPeriodFacts?.GetValueOrDefault(view.InvoiceId) == true :
+                    SourceInvoiceId(root, false) == view.InvoiceId || headerFact == true, limits);
             if (cii && (!multi || extraFacts?.GetValueOrDefault(view.InvoiceId) == true))
                 xml = RestoreAdditionalCiiAgreementFields(xml, sharedSource, view, multi, headerFact, limits);
             if (referenceAllocation.SelectedByInvoice.TryGetValue(view.InvoiceId, out var selectedReferences) && selectedReferences.Count != 0)
@@ -393,7 +406,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             }
             else
             {
-                var names = new HashSet<XName> { cbc + "Note", cbc + "AccountingCost", cbc + "BuyerReference", cbc + "CopyIndicator", cbc + "ProfileExecutionID", cac + "StatementDocumentReference", cac + "BuyerCustomerParty", cac + "SellerSupplierParty", cac + "DeliveryTerms", cbc + "PricingCurrencyCode", cbc + "PaymentCurrencyCode", cbc + "PaymentAlternativeCurrencyCode", cbc + "AccountingCostCode", cac + "TaxExchangeRate", cac + "PricingExchangeRate", cac + "PaymentExchangeRate", cac + "PaymentAlternativeExchangeRate", cac + "Delivery", cac + "OrderReference", cac + "DespatchDocumentReference", cac + "ReceiptDocumentReference", cac + "OriginatorDocumentReference", cac + "ContractDocumentReference", cac + "AdditionalDocumentReference", cac + "ProjectReference" };
+                var names = new HashSet<XName> { cbc + "Note", cbc + "AccountingCost", cbc + "BuyerReference", cbc + "CopyIndicator", cac + "InvoicePeriod", cbc + "ProfileExecutionID", cac + "StatementDocumentReference", cac + "BuyerCustomerParty", cac + "SellerSupplierParty", cac + "DeliveryTerms", cbc + "PricingCurrencyCode", cbc + "PaymentCurrencyCode", cbc + "PaymentAlternativeCurrencyCode", cbc + "AccountingCostCode", cac + "TaxExchangeRate", cac + "PricingExchangeRate", cac + "PaymentExchangeRate", cac + "PaymentAlternativeExchangeRate", cac + "Delivery", cac + "OrderReference", cac + "DespatchDocumentReference", cac + "ReceiptDocumentReference", cac + "OriginatorDocumentReference", cac + "ContractDocumentReference", cac + "AdditionalDocumentReference", cac + "ProjectReference" };
                 hasFields = original.Elements().Any(element => names.Contains(element.Name));
             }
             if (hasFields && inverseApply is null) throw new InvalidDataException("Inverse header fields require source-bound allocation.");
@@ -674,6 +687,21 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         {
             var before = target.Elements().FirstOrDefault(e => e.Name == cac + "Delivery" || e.Name == cac + "PaymentMeans" || e.Name == cac + "PaymentTerms" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
             if (before is null) target.Add(new XElement(representatives[0])); else before.AddBeforeSelf(new XElement(representatives[0]));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    private static byte[] RestoreUblHeaderPeriods(byte[] generated, byte[] source, bool applies, XmlInputLimits limits)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var original = FrenchBoundedXml.Load(source);
+        var target = FrenchBoundedXml.Load(generated);
+        target.Elements(cac + "InvoicePeriod").Remove();
+        if (applies)
+        {
+            var before = target.Elements().FirstOrDefault(element => element.Name.Namespace == cac);
+            foreach (var period in original.Elements(cac + "InvoicePeriod"))
+                if (before is null) target.Add(new XElement(period)); else before.AddBeforeSelf(new XElement(period));
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
