@@ -215,6 +215,7 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingDeliveryEvidence))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingDetail15))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingEcoNoteEvidence))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingExternalEvidence))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingForeignContext))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingForeignEvidence))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingForeignParty))]

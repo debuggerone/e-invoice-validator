@@ -8,6 +8,24 @@ These focused checks require caller-authenticated facts. Input hashes bind the f
 
 `FrenchCdar15StatusTimeEvidence.Check` binds the CDV-18 time basis to the message hash and status timestamp. A non-platform exchange uses the authenticated CET fact. For a public-platform exchange it completes only when the supplied CET and Paris-time facts agree; differing or missing facts remain incomplete. An explicitly identified public-platform party conflicts with evidence claiming a non-platform exchange. This selected check does not determine the timezone from a timestamp without an offset, verify the evidence, or check other message timestamps.
 
-Coordinator integration: add optional typed evidence to the transaction and payment reporting composite contexts, call `CheckMargin` for transactions and `FrenchReporting15Creation.Check` for both report types, and combine their findings without suppressing independent errors. Add CLI JSON options only with the existing bounded, duplicate-property-rejecting parsing and input-hash binding. For CDAR, integrate `FrenchCdar15StatusTimeEvidence.Check` in the invoice lifecycle path and reconcile the status-specific CET and Paris time-basis results: do not retain a separate rejection from either interpretation when their authenticated facts disagree. Preserve the existing checks of timestamp syntax and other message, receipt and detail timestamps. Unknown or missing facts must remain incomplete. Avoid inferring non-platform status from an absent party field.
+The transaction and payment composites accept `FrenchReportingExternalEvidence` through their additional SDK overloads. `Creation` applies to both; `Margin` applies to transaction reports. The CLI accepts `--creation-context=PATH` for either report and `--margin-context=PATH` for transaction reports. For example:
 
-Register `FrenchReportingExternalFactsCases.Run(CheckFrench)` and `FrenchCdarStatusTimeEvidenceCases.Run(CheckFrench)` in the smoke runner. The France module includes the source files through its existing wildcard; the SDK type forwards have been regenerated. The targeted synthetic cases were run through the SDK locally. No full smoke, conformance or CI run was performed. G1.57 and G7.40 still require composite and CLI integration; CDV-18 also retains the stated interpretive ambiguity. G6.06, G6.07, G1.16, G1.69, CDV-CL-02, CDV-CL-04 and CDV-CL-09 retain their existing limitations in the private inventory.
+```json
+{"inputSha256":"<report-sha256>","localTimestamp":"20261210123000","senderScheme":"0238","senderId":"1234","generatedByIssuingPlatform":true,"generatedAtCreation":true}
+```
+
+```json
+{"inputSha256":"<report-sha256>","byGroup":{"0":{"currencyCode":"EUR","totalTaxableMargin":"100.00","rates":[{"rate":"20","taxableMargin":"100.00"}]}}}
+```
+
+For DFH creation evidence, `generatedByPublicPlatform` and `matchesProcessingTimestamp` provide the facts for the alternative interpretation. Unknown facts may be `null`. The caller authenticates all facts and associates them with the exact report; the composite does not query the issuing platform.
+
+The invoice lifecycle composite accepts `FrenchCdarStatusTime15Evidence` through `CheckCdarWithStatusTime` or `CheckCdarWithSchemaAndStatusTime`; the CLI accepts `--status-time-context=PATH`. For example:
+
+```json
+{"inputSha256":"<message-sha256>","statusTimestamp":"20260701120000","isPublicPlatformExchange":true,"usesCet":false,"usesParisTime":true}
+```
+
+For public exchanges, the composite reconciles the status timestamp's CET and Paris facts rather than retaining a rejection from just one interpretation. The legacy CET option and `status` entry in `--paris-timestamps` remain available; conflicting bound and legacy facts leave the assessment incomplete. If evidence is stale, the composite does not fall back to legacy status facts. Legacy non-platform assessment requires an explicit non-platform sender context; a missing party does not establish it. Message, receipt and detail timestamps retain their independent checks, and status timestamp syntax is still checked. Invoice status-time evidence supplied for another subject is reported as inapplicable.
+
+The evidence JSON readers reject duplicate properties, noncanonical group indexes and unknown fields. Missing facts remain incomplete. The registered synthetic cases cover these paths, but they do not establish full reporting or lifecycle conformance. G6.06, G6.07, G1.16, G1.69, CDV-CL-02, CDV-CL-04 and CDV-CL-09 retain their existing limitations in the private inventory.

@@ -25,9 +25,12 @@ internal static class FrenchCdarPartialRuleCases
         var nonCet = FrenchCdar15Supplement.CheckStatusTimestampContext(Bytes(message), false);
         check(!unknown.Complete && cet.Complete && cet.Issues.Count == 0 && Has(nonCet, "BR-FR-CDV-18", "error"),
             "Status time basis requires independent evidence");
-        var combined = composite.CheckCdarWithTimestampEvidence(Bytes(message), false, false);
-        check(combined.Outcome == "rejected" && combined.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
-            "Composite retains a definitive status time-basis violation");
+        var uncertain = composite.CheckCdarWithTimestampEvidence(Bytes(message), false, false);
+        var combined = composite.CheckCdarWithTimestampEvidence(Bytes(message), false, false,
+            parisTimestampEvidence: new Dictionary<string, bool> { ["message"] = true, ["status"] = false });
+        check(!uncertain.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error") &&
+            combined.Outcome == "rejected" && combined.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
+            "Composite retains a status time-basis violation only when both interpretations fail");
 
         var duplicateType = message.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode><a:TypeCode>23</a:TypeCode>")
             .Replace("<a:RoleCode>WK</a:RoleCode>", "<a:RoleCode>SE</a:RoleCode>");

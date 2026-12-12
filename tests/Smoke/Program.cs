@@ -830,6 +830,9 @@ try
         var emptyCdarPackage = SmokeCases.France.FrenchTestPackage.Create(cdar: true, check: CheckFrench);
         var cdarComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyCdarPackage);
         SmokeCases.France.FrenchCdarPartialRuleCases.Run(CheckFrench, cdarComposite);
+        SmokeCases.France.FrenchCdarStatusTimeEvidenceCases.Run(CheckFrench);
+        SmokeCases.France.FrenchReportingExternalFactsCases.Run(CheckFrench);
+        SmokeCases.France.FrenchExternalEvidenceCompositeCases.Run(CheckFrench, cdarComposite, cdar);
         var boundedCdarSchema = Bounded(cdarDefinition);
         var cdarDateMissing = cdarComposite.CheckCdarWithSchema(Encoding.UTF8.GetBytes(cdar), true, boundedCdarSchema);
         var cdarDateGood = cdarComposite.CheckCdarWithSchemaAndAllEvidence(Encoding.UTF8.GetBytes(cdar), true, boundedCdarSchema.WithAssessmentDate(new DateOnly(2026, 12, 31)));
@@ -957,10 +960,11 @@ try
         var compositeTimeOther = cdarComposite.CheckCdarWithTimestampEvidence(Encoding.UTF8.GetBytes(cdar), true, false);
         var schemaTimeOther = cdarComposite.CheckCdarWithSchemaAndTimestampEvidence(Encoding.UTF8.GetBytes(cdar), true, validator, false);
         CheckFrench(compositeTimeUnknown.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") &&
-              !compositeTimeCet.Issues.Any(i => i.Rule == "BR-FR-CDV-18") && compositeTimeOther.Outcome == "rejected" &&
-              compositeTimeOther.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error") &&
-              schemaTimeOther.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
-              "French CDAR composites retain unknown and negative status time-basis evidence");
+              compositeTimeCet.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") &&
+              compositeTimeOther.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") &&
+              schemaTimeOther.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") &&
+              !compositeTimeOther.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
+              "French CDAR composites require both time-basis interpretations for public exchanges");
         var parisXml = cdar.Replace("<a:TypeCode>380</a:TypeCode>", "<a:TypeCode>380</a:TypeCode><a:ReceiptDateTime><u:DateTimeString format=\"204\">20261210120000</u:DateTimeString></a:ReceiptDateTime>")
             .Replace("<a:SpecifiedDocumentStatus>", "<a:SpecifiedDocumentStatus><a:ReferenceDateTime><u:DateTimeString format=\"204\">20261210110000</u:DateTimeString></a:ReferenceDateTime>");
         var parisFacts = new Dictionary<string, bool> { ["message"] = true, ["status"] = true, ["reference:1:receipt"] = true, ["reference:1:detail:1"] = true };
@@ -1040,8 +1044,9 @@ try
         var compositeWithReason = cdarComposite.CheckCdarWithEvidence(contextBytes, true, contextEvidence, timestampIsCet: true);
         var compositeWrongTimezone = cdarComposite.CheckCdarWithEvidence(contextBytes, true, contextEvidence, timestampIsCet: false);
         CheckFrench(!compositeWithReason.Issues.Any(i => i.Rule == "AFNOR-1.5-CDAR-REASON-CONTEXT") &&
-              compositeWrongTimezone.Outcome == "rejected" && compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
-              "French CDAR composite applies reason and CET evidence");
+              compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") &&
+              !compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
+              "French CDAR composite applies reason evidence and preserves missing Paris-time context");
         var partialApproval = cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "<a:StatusCode>49</a:StatusCode><a:ProcessConditionCode>206</a:ProcessConditionCode>");
         var otherProcessing = cdar.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "<a:StatusCode>5</a:StatusCode><a:ProcessConditionCode>214</a:ProcessConditionCode>");
         CheckFrench(!HasRule(partialApproval, "BR-FR-CDV-CL-05", false) && HasRule(partialApproval.Replace("<a:StatusCode>49</a:StatusCode>", "<a:StatusCode>5</a:StatusCode>"), "BR-FR-CDV-CL-05", false) &&
