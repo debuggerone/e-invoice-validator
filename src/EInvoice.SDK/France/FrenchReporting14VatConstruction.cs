@@ -442,6 +442,43 @@ public static class FrenchReporting14VatConstruction
             totals[0].ReplaceWith(mappedTotal);
             // Flux 10.1 places VAT subtotals after MonetaryTotal and before Line.
             mappedTotal.AddAfterSelf(projection.TaxSubTotals.Select(XElement.Parse));
+            // BT-129/BT-130 map to TT-62/TT-63. Bind each source line to
+            // an existing report line by order and distinct source product name;
+            // other line fields remain caller-supplied and package-assessed.
+            var sourceLines = parsed.Document.Lines;
+            var templateLines = target.Elements("Line").Take(10001).ToArray();
+            if (sourceLines.Count > 10000 || templateLines.Length != sourceLines.Count ||
+                sourceLines.Any(line => line is null || string.IsNullOrWhiteSpace(line.Description)) ||
+                sourceLines.Select(line => line.Description).Distinct(StringComparer.Ordinal).Count() != sourceLines.Count)
+                return Incomplete("The source and template lines cannot be bound unambiguously.");
+            for (var index = 0; index < sourceLines.Count; index++)
+            {
+                var sourceLine = sourceLines[index];
+                var templateLine = templateLines[index];
+                var names = templateLine.Elements("Product").Elements("Name").Take(2).ToArray();
+                var quantities = templateLine.Elements("BilledQuantity").Take(2).ToArray();
+                if (names.Length != 1 || names[0].HasElements || names[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                    names[0].Value != sourceLine.Description || quantities.Length > 1 ||
+                    (sourceLine.Quantity is null && (sourceLine.UnitCode is not null || quantities.Length != 0)) ||
+                    (sourceLine.UnitCode is not null && string.IsNullOrWhiteSpace(sourceLine.UnitCode)))
+                    return Incomplete("A report line product or quantity is missing, conflicting or ambiguous.");
+                if (sourceLine.Quantity is decimal quantity)
+                {
+                    var mappedQuantity = new XElement("BilledQuantity",
+                        sourceLine.UnitCode is null ? null : new XAttribute("UnitCode", sourceLine.UnitCode),
+                        quantity.ToString("0.############################", CultureInfo.InvariantCulture));
+                    if (quantities.Length == 1 && !XNode.DeepEquals(quantities[0], mappedQuantity))
+                        return Incomplete("A template line quantity conflicts with the source or contains unsupported data.");
+                    if (quantities.Length == 0)
+                    {
+                        var following = templateLine.Elements().FirstOrDefault(field => field.Name == XName.Get("ReferencedDocument") ||
+                            field.Name == XName.Get("Delivery") || field.Name == XName.Get("InvoicePeriod") ||
+                            field.Name == XName.Get("AllowanceCharge") || field.Name == XName.Get("Price") || field.Name == XName.Get("Product"));
+                        if (following is null) return Incomplete("The report line quantity insertion point is ambiguous.");
+                        following.AddBeforeSelf(mappedQuantity);
+                    }
+                }
+            }
             var bytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
             var assessment = package.Check(bytes, limits);
             if (!assessment.SchemaChecked || !assessment.RulesChecked || assessment.Outcome == "rejected")
