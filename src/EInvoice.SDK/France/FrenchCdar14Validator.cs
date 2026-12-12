@@ -47,6 +47,10 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
 {
     /// <summary>Reason code to which the caller-authenticated facts apply.</summary>
     public string? ReasonCode { get; init; }
+    /// <summary>Caller-authenticated source flow and status for this exact public-platform rejection event.</summary>
+    public int? PublicPlatformFlow { get; init; }
+    public string? PublicPlatformEventStatus { get; init; }
+    public bool? IsPublicPlatformFunctionalRejection { get; init; }
     /// <summary>Status of the exact event to which the external reason policy applies.</summary>
     public string? PolicyEventStatus { get; init; }
     /// <summary>Caller-authenticated policy identity and event sender and recipient identities.</summary>
@@ -114,6 +118,14 @@ public static class FrenchCdar14Validator
         { "B1", "S1", "M1", "B2", "S2", "M2", "B4", "S4", "M4", "S5", "S6", "B7", "S7" };
     private static readonly HashSet<string> PublicEnvelopeReasons = new(StringComparer.Ordinal)
         { "IRR_TAILLE", "IRR_UNICITE", "IRR_VIDE", "IRR_FORM", "IRR_TYPE", "IRR_CODE_INTER", "IRR_EXTRAC", "IRR_CODE_APP" };
+    private static readonly IReadOnlyDictionary<int, HashSet<string>> PublicRejectionReasons =
+        new Dictionary<int, HashSet<string>>
+        {
+            [1] = new(StringComparer.Ordinal) { "REJ_SEMAN", "REJ_UNI", "REJ_COH" },
+            [10] = new(StringComparer.Ordinal) { "REJ_PER", "REJ_SEMAN", "REJ_UNI", "REJ_COH" },
+            [6] = new(StringComparer.Ordinal) { "REJ_INC", "REJ_INEX", "REJ_RG", "REJ_HAB", "REJ_ENCAISSEMENT" },
+            [13] = new(StringComparer.Ordinal) { "REJ_RG", "REJ_HAB", "REJ_VAL_INC", "REJ_COH" }
+        };
     private static readonly HashSet<string> PublicFlowReasons = new(PublicEnvelopeReasons, StringComparer.Ordinal)
         { "IRR_ANTIVIRUS", "IRR_VIDE_F", "IRR_TYPE_F", "IRR_SYNTAX", "IRR_TAILLE_PJ", "IRR_NOM_PJ", "IRR_VID_PJ", "IRR_EXT_DOC", "IRR_TAILLE_F", "IRR_NOM_F" };
     private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
@@ -257,6 +269,7 @@ public static class FrenchCdar14Validator
         var ambiguousS6Routing = false;
         var ambiguousHistoricalB2gSender = false;
         var ambiguousPublicFlowReason = false;
+        var ambiguousPublicRejectionReason = false;
         bool? contactInvoiceIsB2g = null;
         var recognizedInvoiceProfile = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
@@ -625,6 +638,34 @@ public static class FrenchCdar14Validator
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        // G7.19 applies to reasons emitted by the platform. An
+                        // explicitly dated detail can describe an older sender.
+                        var platformSenders = root.Elements(Rsm + "ExchangedDocument").Elements(Ram + "SenderTradeParty").Take(2).ToArray();
+                        var platformRoles = platformSenders.Elements(Ram + "RoleCode").Take(2).ToArray();
+                        var platformIds = platformSenders.Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray();
+                        if (platformSenders.Length == 1 && platformRoles.Length == 1 && !platformRoles[0].HasElements && platformRoles[0].Value == "DFH" &&
+                            platformIds.Length == 1 && !platformIds[0].HasElements && platformIds[0].Value == "0000" &&
+                            statuses.Length == 1 && !statuses[0].HasElements)
+                        {
+                            for (var eventIndex = 0; eventIndex < details.Length; eventIndex++)
+                            {
+                                var eventReasons = details[eventIndex].Elements(Ram + "ReasonCode").Take(2).ToArray();
+                                if (details[eventIndex].Elements(Ram + "ProcessConditionCode").Any() || eventReasons.Length != 1 ||
+                                    eventReasons[0].HasElements || string.IsNullOrWhiteSpace(eventReasons[0].Value)) continue;
+                                if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, eventIndex + 1), out var publicEvent) ||
+                                    publicEvent.ReasonCode != eventReasons[0].Value || publicEvent.PublicPlatformEventStatus != statuses[0].Value ||
+                                    publicEvent.IsPublicPlatformFunctionalRejection != true || publicEvent.PublicPlatformFlow is not int flow ||
+                                    !PublicRejectionReasons.TryGetValue(flow, out var selection))
+                                {
+                                    if (unavailableLists.Add("public-rejection-context") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "Authenticated public-platform rejection flow context is unavailable.", "FR-PPF-G7-19"));
+                                }
+                                else if (!selection.Contains(eventReasons[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not list this rejection reason for the authenticated flow.", "FR-PPF-G7-19"));
+                                else if (selection.Contains(eventReasons[0].Value) && acknowledgements.Length == 1 && references.Length == 1 && details.Length == 1)
+                                    ambiguousPublicRejectionReason = true;
+                            }
+                        }
                         // External policies are specific to an authenticated event;
                         // a message sender cannot stand in for a historical sender.
                         for (var policyDetailIndex = 0; policyDetailIndex < details.Length; policyDetailIndex++)
@@ -1141,6 +1182,8 @@ public static class FrenchCdar14Validator
                 ? i with { Severity = "information", Message = "The historical refusal sender cannot be inferred from the current message sender." }
             : ambiguousPublicFlowReason && (i.Rule is "BR-FR-CDV-CL-09_MDT-113" or "BR-FR-CDV-CL-09_MDT-113_501")
                 ? i with { Severity = "information", Message = "The 1.4 public-platform flow reasons include this envelope reason, which the pinned file-oriented lists omit." }
+            : ambiguousPublicRejectionReason && i.Rule == "BR-FR-CDV-CL-09_MDT-113"
+                ? i with { Severity = "information", Message = "The 1.4 public-platform flow list and the pinned invoice-oriented reason list differ for this event." }
             : recognizedInvoiceProfile && i.Rule == "BR-FR-CDV-CL-11_MDT-207"
                 ? i with { Severity = "information", Message = "The 1.4 characteristic-code list is marked as incomplete; this unlisted value needs further assessment." }
             : i).ToArray();
