@@ -42,6 +42,8 @@ An aggregate can instead authenticate `aggregateSellerBinding` as `{"source":"is
 {"inputSha256":"<report-sha256>","byGroup":{"0":{"seller":{"subjectToFrenchVat":true,"reportedSirenKnownToInsee":false,"assessedSiren":"123456789"},"aggregateIsB2C":true,"aggregateSellerBinding":{"source":"issuer"}}}}
 ```
 
+If a requested XML link cannot be resolved, a registry result is not silently reassigned to `aggregateSellerSiren`. To establish an independent external registry failure in that case, supply the same valid SIREN in `seller.assessedSiren` and `aggregateSellerSiren`. An authenticated absence remains independent. When no XML link is requested, the group’s explicit external SIREN identifies the lookup subject. Conflicting identifiers cannot establish a registry failure. Unused identity facts for a non-liable party, or seller facts for a non-B2C aggregate, leave the assessment incomplete.
+
 The authenticated relationship identifies a seller for comparing evidence; it does not put an invoice seller field inside the aggregate. Applicable B2C aggregate assessments remain incomplete because the supplied rule's listed invoice field and aggregate scope conflict. A hash binds facts to the report but does not authenticate them.
 
 The evidence JSON readers reject duplicate properties, noncanonical group indexes and unknown fields. Missing facts remain incomplete. The registered synthetic cases cover these paths, but they do not establish full reporting or lifecycle conformance. G6.06, G6.07, G1.16, G1.69, CDV-CL-02, CDV-CL-04 and CDV-CL-09 retain their existing limitations in the private inventory.
