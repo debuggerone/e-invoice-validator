@@ -306,6 +306,8 @@ The 1.4 supplement independently checks the required reference status (CDV-12), 
 
 For both recognized 1.4 invoice profiles, the supplement also requires the mapped issuer group (MDG-16), multiple-reference indicator group (MDG-30) and status timestamp group (MDG-31). The pinned CDAR XSD permits these groups to be absent.
 
+For supplied message and referenced-party global identifiers and electronic addresses, the 1.4 mapping also requires their `schemeID` qualifiers. The supplement checks those qualifiers for both recognized invoice profiles; it does not establish that a qualifier is in the applicable ICD or EAS list.
+
 It also independently checks message type 23 or 305 (CDV-09), and the corresponding sender and issuer role lists (CDV-CL-02 and CDV-CL-03). Duplicate or mixed-content values remain for the schema check.
 
 For the 1.4 peer invoice profile, the mapping marks the business-process group optional, while the pinned stylesheet rejects its absence under CDV-CL-01. When that group is absent and the profile is unambiguous, the entry point retains the historical diagnostic as information rather than treating it as a decisive rejection. A supplied process value is still checked by the stylesheet.

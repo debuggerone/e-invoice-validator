@@ -214,6 +214,12 @@ public static class FrenchCdar14Validator
                         if (!identifier.HasElements && !ValidPublicPartyIdentifier(identifier) && issues.Count < 999)
                             issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform party identifier or its scheme is not permitted.", "FR-PPF-G1-73"));
                 }
+                void IdentifierSchemes(IEnumerable<XElement> identifiers, string field)
+                {
+                    foreach (var identifier in identifiers)
+                        if (!identifier.HasElements && string.IsNullOrWhiteSpace((string?)identifier.Attribute("schemeID")) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The mapped identifier requires a scheme qualifier.", "AFNOR-1.4-CARDINALITY-" + field));
+                }
                 foreach (var context in root.Elements(Rsm + "ExchangedDocumentContext"))
                 {
                     Required(context, Ram + "GuidelineSpecifiedDocumentContextParameter", "BR-FR-CDV-01", "A lifecycle guideline group is required.");
@@ -263,6 +269,21 @@ public static class FrenchCdar14Validator
                 }
                 foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
                 {
+                    if (invoiceProfile)
+                    {
+                        var senderParties = document.Elements(Ram + "SenderTradeParty");
+                        var issuerParties = document.Elements(Ram + "IssuerTradeParty");
+                        var recipientParties = document.Elements(Ram + "RecipientTradeParty");
+                        IdentifierSchemes(senderParties.Elements(Ram + "GlobalID"), "MDT-18");
+                        if (!publicProfile)
+                        {
+                            IdentifierSchemes(issuerParties.Elements(Ram + "GlobalID"), "MDT-37");
+                            IdentifierSchemes(recipientParties.Elements(Ram + "GlobalID"), "MDT-56");
+                        }
+                        IdentifierSchemes(senderParties.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-35-1");
+                        IdentifierSchemes(issuerParties.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-54-1");
+                        IdentifierSchemes(recipientParties.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-73-1");
+                    }
                     RequiredValue(document.Elements(Ram + "ID"), "BR-FR-CDV-03", "A lifecycle message identifier is required.");
                     if (publicProfile)
                     {
@@ -360,6 +381,18 @@ public static class FrenchCdar14Validator
                     for (var referenceIndex = 0; referenceIndex < references.Length; referenceIndex++)
                     {
                         var reference = references[referenceIndex];
+                        if (invoiceProfile)
+                        {
+                            var issuers = reference.Elements(Ram + "IssuerTradeParty");
+                            var recipients = reference.Elements(Ram + "RecipientTradeParty");
+                            if (!publicProfile)
+                            {
+                                IdentifierSchemes(issuers.Elements(Ram + "GlobalID"), "MDT-130");
+                                IdentifierSchemes(recipients.Elements(Ram + "GlobalID"), "MDT-156");
+                            }
+                            IdentifierSchemes(issuers.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-152-1");
+                            IdentifierSchemes(recipients.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-178-1");
+                        }
                         RequiredValue(reference.Elements(Ram + "IssuerAssignedID"), "BR-FR-CDV-10", "A referenced invoice or unreadable-file identifier is required.");
                         // MDT-91 is required in the 1.4 invoice mapping. The
                         // historical BR-FR-04 assertion only runs if it exists.
