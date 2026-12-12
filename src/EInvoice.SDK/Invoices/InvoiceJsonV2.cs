@@ -7,9 +7,6 @@ namespace EInvoice.SDK.Invoices;
 
 /// <summary>Syntax-independent input. Selecting a format is a separate operation.</summary>
 public sealed record InvoiceJsonV2Input(string Version, InvoiceJsonV2Document Invoice);
-/// <summary>Migration retains all representable fields and lists model paths that could not be preserved.</summary>
-public sealed record InvoiceJsonV2Migration(InvoiceJsonV2Input Input, InvoiceSyntax Syntax, string? CustomizationId,
-    string? ProcessId, IReadOnlyList<string> Losses);
 public sealed record InvoiceJsonV2Document(
     string? InvoiceNumber, DateOnly? IssueDate, DateOnly? DueDate, string? InvoiceTypeCode,
     string? CurrencyCode, string? BuyerReference, InvoiceJsonV2Party? Seller,
@@ -19,15 +16,7 @@ public sealed record InvoiceJsonV2Document(
     string? PreviousInvoiceNumber = null, DateOnly? PreviousInvoiceDate = null, string? Note = null,
     string? PaymentTerms = null, string? PaymentReference = null, InvoiceJsonV2Payment? Payment = null,
     IReadOnlyList<InvoiceJsonV2Tax>? VatBreakdown = null, InvoiceJsonV2Totals? Totals = null,
-    IReadOnlyList<InvoiceJsonV2Adjustment>? Adjustments = null,
-    string? SalesOrderReference = null, string? DespatchAdviceReference = null, string? ReceivingAdviceReference = null,
-    string? ProjectReference = null, InvoiceJsonV2Delivery? Delivery = null,
-    IReadOnlyList<InvoiceJsonV2Reference>? AdditionalPreviousInvoices = null,
-    IReadOnlyList<InvoiceJsonV2SupportingDocument>? SupportingDocuments = null);
-public sealed record InvoiceJsonV2Delivery(string? Name, string? LocationIdentifier, string? LocationScheme, InvoiceJsonV2Address? Address);
-public sealed record InvoiceJsonV2Reference(string? InvoiceNumber, DateOnly? IssueDate);
-public sealed record InvoiceJsonV2SupportingDocument(string? Identifier, string? Description, string? Uri,
-    byte[]? Content, string? MimeType, string? FileName);
+    IReadOnlyList<InvoiceJsonV2Adjustment>? Adjustments = null);
 public sealed record InvoiceJsonV2Party(string? Name, string? VatIdentifier, InvoiceJsonV2Address? Address,
     string? ElectronicAddress = null, string? ElectronicAddressScheme = null,
     string? LegalRegistrationIdentifier = null, string? LegalRegistrationScheme = null,
@@ -53,7 +42,6 @@ public static class InvoiceJsonV2
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = false,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         MaxDepth = 64
     };
@@ -70,61 +58,9 @@ public static class InvoiceJsonV2
             throw new JsonException("Unsupported contract version or missing invoice.");
         if (input.Invoice.InvoiceLines?.Any(line => line is null) == true || input.Invoice.VatBreakdown?.Any(tax => tax is null) == true ||
             input.Invoice.Adjustments?.Any(adjustment => adjustment is null) == true ||
-            input.Invoice.SupportingDocuments?.Any(document => document is null) == true ||
-            input.Invoice.AdditionalPreviousInvoices?.Any(reference => reference is null) == true ||
             input.Invoice.InvoiceLines?.Any(line => line?.Adjustments?.Any(adjustment => adjustment is null) == true) == true)
             throw new JsonException("Invoice collections must not contain null objects.");
         return input;
-    }
-
-    /// <summary>Writes the v2 envelope with the same bounds and input validation as reading.</summary>
-    public static byte[] Write(InvoiceJsonV2Input input)
-    {
-        ArgumentNullException.ThrowIfNull(input);
-        var bytes = JsonSerializer.SerializeToUtf8Bytes(input, Options);
-        _ = Read(bytes);
-        return bytes;
-    }
-
-    /// <summary>Migrates without silently omitting v1 model data. Profile selection and calculation remain caller decisions.</summary>
-    public static InvoiceJsonV2Migration MigrateFromV1(InvoiceJsonInput input)
-    {
-        ArgumentNullException.ThrowIfNull(input);
-        if (input.Version != "1" || input.Document is null)
-            throw new ArgumentException("A version 1 document is required.", nameof(input));
-        var d = input.Document;
-        static InvoiceJsonV2Party? Party(InvoiceParty? p) => p is null ? null : new(
-            p.Name, p.VatId, new InvoiceJsonV2Address(p.Street, p.PostalCode, p.City, p.CountryCode),
-            p.EndpointId, p.EndpointScheme, p.CompanyId, p.CompanyScheme, p.ContactName, p.ContactTelephone, p.ContactEmail);
-        static InvoiceJsonV2Adjustment Adjustment(InvoiceAdjustment a) => new(a.IsCharge, a.Amount, a.BaseAmount,
-            a.Percent, a.ReasonCode, a.Reason, a.TaxCategoryCode, a.TaxPercent);
-        var migrated = new InvoiceJsonV2Input("2", new InvoiceJsonV2Document(
-            d.Id, d.IssueDate, d.DueDate, d.TypeCode, d.CurrencyCode, d.BuyerReference,
-            Party(d.Seller), Party(d.Buyer), d.Lines.Select(line => new InvoiceJsonV2Line(line.Id, line.Description,
-                line.Quantity, line.UnitCode, line.UnitPrice, line.TaxCategoryCode, line.TaxPercent, line.NetAmount,
-                line.PriceBaseQuantity, line.ItemDetail, line.GrossUnitPrice, line.PriceDiscountAmount,
-                line.Adjustments?.Select(Adjustment).ToArray())).ToArray(),
-            d.DeliveryDate, d.TaxPointDate, d.PeriodStart, d.PeriodEnd, d.PurchaseOrderReference,
-            d.ContractReference, d.ReferencedInvoiceId, d.ReferencedInvoiceDate, d.Note, d.PaymentTerms,
-            d.PaymentReference, d.Payment is null ? null : new InvoiceJsonV2Payment(d.Payment.MeansCode,
-                d.Payment.AccountId, d.Payment.FinancialInstitutionId),
-            d.TaxSubtotals.Select(tax => new InvoiceJsonV2Tax(tax.CategoryCode, tax.Percent, tax.TaxableAmount,
-                tax.TaxAmount, tax.ExemptionReasonCode, tax.ExemptionReason)).ToArray(),
-            d.Totals is null ? null : new InvoiceJsonV2Totals(d.Totals.LineExtensionAmount, d.Totals.TaxExclusiveAmount,
-                d.Totals.TaxAmount, d.Totals.TaxInclusiveAmount, d.Totals.AllowanceTotalAmount, d.Totals.ChargeTotalAmount,
-                d.Totals.PrepaidAmount, d.Totals.PayableRoundingAmount, d.Totals.PayableAmount),
-            d.Adjustments.Select(Adjustment).ToArray(), d.SalesOrderReference, d.DespatchAdviceReference,
-            d.ReceivingAdviceReference, d.ProjectReference,
-            d.Delivery is null ? null : new InvoiceJsonV2Delivery(d.Delivery.Name, d.Delivery.LocationId, d.Delivery.LocationScheme,
-                d.Delivery.Address is null ? null : new InvoiceJsonV2Address(d.Delivery.Address.Street, d.Delivery.Address.PostalCode,
-                    d.Delivery.Address.City, d.Delivery.Address.CountryCode)),
-            d.AdditionalInvoiceReferences.Select(reference => new InvoiceJsonV2Reference(reference.Id, reference.IssueDate)).ToArray(),
-            d.SupportingDocuments.Select(document => new InvoiceJsonV2SupportingDocument(document.Id, document.Description,
-                document.Uri, document.Content, document.MimeType, document.FileName)).ToArray()));
-        var replay = SelectTarget(migrated, d.Syntax, d.CustomizationId, d.ProcessId).Document;
-        var losses = InvoiceConverter.CompareModel(d, replay);
-        if (input.Calculate) losses.Add("/calculate (must be selected separately)");
-        return new InvoiceJsonV2Migration(migrated, d.Syntax, d.CustomizationId, d.ProcessId, losses);
     }
 
     /// <summary>Maps supplied values only. The caller chooses syntax and profile identifiers.</summary>
@@ -157,19 +93,6 @@ public static class InvoiceJsonV2
                 invoice.Totals.NetAmount, invoice.Totals.VatAmount, invoice.Totals.GrossAmount,
                 invoice.Totals.AllowanceAmount, invoice.Totals.ChargeAmount, invoice.Totals.PaidAmount,
                 invoice.Totals.RoundingAmount, invoice.Totals.PayableAmount),
-            SalesOrderReference = invoice.SalesOrderReference, DespatchAdviceReference = invoice.DespatchAdviceReference,
-            ReceivingAdviceReference = invoice.ReceivingAdviceReference, ProjectReference = invoice.ProjectReference,
-            Delivery = invoice.Delivery is null ? null : new InvoiceDelivery(invoice.Delivery.Name, invoice.Delivery.LocationIdentifier,
-                invoice.Delivery.LocationScheme, invoice.Delivery.Address is null ? null : new InvoicePostalAddress(
-                    invoice.Delivery.Address.Street, null, null, invoice.Delivery.Address.City,
-                    invoice.Delivery.Address.PostalCode, null, invoice.Delivery.Address.CountryCode)),
-            AdditionalInvoiceReferences = invoice.AdditionalPreviousInvoices?.Select(reference => reference is null
-                ? throw new ArgumentException("References must not contain null objects.", nameof(input))
-                : new InvoiceReference(reference.InvoiceNumber, reference.IssueDate)).ToArray() ?? Array.Empty<InvoiceReference>(),
-            SupportingDocuments = invoice.SupportingDocuments?.Select(document => document is null
-                ? throw new ArgumentException("Supporting documents must not contain null objects.", nameof(input))
-                : new InvoiceSupportingDocument(document.Identifier, document.Description, document.Uri, document.Content,
-                    document.MimeType, document.FileName)).ToArray() ?? Array.Empty<InvoiceSupportingDocument>(),
             Seller = MapParty(invoice.Seller), Buyer = MapParty(invoice.Buyer),
             Adjustments = MapAdjustments(invoice.Adjustments) ?? Array.Empty<InvoiceAdjustment>(),
             Lines = invoice.InvoiceLines?.Select(line => line is null
