@@ -202,6 +202,9 @@ public static class FrenchInvoice15BusinessSupplement
                     : party.Elements(Cbc + "EndpointID");
                 foreach (var address in addresses)
                 {
+                    // XML mixed content does not establish a scalar endpoint;
+                    // continue with the other party and identifier checks.
+                    if (address.HasElements) { ambiguousPartyIdentifier = true; continue; }
                     if ((string?)address.Attribute("schemeID") == "0225" &&
                         (address.Value.Length == 0 || address.Value.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_' or '.'))) &&
                         !issues.Any(i => i.Rule == "BR-FR-23"))
