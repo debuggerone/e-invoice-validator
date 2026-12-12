@@ -85,15 +85,19 @@ public static class FrenchInvoice14PartyIdentifiers
 
                     var siren = legal.Length == 1 && (string?)legal[0].Attribute("schemeID") == "0002" ? legal[0].Value : null;
                     var ambiguousSiren = repeatedLegalGroup || legal.Length > 1 || legal.Any(id => id.HasElements || id.Attribute("schemeID") is null);
-                    foreach (var siret in ids.Where(id => (string?)id.Attribute("schemeID") == "0009"))
+                    // BR-FR-09 explicitly checks the first SIRET for each party.
+                    foreach (var siret in ids.Where(id => (string?)id.Attribute("schemeID") == "0009").Take(1))
                     {
                         if (siret.HasElements) { complete = false; continue; }
-                        if (siret.Value.Length != 14 || !siret.Value.All(char.IsAsciiDigit))
+                        // XPath's \d and substring count Unicode decimal digits
+                        // and scalar values, not just ASCII or UTF-16 code units.
+                        var digits = siret.Value.EnumerateRunes().ToArray();
+                        if (digits.Length != 14 || digits.Any(c => Rune.GetUnicodeCategory(c) != UnicodeCategory.DecimalDigitNumber))
                             Add("BR-FR-09", "A SIRET requires fourteen digits.", siret);
                         // Only the prefix comparison depends on identifying the legal SIREN.
                         else if (ambiguousSiren)
                             complete = false;
-                        else if (siren is not { Length: 9 } || !siret.Value.StartsWith(siren, StringComparison.Ordinal))
+                        else if (siren != string.Concat(digits.Take(9).Select(digit => digit.ToString())))
                             Add("BR-FR-09", "The SIRET prefix must match the party's legal SIREN.", siret);
                     }
 
