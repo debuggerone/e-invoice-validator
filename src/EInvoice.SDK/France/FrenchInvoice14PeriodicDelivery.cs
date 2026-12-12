@@ -13,6 +13,7 @@ public sealed record FrenchInvoice14HeaderDeliveryAssignment(DateOnly Date, stri
 
 internal static class FrenchInvoice14PeriodicDelivery
 {
+    private const int MaximumLines = 256;
     internal static FrenchBusinessContext15Result? Check(byte[] xml, FrenchBusinessContext15Evidence context, FrenchInvoice14DeliveryEvidence facts)
     {
         var evidence = facts.Dates;
@@ -31,12 +32,12 @@ internal static class FrenchInvoice14PeriodicDelivery
             root.Name != XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2")) return null;
         XElement[] Lines(XElement document)
         {
-            if (!isCii) return document.Elements(document.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine").Take(65).ToArray();
+            if (!isCii) return document.Elements(document.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine").Take(MaximumLines + 1).ToArray();
             var transactions = document.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
-            return transactions.Length == 1 ? transactions[0].Elements(ram + "IncludedSupplyChainTradeLineItem").Take(65).ToArray() : [];
+            return transactions.Length == 1 ? transactions[0].Elements(ram + "IncludedSupplyChainTradeLineItem").Take(MaximumLines + 1).ToArray() : [];
         }
         var lines = Lines(root);
-        if (lines.Length is 0 or > 64) return null;
+        if (lines.Length is 0 or > MaximumLines) return null;
         var ids = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var index = 0; index < lines.Length; index++)
         {
@@ -100,7 +101,7 @@ internal static class FrenchInvoice14PeriodicDelivery
         var periods = new Dictionary<string, FrenchInvoice14LinePeriodEvidence>(StringComparer.Ordinal);
         if (facts.LinePeriods is { } linePeriods)
         {
-            if (linePeriods.Count > 64) return null;
+            if (linePeriods.Count > MaximumLines) return null;
             foreach (var period in linePeriods)
                 if (period is null || string.IsNullOrWhiteSpace(period.LineId) || !ids.ContainsKey(period.LineId) || period.Start > period.End || !periods.TryAdd(period.LineId, period)) return null;
         }
