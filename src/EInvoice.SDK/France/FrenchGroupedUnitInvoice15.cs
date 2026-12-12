@@ -29,8 +29,8 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>? InverseFieldFactsByInvoice { get; init; }
     /// <summary>For multi-seller units, authenticated per-occurrence decisions for supported selected line fields.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>? GroupLineFieldFactsByInvoice { get; init; }
-    /// <summary>Complete per-unit occurrence decisions for the mapped multi-seller header, payment and line fields.
-    /// UBL deliveries use header or line scope. Optional CII line delivery children use line-delivery scope. Prior-invoice references use their separate allocation.</summary>
+    /// <summary>Complete per-unit occurrence decisions for the mapped multi-seller or bidirectional header, payment and line fields.
+    /// UBL deliveries use header or line scope. CII delivery children can use header-delivery or line-delivery scope. Prior-invoice references use their separate allocation.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>? GroupFieldFactsByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of the additional CII header agreement fields as a group.</summary>
     public IReadOnlyDictionary<string, bool>? AdditionalCiiAgreementFieldsByInvoice { get; init; }
@@ -78,7 +78,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var multi = process is "S8" or "B8" or "M8";
         IReadOnlyList<FrenchReportingView15> views = cii
             ? FrenchBidirectional15CiiReader.ReadForUnit(snapshot, multi, limits)
-            : FrenchBidirectional15UblReader.ReadForUnit(snapshot, grossSnapshot, multi, limits, preserveDeliveryXml: true);
+            : FrenchBidirectional15UblReader.ReadForUnit(snapshot, grossSnapshot, multi, limits, preserveUnitXml: true);
         var sourceHash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var selectionsByInvoice = new Dictionary<string, FrenchGroupedFlow1Selection15>(StringComparer.Ordinal);
         foreach (var item in selection)
@@ -155,11 +155,13 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var groupOccurrences = referenceContext?.GroupFieldFactsByInvoice;
         if (groupOccurrences is not null)
         {
-            if (!multi || groupOccurrences.Count != viewIds.Count || referenceContext!.GroupLineFieldFactsByInvoice is not null ||
+            if (groupOccurrences.Count != viewIds.Count || referenceContext!.GroupLineFieldFactsByInvoice is not null ||
+                referenceContext.InverseFieldFactsByInvoice is not null || referenceContext.InverseLineFieldsByInvoice is not null ||
+                referenceContext.InverseHeaderFieldsByInvoice is not null || referenceContext.InversePaymentFieldsByInvoice is not null ||
                 referenceContext.AdditionalCiiAgreementFieldsByInvoice is not null || referenceContext.AdditionalCiiSettlementFieldsByInvoice is not null ||
                 referenceContext.AdditionalUblHeaderFieldsByInvoice is not null || referenceContext.AdditionalUblPartyFieldsByInvoice is not null ||
                 referenceContext.CiiBillingPeriodByInvoice is not null || referenceContext.UblInvoicePeriodsByInvoice is not null)
-                throw new InvalidDataException("Grouped occurrence decisions require every multi-seller unit and conflict with overlapping allocations.");
+                throw new InvalidDataException("Grouped occurrence decisions require every unit and conflict with overlapping allocations.");
             long count = 0;
             foreach (var entry in groupOccurrences)
             {
@@ -234,27 +236,15 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         foreach (var view in views)
         {
             var principal = allocation is not null && allocation.InvoiceId == view.InvoiceId;
-            if (view.Details.Any(line => line.GrossPriceBaseQuantity is not null &&
-                (line.GrossPriceBaseQuantity != line.PriceBaseQuantity || line.GrossPriceBaseUnit != line.PriceBaseUnit)) && !cii)
-                throw new InvalidDataException("Distinct UBL price bases cannot be represented.");
             var notes = view.Notes.ToArray();
-            var lines = view.Details.Select(line =>
-            {
-                var adjustments = line.LineCharges.Select(value => new InvoiceAdjustment(true, value, null, null, null, null, line.VatCategory, line.VatRate, "VAT"))
-                    .Concat(line.LineAllowances.Select(value => new InvoiceAdjustment(false, value, null, null, null, null, line.VatCategory, line.VatRate, "VAT"))).ToArray();
-                var priceDiscount = line.Allowances.Sum() - line.Charges.Sum();
-                return new InvoiceLine(line.Id, line.Description, line.Quantity, line.QuantityUnit, line.UnitPrice, line.NetAmount,
-                    line.VatCategory, line.VatRate, line.VatCategory is null ? null : "VAT", adjustments, line.PriceBaseQuantity, line.PriceBaseUnit,
-                    line.ItemDescription, line.SellerItemId, line.BuyerItemId, line.StandardItemId, line.StandardItemScheme,
-                    LineNote: line.Notes.FirstOrDefault()?.Content, PeriodStart: line.BillingPeriodStart, PeriodEnd: line.BillingPeriodEnd)
-                {
-                    GrossUnitPrice = line.GrossUnitPrice,
-                    PriceDiscountAmount = line.GrossUnitPrice is not null || line.Allowances.Count + line.Charges.Count > 0 ? priceDiscount : null,
-                    HasSeparateGrossPriceBase = line.GrossPriceBaseQuantity is not null,
-                    GrossPriceBaseQuantity = line.GrossPriceBaseQuantity,
-                    GrossPriceBaseUnitCode = line.GrossPriceBaseUnit
-                };
-            }).ToArray();
+            // The neutral writer supplies the line skeleton. RestorePriceAndAdjustments
+            // replaces its price and adjustment elements from the selected DETAIL, so
+            // distinct bases and individual discounts never need to be collapsed into one.
+            var lines = view.Details.Select(line => new InvoiceLine(line.Id, line.Description, line.Quantity, line.QuantityUnit,
+                line.UnitPrice, line.NetAmount, line.VatCategory, line.VatRate, line.VatCategory is null ? null : "VAT",
+                [], line.PriceBaseQuantity, line.PriceBaseUnit, line.ItemDescription, line.SellerItemId, line.BuyerItemId,
+                line.StandardItemId, line.StandardItemScheme, LineNote: line.Notes.FirstOrDefault()?.Content,
+                PeriodStart: line.BillingPeriodStart, PeriodEnd: line.BillingPeriodEnd)).ToArray();
             var tax = view.TaxBreakdowns.Select(t => new InvoiceTaxSubtotal(t.CategoryCode, t.Rate, t.TaxableAmount, t.TaxAmount, "VAT", t.ExemptionCode, t.ExemptionReason)).ToArray();
             var semanticTaxCode = cii ? view.VatDueDateCode switch { null => null, "5" => "3", "29" => "35", "72" => "432", _ => throw new InvalidDataException("Unsupported group VAT due-date code.") } : view.VatDueDateCode;
             var document = new InvoiceDocument
@@ -305,7 +295,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 xml = RestoreAdditionalCiiAgreementFields(xml, sharedSource, view, multi, headerFact, limits);
             if (referenceAllocation.SelectedByInvoice.TryGetValue(view.InvoiceId, out var selectedReferences) && selectedReferences.Count != 0)
                 xml = RestoreApplicableHeaderReference(xml, snapshot, cii, limits, selectedReferences);
-            xml = RestoreSelectedLineFields(xml, lineSource, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits, lineFacts);
+            xml = RestoreSelectedLineFields(xml, lineSource, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits, lineFacts, groupOccurrences is not null);
             xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
             xml = RestoreSharedPaymentFields(xml, sharedSource, view, multi, cii, limits, paymentFact, groupOccurrences is not null);
@@ -787,7 +777,13 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             if ((!repeated && fields.Length > 1) || (name == cbc + "ProfileExecutionID" && fields.Any(field => field.HasElements)))
                 throw new InvalidDataException("An additional UBL party field is ambiguous.");
             target.Elements(name).Remove();
-            target.Add(fields.Select(field => new XElement(field)));
+            foreach (var field in fields)
+            {
+                var copy = new XElement(field);
+                if (name == cac + "DeliveryTerms" && !multi && SourceInvoiceId(original, false) != view.InvoiceId)
+                    ReverseTradeAmounts(copy, false);
+                target.Add(copy);
+            }
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
@@ -854,7 +850,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
         XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
         var original = FrenchBoundedXml.Load(source);
-        if (!multi && SourceInvoiceId(original, cii) != view.InvoiceId)
+        var inverse = !multi && SourceInvoiceId(original, cii) != view.InvoiceId;
+        if (inverse)
         {
             var names = cii
                 ? new HashSet<XName> { ram + "CreditorReferenceID", ram + "PaymentReference", ram + "PayeeTradeParty", ram + "SpecifiedTradeSettlementPaymentMeans", ram + "SpecifiedTradePaymentTerms", ram + "InvoiceIssuerReference", ram + "InvoicerTradeParty", ram + "InvoiceeTradeParty", ram + "PayerTradeParty", ram + "TaxApplicableTradeCurrencyExchange", ram + "BillingSpecifiedPeriod" }
@@ -888,8 +885,18 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 }
             }
             if (groupOccurrences)
-                to.Add(from.Elements().Where(field => FrenchGroupedInverseFieldSelection15.GroupCiiPaymentFields.Contains(field.Name))
+            {
+                to.Elements().Where(field => FrenchGroupedInverseFieldSelection15.HeaderAccounts.Contains(field.Name)).Remove();
+                to.Add(from.Elements().Where(field => FrenchGroupedInverseFieldSelection15.HeaderAccounts.Contains(field.Name))
                     .Select(field => new XElement(field)));
+                foreach (var field in from.Elements().Where(field => FrenchGroupedInverseFieldSelection15.GroupCiiPaymentFields.Contains(field.Name)))
+                {
+                    var copy = new XElement(field);
+                    // An advance is a payment on this unit. Exchange rates and card details retain their direction.
+                    if (inverse && field.Name == ram + "SpecifiedAdvancePayment") ReverseTradeAmounts(copy, true);
+                    to.Add(copy);
+                }
+            }
             var paymentNames = new HashSet<XName> { ram + "PayeeTradeParty", ram + "SpecifiedTradeSettlementPaymentMeans" };
             var payments = from.Elements().Where(element => paymentNames.Contains(element.Name)).ToArray();
             if (payments.Count(element => element.Name == ram + "PayeeTradeParty") > 1) throw new InvalidDataException("The source payee is ambiguous.");
@@ -904,23 +911,22 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 foreach (var term in terms)
                 {
                     var copy = new XElement(term);
-                    if (!multi && SourceInvoiceId(original, true) != view.InvoiceId)
-                    {
-                        foreach (var amount in copy.Descendants().Where(element => element.Name.LocalName.EndsWith("Amount", StringComparison.Ordinal)))
-                        {
-                            var supported = amount.Name == ram + "PartialPaymentAmount" || amount.Name == ram + "BasisAmount" ||
-                                amount.Name == ram + "ActualPenaltyAmount" || amount.Name == ram + "ActualDiscountAmount";
-                            if (!supported) throw new InvalidDataException("An inverse payment term contains an unsupported amount.");
-                            ReverseAmount(amount);
-                        }
-                    }
+                    if (inverse) ReverseTradeAmounts(copy, true);
                     if (before is null) to.Add(copy); else before.AddBeforeSelf(copy);
                 }
             }
         }
         else
         {
-            if (groupOccurrences) target.Add(original.Elements(cac + "PrepaidPayment").Select(field => new XElement(field)));
+            if (groupOccurrences)
+            {
+                foreach (var payment in original.Elements(cac + "PrepaidPayment"))
+                {
+                    var copy = new XElement(payment);
+                    if (inverse) ReverseTradeAmounts(copy, false);
+                    target.Add(copy);
+                }
+            }
             var dueDates = original.Elements(cbc + "DueDate").Take(2).ToArray();
             if (dueDates.Length > 1 || dueDates.Any(date => date.HasElements)) throw new InvalidDataException("The source payment due date is ambiguous.");
             target.Elements(cbc + "DueDate").Remove();
@@ -949,7 +955,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 foreach (var field in fields)
                 {
                     var copy = new XElement(field);
-                    if (name == cac + "PaymentTerms" && !multi && SourceInvoiceId(original, false) != view.InvoiceId)
+                    if (name == cac + "PaymentTerms" && inverse)
                         ReverseUblPaymentTerms(copy);
                     if (before is null) target.Add(copy); else before.AddBeforeSelf(copy);
                 }
@@ -1009,7 +1015,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
 
     // Restore fields that the syntax-neutral invoice model cannot represent.
     private static byte[] RestoreSelectedLineFields(byte[] generated, byte[] selectedSource, bool inverse, bool cii, XmlInputLimits limits,
-        IReadOnlyDictionary<string, bool>? inverseLineFacts)
+        IReadOnlyDictionary<string, bool>? inverseLineFacts, bool groupOccurrences)
     {
         XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
         XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
@@ -1031,7 +1037,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         foreach (var line in outputLines)
         {
             if (!selected.TryGetValue(Id(line), out var original)) throw new InvalidDataException("A generated line cannot be bound to the source selection.");
-            FrenchGroupedInverseFieldSelection15.RequireSupportedLine(original, cii);
+            FrenchGroupedInverseFieldSelection15.RequireSupportedLine(original, cii, groupOccurrences);
             foreach (var attribute in original.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration))
             {
                 var existing = line.Attribute(attribute.Name);
@@ -1081,6 +1087,15 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 }
                 var originalSettlement = original.Elements(ram + "SpecifiedLineTradeSettlement").SingleOrDefault();
                 var generatedSettlement = line.Elements(ram + "SpecifiedLineTradeSettlement").Single();
+                if (groupOccurrences && originalSettlement is not null)
+                {
+                    foreach (var field in originalSettlement.Elements().Where(field => FrenchGroupedInverseFieldSelection15.LinePaymentFields.Contains(field.Name)))
+                    {
+                        var copy = new XElement(field);
+                        if (inverse && field.Name == ram + "SpecifiedTradePaymentTerms") ReverseTradeAmounts(copy, true);
+                        generatedSettlement.Add(copy);
+                    }
+                }
                 var sourceTotals = originalSettlement?.Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray() ?? [];
                 var generatedTotals = generatedSettlement.Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray();
                 if (sourceTotals.Length != 1 || generatedTotals.Length != 1) throw new InvalidDataException("A selected line monetary summation is ambiguous.");
@@ -1236,7 +1251,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 {
                     var refs = billing.Elements(cac + "InvoiceDocumentReference").Take(2).ToArray();
                     if (refs.Length != 1) throw new InvalidDataException("A source line billing reference is ambiguous.");
-                    if (billing.Elements(cac + "BillingReferenceLine").Any() || refs[0].Elements(cbc + "DocumentStatusCode").Any())
+                    if ((string?)refs[0].Element(cbc + "ID") == (string?)sourceRoot.Element(cbc + "ID") &&
+                        (billing.Elements(cac + "BillingReferenceLine").Any() || refs[0].Elements(cbc + "DocumentStatusCode").Any()))
                     {
                         if (billing.Elements().Any(e => e.Name != cac + "InvoiceDocumentReference" && e.Name != cac + "BillingReferenceLine") ||
                             refs[0].Elements().Any(e => e.Name != cbc + "ID" && e.Name != cbc + "DocumentStatusCode"))
@@ -1287,7 +1303,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             foreach (var field in fields)
             {
                 var copy = new XElement(field);
-                if (inverse && (name == cac + "PricingReference" || name == cac + "ItemPriceExtension")) ReverseTradeAmounts(copy, false);
+                if (inverse && (name == cac + "PricingReference" || name == cac + "ItemPriceExtension" || name == cac + "DeliveryTerms")) ReverseTradeAmounts(copy, false);
                 if (inverse && name == cac + "PaymentTerms") ReverseUblPaymentTerms(copy);
                 target.Add(copy);
             }
@@ -1321,6 +1337,10 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var supported = cii
                 ? owner.Namespace == ram && amount.Name.Namespace == ram && (owner.LocalName switch
                 {
+                    "SpecifiedTradePaymentTerms" => field == "PartialPaymentAmount",
+                    "ApplicableTradePaymentPenaltyTerms" => field is "BasisAmount" or "ActualPenaltyAmount",
+                    "ApplicableTradePaymentDiscountTerms" => field is "BasisAmount" or "ActualDiscountAmount",
+                    "SpecifiedAdvancePayment" => field == "PaidAmount",
                     "GrossPriceProductTradePrice" or "NetPriceProductTradePrice" or "EffectiveNetProductTradePrice" or "TradeComparisonReferencePrice" => field == "ChargeAmount",
                     "AppliedTradeAllowanceCharge" or "SpecifiedTradeAllowanceCharge" => field is "ActualAmount" or "BasisAmount" or "UnitBasisAmount",
                     "ApplicableTradeTax" or "IncludedTradeTax" or "CategoryTradeTax" => field is "CalculatedAmount" or "BasisAmount" or
@@ -1329,6 +1349,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 })
                 : owner.Namespace == cac && amount.Name.Namespace == cbc && (owner.LocalName switch
                 {
+                    "PrepaidPayment" => field == "PaidAmount",
+                    "DeliveryTerms" => field == "Amount",
                     "Price" or "AlternativeConditionPrice" => field == "PriceAmount",
                     "AllowanceCharge" => field is "Amount" or "BaseAmount" or "PerUnitAmount",
                     "ItemPriceExtension" => field == "Amount",

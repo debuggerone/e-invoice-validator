@@ -62,11 +62,11 @@ public static class FrenchBidirectional15CiiReader
     {
         using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
         if (xml.Length > inputLimits.MaxBytes) throw new InvalidDataException("XML input exceeds the byte limit.");
-        try { return ReadCore((byte[])xml.Clone(), multiSeller, true); }
+        try { return ReadCore((byte[])xml.Clone(), multiSeller, deriveMissingGross: true, preserveUnitXml: true); }
         catch (Exception ex) when (ex is InvalidOperationException or OverflowException) { throw new InvalidDataException("Grouped CII data is incomplete or ambiguous.", ex); }
     }
 
-    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, bool multiSeller, bool deriveMissingGross = false)
+    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, bool multiSeller, bool deriveMissingGross = false, bool preserveUnitXml = false)
     {
         var root = FrenchBoundedXml.Load(xml);
         if (root.Name != Cii + "CrossIndustryInvoice") throw new InvalidDataException("A CII invoice is required.");
@@ -100,7 +100,9 @@ public static class FrenchBidirectional15CiiReader
         }
         var billingPeriodStart = PeriodDate(settlement, Ram + "StartDateTime");
         var billingPeriodEnd = PeriodDate(settlement, Ram + "EndDateTime");
-        var deliveryNode = transaction.Elements(Ram + "ApplicableHeaderTradeDelivery").SingleOrDefault();
+        // The unit writer restores delivery XML after allocation. Projecting it to a
+        // single location first would reject legitimate repeated identifiers.
+        var deliveryNode = preserveUnitXml ? null : transaction.Elements(Ram + "ApplicableHeaderTradeDelivery").SingleOrDefault();
         FrenchReportingDelivery15? delivery = null;
         if (deliveryNode is not null)
         {
@@ -116,8 +118,12 @@ public static class FrenchBidirectional15CiiReader
                   ThirdAddressLine = address is null ? null : Optional(address, Ram + "LineThree") };
             if (delivery.IsEmpty) delivery = null;
         }
-        var dueDateField = DateFields(settlement.Elements(Ram + "SpecifiedTradePaymentTerms").Elements(Ram + "DueDateDateTime"), Udt).SingleOrDefault();
-        DateOnly? dueDate = dueDateField is null ? null : ReadCiiDate(dueDateField);
+        // Each installment can have its own due date. The unit writer restores
+        // the selected terms verbatim, so it needs no synthetic common date.
+        var dueDates = settlement.Elements(Ram + "SpecifiedTradePaymentTerms")
+            .Select(term => DateFields(term.Elements(Ram + "DueDateDateTime"), Udt).SingleOrDefault())
+            .OfType<XElement>().Select(ReadCiiDate).ToArray();
+        DateOnly? dueDate = dueDates.Length == 0 || (preserveUnitXml && dueDates.Length > 1) ? null : dueDates.Single();
         var groups = new List<FrenchReportingGroup15>();
         var details = new List<FrenchReportingDetail15>();
         var groupSellers = new Dictionary<string, FrenchReportingParty15>(StringComparer.Ordinal);
@@ -222,11 +228,11 @@ public static class FrenchBidirectional15CiiReader
                 var standardItem = product.Elements(Ram + "GlobalID").SingleOrDefault();
                 var lineCharges = new List<decimal>();
                 var lineAllowances = new List<decimal>();
-                var lineDeliverySource = One(line, Ram + "SpecifiedLineTradeDelivery");
-                var shipTo = lineDeliverySource.Elements(Ram + "ShipToTradeParty").SingleOrDefault();
+                var lineDeliverySource = preserveUnitXml ? null : One(line, Ram + "SpecifiedLineTradeDelivery");
+                var shipTo = lineDeliverySource?.Elements(Ram + "ShipToTradeParty").SingleOrDefault();
                 var lineAddress = shipTo?.Elements(Ram + "PostalTradeAddress").SingleOrDefault();
                 var lineLocation = shipTo?.Elements(Ram + "GlobalID").SingleOrDefault();
-                var lineDate = DateFields(lineDeliverySource.Elements(Ram + "ActualDeliverySupplyChainEvent").Elements(Ram + "OccurrenceDateTime"), Udt).SingleOrDefault();
+                var lineDate = lineDeliverySource is null ? null : DateFields(lineDeliverySource.Elements(Ram + "ActualDeliverySupplyChainEvent").Elements(Ram + "OccurrenceDateTime"), Udt).SingleOrDefault();
                 var lineDelivery = shipTo is null && lineDate is null ? null : new FrenchReportingDelivery15(shipTo is null ? null : Optional(shipTo, Ram + "Name"), lineLocation?.Value, (string?)lineLocation?.Attribute("schemeID"), lineDate is null ? null : ReadCiiDate(lineDate),
                     lineAddress is null ? null : Optional(lineAddress, Ram + "LineOne"), lineAddress is null ? null : Optional(lineAddress, Ram + "LineTwo"),
                     lineAddress is null ? null : Optional(lineAddress, Ram + "CityName"), lineAddress is null ? null : Optional(lineAddress, Ram + "PostcodeCode"),

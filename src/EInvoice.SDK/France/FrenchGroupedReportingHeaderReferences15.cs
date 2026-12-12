@@ -86,7 +86,7 @@ internal static class FrenchGroupedReportingHeaderReferences15
         FrenchGroupedHeaderReferenceContext15? context)
     {
         if (context?.GroupFieldFactsByInvoice is not null)
-            throw new InvalidDataException("Multi-seller unit occurrence decisions cannot be projected directly into flow 10.1.");
+            throw new InvalidDataException("Grouped unit occurrence decisions cannot be projected directly into flow 10.1.");
         var allocation = Allocate(root, hash, views, context);
         var selectedIndexes = allocation.SelectedByInvoice.Values.SelectMany(indexes => indexes).Distinct().ToArray();
         if (selectedIndexes.Length == 0) return views;

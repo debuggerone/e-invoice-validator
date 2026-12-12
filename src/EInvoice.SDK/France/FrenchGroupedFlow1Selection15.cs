@@ -47,7 +47,7 @@ public static class FrenchGroupedFlow1Selection
         if (!multi && process is not ("S9" or "B9" or "M9")) throw new InvalidDataException("A grouped billing process is required.");
         IReadOnlyList<FrenchReportingView15> views = cii
             ? FrenchBidirectional15CiiReader.ReadForUnit(snapshot, multi, limits)
-            : FrenchBidirectional15UblReader.ReadForUnit(snapshot, ublGroupGrossAmounts, multi, limits, preserveDeliveryXml: true);
+            : FrenchBidirectional15UblReader.ReadForUnit(snapshot, ublGroupGrossAmounts, multi, limits, preserveUnitXml: true);
         if (views.Count is 0 or > 10000) throw new InvalidDataException("The group count is invalid.");
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var results = new List<FrenchGroupedFlow1Selection15>(views.Count);
