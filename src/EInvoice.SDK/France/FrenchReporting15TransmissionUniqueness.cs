@@ -54,13 +54,26 @@ public static class FrenchReporting15TransmissionUniqueness
             if (!DateOnly.TryParseExact(Text(One(period, "StartDate")), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) ||
                 !DateOnly.TryParseExact(Text(One(period, "EndDate")), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) || end <= start)
                 throw new InvalidDataException();
-            if (history.PriorTransmissions.Any(p => p is null || string.IsNullOrWhiteSpace(p.TransmissionId) || p.PlatformId is null || p.PlatformId.Length != 4 ||
-                p.PlatformId.Any(c => c is < '0' or > '9') || p.DeclarantSiren is null || p.DeclarantSiren.Length != 9 ||
-                p.DeclarantSiren.Any(c => c is < '0' or > '9') || p.PeriodEnd <= p.PeriodStart)) throw new InvalidDataException();
             var identity = new FrenchReportingTransmissionIdentity(transmissionId, platformId, siren, start, end);
-            return history.PriorTransmissions.Contains(identity)
-                ? new(true, [new Issue("france-reporting-1.5", "error", "This transmission identifier has already been recorded for the same platform, declarant and period.", "FR-PPF-G8-05")])
-                : new(true, []);
+            var complete = true;
+            var duplicate = false;
+            foreach (var prior in history.PriorTransmissions)
+            {
+                if (prior is null || string.IsNullOrWhiteSpace(prior.TransmissionId) || prior.PlatformId is null || prior.PlatformId.Length != 4 ||
+                    prior.PlatformId.Any(c => c is < '0' or > '9') || prior.DeclarantSiren is null || prior.DeclarantSiren.Length != 9 ||
+                    prior.DeclarantSiren.Any(c => c is < '0' or > '9') || prior.PeriodEnd <= prior.PeriodStart)
+                {
+                    complete = false;
+                    continue;
+                }
+                if (prior == identity) duplicate = true;
+            }
+            var issues = new List<Issue>();
+            if (duplicate)
+                issues.Add(new Issue("france-reporting-1.5", "error", "This transmission identifier has already been recorded for the same platform, declarant and period.", "FR-PPF-G8-05"));
+            if (!complete)
+                issues.Add(new Issue("france-reporting-1.5", "information", "Some prior transmission records could not be assessed.", "FR-PPF-G8-05"));
+            return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
