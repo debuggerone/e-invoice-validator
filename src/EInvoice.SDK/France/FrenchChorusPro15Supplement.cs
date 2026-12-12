@@ -72,7 +72,7 @@ public static class FrenchChorusPro15Supplement
                 limitedFields.AddRange(values.Select(value => (rule, value.Value, maximum)));
             void LimitAttributes(string rule, IEnumerable<XAttribute> values, int maximum) =>
                 limitedFields.AddRange(values.Select(value => (rule, value.Value, maximum)));
-            bool sublines, ambiguousPaymentAccount, typeMissingOrAmbiguous, buyerIdentityAmbiguous, endpointAmbiguous;
+            bool sublines, ambiguousPaymentAccount, typeMissingOrAmbiguous, buyerIdentityAmbiguous, endpointAmbiguous, ignoredThirdParty;
             int lineCount;
             if (root.Name == Cii + "CrossIndustryInvoice")
             {
@@ -87,6 +87,9 @@ public static class FrenchChorusPro15Supplement
                 documentId = (string?)document?.Element(Ram + "ID");
                 var transaction = root.Element(Cii + "SupplyChainTradeTransaction");
                 var agreement = transaction?.Element(Ram + "ApplicableHeaderTradeAgreement");
+                ignoredThirdParty = root.Elements(Cii + "SupplyChainTradeTransaction").Any(t =>
+                    t.Elements(Ram + "ApplicableHeaderTradeAgreement").Any(a => a.Elements(Ram + "BuyerAgentTradeParty").Any()) ||
+                    t.Elements(Ram + "ApplicableHeaderTradeSettlement").Any(st => st.Elements(Ram + "InvoiceeTradeParty").Any()));
                 agentParties = agreement?.Elements(Ram + "SalesAgentTradeParty") ?? [];
                 contractIds = (agreement?.Elements(Ram + "ContractReferencedDocument") ?? []).SelectMany(r => r.Elements(Ram + "IssuerAssignedID"));
                 contractTypes = (agreement?.Elements(Ram + "ContractReferencedDocument") ?? []).SelectMany(r => r.Elements(Ram + "ReferenceTypeCode"));
@@ -168,6 +171,8 @@ public static class FrenchChorusPro15Supplement
                 var buyer = root.Element(Cac + "AccountingCustomerParty")?.Element(Cac + "Party");
                 buyerIdentityAmbiguous = root.Elements(Cac + "AccountingCustomerParty").Skip(1).Any() ||
                     (root.Element(Cac + "AccountingCustomerParty")?.Elements(Cac + "Party").Skip(1).Any() ?? false);
+                ignoredThirdParty = root.Elements(Cac + "AccountingCustomerParty").SelectMany(c => c.Elements(Cac + "Party"))
+                    .Any(p => p.Elements(Cac + "AgentParty").Any() || p.Elements(Cac + "ServiceProviderParty").SelectMany(service => service.Elements(Cac + "Party")).Any());
                 var seller = root.Element(Cac + "AccountingSupplierParty")?.Element(Cac + "Party");
                 agentParties = seller?.Elements(Cac + "AgentParty") ?? [];
                 payeeParties = root.Elements(Cac + "PayeeParty");
@@ -234,6 +239,8 @@ public static class FrenchChorusPro15Supplement
             var complete = routing.Length <= 1 && siret.Length <= 1 && sirenBound && !typeMissingOrAmbiguous && !buyerIdentityAmbiguous && !endpointAmbiguous;
             var issues = new List<Issue>();
             void Add(string rule, string message) => issues.Add(new Issue("france-chorus-pro-1.5", "error", message, rule));
+            if (ignoredThirdParty)
+                issues.Add(new Issue("france-chorus-pro-1.5", "information", "Chorus Pro ignores buyer-agent and invoicee blocks when supplied.", "BR-FR-CPRO-16"));
             if (typeMissingOrAmbiguous)
                 issues.Add(new Issue("france-chorus-pro-1.5", "information", "The invoice type is missing or ambiguous; type-dependent Chorus Pro checks are incomplete."));
             if (processIds.Any(id => id.Value == "S5")) Add("BR-FR-CPRO-24", "The S5 billing process is not accepted by Chorus Pro.");
@@ -285,7 +292,7 @@ public static class FrenchChorusPro15Supplement
                     party.Elements(Cac + "PartyLegalEntity").SelectMany(o => o.Elements(Cbc + "CompanyID"))).ToArray();
                 var unmarkedLegal = legalIds.Any(id => !string.IsNullOrWhiteSpace(id.Value) && id.Attribute("schemeID") is null);
                 var sirens = legalIds.Where(id => (string?)id.Attribute("schemeID") == "0002" && !string.IsNullOrWhiteSpace(id.Value)).ToArray();
-                if (rule == "BR-FR-CPRO-18" && processIds.Any(id => id.Value is "S3" or "S5" or "S6") &&
+                if (rule == "BR-FR-CPRO-18" && !buyerIdentityAmbiguous && processIds.Any(id => id.Value is "S3" or "S5" or "S6") &&
                     privateIds.Any(id => (string?)id.Attribute("schemeID") == "0009" && !string.IsNullOrWhiteSpace(id.Value) && siret.Contains(id.Value, StringComparer.Ordinal)))
                     Add("BR-FR-CPRO-45", "The seller agent's SIRET must differ from the buyer's SIRET.");
                 if (rule == "BR-FR-CPRO-18" && processIds.Any(id => id.Value is "S3" or "S5" or "S6") &&
@@ -328,7 +335,7 @@ public static class FrenchChorusPro15Supplement
                 Add("BR-FR-CPRO-21", "The billing process requires a seller agent.");
             if (processIds.Any(id => id.Value == "S3"))
             {
-                if (siret.Length != 1 || directoryEvidence is null || directoryEvidence.BuyerSiret != siret[0] || directoryEvidence.BuyerIsPublic is null)
+                if (buyerIdentityAmbiguous || siret.Length != 1 || directoryEvidence is null || directoryEvidence.BuyerSiret != siret[0] || directoryEvidence.BuyerIsPublic is null)
                 {
                     complete = false;
                     issues.Add(new Issue("france-chorus-pro-1.5", "information", "Public status evidence for the exact buyer SIRET was not supplied.", "BR-FR-CPRO-23"));
