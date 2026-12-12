@@ -4,7 +4,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks zero VAT breakdown amounts and selected exemption-reason requirements.</summary>
+/// <summary>Checks VAT breakdown rate presence, zero VAT amounts and selected exemption-reason requirements.</summary>
 public static class FrenchInvoice15VatCategoryBreakdownSupplement
 {
     private const string En = "urn:cen.eu:en16931:2017";
@@ -61,6 +61,13 @@ public static class FrenchInvoice15VatCategoryBreakdownSupplement
                 var codes = categories[0].Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
                 if (codes.Length != 1 || codes[0].HasElements || string.IsNullOrWhiteSpace(codes[0].Value)) { complete = false; continue; }
                 var category = codes[0].Value;
+                if (category != "O")
+                {
+                    var rates = categories[0].Elements(isCii ? ram + "RateApplicablePercent" : cbc + "Percent").Take(2).ToArray();
+                    if (rates.Length > 1 || rates.Any(rate => rate.HasElements)) complete = false;
+                    else if (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value))
+                        Add(breakdown, "BR-48", "A VAT breakdown requires a category rate unless it is outside the scope of VAT.");
+                }
                 var prefix = category switch { "Z" => "BR-Z-", "E" => "BR-E-", "AE" => "BR-AE-", "K" => "BR-IC-", "G" => "BR-G-", "O" => "BR-O-", _ => null };
                 if (prefix is not null)
                 {
