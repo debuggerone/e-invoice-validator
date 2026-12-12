@@ -50,9 +50,12 @@ public static class FrenchCdarPublicStatuses
                 var ids = senders[0].Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
                 if (roles.Length == 1 && !roles[0].HasElements && ids.Length > 0 && !ids.Any(id => id.HasElements))
                 {
-                    var hasPlatformId = ids.Any(id => id.Value == "0000");
-                    if (roles[0].Value == "DFH" && hasPlatformId) senderFromXml = true;
-                    else if (roles[0].Value != "DFH" && !hasPlatformId) senderFromXml = false;
+                    var distinctIds = ids.Select(id => id.Value).Distinct(StringComparer.Ordinal).Take(2).ToArray();
+                    if (distinctIds.Length == 1 && distinctIds[0].Length == 4 && distinctIds[0].All(char.IsAsciiDigit))
+                    {
+                        if (roles[0].Value == "DFH" && distinctIds[0] == "0000") senderFromXml = true;
+                        else if (roles[0].Value == "WK" && distinctIds[0] != "0000") senderFromXml = false;
+                    }
                 }
             }
             if (senderFromXml is not null && emittedByPublicPlatform is not null && senderFromXml != emittedByPublicPlatform)
