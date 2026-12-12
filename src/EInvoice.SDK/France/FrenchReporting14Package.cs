@@ -250,6 +250,7 @@ public sealed class FrenchReporting14Package
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
             var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
+            XElement? taxRoot = null;
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -259,7 +260,26 @@ public sealed class FrenchReporting14Package
                 }
                 var flag = ((string?)item.Attribute("flag") ?? (string?)item.Attribute("role") ?? "").ToLowerInvariant();
                 var severity = flag is "warning" or "warn" ? "warning" : flag is "information" or "info" ? "information" : "error";
-                issues.Add(new Issue("france-reporting-1.4", severity, item.Element(svrl + "text")?.Value ?? item.Value, (string?)item.Attribute("id"))
+                var message = item.Element(svrl + "text")?.Value ?? item.Value;
+                var rule = (string?)item.Attribute("id");
+                if (severity == "error" && message.StartsWith("[G1.53]", StringComparison.Ordinal))
+                {
+                    var allowed = false;
+                    try
+                    {
+                        using var reconciliationScope = FrenchBoundedXml.UseLimits(limits);
+                        taxRoot ??= FrenchBoundedXml.Load(snapshot);
+                        allowed = FrenchReporting14TaxCoherence.AnnexAllows(taxRoot, item);
+                    }
+                    catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { }
+                    if (allowed)
+                    {
+                        severity = "information";
+                        rule = "FR-PPF-G1-53";
+                        message = "The original stylesheet reports a G1.53 failure, but exact decimal arithmetic is within the annex tolerance. " + message;
+                    }
+                }
+                issues.Add(new Issue("france-reporting-1.4", severity, message, rule)
                     { Location = (string?)item.Attribute("location"), Test = (string?)item.Attribute("test") });
             }
             return new(issues.Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, true, issues.AsReadOnly());
