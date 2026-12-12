@@ -36,7 +36,9 @@ public static class FrenchInvoice15BusinessSupplement
             string? type;
             string? process;
             string? sellerSiren, sellerVat, sellerFiscalId;
-            IEnumerable<XElement> reasons;
+            IEnumerable<XElement> taxes;
+            var ciiDocument = root.Name == Cii + "CrossIndustryInvoice";
+            var ambiguousBreakdown = false;
             IEnumerable<XElement> routingIdentifiers;
             IEnumerable<string> processingNotes;
             IEnumerable<XElement> itemProperties;
@@ -81,7 +83,8 @@ public static class FrenchInvoice15BusinessSupplement
                 var lines = (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? [])
                     .SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeSettlement"))
                     .SelectMany(s => s.Elements(Ram + "ApplicableTradeTax"));
-                reasons = header.Concat(lines).SelectMany(t => t.Elements(Ram + "ExemptionReasonCode"));
+                ambiguousBreakdown = transaction?.Elements(Ram + "ApplicableHeaderTradeSettlement").Skip(1).Any() == true;
+                taxes = ambiguousBreakdown ? lines : header.Concat(lines);
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
@@ -116,11 +119,41 @@ public static class FrenchInvoice15BusinessSupplement
                     .Concat(root.Elements(Cac + "AllowanceCharge").SelectMany(a => a.Elements(Cac + "TaxCategory")));
                 var lines = root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine")
                     .SelectMany(l => l.Elements(Cac + "Item")).SelectMany(i => i.Elements(Cac + "ClassifiedTaxCategory"));
-                reasons = header.Concat(lines).SelectMany(t => t.Elements(Cbc + "TaxExemptionReasonCode"));
+                taxes = header.Concat(lines);
             }
             else return Incomplete();
             if (string.IsNullOrWhiteSpace(type)) type = null;
-            var reasonList = reasons.ToArray();
+            var creditOnly = false;
+            var franchise = false;
+            var franchiseBreakdown = false;
+            var ambiguousCode = false;
+            var codeName = ciiDocument ? Ram + "ExemptionReasonCode" : Cbc + "TaxExemptionReasonCode";
+            var categoryName = ciiDocument ? Ram + "CategoryCode" : Cbc + "ID";
+            foreach (var tax in taxes)
+            {
+                if (!tax.Elements(codeName).Any()) continue;
+                var breakdown = tax.Parent?.Name == (ciiDocument ? Ram + "ApplicableHeaderTradeSettlement" : Cac + "TaxSubtotal");
+                if (!FrenchInvoice15VatExemptionMapping.TryMappedVat(tax, ciiDocument, out var isVat))
+                {
+                    ambiguousCode = true;
+                    ambiguousBreakdown |= breakdown;
+                    continue;
+                }
+                if (!isVat) continue;
+                if (!FrenchInvoice15VatExemptionMapping.TryCode(tax, codeName, out var code) ||
+                    (breakdown && !ciiDocument && tax.Parent!.Elements(Cac + "TaxCategory").Skip(1).Any()))
+                {
+                    ambiguousCode = true;
+                    ambiguousBreakdown |= breakdown;
+                    continue;
+                }
+                if (code?.Value == FrenchInvoice15VatExemptionMapping.CreditOnlyCode) creditOnly = true;
+                if (code?.Value != FrenchInvoice15VatExemptionMapping.FranchiseCode) continue;
+                franchise = true;
+                if (!breakdown) continue;
+                if (!FrenchInvoice15VatExemptionMapping.TryCode(tax, categoryName, out var category)) ambiguousBreakdown = true;
+                else if (category?.Value == "E") franchiseBreakdown = true;
+            }
             var missingDeliverySiren = false;
             var missingPartySirenClassification = false;
             var ambiguousPartyIdentifier = false;
@@ -152,7 +185,6 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "error", "An invoiced-object scheme AFL or AVV appears more than once on an invoice line.", "BR-FR-30"));
             if (processingNotes.Where(ExclusiveProcessingTypes.Contains).Distinct(StringComparer.Ordinal).Skip(1).Any())
                 issues.Add(new Issue("france-invoice-1.5", "error", "BAR notes contain conflicting processing values.", "BR-FR-31"));
-            var ciiDocument = root.Name == Cii + "CrossIndustryInvoice";
             foreach (var party in parties)
             {
                 var addresses = ciiDocument
@@ -258,18 +290,13 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "error", "Routing identifiers must not exceed 100 characters.", "BR-FR-26"));
             if (processingNotes.Any(note => !ProcessingTypes.Contains(note)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "The BAR processing note contains an unrecognised value.", "BR-FR-20"));
-            if (type is not null && !CreditTypes.Contains(type) && reasonList.Any(e => e.Value == "VATEX-FR-CNWVAT"))
+            if (type is not null && !CreditTypes.Contains(type) && creditOnly)
                 issues.Add(new Issue("france-invoice-1.5", "error", "This VAT exemption code is restricted to credit notes.", "BR-FR-CO-18"));
-            var franchise = reasonList.Where(e => e.Value == "VATEX-FR-FRANCHISE").ToArray();
-            var unknownFranchise = requireFranchiseContext && sellerInFranchise is null && franchise.Length == 0;
-            var conflictingFranchise = sellerInFranchise == false && franchise.Length > 0;
-            if (!conflictingFranchise && (sellerInFranchise == true || franchise.Length > 0))
+            var unknownFranchise = requireFranchiseContext && sellerInFranchise is null && !franchise;
+            var conflictingFranchise = sellerInFranchise == false && franchise;
+            if (!conflictingFranchise && (sellerInFranchise == true || franchise))
             {
-                var categoryName = root.Name == Cii + "CrossIndustryInvoice" ? Ram + "CategoryCode" : Cbc + "ID";
-                var cii = root.Name == Cii + "CrossIndustryInvoice";
-                if (!franchise.Any(e => (string?)e.Parent?.Element(categoryName) == "E" &&
-                    (cii ? e.Parent?.Name == Ram + "ApplicableTradeTax" && e.Parent?.Parent?.Name == Ram + "ApplicableHeaderTradeSettlement"
-                         : e.Parent?.Name == Cac + "TaxCategory" && e.Parent?.Parent?.Name == Cac + "TaxSubtotal")))
+                if (!franchiseBreakdown && !ambiguousBreakdown)
                     issues.Add(new Issue("france-invoice-1.5", "error", "Franchise requires the specified exemption code and VAT category E.", "BR-FR-CO-16"));
                 if (string.IsNullOrWhiteSpace(sellerVat) && (string.IsNullOrWhiteSpace(sellerSiren) || sellerFiscalId != sellerSiren))
                     issues.Add(new Issue("france-invoice-1.5", "error", "A seller without a VAT number must provide its SIREN as its fiscal identifier.", "BR-FR-CO-16"));
@@ -280,13 +307,15 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "information", "A legal SIREN is not unambiguously available for comparison with a SIRET.", "BR-FR-09"));
             if (ambiguousPartyIdentifier)
                 issues.Add(new Issue("france-invoice-1.5", "information", "A SIREN or SIRET identifier is not an unambiguous scalar.", "BR-FR-09"));
+            if (ambiguousCode || ambiguousBreakdown)
+                issues.Add(new Issue("france-invoice-1.5", "information", "VAT exemption codes or their tax context are ambiguous."));
             if (unknownFranchise)
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise status was not supplied; BR-FR-CO-16 remains unchecked."));
             if (conflictingFranchise)
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise context conflicts with the invoice exemption code."));
             if (type is null)
                 issues.Add(new Issue("france-invoice-1.5", "information", "Document type is missing or ambiguous; type-dependent business rules remain unchecked."));
-            return new(type is not null && !missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
+            return new(type is not null && !missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !ambiguousCode && !ambiguousBreakdown && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {

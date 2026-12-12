@@ -13,6 +13,24 @@ public static class FrenchInvoice15VatExemptionMapping
     private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
     private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
 
+    internal const string CreditOnlyCode = "VATEX-FR-CNWVAT";
+    internal const string FranchiseCode = "VATEX-FR-FRANCHISE";
+
+    internal static bool TryCode(XElement tax, XName name, out XElement? code)
+    {
+        var fields = tax.Elements(name).Take(2).ToArray();
+        code = fields.Length == 1 && !fields[0].HasElements ? fields[0] : null;
+        return fields.Length == 0 || code is not null;
+    }
+
+    internal static bool TryMappedVat(XElement tax, bool isCii, out bool isVat)
+    {
+        if (tax.Elements(isCii ? Ram + "TypeCode" : Cac + "TaxScheme").Any())
+            return FrenchInvoice15VatAssignment.TryIsVatTax(tax, isCii, out isVat);
+        isVat = true;
+        return true;
+    }
+
     internal static (bool? Text, bool? Code) ReasonPresence(XElement[] reasons, XElement[] codes, bool requireBoth)
     {
         static bool? Present(XElement[] fields) => fields.Length switch
