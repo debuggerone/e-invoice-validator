@@ -495,6 +495,36 @@ public static class FrenchReporting14VatConstruction
                     }
                 }
             }
+            // BT-127 maps to line note TT-61-1. Only a single unqualified
+            // UBL note is mapped here; qualified/CII notes need separate binding.
+            var lineNoteRoot = FrenchBoundedXml.Load(invoice);
+            XNamespace noteCac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+            XNamespace noteCbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+            XNamespace noteCii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+            XNamespace noteRam = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+            var ublNotes = parsed.Document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote;
+            var rawNoteLines = ublNotes ? lineNoteRoot.Elements(noteCac + (parsed.Document.Syntax == InvoiceSyntax.UblInvoice ? "InvoiceLine" : "CreditNoteLine")).ToArray() :
+                lineNoteRoot.Elements(noteCii + "SupplyChainTradeTransaction").Elements(noteRam + "IncludedSupplyChainTradeLineItem").ToArray();
+            if (rawNoteLines.Length != sourceLines.Count) return Incomplete("The source line note positions are ambiguous.");
+            for (var index = 0; index < sourceLines.Count; index++)
+            {
+                var rawNotes = ublNotes ? rawNoteLines[index].Elements(noteCbc + "Note").Take(2).ToArray() :
+                    rawNoteLines[index].Elements(noteRam + "AssociatedDocumentLineDocument").Elements(noteRam + "IncludedNote").Take(2).ToArray();
+                var templateLineNotes = templateLines[index].Elements("Note").Take(2).ToArray();
+                if (rawNotes.Length > 1 || templateLineNotes.Length > 1 || (!ublNotes && rawNotes.Length != 0) ||
+                    (rawNotes.Length == 0 && templateLineNotes.Length != 0))
+                    return Incomplete("A line note needs unsupported occurrence or subject binding.");
+                if (rawNotes.Length == 0) continue;
+                var rawNote = rawNotes[0];
+                if (rawNote.HasElements || rawNote.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                    string.IsNullOrWhiteSpace(rawNote.Value) ||
+                    (rawNote.Value.Length >= 5 && rawNote.Value[0] == '#' && rawNote.Value[4] == '#'))
+                    return Incomplete("A source line note has unsupported or ambiguous subject metadata.");
+                var mappedLineNote = new XElement("Note", new XElement("Comment", rawNote.Value));
+                if (templateLineNotes.Length == 1 && !XNode.DeepEquals(templateLineNotes[0], mappedLineNote))
+                    return Incomplete("A template line note conflicts with the source or contains unsupported data.");
+                if (templateLineNotes.Length == 0) templateLines[index].AddFirst(mappedLineNote);
+            }
             // BT-134/135 map to line period TT-65/66. The preceding line
             // checks bind each source line to its distinct template product.
             for (var index = 0; index < sourceLines.Count; index++)
