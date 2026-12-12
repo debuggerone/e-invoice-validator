@@ -26,6 +26,8 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     public IReadOnlyDictionary<string, FrenchInvoice15Flow1VatContext>? VatOnDebitsByInvoice { get; init; }
     /// <summary>Authenticated applicability of captured header invoice references to each group, bound to the source bytes.</summary>
     public FrenchGroupedHeaderReferenceContext15? HeaderReferences { get; init; }
+    /// <summary>Authenticated applicability of captured header delivery data to each group, bound to the source hash.</summary>
+    public IReadOnlyDictionary<string, bool>? HeaderDeliveryByInvoice { get; init; }
     /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -438,6 +440,13 @@ public static class FrenchGroupedInvoiceReporting15
         if (context.VatOnDebitsByInvoice is not null &&
             (context.VatOnDebitsByInvoice.Count != views.Count || context.VatOnDebitsByInvoice.Keys.Any(key => !views.Any(v => v.InvoiceId == key))))
             return Incomplete("VAT-on-debits facts must identify every derived invoice group exactly once.");
+        var hasDelivery = views.Any(view => view.Delivery is not null);
+        var deliveryFacts = context.HeaderDeliveryByInvoice is null ? null : new Dictionary<string, bool>(context.HeaderDeliveryByInvoice, StringComparer.Ordinal);
+        if (hasDelivery && (deliveryFacts is null || deliveryFacts.Count != views.Count ||
+            views.Any(view => !deliveryFacts.ContainsKey(view.InvoiceId) || (deliveryFacts[view.InvoiceId] && view.Delivery is null))))
+            return Incomplete("Source-bound header delivery applicability is required for every invoice group.");
+        if (!hasDelivery && deliveryFacts is not null)
+            return Incomplete("Header delivery allocation was supplied without delivery data.");
         var documents = new List<FrenchGroupedInvoiceFlow10Document>();
         var transmissionIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var view in views)
@@ -483,6 +492,7 @@ public static class FrenchGroupedInvoiceReporting15
                 Buyer = SelectReportingParty(view.Buyer, schemes?.BuyerIdScheme),
                 ProfileId = "urn.cpro.gouv.fr:1p0:ereporting", HasUnallocatedSourceHeaderData = false, VatDueDateCode = vatDueCode,
                 NetAmount = taxExclusive, DocumentAdjustments = adjustments,
+                Delivery = deliveryFacts is not null && deliveryFacts[view.InvoiceId] ? view.Delivery : null,
                 SellerTaxRepresentative = allocation?.SellerTaxRepresentative ?? view.SellerTaxRepresentative,
                 VatExemptionDescriptions = context.VatExemptionDescriptions
             };
