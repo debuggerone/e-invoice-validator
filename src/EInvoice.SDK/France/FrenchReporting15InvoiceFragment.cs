@@ -162,7 +162,7 @@ public static class FrenchReporting15InvoiceFragment
         }
         foreach (var detail in view.Details)
         {
-            if (detail.Quantity is null || string.IsNullOrWhiteSpace(detail.QuantityUnit) || string.IsNullOrWhiteSpace(detail.Description) ||
+            if (detail is null || detail.Quantity is null || string.IsNullOrWhiteSpace(detail.QuantityUnit) || string.IsNullOrWhiteSpace(detail.Description) ||
                 detail.PriceBaseQuantity is <= 0m || detail.GrossPriceBaseQuantity is <= 0m ||
                 (detail.PriceBaseUnit is not null && detail.PriceBaseUnit != detail.QuantityUnit) ||
                 (detail.GrossPriceBaseUnit is not null && detail.GrossPriceBaseUnit != detail.QuantityUnit))

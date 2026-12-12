@@ -44,6 +44,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
+    output.WriteLine("  einvoice france-reporting-1.5-create <10.1|10.2|10.3|10.4> <request.json> <report.xml> [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
     output.WriteLine("  einvoice france-transaction-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
     output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
@@ -1511,7 +1512,7 @@ static FrenchBusinessContext15Evidence ReadFrenchBusinessContext(string path, by
     };
 }
 
-static async Task WriteOutputAsync(string path, byte[] content, bool privateFile = false)
+static async Task WriteOutputAsync(string path, byte[] content, bool privateFile = false, bool overwrite = true)
 {
     var destination = Path.GetFullPath(path);
     var directory = Path.GetDirectoryName(destination)!;
@@ -1527,7 +1528,7 @@ static async Task WriteOutputAsync(string path, byte[] content, bool privateFile
             await stream.FlushAsync();
             stream.Flush(flushToDisk: true);
         }
-        File.Move(temporary, destination, overwrite: true);
+        File.Move(temporary, destination, overwrite);
     }
     finally { if (File.Exists(temporary)) File.Delete(temporary); }
 }
@@ -1933,6 +1934,28 @@ try
         var result = FrenchCdar15Supplement.CheckReportingPeriods(ReadInput(args[1]), ReadReportingPeriods(args[2]));
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "reporting-period-context-only", result.Complete, result.Issues }));
         return !result.Complete ? 3 : result.Issues.Count > 0 ? 2 : 0;
+    }
+    if (args.Length > 0 && args[0] == "france-reporting-1.5-create")
+    {
+        if (args.Length is < 4 or > 7 || args[1] is not ("10.1" or "10.2" or "10.3" or "10.4")) return Usage();
+        string? schemaPath = null, schemaHash = null;
+        DateOnly? schemaDate = null;
+        foreach (var option in args.Skip(4))
+        {
+            if (option.StartsWith("--schema=", StringComparison.Ordinal) && schemaPath is null && option.Length > 9) schemaPath = option[9..];
+            else if (option.StartsWith("--schema-sha256=", StringComparison.Ordinal) && schemaHash is null && option.Length > 16) schemaHash = option[16..];
+            else if (option.StartsWith("--schema-date=", StringComparison.Ordinal) && schemaDate is null &&
+                DateOnly.TryParseExact(option["--schema-date=".Length..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) schemaDate = date;
+            else return Usage();
+        }
+        if ((schemaPath is null) != (schemaHash is null) || (schemaDate is not null && schemaPath is null)) return Usage();
+        var schema = schemaPath is null ? null : FrenchExchangeSchemaValidator.Load(schemaPath, ReadInput(Path.Combine(schemaPath, "schema-definition.json")), schemaHash!);
+        if (schemaDate is DateOnly assessmentDate) schema = schema!.WithAssessmentDate(assessmentDate);
+        var document = CliFrenchReporting.Create(args[1], ReadInput(args[2]), schema);
+        await WriteOutputAsync(args[3], document.Xml, privateFile: true, overwrite: false);
+        Console.WriteLine(JsonSerializer.Serialize(new { scope = $"selected-flow-{args[1]}", document.OutputSha256,
+            document.SelectedSchemaChecked, document.SchemaDescriptorSha256, document.FullCoverageEstablished }));
+        return 0;
     }
     if (args.Length >= 3 && args[0] == "france-payment-reporting-1.5-composite")
     {
@@ -2789,6 +2812,14 @@ try
 catch (CliOfflineUsageException)
 {
     return IsIssuanceCommand(args) ? IssuanceUsage() : Usage();
+}
+catch (Exception ex) when (args.Length > 0 && args[0] == "france-reporting-1.5-create" &&
+    ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException or CryptographicException or
+        JsonException or System.Xml.XmlException or System.Xml.Schema.XmlSchemaException or InvalidOperationException or OverflowException)
+{
+    Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));
+    Console.Error.WriteLine(ex.Message);
+    return 3;
 }
 catch (EInvoice.SDK.Persistence.IdempotencyConflictException)
 {
