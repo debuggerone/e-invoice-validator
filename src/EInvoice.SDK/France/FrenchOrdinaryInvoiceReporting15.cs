@@ -68,9 +68,24 @@ public static class FrenchOrdinaryInvoiceReporting15
             PreparePriceAdjustmentsForReader(readerRoot);
             var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(readerRoot, new XmlInputLimits());
             var parsed = InvoiceXml.Read(selectedInput);
-            if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
+            if (!parsed.Succeeded || parsed.Document is null)
                 return Incomplete("Invoice fields could not be read without ambiguity or unsupported source content.");
             var invoice = parsed.Document;
+            var projectionIssues = ReportingProjectionIssues(invoice).ToList();
+            FrenchReportingParty15? seller = null, buyer = null;
+            void AddIssue(Issue issue)
+            {
+                if (projectionIssues.Count >= 1000) projectionIssues[^1] = issue;
+                else projectionIssues.Add(issue);
+            }
+            try { seller = Party(invoice.Seller, context.SellerIdScheme); }
+            catch (InvalidDataException ex) { AddIssue(new Issue("france-invoice-reporting-1.5", "information", "Seller identity: " + ex.Message, "BR-FR-MAP-16")); }
+            try { buyer = Party(invoice.Buyer, context.BuyerIdScheme); }
+            catch (InvalidDataException ex) { AddIssue(new Issue("france-invoice-reporting-1.5", "information", "Buyer identity: " + ex.Message, "BR-FR-MAP-16")); }
+            if (parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root) && !IsMappedLineNotePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
+                AddIssue(new Issue("france-invoice-reporting-1.5", "information", "Invoice fields could not be read without ambiguity or unsupported source content."));
+            if (projectionIssues.Count != 0)
+                return new(false, null, projectionIssues.AsReadOnly()) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
             if (invoice.ProcessId is null || invoice.ProcessId is "S8" or "B8" or "M8" or "S9" or "B9" or "M9")
                 return Incomplete("An ordinary invoice framework is required; grouped invoices require their dedicated mapping.");
             if (invoice.Lines.Count > 10_000 ||
@@ -90,8 +105,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                     vatDueCode = "3";
                 }
             }
-            var seller = Party(invoice.Seller, context.SellerIdScheme);
-            var buyer = Party(invoice.Buyer, context.BuyerIdScheme);
+            if (seller is null || buyer is null) return Incomplete("Reporting party identity could not be established.");
             var rawLines = root.Name == Cii + "CrossIndustryInvoice"
                 ? root.Element(Cii + "SupplyChainTradeTransaction")?.Elements(Ram + "IncludedSupplyChainTradeLineItem").ToArray() ?? []
                 : root.Elements(invoice.Syntax == InvoiceSyntax.UblCreditNote ? Cac + "CreditNoteLine" : Cac + "InvoiceLine").ToArray();
@@ -148,7 +162,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                 ContractReference = invoice.ContractReference, BillingPeriodStart = invoice.PeriodStart, BillingPeriodEnd = invoice.PeriodEnd,
                 DocumentAdjustments = adjustments, VatExemptionDescriptions = context.VatExemptionDescriptions,
                 SellerTaxRepresentative = representative,
-                Delivery = delivery is null && invoice.DeliveryDate is null ? null : new FrenchReportingDelivery15(null, null, null, invoice.DeliveryDate,
+                Delivery = delivery is null && invoice.DeliveryDate is null ? null : new FrenchReportingDelivery15(delivery?.Name, delivery?.LocationId, delivery?.LocationScheme, invoice.DeliveryDate,
                     delivery?.Address?.Street, delivery?.Address?.AdditionalStreet, delivery?.Address?.City, delivery?.Address?.PostalCode, delivery?.Address?.CountryCode)
                     { CountrySubdivision = delivery?.Address?.Region, ThirdAddressLine = delivery?.Address?.ThirdAddressLine }
             };
@@ -266,10 +280,21 @@ public static class FrenchOrdinaryInvoiceReporting15
     private static bool IsMappedLineExtension(InvoiceExtension extension) => extension.Attribute is null &&
         extension.Node?.NamespaceUri == Ram.NamespaceName && extension.ParentPath.Contains("/IncludedSupplyChainTradeLineItem", StringComparison.Ordinal) &&
         ((extension.Node.LocalName == "ShipToTradeParty" && extension.ParentPath.EndsWith("/SpecifiedLineTradeDelivery", StringComparison.Ordinal)) ||
-         (extension.Node.LocalName == "InvoiceReferencedDocument" && extension.ParentPath.EndsWith("/SpecifiedLineTradeSettlement", StringComparison.Ordinal)));
+         (extension.Node.LocalName == "InvoiceReferencedDocument" && extension.ParentPath.EndsWith("/SpecifiedLineTradeSettlement", StringComparison.Ordinal)) ||
+         (extension.Node.LocalName == "IncludedNote" && extension.ParentPath.EndsWith("/AssociatedDocumentLineDocument", StringComparison.Ordinal)));
 
     private static bool IsUblMappedLinePath(string path, XElement root) => root.Name.NamespaceName.StartsWith("urn:oasis:names:specification:ubl:schema:xsd:", StringComparison.Ordinal) &&
         System.Text.RegularExpressions.Regex.IsMatch(path, @"^/(Invoice|CreditNote)/(InvoiceLine|CreditNoteLine)(\[\d+\])?/(Delivery|BillingReference)(\[\d+\])?(/|$)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    // Only reader diagnostics for line-note occurrences and text trimming are
+    // waived; LineNotes validates and maps the original XML in full.
+    private static bool IsMappedLineNotePath(string path, XElement root)
+    {
+        var pattern = root.Name == Cii + "CrossIndustryInvoice"
+            ? @"^/CrossIndustryInvoice/SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem(\[\d+\])?/AssociatedDocumentLineDocument/IncludedNote(\[\d+\])?/Content \(leading or trailing whitespace would be removed\)$"
+            : @"^/(Invoice|CreditNote)/(InvoiceLine|CreditNoteLine)(\[\d+\])?/Note(\[\d+\])?( \(additional occurrence\)| \(leading or trailing whitespace would be removed\))?$";
+        return System.Text.RegularExpressions.Regex.IsMatch(path, pattern, System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    }
 
     private static (string? Id, DateOnly? Date) LineReference(XElement line, bool cii)
     {
@@ -411,16 +436,19 @@ public static class FrenchOrdinaryInvoiceReporting15
         {
             foreach (var note in line.Elements(Ram + "AssociatedDocumentLineDocument").SelectMany(d => d.Elements(Ram + "IncludedNote")))
             {
+                if (notes.Count >= 10000) throw new InvalidDataException("Too many reporting line notes.");
+                EnsureOnly(note, [Ram + "Content", Ram + "SubjectCode"]);
                 var contents = note.Elements(Ram + "Content").Take(2).ToArray();
                 var subjects = note.Elements(Ram + "SubjectCode").Take(2).ToArray();
-                if (contents.Length != 1 || subjects.Length > 1 || contents[0].HasElements || subjects.Any(x => x.HasElements))
+                if (contents.Length != 1 || subjects.Length > 1 || contents[0].HasElements || contents[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
+                    subjects.Any(x => x.HasElements || x.Attributes().Any(a => !a.IsNamespaceDeclaration)))
                     throw new InvalidDataException("A line note is ambiguous.");
                 notes.Add(new FrenchReportingNote(subjects.SingleOrDefault()?.Value, contents[0].Value));
             }
         }
         else foreach (var note in line.Elements(Cbc + "Note"))
         {
-            if (note.HasElements) throw new InvalidDataException("A line note is ambiguous.");
+            if (notes.Count >= 10000 || note.HasElements || note.Attributes().Any(a => !a.IsNamespaceDeclaration)) throw new InvalidDataException("A line note is ambiguous or unsupported.");
             notes.Add(DecodeNote(note.Value, null, true));
         }
         return notes.AsReadOnly();
@@ -437,6 +465,41 @@ public static class FrenchOrdinaryInvoiceReporting15
         var scheme = suppliedScheme ?? party.CompanyScheme;
         var identifier = FrenchReporting15Mapping.MapReportingPartyIdentifier(scheme, party.CompanyId, party.VatId, party.CountryCode, party.PostalCode, party.Name);
         return new(identifier, party.Name) { IdScheme = scheme, Country = party.CountryCode, PostCode = party.PostalCode, VatId = party.VatId };
+    }
+
+    // These source fields are modeled by the invoice reader but have no
+    // corresponding slot in the reporting group. Check them independently
+    // before projecting amounts and delivery information.
+    private static IReadOnlyList<Issue> ReportingProjectionIssues(InvoiceDocument invoice)
+    {
+        var issues = new List<Issue>();
+        var truncated = false;
+        void Add(string message, string rule)
+        {
+            if (issues.Count < 999) issues.Add(new Issue("france-invoice-reporting-1.5", "information", message, rule));
+            else truncated = true;
+        }
+        if (invoice.Delivery is { } delivery)
+        {
+            if (!string.IsNullOrWhiteSpace(delivery.Name)) Add("The reporting header delivery cannot retain the delivery party name.", "BR-FR-MAP-13");
+            if (!string.IsNullOrWhiteSpace(delivery.LocationId) || !string.IsNullOrWhiteSpace(delivery.LocationScheme))
+                Add("The reporting header delivery cannot retain its location identifier.", "BR-FR-MAP-13");
+        }
+        if (invoice.ReferencedInvoiceDate is not null && string.IsNullOrWhiteSpace(invoice.ReferencedInvoiceId))
+            Add("A dated header reference requires an invoice identifier in the reporting target.", "BR-FR-MAP-13");
+        foreach (var reference in invoice.AdditionalInvoiceReferences)
+            if (reference.IssueDate is not null && string.IsNullOrWhiteSpace(reference.Id))
+                Add("A dated header reference requires an invoice identifier in the reporting target.", "BR-FR-MAP-13");
+        foreach (var adjustment in invoice.Adjustments)
+            if (adjustment.BaseAmount is not null || adjustment.Percent is not null || adjustment.ReasonCode is not null || adjustment.Reason is not null)
+                Add("The reporting document adjustment cannot retain its source base, rate or reason.", "BR-FR-MAP-13");
+        foreach (var line in invoice.Lines)
+            foreach (var adjustment in line.Adjustments ?? [])
+                if (adjustment.BaseAmount is not null || adjustment.Percent is not null || adjustment.ReasonCode is not null || adjustment.Reason is not null ||
+                    adjustment.TaxCategoryCode is not null || adjustment.TaxPercent is not null || adjustment.TaxSchemeCode is not null)
+                    Add("The reporting line adjustment cannot retain its source base, rate, reason or tax details.", "BR-FR-MAP-13");
+        if (truncated) issues.Add(new Issue("france-invoice-reporting-1.5", "information", "Further reporting projection diagnostics were omitted."));
+        return issues.AsReadOnly();
     }
 
     private static void PreparePriceAdjustmentsForReader(XElement root)
