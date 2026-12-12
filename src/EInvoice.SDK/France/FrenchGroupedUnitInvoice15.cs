@@ -27,6 +27,8 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, bool>? InversePaymentFieldsByInvoice { get; init; }
     /// <summary>Per-occurrence inverse decisions keyed by invoice; cannot be combined with coarse inverse decisions for that invoice.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>? InverseFieldFactsByInvoice { get; init; }
+    /// <summary>For multi-seller units, authenticated per-occurrence decisions for supported selected line fields.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>? GroupLineFieldFactsByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of the additional CII header agreement fields as a group.</summary>
     public IReadOnlyDictionary<string, bool>? AdditionalCiiAgreementFieldsByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of the additional CII settlement fields as a group.</summary>
@@ -133,6 +135,18 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     inverseHeaderFacts.ContainsKey(entry.Key) || inversePaymentFacts.ContainsKey(entry.Key))
                     throw new InvalidDataException("A fine-grained inverse allocation is ambiguous or conflicts with a coarse allocation.");
                 fineFacts.Add(entry.Key, entry.Value.ToArray());
+            }
+        }
+        var groupLineFacts = new Dictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>(StringComparer.Ordinal);
+        if (referenceContext?.GroupLineFieldFactsByInvoice is { } suppliedGroupLines)
+        {
+            if (!multi || suppliedGroupLines.Count > 10000)
+                throw new InvalidDataException("Grouped line allocations require a multi-seller source.");
+            foreach (var entry in suppliedGroupLines)
+            {
+                if (string.IsNullOrWhiteSpace(entry.Key) || !viewIds.Contains(entry.Key) || entry.Value is null || entry.Value.Count > 100000)
+                    throw new InvalidDataException("A grouped line allocation does not identify a selected invoice.");
+                groupLineFacts.Add(entry.Key, entry.Value.ToArray());
             }
         }
         var extraCiiFields = new HashSet<XName> { ram + "SalesAgentTradeParty", ram + "BuyerTaxRepresentativeTradeParty",
@@ -260,6 +274,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 headerFact = true;
                 paymentFact = true;
             }
+            if (groupLineFacts.TryGetValue(view.InvoiceId, out var groupFacts))
+                lineSource = FrenchGroupedInverseFieldSelection15.Select(snapshot, selectedSource.Xml, cii, groupFacts, limits, lineOnly: true).LineSource;
             xml = RestoreInvariantHeaderFields(xml, snapshot, cii, limits);
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, sharedSource, view, multi, cii, limits, headerFact);
