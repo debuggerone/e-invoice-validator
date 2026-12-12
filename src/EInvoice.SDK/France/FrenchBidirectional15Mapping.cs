@@ -3,8 +3,11 @@
 namespace EInvoice.SDK.France;
 
 /// <summary>Party identity and caller-owned party data for a reporting view.</summary>
+/// <remarks>For a multi-seller buyer without a legal identifier, the ID may be the source VAT identifier or empty; selecting a reporting scheme remains the caller's responsibility.</remarks>
 public sealed record FrenchReportingParty15(string Id, string Name)
 {
+    /// <summary>The captured party has no legal identifier; <see cref="Id"/> may be a VAT identifier or empty.</summary>
+    public bool SourceLegalIdentifierMissing { get; init; }
     public string? IdScheme { get; init; }
     public string? Street { get; init; }
     public string? City { get; init; }

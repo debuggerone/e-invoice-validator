@@ -7,7 +7,7 @@ namespace SmokeCases.France;
 
 internal static class FrenchGroupedUnitPreservationCases
 {
-    internal static void Run(Action<bool, string> check, InvoiceDocument invoice)
+    internal static void Run(Action<bool, string> check, InvoiceDocument invoice, FrenchReporting15Envelope envelope)
     {
         XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
         XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
@@ -34,6 +34,13 @@ internal static class FrenchGroupedUnitPreservationCases
             foreach (var (scheme, value) in new[] { ("AFL", "INV-1"), ("AVV", "S1") })
                 item.AddBeforeSelf(new XElement(cac + "DocumentReference", new XElement(cbc + "ID", new XAttribute("schemeID", scheme), value), new XElement(cbc + "DocumentTypeCode", "130")));
         }
+        detail.Element(cbc + "AccountingCost")!.AddBeforeSelf(new XElement(cbc + "AccountingCostCode", new XAttribute("listID", "internal"), "C1"));
+        detail.Element(cbc + "FreeOfChargeIndicator")!.AddBeforeSelf(new XElement(cbc + "PaymentPurposeCode", "SUPP"));
+        detail.Element(cac + "BillingReference")!.AddBeforeSelf(
+            new XElement(cac + "DespatchLineReference", new XElement(cbc + "ID", "D-1"),
+                new XElement(cac + "DocumentReference", new XElement(cbc + "ID", "DESPATCH-1"))),
+            new XElement(cac + "ReceiptLineReference", new XElement(cbc + "ID", "R-1"),
+                new XElement(cac + "DocumentReference", new XElement(cbc + "ID", "RECEIPT-1"))));
         group.Element(cac + "Item")!.AddBeforeSelf(new XElement(cac + "TaxTotal", new XElement(cbc + "TaxAmount", new XAttribute("currencyID", "EUR"), "0")));
         detail.AddBeforeSelf(group);
         var bytes = Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting));
@@ -48,6 +55,119 @@ internal static class FrenchGroupedUnitPreservationCases
             (string?)mapped.Element(cac + "Price")?.Element(cbc + "BaseQuantity") == "2" &&
             (string?)mapped.Element(cac + "Price")?.Element(cbc + "BaseQuantity")?.Attribute("unitCode") == "C62",
             "Grouped UBL unit invoices retain selected line facts and the source price basis in schema order");
+        check((string?)mapped.Element(cbc + "AccountingCostCode") == "C1" &&
+            (string?)mapped.Element(cbc + "AccountingCostCode")?.Attribute("listID") == "internal" &&
+            (string?)mapped.Element(cbc + "PaymentPurposeCode") == "SUPP" &&
+            (string?)mapped.Element(cac + "DespatchLineReference")?.Element(cac + "DocumentReference")?.Element(cbc + "ID") == "DESPATCH-1" &&
+            (string?)mapped.Element(cac + "ReceiptLineReference")?.Element(cac + "DocumentReference")?.Element(cbc + "ID") == "RECEIPT-1" &&
+            Array.IndexOf(names, cbc + "TaxPointDate") < Array.IndexOf(names, cbc + "AccountingCostCode") &&
+            Array.IndexOf(names, cbc + "AccountingCostCode") < Array.IndexOf(names, cbc + "AccountingCost") &&
+            Array.IndexOf(names, cbc + "AccountingCost") < Array.IndexOf(names, cbc + "PaymentPurposeCode") &&
+            Array.IndexOf(names, cbc + "PaymentPurposeCode") < Array.IndexOf(names, cbc + "FreeOfChargeIndicator") &&
+            Array.IndexOf(names, cac + "DespatchLineReference") < Array.IndexOf(names, cac + "ReceiptLineReference") &&
+            Array.IndexOf(names, cac + "ReceiptLineReference") < Array.IndexOf(names, cac + "Item"),
+            "Grouped UBL unit invoices retain selected accounting, payment-purpose and delivery-line references in schema order");
+        var vatOnlyBuyer = new XDocument(source);
+        vatOnlyBuyer.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!
+            .Element(cac + "PartyLegalEntity")!.Element(cbc + "CompanyID")!.Remove();
+        vatOnlyBuyer.Descendants(cac + "TaxSubtotal").Single().Element(cac + "TaxCategory")!.Element(cbc + "ID")!.Value = "Z";
+        var vatBytes = Encoding.UTF8.GetBytes(vatOnlyBuyer.ToString(SaveOptions.DisableFormatting));
+        var vatHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(vatBytes));
+        var vatContext = new FrenchGroupedInvoiceReporting15Context(vatHash,
+            new Dictionary<string, FrenchReporting15Envelope> { ["INV-1"] = envelope },
+            new Dictionary<string, string> { ["1"] = "100" })
+        {
+            PartySchemesByInvoice = new Dictionary<string, FrenchGroupedReportingPartySchemes15>
+            { ["INV-1"] = new(BuyerIdScheme: "0223") }
+        };
+        var vatReport = FrenchGroupedInvoiceReporting15.Create(vatBytes, vatContext);
+        var vatReportXml = vatReport.Documents.Count == 1 ? XDocument.Parse(Encoding.UTF8.GetString(vatReport.Documents[0].Document.Xml)) : null;
+        var noScheme = FrenchGroupedInvoiceReporting15.Create(vatBytes, vatContext with { PartySchemesByInvoice = null });
+        var missingVat = new XDocument(vatOnlyBuyer);
+        missingVat.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!.Elements(cac + "PartyTaxScheme").Remove();
+        var noVatBytes = Encoding.UTF8.GetBytes(missingVat.ToString(SaveOptions.DisableFormatting));
+        var noVat = FrenchGroupedInvoiceReporting15.Create(noVatBytes, vatContext with { SourceSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(noVatBytes)) });
+        var foreignBuyer = new XDocument(missingVat);
+        foreignBuyer.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!.Element(cac + "PostalAddress")!
+            .Element(cac + "Country")!.Element(cbc + "IdentificationCode")!.Value = "US";
+        var foreignBytes = Encoding.UTF8.GetBytes(foreignBuyer.ToString(SaveOptions.DisableFormatting));
+        var foreign = FrenchGroupedInvoiceReporting15.Create(foreignBytes, vatContext with
+        {
+            SourceSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(foreignBytes)),
+            PartySchemesByInvoice = new Dictionary<string, FrenchGroupedReportingPartySchemes15> { ["INV-1"] = new(BuyerIdScheme: "0227") }
+        });
+        var foreignXml = foreign.Documents.Count == 1 ? XDocument.Parse(Encoding.UTF8.GetString(foreign.Documents[0].Document.Xml)) : null;
+        var foreignUnit = FrenchGroupedUnitInvoiceBuilder15.Create(foreignBytes, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var foreignUnitBuyer = XDocument.Parse(Encoding.UTF8.GetString(foreignUnit.Xml)).Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!;
+        var vatUnit = FrenchGroupedUnitInvoiceBuilder15.Create(vatBytes, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var unitBuyer = XDocument.Parse(Encoding.UTF8.GetString(vatUnit.Xml)).Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!;
+        var duplicateVat = new XDocument(vatOnlyBuyer);
+        var vatScheme = duplicateVat.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!.Element(cac + "PartyTaxScheme")!;
+        vatScheme.AddAfterSelf(new XElement(vatScheme));
+        var duplicateVatBytes = Encoding.UTF8.GetBytes(duplicateVat.ToString(SaveOptions.DisableFormatting));
+        var duplicateVatResult = FrenchGroupedInvoiceReporting15.Create(duplicateVatBytes, vatContext with { SourceSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(duplicateVatBytes)) });
+        var duplicateLegal = new XDocument(vatOnlyBuyer);
+        duplicateLegal.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!.Element(cac + "PartyLegalEntity")!
+            .Add(new XElement(cbc + "CompanyID", "123456789"), new XElement(cbc + "CompanyID", "987654321"));
+        var duplicateLegalBytes = Encoding.UTF8.GetBytes(duplicateLegal.ToString(SaveOptions.DisableFormatting));
+        var duplicateLegalResult = FrenchGroupedInvoiceReporting15.Create(duplicateLegalBytes, vatContext with { SourceSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(duplicateLegalBytes)) });
+        var mixedScheme = new XDocument(vatOnlyBuyer);
+        mixedScheme.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!.Element(cac + "PartyTaxScheme")!
+            .Element(cac + "TaxScheme")!.Add(new XElement(cbc + "ID", "OTHER"));
+        var mixedSchemeBytes = Encoding.UTF8.GetBytes(mixedScheme.ToString(SaveOptions.DisableFormatting));
+        var mixedSchemeResult = FrenchGroupedInvoiceReporting15.Create(mixedSchemeBytes, vatContext with { SourceSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(mixedSchemeBytes)) });
+        var numericVat = new XDocument(vatOnlyBuyer);
+        numericVat.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!.Element(cac + "PartyTaxScheme")!.Element(cbc + "CompanyID")!.Value = "123456789";
+        var numericBytes = Encoding.UTF8.GetBytes(numericVat.ToString(SaveOptions.DisableFormatting));
+        var wrongLegalScheme = FrenchGroupedInvoiceReporting15.Create(numericBytes, vatContext with
+        {
+            SourceSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(numericBytes)),
+            PartySchemesByInvoice = new Dictionary<string, FrenchGroupedReportingPartySchemes15> { ["INV-1"] = new(BuyerIdScheme: "0002") }
+        });
+        var numericView = FrenchBidirectional15UblReader.ReadMultiSeller(numericBytes, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var roundTripBuyer = System.Text.Json.JsonSerializer.Deserialize<FrenchReportingParty15>(System.Text.Json.JsonSerializer.Serialize(numericView.Buyer))!;
+        var roundTripLegal = FrenchGroupedInvoiceReporting15.CreateFromViews(numericBytes, [numericView with { Buyer = roundTripBuyer }], vatContext with
+        {
+            SourceSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(numericBytes)),
+            PartySchemesByInvoice = new Dictionary<string, FrenchGroupedReportingPartySchemes15> { ["INV-1"] = new(BuyerIdScheme: "0002") }
+        });
+        var directLegalRejected = false;
+        try { FrenchReporting15DocumentBuilder.Create(envelope, [numericView with { Buyer = roundTripBuyer with { IdScheme = "0002" } }]); }
+        catch (InvalidDataException) { directLegalRejected = true; }
+        check(vatReport.Complete && (string?)vatReportXml?.Descendants("Buyer").Single().Element("CompanyId") == "FR987" &&
+            (string?)vatReportXml?.Descendants("Buyer").Single().Element("CompanyId")?.Attribute("schemeId") == "0223" &&
+            unitBuyer.Element(cac + "PartyLegalEntity")?.Element(cbc + "CompanyID") is null &&
+            (string?)unitBuyer.Element(cac + "PartyTaxScheme")?.Element(cbc + "CompanyID") == "FR987" &&
+            !noScheme.Complete && noScheme.Documents.Count == 0 && !noVat.Complete && noVat.Documents.Count == 0 &&
+            !duplicateVatResult.Complete && duplicateVatResult.Documents.Count == 0 && !duplicateLegalResult.Complete && duplicateLegalResult.Documents.Count == 0 &&
+            !mixedSchemeResult.Complete && mixedSchemeResult.Documents.Count == 0 &&
+            !wrongLegalScheme.Complete && wrongLegalScheme.Documents.Count == 0 &&
+            roundTripBuyer.SourceLegalIdentifierMissing && !roundTripLegal.Complete && roundTripLegal.Documents.Count == 0 && directLegalRejected,
+            "Multi-seller reporting derives a VAT-only buyer identifier only with an explicit reporting scheme");
+        check(foreign.Complete && (string?)foreignXml?.Descendants("Buyer").Single().Element("CompanyId") == "USBuyer" &&
+            (string?)foreignXml?.Descendants("Buyer").Single().Element("CompanyId")?.Attribute("schemeId") == "0227" &&
+            foreignUnitBuyer.Element(cac + "PartyLegalEntity")?.Element(cbc + "CompanyID") is null && !foreignUnitBuyer.Elements(cac + "PartyTaxScheme").Any(),
+            "Multi-seller reporting derives the explicit outside-EU buyer identifier from source country and legal name");
+        var credit = new XDocument(source);
+        XNamespace creditNs = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2";
+        credit.Root!.Name = creditNs + "CreditNote";
+        credit.Root.SetAttributeValue("xmlns", creditNs.NamespaceName);
+        credit.Root.Element(cbc + "InvoiceTypeCode")!.Name = cbc + "CreditNoteTypeCode";
+        credit.Root.Element(cbc + "CreditNoteTypeCode")!.Value = "381";
+        foreach (var line in credit.Root.Elements(cac + "InvoiceLine").ToArray())
+        {
+            line.Name = cac + "CreditNoteLine";
+            line.Element(cbc + "InvoicedQuantity")!.Name = cbc + "CreditedQuantity";
+        }
+        credit.Root.Elements(cac + "CreditNoteLine").Last().Element(cac + "DespatchLineReference")!.AddBeforeSelf(
+            new XElement(cac + "DiscrepancyResponse", new XElement(cbc + "ReferenceID", "RESPONSE-1"), new XElement(cbc + "ResponseCode", "1")));
+        var creditUnit = FrenchGroupedUnitInvoiceBuilder15.Create(Encoding.UTF8.GetBytes(credit.ToString(SaveOptions.DisableFormatting)),
+            new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var creditLine = XDocument.Parse(Encoding.UTF8.GetString(creditUnit.Xml)).Descendants(cac + "CreditNoteLine").Single();
+        var creditNames = creditLine.Elements().Select(element => element.Name).ToArray();
+        check((string?)creditLine.Element(cac + "DiscrepancyResponse")?.Element(cbc + "ReferenceID") == "RESPONSE-1" &&
+            Array.IndexOf(creditNames, cac + "DiscrepancyResponse") < Array.IndexOf(creditNames, cac + "DespatchLineReference"),
+            "Grouped credit-note details retain their discrepancy response in UBL order");
         var bidirectional = new XDocument(source);
         var bRoot = bidirectional.Root!;
         bRoot.Element(cbc + "ProfileID")!.Value = "B9";
@@ -76,6 +196,16 @@ internal static class FrenchGroupedUnitPreservationCases
             new Dictionary<string, string> { ["1"] = "100", ["3"] = "-100" });
         check(split.Count == 2 && split.All(unit => (string?)XDocument.Parse(Encoding.UTF8.GetString(unit.Xml)).Root?.Element(cbc + "TaxPointDate") == "2026-12-03"),
             "Both bidirectional UBL unit invoices retain the shared tax point date");
+        var unboundBuyer = new XDocument(bidirectional);
+        unboundBuyer.Root!.Element(cac + "AccountingCustomerParty")!.Element(cac + "Party")!.Element(cac + "PartyLegalEntity")!.Element(cbc + "CompanyID")!.Remove();
+        var unboundRejected = false;
+        try { FrenchBidirectional15UblReader.Read(Encoding.UTF8.GetBytes(unboundBuyer.ToString(SaveOptions.DisableFormatting)), new Dictionary<string, string> { ["1"] = "100", ["3"] = "-100" }); }
+        catch (InvalidDataException) { unboundRejected = true; }
+        check(unboundRejected, "A bidirectional buyer's legal identity remains required to bind the inverse group");
+        var inverse = XDocument.Parse(Encoding.UTF8.GetString(split.Single(unit => unit.InvoiceId == "INV-2").Xml)).Descendants(cac + "InvoiceLine").Single();
+        check(inverse.Element(cbc + "AccountingCostCode") is null && inverse.Element(cbc + "PaymentPurposeCode") is null &&
+            inverse.Element(cac + "DespatchLineReference") is null && inverse.Element(cac + "ReceiptLineReference") is null,
+            "Party-specific source line fields are not attributed to the inverse invoice without context");
         var pointDate = detail.Element(cbc + "TaxPointDate")!;
         pointDate.AddAfterSelf(new XElement(pointDate));
         var rejected = false;

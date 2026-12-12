@@ -776,15 +776,23 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 foreach (var note in original.Elements(cbc + "Note").Reverse()) id.AddAfterSelf(new XElement(note));
                 if (!inverse)
                 {
-                    var accounts = original.Elements(cbc + "AccountingCost").Take(2).ToArray();
-                    if (accounts.Length > 1 || accounts.Any(e => e.HasElements)) throw new InvalidDataException("A line accounting reference is ambiguous.");
-                    line.Elements(cbc + "AccountingCost").Remove();
-                    if (accounts.Length == 1)
+                    foreach (var (name, following) in new[]
                     {
-                        var after = line.Element(cbc + "TaxPointDate") ?? line.Elements(cbc + "LineExtensionAmount").Single();
-                        after.AddAfterSelf(new XElement(accounts[0]));
+                        (cbc + "AccountingCostCode", new[] { cbc + "AccountingCost", cbc + "PaymentPurposeCode", cbc + "FreeOfChargeIndicator" }),
+                        (cbc + "AccountingCost", new[] { cbc + "PaymentPurposeCode", cbc + "FreeOfChargeIndicator" }),
+                        (cbc + "PaymentPurposeCode", new[] { cbc + "FreeOfChargeIndicator" })
+                    })
+                    {
+                        var fields = original.Elements(name).Take(2).ToArray();
+                        if (fields.Length > 1 || fields.Any(e => e.HasElements)) throw new InvalidDataException("A selected line field is ambiguous.");
+                        line.Elements(name).Remove();
+                        if (fields.Length == 0) continue;
+                        var next = line.Elements().FirstOrDefault(element => following.Contains(element.Name) || element.Name.Namespace == cac);
+                        if (next is null) line.Add(new XElement(fields[0])); else next.AddBeforeSelf(new XElement(fields[0]));
                     }
-                    var references = original.Elements(cac + "OrderLineReference").ToArray();
+                    var referenceNames = new HashSet<XName> { cac + "OrderLineReference", cac + "DespatchLineReference", cac + "ReceiptLineReference" };
+                    if (target.Name.LocalName == "CreditNote") referenceNames.Add(cac + "DiscrepancyResponse");
+                    var references = original.Elements().Where(element => referenceNames.Contains(element.Name)).ToArray();
                     var firstReference = line.Elements().FirstOrDefault(e => e.Name == cac + "BillingReference" || e.Name == cac + "DocumentReference" || e.Name == cac + "Delivery" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "Item" || e.Name == cac + "Price");
                     foreach (var reference in references) if (firstReference is null) line.Add(new XElement(reference)); else firstReference.AddBeforeSelf(new XElement(reference));
                 }

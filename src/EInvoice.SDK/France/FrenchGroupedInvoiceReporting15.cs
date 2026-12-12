@@ -210,9 +210,11 @@ public static class FrenchGroupedInvoiceReporting15
 
     private static FrenchReportingParty15 SelectReportingParty(FrenchReportingParty15 party, string? suppliedScheme)
     {
+        var scheme = suppliedScheme ?? party.IdScheme;
+        if (party.SourceLegalIdentifierMissing && scheme is ("0002" or "0228" or "0229"))
+            throw new InvalidDataException("The selected reporting scheme requires a source legal identifier.");
         if (party.IdScheme is not null && suppliedScheme is ("0002" or "0228" or "0229") && party.IdScheme != suppliedScheme)
             throw new InvalidDataException("A supplied party scheme conflicts with the source legal identifier.");
-        var scheme = suppliedScheme ?? party.IdScheme;
         var id = FrenchReporting15Mapping.MapReportingPartyIdentifier(scheme, party.Id, party.VatId, party.Country, party.PostCode, party.Name);
         return party with { Id = id, IdScheme = scheme };
     }
