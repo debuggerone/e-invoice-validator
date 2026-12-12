@@ -279,6 +279,23 @@ public sealed class FrenchReporting14Package
                         message = "The original stylesheet reports a G1.53 failure, but exact decimal arithmetic is within the annex tolerance. " + message;
                     }
                 }
+                if (severity == "error" && message.StartsWith("[G6.25]", StringComparison.Ordinal))
+                {
+                    var allowed = false;
+                    try
+                    {
+                        using var reconciliationScope = FrenchBoundedXml.UseLimits(limits);
+                        taxRoot ??= FrenchBoundedXml.Load(snapshot);
+                        allowed = FrenchReporting14PeriodConflict.AnnexAllows(taxRoot, item);
+                    }
+                    catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { }
+                    if (allowed)
+                    {
+                        severity = "information";
+                        rule = "FR-PPF-G6-20";
+                        message = "The original stylesheet rejects an equal invoice-period boundary, which the 1.4 annex permits under G6.20. " + message;
+                    }
+                }
                 issues.Add(new Issue("france-reporting-1.4", severity, message, rule)
                     { Location = (string?)item.Attribute("location"), Test = (string?)item.Attribute("test") });
             }

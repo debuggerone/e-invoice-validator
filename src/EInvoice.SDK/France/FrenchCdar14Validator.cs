@@ -37,6 +37,7 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> PublicAmountTypes = new(StringComparer.Ordinal) { "RAP", "ESC", "RAB", "REM", "MPA", "MEN" };
     private static readonly HashSet<string> ProcessingSenderRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "WK", "PE", "PR", "II", "IV" };
     private static readonly HashSet<string> ProcessingIssuerRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "PE", "PR", "II", "IV" };
+    private static readonly HashSet<string> RequestedActions = new(StringComparer.Ordinal) { "NOA", "PIN", "NIN", "CNF", "CNP", "CNA", "OTH" };
     private static readonly HashSet<decimal> VatRates = [0m, 10m, 13m, 20m, 8.5m, 19.6m, 2.1m, 5.5m, 7m, 20.6m, 1.05m, 0.9m, 1.75m, 9.2m, 9.6m];
 
     private static bool ValidPublicVatRate(string value)
@@ -332,7 +333,13 @@ public static class FrenchCdar14Validator
                             foreach (var detail in details) CheckStatus(detail.Elements(Ram + "ProcessConditionCode"));
                         }
                         foreach (var detail in details)
+                        {
                             RequiredValue(detail.Elements(Ram + "SequenceNumeric"), "BR-FR-CDV-16", "Each status detail requires a sequence number.");
+                            var actions = detail.Elements(Ram + "RequestedActionCode").Take(2).ToArray();
+                            if (invoiceProfile && actions.Length == 1 && !actions[0].HasElements &&
+                                !RequestedActions.Contains(actions[0].Value) && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle requested action is not in the 1.4 list.", "BR-FR-CDV-CL-10"));
+                        }
                         if (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "212")
                         {
                             var characteristics = details.SelectMany(d => d.Elements(Ram + "SpecifiedDocumentCharacteristic")).ToArray();
