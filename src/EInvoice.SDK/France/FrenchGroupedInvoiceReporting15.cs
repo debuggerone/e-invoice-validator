@@ -202,6 +202,21 @@ public static class FrenchGroupedInvoiceReporting15
                     adjustment.Elements().Any(field => !allowed.Contains(field.Name)) ||
                     adjustment.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
                     throw new InvalidDataException("A selected grouped line adjustment contains fields that cannot be projected into the report.");
+                var indicators = adjustment.Elements(cii ? Ram + "ChargeIndicator" : Cbc + "ChargeIndicator").Take(2).ToArray();
+                if (indicators.Length != 1 || indicators[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
+                    throw new InvalidDataException("A selected grouped line adjustment has an ambiguous or unsupported indicator.");
+                if (cii)
+                {
+                    XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+                    var indicator = indicators[0];
+                    var values = indicator.Elements(udt + "Indicator").Take(2).ToArray();
+                    if (values.Length != 1 || indicator.Elements().Any(field => field.Name != udt + "Indicator") ||
+                        indicator.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)) || values[0].HasElements ||
+                        values[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
+                        throw new InvalidDataException("A selected grouped line adjustment has unsupported indicator content.");
+                }
+                else if (indicators[0].HasElements)
+                    throw new InvalidDataException("A selected grouped line adjustment has unsupported indicator content.");
                 foreach (var amount in adjustment.Elements().Where(field => field.Name == Ram + "ActualAmount" || field.Name == Cbc + "Amount" || field.Name == Cbc + "BaseAmount"))
                     if (amount.HasElements || amount.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "currencyID") ||
                         (amount.Attribute("currencyID") is { } amountCurrency && amountCurrency.Value != currency))
