@@ -80,3 +80,32 @@ does not validate the document against a rule package; use the existing
 PDF, extract the embedded XML using `/v1/invoices/hybrid/extract` first, then
 inspect the resulting XML. These endpoints use the existing model response;
 no new invoicing standard is required.
+
+## Docker API: JSON in, invoice out
+
+The API uses the existing JSON-v1 contract; no additional e-invoicing standard
+is introduced. Start the Docker service with a separately provisioned rule
+package and bearer key as described in [API deployment](api.md). Supply the
+actual business data from your application; the CII example is in
+[`examples/erp/invoice-cii-v1.json`](../examples/erp/invoice-cii-v1.json).
+
+```sh
+# Validated CII XML; the configured rules must match the input profile.
+curl --fail-with-body http://127.0.0.1:8080/v1/invoices/issue-xml \
+  -H "Authorization: Bearer $EINVOICE_API_KEY" \
+  -H 'Content-Type: application/json' \
+  --data-binary @examples/erp/invoice-cii-v1.json --output invoice.xml
+
+# ZUGFeRD PDF/A-3 with the validated CII XML embedded.
+# Requires the separately configured PDF tools, font and ICC profile.
+curl --fail-with-body 'http://127.0.0.1:8080/v1/invoices/issue-pdf?profile=EN%2016931' \
+  -H "Authorization: Bearer $EINVOICE_API_KEY" \
+  -H 'Content-Type: application/json' \
+  --data-binary @examples/erp/invoice-cii-v1.json --output invoice.pdf
+```
+
+The caller receives the bytes and owns subsequent processing. Check the HTTP
+status before using a response: a rule rejection returns 422; unavailable or
+incomplete validation and PDF processing return 503. With `calculate: true`,
+calculation is explicit and refuses to replace already supplied booked amounts.
+For ZUGFeRD PDF setup, use the [hybrid Docker instructions](hybrid-pdf-dependencies.md#docker-compose).

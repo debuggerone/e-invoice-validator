@@ -113,3 +113,11 @@ When rule activation is configured, keyed issuance requires `Idempotency-Mode: s
 For cross-interface retries, send `Idempotency-Mode: shared-v1` and use the same key and protected store with a CLI configured for shared mode. The [shared contract](erp-json-integration.md) specifies exact bytes, output options and verified validation context, including active authorization. Legacy records keep their original format; a key already used in another mode conflicts instead of being reinterpreted. This does not change authentication, activation, isolation or storage requirements.
 
 The store serializes keyed operations and holds at most 10,000 records; it does not evict or expire keys. It persists invoice output in plaintext, so use encrypted storage, restricted permissions, backups and retention policies appropriate to the invoices. Deleting a record allows that key to be reused; do so only after its deduplication period. All cooperating replicas must use the same protected directory on a filesystem with cross-process exclusive locks, atomic rename and durable flush; distributed/network filesystem semantics must be verified independently. Linux/macOS sync the containing directory after rename. On Windows the file is flushed and committed with write-through rename; power-loss guarantees depend on the filesystem and storage device. Interrupted temporary files require operator cleanup. Idempotency neither allocates invoice numbers nor transmits invoices.
+
+For Docker deployments, `EINVOICE_API_KEY_FILE` can reference an absolute path
+to a UTF-8 secret file instead of setting `EINVOICE_API_KEY`. Configure exactly
+one of the two. The file may end in a newline and is limited to 4096 bytes.
+The optional `compose.secrets.yaml` mounts the file selected by
+`EINVOICE_API_KEY_SECRET_FILE` as a Docker secret. When combining it with the
+base Compose file, set `EINVOICE_API_KEY` to a non-secret placeholder for
+Compose interpolation; the override clears it inside the container.

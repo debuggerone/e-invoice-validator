@@ -1,0 +1,36 @@
+{
+  "version": "1",
+  "calculate": true,
+  "document": {
+    "syntax": "CrossIndustryInvoice",
+    "customizationId": "urn:cen.eu:en16931:2017",
+    "id": "INV-2026-001",
+    "issueDate": "2026-12-01",
+    "dueDate": "2026-12-15",
+    "typeCode": "380",
+    "currencyCode": "EUR",
+    "buyerReference": "ORDER-123",
+    "seller": {
+      "name": "Example Seller GmbH",
+      "vatId": "DE123456789",
+      "street": "Example Street 1",
+      "postalCode": "10115",
+      "city": "Berlin",
+      "countryCode": "DE",
+      "contactName": "Invoice team",
+      "contactTelephone": "+49 30 12345678",
+      "contactEmail": "billing@example.invalid"
+    },
+    "buyer": {
+      "name": "Example Buyer GmbH",
+      "street": "Example Road 2",
+      "postalCode": "20095",
+      "city": "Hamburg",
+      "countryCode": "DE"
+    },
+    "payment": { "meansCode": "58", "accountId": "DE89370400440532013000" },
+    "lines": [
+      { "id": "1", "description": "Consulting", "quantity": 2, "unitCode": "HUR", "unitPrice": 90, "taxCategoryCode": "S", "taxPercent": 19 }
+    ]
+  }
+}

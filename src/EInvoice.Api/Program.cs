@@ -15,10 +15,20 @@ using EInvoice.SDK.Batch;
 using EInvoice.SDK.Rendering;
 
 var apiKey = Environment.GetEnvironmentVariable("EINVOICE_API_KEY");
+var apiKeyFile = Environment.GetEnvironmentVariable("EINVOICE_API_KEY_FILE");
+if (!string.IsNullOrEmpty(apiKeyFile))
+{
+    if (!string.IsNullOrEmpty(apiKey) || !Path.IsPathFullyQualified(apiKeyFile))
+        throw new InvalidOperationException("Configure either an API key or an absolute API key file.");
+    using var keyStream = new FileStream(apiKeyFile, FileMode.Open, FileAccess.Read, FileShare.Read);
+    if (keyStream.Length is < 1 or > 4096) throw new InvalidOperationException("Invalid API key file length.");
+    using var keyReader = new StreamReader(keyStream, new UTF8Encoding(false, true));
+    apiKey = keyReader.ReadToEnd().TrimEnd('\r', '\n');
+}
 var packageRoot = Environment.GetEnvironmentVariable("EINVOICE_RULE_PACKAGE_PATH");
 var ruleVersion = Environment.GetEnvironmentVariable("EINVOICE_RULE_VERSION");
 if (string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(packageRoot) || string.IsNullOrWhiteSpace(ruleVersion))
-    throw new InvalidOperationException("EINVOICE_API_KEY, EINVOICE_RULE_PACKAGE_PATH, and EINVOICE_RULE_VERSION must be configured.");
+    throw new InvalidOperationException("EINVOICE_API_KEY or EINVOICE_API_KEY_FILE, EINVOICE_RULE_PACKAGE_PATH, and EINVOICE_RULE_VERSION must be configured.");
 
 var mode = Environment.GetEnvironmentVariable("EINVOICE_TRUST_MODE") ?? "development";
 if (mode is not ("production" or "development")) throw new InvalidOperationException("EINVOICE_TRUST_MODE must be production or development.");
