@@ -80,15 +80,31 @@ public static partial class FrenchTransactionReporting15Validator
         {
             if (context?.Buyer is not null) complete = false;
             if (context?.AggregateIsB2C is null) { complete = false; return; }
-            if (context.AggregateIsB2C == false) return;
             var seller = context.Seller;
+            var hasIdentityFacts = context.AggregateSellerBinding is not null || context.AggregateSellerSiren is not null ||
+                context.AggregateSellerSirenPresent is not null || seller?.AssessedSiren is not null || seller?.ReportedSirenKnownToInsee is not null;
+            if (context.AggregateIsB2C == false)
+            {
+                if (seller is not null || hasIdentityFacts) complete = false;
+                return;
+            }
             if (seller?.SubjectToFrenchVat is null) { complete = false; return; }
-            if (seller.SubjectToFrenchVat == false) return;
+            if (seller.SubjectToFrenchVat == false)
+            {
+                if (hasIdentityFacts) complete = false;
+                return;
+            }
             // The workbook names an invoice seller field even though the
             // aggregate has none. A party link can check facts against XML,
             // but cannot itself resolve the conflicting applicability scope.
             complete = false;
             aggregateScopeUnresolved = true;
+            if (seller.AssessedSiren is not null && context.AggregateSellerSiren is not null &&
+                seller.AssessedSiren != context.AggregateSellerSiren)
+            {
+                aggregateBindingUnresolved = true;
+                return;
+            }
             string? xmlSiren = null;
             if (context.AggregateSellerBinding is { } binding)
             {
@@ -133,22 +149,30 @@ public static partial class FrenchTransactionReporting15Validator
                 issues.Add(new Issue("france-reporting-1.5", "error", "The B2C seller has no SIREN according to the supplied evidence.", "FR-PPF-G1-69"));
                 return;
             }
-            var siren = xmlSiren ?? context.AggregateSellerSiren;
-            if (siren is null) return;
-            if (!FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", siren))
+            if (xmlSiren is not null)
+            {
+                if (seller.ReportedSirenKnownToInsee == false)
+                    issues.Add(new Issue("france-reporting-1.5", "error", "The XML-linked B2C seller SIREN is not known to INSEE according to the supplied evidence.", "FR-PPF-G1-69"));
+                return;
+            }
+            if (context.AggregateSellerSiren is not string externalSiren) return;
+            if (!FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", externalSiren))
             {
                 issues.Add(new Issue("france-reporting-1.5", "error", "The B2C seller requires a SIREN according to the supplied evidence.", "FR-PPF-G1-69"));
                 return;
             }
-            if (seller.AssessedSiren is not null && seller.AssessedSiren != siren) return;
-            if (seller.ReportedSirenKnownToInsee is null) return;
+            if (context.AggregateSellerBinding is not null && seller.AssessedSiren != externalSiren) return;
             if (seller.ReportedSirenKnownToInsee == false)
-                issues.Add(new Issue("france-reporting-1.5", "error", "The B2C seller SIREN is not known to INSEE according to the supplied evidence.", "FR-PPF-G1-69"));
+                issues.Add(new Issue("france-reporting-1.5", "error", "The independently supplied B2C seller SIREN is not known to INSEE according to the supplied evidence; no XML link was established.", "FR-PPF-G1-69"));
         }
 
         void CheckParty(XElement invoice, string name, FrenchReportingRegistrationParty? fact, string rule)
         {
-            if (fact?.SubjectToFrenchVat == false) return;
+            if (fact?.SubjectToFrenchVat == false)
+            {
+                if (fact.AssessedSiren is not null || fact.ReportedSirenKnownToInsee is not null) complete = false;
+                return;
+            }
             if (fact is null || fact.SubjectToFrenchVat is null) { complete = false; return; }
             var parties = invoice.Elements(name).Take(2).ToArray();
             if (parties.Length > 1) { complete = false; return; }
@@ -158,6 +182,7 @@ public static partial class FrenchTransactionReporting15Validator
             if (identifiers.Length == 0 || (string?)identifiers[0].Attribute("schemeId") != "0002" ||
                 !FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", identifiers[0].Value))
             {
+                if (fact.AssessedSiren is not null || fact.ReportedSirenKnownToInsee is not null) complete = false;
                 issues.Add(new Issue("france-reporting-1.5", "error", $"The {name.ToLowerInvariant()} requires a SIREN.", rule));
                 return;
             }
