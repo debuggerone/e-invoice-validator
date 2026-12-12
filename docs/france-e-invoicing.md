@@ -254,6 +254,8 @@ For public-platform CDAR exchanges, the composite checks a characteristic's supp
 
 For the non-invoice statuses with a selected public-platform reason list, the status check applies G7.08 from the supplied 1.5 material when the applicable public-platform context is established and no detail contains a possible reason. If a reason might belong to a historical detail, the current event's reason remains incomplete rather than being inferred. The composite retains an independently established missing-reason error.
 
+With a matching subject and profile and an explicitly selected public-platform sender or recipient, the party-context check also applies the supplied 1.5 material's G7.01 role list to message sender, issuer and recipient roles and referenced-object issuer and recipient roles. Duplicate or mixed-content roles remain incomplete; this general list does not replace narrower role rules or directory evidence.
+
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
 Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them.

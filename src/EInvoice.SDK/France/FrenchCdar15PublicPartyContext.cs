@@ -14,6 +14,8 @@ public static class FrenchCdar15PublicPartyContext
 {
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly HashSet<string> PublicRoles = new(StringComparer.Ordinal)
+        { "BY", "DL", "SE", "AB", "SR", "PE", "PR", "WK", "DFH", "II", "IV" };
 
     /// <remarks>The caller authenticates the evidence and its origin. This does not query a directory or accredit a platform.</remarks>
     public static FrenchCdar15SupplementResult Check(byte[] xml, FrenchStatusSubject subject, bool addressedToPublicPlatform,
@@ -105,6 +107,20 @@ public static class FrenchCdar15PublicPartyContext
                         !string.Equals(platformEvidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase) ||
                         platformEvidence.SenderPlatformId != valid[0]) complete = false;
                     else if (!platformEvidence.IsAccredited) Add("FR-PPF-G7-51", "The authenticated directory evidence says the sender platform is not accredited.");
+                }
+            }
+            if (addressedToPublicPlatform || effectiveEmitter == true)
+            {
+                var parties = exchanged[0].Elements().Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty")
+                    .Concat(references.SelectMany(r => r.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty")))
+                    .Take(10001).ToArray();
+                if (parties.Length > 10000) complete = false;
+                foreach (var party in parties.Take(10000))
+                {
+                    var roles = party.Elements(Ram + "RoleCode").Take(2).ToArray();
+                    if (roles.Length > 1 || roles.Any(r => r.HasElements)) { complete = false; continue; }
+                    if (roles.Length == 1 && !string.IsNullOrWhiteSpace(roles[0].Value) && !PublicRoles.Contains(roles[0].Value))
+                        Add("FR-PPF-G7-01", "A party role is not accepted by the public platform.");
                 }
             }
             var recipients = exchanged[0].Elements(Ram + "RecipientTradeParty").ToArray();
