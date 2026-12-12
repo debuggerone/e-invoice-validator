@@ -140,7 +140,11 @@ internal static class CliIsolation
                     File.WriteAllText(Path.Combine(cgroup, "cpu.max"), "200000 100000");
                     launcherArguments.AddRange(["/bin/sh", "-c", "printf '%s' \"$$\" > \"$1/cgroup.procs\" || exit 125; shift; exec \"$@\"", "einvoice-cgroup", cgroup]);
                 }
-                launcherArguments.AddRange(["/usr/bin/prlimit", "--as=" + memoryBytes.ToString(CultureInfo.InvariantCulture),
+                // CoreCLR reserves a large sparse virtual address range even with a
+                // bounded managed heap. Limit writable data separately from that reservation.
+                var addressSpaceBytes = checked(memoryBytes * 16);
+                launcherArguments.AddRange(["/usr/bin/prlimit", "--as=" + addressSpaceBytes.ToString(CultureInfo.InvariantCulture),
+                    "--data=" + memoryBytes.ToString(CultureInfo.InvariantCulture),
                     "--cpu=" + seconds.ToString(CultureInfo.InvariantCulture), "--fsize=1073741824", "--nofile=1024"]);
                 if (cgroup is null) launcherArguments.Add("--nproc=128");
                 launcherArguments.AddRange(["--core=0", "--", executable]);
