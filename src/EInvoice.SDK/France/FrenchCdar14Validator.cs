@@ -120,6 +120,9 @@ public static class FrenchCdar14Validator
         { "B1", "S1", "M1", "B2", "S2", "M2", "B4", "S4", "M4", "S5", "S6", "B7", "S7" };
     private static readonly HashSet<string> PublicEnvelopeReasons = new(StringComparer.Ordinal)
         { "IRR_TAILLE", "IRR_UNICITE", "IRR_VIDE", "IRR_FORM", "IRR_TYPE", "IRR_CODE_INTER", "IRR_EXTRAC", "IRR_CODE_APP" };
+    // Antivirus is also a flow-level reason in G7.18, although the separate
+    // file-oriented 501 table includes it as well.
+    private static readonly HashSet<string> PublicFlowLevelReasons = new(PublicEnvelopeReasons, StringComparer.Ordinal) { "IRR_ANTIVIRUS" };
     private static readonly IReadOnlyDictionary<int, HashSet<string>> PublicRejectionReasons =
         new Dictionary<int, HashSet<string>>
         {
@@ -721,8 +724,12 @@ public static class FrenchCdar14Validator
                                     if (publicProfile && !string.IsNullOrWhiteSpace(reason) && !PublicFlowReasons.Contains(reason) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not list this unreadable-flow reason.", "FR-PPF-G7-18"));
                                     if (anomalyPositionsBound && boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var flowFact) &&
-                                        flowFact.ReasonCode == reason && flowFact.IsFileLevelUnreceivable == true)
-                                        ReasonValue("status501", reason);
+                                        flowFact.ReasonCode == reason && flowFact.IsFileLevelUnreceivable is bool isFileLevel)
+                                    {
+                                        if (isFileLevel) ReasonValue("status501", reason);
+                                        else if (publicProfile && !string.IsNullOrWhiteSpace(reason) && !PublicFlowLevelReasons.Contains(reason) && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "error", "This reason is not listed for a public-platform flow-level rejection.", "FR-PPF-G7-18"));
+                                    }
                                     else if (reasonLists is not null && unavailableLists.Add("reason:501") && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "information", "Status 501 file-reason selection requires authenticated file-level context.", "BR-FR-CDV-CL-09"));
                                 }
