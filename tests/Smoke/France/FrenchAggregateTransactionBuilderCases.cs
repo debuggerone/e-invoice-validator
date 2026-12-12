@@ -11,7 +11,7 @@ internal static class FrenchAggregateTransactionBuilderCases
             "123456789", "0002", "Sender", "SE", "123456789", "Issuer", "SE",
             new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 8), new DateOnly(2026, 12, 10));
         var transaction = new FrenchAggregateTransaction15(new DateOnly(2026, 12, 5), "EUR", "TLB1", 100m, 20m, [new(20m, 100m, 20m)])
-        { TransactionCount = 2 };
+        { TransactionCount = 2, TaxTotalCurrency = "EUR" };
         var result = FrenchAggregateTransaction15DocumentBuilder.Create(envelope, [transaction]);
         var group = XDocument.Parse(System.Text.Encoding.UTF8.GetString(result.Xml)).Root?.Element("TransactionsReport")?.Element("Transactions");
         check(!result.FullCoverageEstablished && !result.SelectedSchemaChecked && (string?)group?.Element("Date") == "20261205" &&

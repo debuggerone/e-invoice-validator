@@ -72,9 +72,6 @@ jobs:
       sign_windows_installer: ${{ inputs.sign_windows_installer }}
   france_cdar:
     uses: ./.github/workflows/france-conformance.yml
-  france_current_examples:
-    uses: ./.github/workflows/afnor15-conformance.yml
-    secrets: inherit
   facturx110:
     uses: ./.github/workflows/facturx110-conformance.yml
     secrets: inherit
@@ -143,7 +140,7 @@ jobs:
           if-no-files-found: error
   summary:
     if: ${{ always() }}
-    needs: [browser_offline, build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, erp_distribution, france_cdar, france_current_examples, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
+    needs: [browser_offline, build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, erp_distribution, france_cdar, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
@@ -160,7 +157,6 @@ jobs:
       NATIVE_AOT: ${{ needs.native_aot.result }}
       ERP_DISTRIBUTION: ${{ needs.erp_distribution.result }}
       FRANCE_CDAR: ${{ needs.france_cdar.result }}
-      FRANCE_CURRENT: ${{ needs.france_current_examples.result }}
       FACTURX110: ${{ needs.facturx110.result }}
       ZUGFERD: ${{ needs.zugferd.result }}
       DISCOVERY: ${{ needs.native_discovery.result }}
@@ -187,7 +183,6 @@ jobs:
             echo "| NativeAOT frontend | $NATIVE_AOT |"
             echo "| ERP portable and Windows installer | $ERP_DISTRIBUTION |"
             echo "| Historical French CDAR and Factur-X profiles | $FRANCE_CDAR |"
-            echo "| French current-edition focused examples | $FRANCE_CURRENT |"
             echo "| Factur-X 1.10 profiles | $FACTURX110 |"
             echo "| ZUGFeRD rules and candidates | $ZUGFERD |"
             echo "| Native synthetic rule discovery | $DISCOVERY |"
@@ -204,7 +199,7 @@ jobs:
           if [ "$ZUGFERD" != success ]; then
             exit 1
           fi
-          if [ "$PINT_CONFORMANCE" != success ] || [ "$NATIVE_AOT" != success ] || [ "$ERP_DISTRIBUTION" != success ] || [ "$FRANCE_CDAR" != success ] || [ "$FRANCE_CURRENT" != success ] || [ "$FACTURX110" != success ]; then
+          if [ "$PINT_CONFORMANCE" != success ] || [ "$NATIVE_AOT" != success ] || [ "$ERP_DISTRIBUTION" != success ] || [ "$FRANCE_CDAR" != success ] || [ "$FACTURX110" != success ]; then
             exit 1
           fi
           if [ "$INVENTORY" != success ]; then

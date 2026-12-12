@@ -1004,6 +1004,7 @@ static JsonSerializerOptions CdarContextOptions()
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow, RespectRequiredConstructorParameters = true,
         RespectNullableAnnotations = true, MaxDepth = 8 };
     options.Converters.Add(new JsonStringEnumConverter<FrenchStatusSubject>(allowIntegerValues: false));
+    options.Converters.Add(new ReadOnlyStringSetJsonConverter());
     return options;
 }
 

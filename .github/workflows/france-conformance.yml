@@ -50,6 +50,8 @@ jobs:
       - name: Replay historical EXTENDED-CTC-FR profiles
         id: extended
         continue-on-error: true
+        env:
+          FRANCE_HISTORICAL_ONLY: '1'
         run: python3 tests/Conformance/france/extended_ctc.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/fnfe.zip
       - name: Replay French EN 16931 CII and UBL profiles
         id: base

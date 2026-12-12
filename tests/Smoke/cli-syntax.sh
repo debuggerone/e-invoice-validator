@@ -37,7 +37,10 @@ if [ "$status" -ne 3 ]; then
     exit 1
 fi
 printf '%s' '{}' > var/ci/cli-context/gross.json
-dotnet run --project src/EInvoice.Cli --no-build -- france-multiseller-1.5-check var/ci/cli-context/invoice.xml --group-gross=var/ci/cli-context/gross.json >/dev/null
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-multiseller-1.5-check var/ci/cli-context/invoice.xml --group-gross=var/ci/cli-context/gross.json) || status=$?
+if [ "$status" -ne 3 ]; then echo "Expected an unknown process to remain incomplete, got $status" >&2; exit 1; fi
+printf '%s' "$output" | python3 -c 'import json,sys; assert json.load(sys.stdin)["Complete"] is False'
 printf '%s' '{"1":"10.00","1":"20.00"}' > var/ci/cli-context/gross.json
 status=0
 dotnet run --project src/EInvoice.Cli --no-build -- france-multiseller-1.5-check var/ci/cli-context/invoice.xml --group-gross=var/ci/cli-context/gross.json >/dev/null 2>&1 || status=$?

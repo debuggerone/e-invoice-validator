@@ -18,8 +18,12 @@ cells += '<c r="BE6" t="s"><v>0</v></c><c r="BE13" t="s"><v>0</v></c>'
 sheet = '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="6">' + cells + '</row></sheetData></worksheet>'
 reason_cells = '<c r="A2" t="s"><v>0</v></c>' + ''.join(f'<c r="{column}2" t="s"><v>1</v></c>' for column in 'IJKLMNOPQR')
 reason_sheet = '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="2">' + reason_cells + '</row></sheetData></worksheet>'
+metadata = '''<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Codelists for XML Fx - 15 11 26" sheetId="7" r:id="rId7"/><sheet name="Tableau des motifs de STATUTS" sheetId="23" r:id="rId23"/></sheets></workbook>'''
+relations = '''<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId7" Target="worksheets/sheet7.xml"/><Relationship Id="rId23" Target="worksheets/sheet23.xml"/></Relationships>'''
 stream = io.BytesIO()
 with zipfile.ZipFile(stream, 'w') as workbook:
+    workbook.writestr('xl/workbook.xml', metadata)
+    workbook.writestr('xl/_rels/workbook.xml.rels', relations)
     workbook.writestr('xl/sharedStrings.xml', strings)
     workbook.writestr('xl/worksheets/sheet7.xml', sheet)
     workbook.writestr('xl/worksheets/sheet23.xml', reason_sheet)
@@ -48,6 +52,8 @@ precision_sheet = precision_sheet.replace('</sheetData>', '<row r="7"><c r="AF7"
 def precision_archive(path, worksheet):
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w') as book:
+        book.writestr('xl/workbook.xml', metadata)
+        book.writestr('xl/_rels/workbook.xml.rels', relations)
         book.writestr('xl/sharedStrings.xml', precision_strings)
         book.writestr('xl/worksheets/sheet7.xml', worksheet)
         book.writestr('xl/worksheets/sheet23.xml', reason_sheet)

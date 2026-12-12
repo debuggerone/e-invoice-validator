@@ -46,10 +46,61 @@ stage = output / 'portable'
 stage.mkdir()
 def run(*command):
     subprocess.run(command, cwd=ROOT, check=True)
+
+def project_locks():
+    return {path: path.read_bytes() for path in (ROOT / 'src').rglob('packages*.lock.json')}
+
+def checked_runtime_restore(project):
+    # RID-specific targets are not present in the framework-only repository locks.
+    # Resolve them temporarily, but accept only packages and hashes already reviewed
+    # by the repository lockfiles and retain every existing framework dependency.
+    before = project_locks()
+    reviewed = set()
+    for data in before.values():
+        for dependencies in json.loads(data)['dependencies'].values():
+            for name, item in dependencies.items():
+                if 'resolved' in item and 'contentHash' in item:
+                    reviewed.add((name.lower(), item['resolved'].lower(), item['contentHash']))
+    try:
+        project_path = ROOT / 'src' / project / (project + '.csproj')
+        run(dotnet, 'restore', str(project_path), '--runtime', args.rid, '--use-lock-file', '--force-evaluate',
+            '-p:Version=' + args.version)
+        after = project_locks()
+        for path, data in before.items():
+            if path not in after:
+                raise RuntimeError('Runtime restore removed a reviewed lockfile.')
+            previous = json.loads(data)['dependencies']
+            current = json.loads(after[path])['dependencies']
+            for target, dependencies in previous.items():
+                if current.get(target) != dependencies:
+                    raise RuntimeError('Runtime restore changed reviewed framework dependencies: ' + str(path))
+        for path, data in after.items():
+            previous = json.loads(before[path])['dependencies'] if path in before else {}
+            for target, dependencies in json.loads(data)['dependencies'].items():
+                if target in previous:
+                    continue
+                for name, item in dependencies.items():
+                    if 'resolved' in item and 'contentHash' in item and (name.lower(), item['resolved'].lower(), item['contentHash']) not in reviewed:
+                        raise RuntimeError('Runtime restore introduced an unreviewed package: ' + name)
+        return before
+    except BaseException:
+        for path in project_locks().keys() - before.keys():
+            path.unlink()
+        for path, data in before.items():
+            path.write_bytes(data)
+        raise
+
 def publish(project, directory):
-    run(dotnet, 'publish', str(ROOT / 'src' / project / (project + '.csproj')), '-c', 'Release',
-        '-r', args.rid, '--self-contained', 'true', '-p:PublishTrimmed=false', '-p:RestoreLockedMode=true',
-        '-p:Version=' + args.version, '-p:SourceRevisionId=' + args.source_commit, '-o', str(stage / directory))
+    before = checked_runtime_restore(project)
+    try:
+        run(dotnet, 'publish', str(ROOT / 'src' / project / (project + '.csproj')), '-c', 'Release',
+            '-r', args.rid, '--self-contained', 'true', '--no-restore', '-p:PublishTrimmed=false', '-p:RestoreLockedMode=true',
+            '-p:Version=' + args.version, '-p:SourceRevisionId=' + args.source_commit, '-o', str(stage / directory))
+    finally:
+        for path in project_locks().keys() - before.keys():
+            path.unlink()
+        for path, data in before.items():
+            path.write_bytes(data)
 publish('EInvoice.Cli', 'cli')
 publish('EInvoice.Validation.Worker', 'worker')
 if args.rid.startswith('win-'):

@@ -111,6 +111,8 @@ policy_path.write_text(json.dumps({'policyId': 'example', 'version': '1',
     'allowedSuccessors': {'200': ['210'] if transition_status != '210' else ['212']}}), encoding='utf-8')
 transition = run_cli(['dotnet', str(cli), 'france-cdar-1.4', str(package), str(positive),
     '--transition-evidence=' + str(history_path), '--transition-policy=' + str(policy_path)], capture_output=True, timeout=90)
+if not transition.stdout.strip():
+    raise RuntimeError(f'Historical transition CLI returned {transition.returncode} without JSON: {transition.stderr.decode(errors="replace")[:1000]}')
 transition_payload = json.loads(transition.stdout)
 if transition.returncode != 2 or not any(issue.get('Rule') == 'FRANCE-CDAR-TRANSITION' and issue.get('Severity') == 'error' for issue in transition_payload.get('Issues', [])):
     raise RuntimeError('The 1.4 CLI did not preserve the independently established transition violation')

@@ -233,7 +233,7 @@ internal static class CliIsolation
                 try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
                 catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             }
-            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "cli-isolation", message = "The bounded CLI operation could not complete." }));
+            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "cli-isolation", message = "The bounded CLI operation could not complete.", failureType = ex.GetType().Name, workerExitCode = process is not null && started && process.HasExited ? (int?)process.ExitCode : null }));
             return 3;
         }
         finally

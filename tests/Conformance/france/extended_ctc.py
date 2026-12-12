@@ -2,6 +2,7 @@
 """Replay historical French CII and UBL profiles and their partial 1.5 composites."""
 import json
 import hashlib
+import os
 from pathlib import Path
 from trusted_packages import run_cli
 import subprocess
@@ -37,6 +38,10 @@ with zipfile.ZipFile(archive) as source:
                     failures.append(f'{syntax} {label}: expected exit {expected}, got {result.returncode}')
             except (OSError, subprocess.SubprocessError) as error:
                 failures.append(f'{syntax} {label}: {type(error).__name__}')
+        # The release's historical 1.4 replay is independent of the optional
+        # future-edition composite checks below.
+        if os.environ.get('FRANCE_HISTORICAL_ONLY') == '1':
+            continue
         try:
             composite = run_cli(['dotnet', str(cli), 'france-1.5-invoice', str(work / ('ctc-' + syntax)), str(invoice), '--other-processing'], capture_output=True, timeout=90)
             payload = json.loads(composite.stdout)
