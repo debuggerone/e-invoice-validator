@@ -88,3 +88,11 @@ validation and idempotency settings are shared with the v1 issuance endpoint.
 The format and calculation choice are included in the idempotency identity.
 
 For the CLI, `einvoice issue-xml-v2 <rule-package-root> <rule-version> <invoice.json> <output.xml> <format> [--calculate]` uses the same named formats and isolated validation. The corresponding `offline` command accepts the input, output, format and optional calculation flag after `issue-xml-v2`.
+
+`InvoiceJsonV2.MigrateFromV1` returns the v2 business document, the original
+syntax and profile identifiers separately, and model paths for fields that v2
+cannot yet represent. A v1 calculation request is also reported because v2
+selects calculation outside the business document. Callers must inspect the loss
+list before discarding the original. `InvoiceJsonV2.Write` serializes the
+resulting envelope with the same size, precision and duplicate-key protections
+as the reader.

@@ -118,6 +118,18 @@ internal static class JsonCases
             mappedAdjustment.Lines.Single().GrossUnitPrice == 100m && mappedAdjustment.Lines.Single().PriceDiscountAmount == 10m &&
             mappedAdjustment.Lines.Single().Adjustments!.Single().Reason == "surcharge",
             "JSON v2 preserves electronic addresses and invoice and line adjustments");
+        var migrationSource = InvoiceJsonV2.SelectFormat(adjusted, "xrechnung-ubl");
+        var migration = InvoiceJsonV2.MigrateFromV1(migrationSource);
+        var migratedAgain = InvoiceJsonV2.Read(InvoiceJsonV2.Write(migration.Input));
+        check(migration.Losses.Count == 0 && migration.Syntax == InvoiceSyntax.UblInvoice &&
+            migration.CustomizationId == migrationSource.Document.CustomizationId &&
+            migratedAgain.Invoice.InvoiceLines!.Single().GrossUnitPrice == 100m,
+            "JSON v1 migration preserves represented values and retains target metadata separately");
+        var lossyMigration = InvoiceJsonV2.MigrateFromV1(migrationSource with
+        { Document = migrationSource.Document with { ProjectName = "unmapped project" }, Calculate = true });
+        check(lossyMigration.Losses.Any(loss => loss.Contains("ProjectName", StringComparison.Ordinal)) &&
+            lossyMigration.Losses.Any(loss => loss.StartsWith("/calculate", StringComparison.Ordinal)),
+            "JSON v1 migration reports unsupported values and separately selected calculation");
         var v2Rejected = 0;
         foreach (var invalid in new[] {
             """{"version":"2","invoice":{"invoiceNumber":"a","invoiceNumber":"b"}}""",
@@ -135,6 +147,6 @@ internal static class JsonCases
         try { _ = ExistingPdfJson.Read(Bytes(envelope.Replace("\"pdf\":\"JVBERg==\"", "\"pdf\":\"JVBERg==\",\"pdf\":\"JVBERg==\"", StringComparison.Ordinal))); }
         catch (JsonException) { duplicateEnvelope = true; }
         check(duplicateEnvelope, "Existing PDF envelope rejects duplicate PDF properties");
-        return 21;
+        return 23;
     }
 }
