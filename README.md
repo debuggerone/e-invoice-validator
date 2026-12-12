@@ -52,6 +52,23 @@ The second command is an intentional failure. Look for `BR-CL-01` in the JSON `I
 
 Download `einvoice-cli.tar.gz` and `SHA256SUMS` from a release that includes the CLI archive, verify the release provenance and the archive checksum, and extract it into a writable directory. The archive includes the CLI, rule setup scripts and two examples; it requires the .NET 10 runtime and Python 3.11 or newer. Follow the [release CLI guide](docs/cli-release.md) for rule setup, example commands and rule-update comparisons.
 
+## Read an electronic invoice locally
+
+An existing application can send invoice XML to the locally running API and
+receive the extracted invoice model as JSON. For example:
+
+```bash
+curl --fail-with-body http://127.0.0.1:8080/v1/invoices/inspect \
+  -H "Authorization: Bearer $EINVOICE_API_KEY" \
+  -H 'Content-Type: application/xml' \
+  --data-binary @invoice.xml
+```
+
+The response contains `document`, `unsupportedPaths` and `issues`; inspect the
+latter two before relying on all extracted values. Parsing and validation are
+separate operations. See the [API guide](docs/api.md) for rule validation and
+hybrid PDF extraction.
+
 ## Connect an existing system
 
 Your ERP or accounting system supplies the business data as JSON. Send it to the

@@ -123,3 +123,15 @@ source-backed work. It is not a completeness or conformance claim.
 The caller owns the returned document and its subsequent processing. The
 [Python example](../examples/erp/create_invoice.py) demonstrates this exchange
 against a local API; it writes the result only after a successful XML response.
+
+## Reading invoice XML in an existing system
+
+Send the original XML to `POST /v1/invoices/inspect` with an XML content type
+and the configured bearer token. A successful response contains the parsed
+`document`, `unsupportedPaths`, and `issues`. Preserve the original XML and
+check unsupported paths before relying on a complete extraction. Inspection
+does not validate the document against a rule package; use the existing
+`/v1/invoices/validate` endpoint when validation is also required. For a hybrid
+PDF, extract the embedded XML using `/v1/invoices/hybrid/extract` first, then
+inspect the resulting XML. These endpoints use the existing model response;
+no new invoicing standard is required.
