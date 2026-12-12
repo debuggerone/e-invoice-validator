@@ -81,6 +81,15 @@ public static class FrenchPaymentReporting15Validator
             var paymentReport = One(root, "PaymentsReport", true)!;
             var groups = paymentReport.Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
             if (groups.Length is 0 or > 10000 || currencyEvidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true) throw new InvalidDataException();
+            void AssessField(Action check)
+            {
+                try { check(); }
+                catch (InvalidDataException)
+                {
+                    complete = false;
+                    if (issues.Count >= 1000) throw;
+                }
+            }
             var subtotalCount = 0;
             for (var index = 0; index < groups.Length; index++)
             {
@@ -89,24 +98,30 @@ public static class FrenchPaymentReporting15Validator
                     var group = groups[index];
                     if (group.Name == XName.Get("Invoice"))
                     {
-                        var identifier = One(group, "InvoiceID", false);
-                        if (identifier is null || !ValidInvoiceId(Value(identifier)))
-                            Add("FR-PPF-G1-05", "The payment invoice identifier is missing or invalid.");
-                        CheckDate(One(group, "IssueDate", true)!, controlDate, Add);
+                        AssessField(() =>
+                        {
+                            var identifier = One(group, "InvoiceID", false);
+                            if (identifier is null || !ValidInvoiceId(Value(identifier)))
+                                Add("FR-PPF-G1-05", "The payment invoice identifier is missing or invalid.");
+                        });
+                        AssessField(() => CheckDate(One(group, "IssueDate", true)!, controlDate, Add));
                     }
                     var payment = One(group, "Payment", true)!;
-                    CheckDate(One(payment, "Date", true)!, controlDate, Add);
+                    AssessField(() => CheckDate(One(payment, "Date", true)!, controlDate, Add));
                     var subtotals = payment.Elements("SubTotals").Take(10001).ToArray();
                     subtotalCount += subtotals.Length;
                     if (subtotalCount > 10000) { complete = false; break; }
                     if (subtotals.Length == 0) throw new InvalidDataException();
                     foreach (var subtotal in subtotals)
                     {
-                        try
+                        AssessField(() =>
                         {
                             var rate = Value(One(subtotal, "TaxPercent", true)!);
                             if (!Number.IsMatch(rate) || rate.Count(c => c != '.') > 5 || !decimal.TryParse(rate, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var parsed) || !Rates.Contains(parsed))
                                 Add("FR-PPF-G1-24", "The payment VAT rate is not in the specified set.");
+                        });
+                        AssessField(() =>
+                        {
                             var currency = One(subtotal, "CurrencyCode", false);
                             var declaredCurrency = currency is null ? null : Value(currency);
                             string? suppliedCurrency = null;
@@ -115,16 +130,14 @@ public static class FrenchPaymentReporting15Validator
                             else if (string.IsNullOrWhiteSpace(declaredCurrency ?? suppliedCurrency)) complete = false;
                             else if ((declaredCurrency ?? suppliedCurrency) != "EUR")
                                 Add("FR-PPF-G6-27", "The declared payment amount currency must be EUR.");
+                        });
+                        AssessField(() =>
+                        {
                             var amount = Value(One(subtotal, "Amount", true)!);
                             var dot = amount.IndexOf('.');
                             if (!Number.IsMatch(amount) || amount.Length - (dot >= 0 ? 1 : 0) > 19 || (dot >= 0 && amount.Length - dot - 1 > 6))
                                 Add("FR-PPF-G7-07", "The payment amount has an invalid format or precision.");
-                        }
-                        catch (InvalidDataException)
-                        {
-                            complete = false;
-                            if (issues.Count >= 1000) break;
-                        }
+                        });
                     }
                 }
                 catch (InvalidDataException)
