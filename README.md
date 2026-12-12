@@ -140,3 +140,7 @@ The project's own contributions are available under AGPL-3.0-only. Organizations
 Diese Software ist eine Anwendung der ZUGFeRD-Veröffentlichung. Die hier für die Implementierung wiedergegebenen Profilkennungen und technischen Zuordnungen erfolgen mit der von FeRD beschriebenen Erlaubnis von CEN und DIN. Die originalen FeRD-Schemata, Schematron-Dateien und das Herstellerarchiv werden nicht mit diesem Repository oder den Projektpaketen verteilt; sie sind vom Betreiber nach den [FeRD-Nutzungsbedingungen](https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte) gesondert zu beziehen.
 
 For local browser-only XML inspection, see [offline browser inspection](docs/browser-validation.md).
+
+### Website source
+
+The bilingual static website is maintained in [`website/`](website/). To preview it locally, run `python3 -m http.server 8080 --directory website` and open `http://localhost:8080/`. It does not receive invoice data. The Pages workflow is started manually for a separately authorized publication.
