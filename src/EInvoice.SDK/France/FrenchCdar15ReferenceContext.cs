@@ -79,7 +79,14 @@ public static class FrenchCdar15ReferenceContext
                 if (reporting && idValid && CharacterCount(ids[0].Value) > 50)
                     Add("FR-PPF-G7-34", "The reporting transmission identifier exceeds 50 characters.");
                 if (!idValid) facts = null;
-                if (!statusKnown) { complete = false; continue; }
+                if (!statusKnown)
+                {
+                    complete = false;
+                    // Invoice and transport references may be unreadable flows,
+                    // whose date and naming rules have a separate exception.
+                    // Reporting, F1 and lifecycle subjects have no such exception.
+                    if (subject is FrenchStatusSubject.Invoice or FrenchStatusSubject.TransportFlow) continue;
+                }
                 if (idValid && (facts is null || string.IsNullOrWhiteSpace(facts.Identifier))) { complete = false; facts = null; }
                 else if (idValid && facts is not null && !string.Equals(ids[0].Value, facts.Identifier, StringComparison.Ordinal))
                 {

@@ -534,6 +534,7 @@ public sealed class French15CompositeValidator
             var referenceResult = !subjectReady ? null : FrenchCdar15ReferenceContext.Check(xml, statusSubject!.Value, referenceEvidence);
             var partyResult = !subjectReady ? null : FrenchCdar15PublicPartyContext.Check(xml, statusSubject!.Value, addressedToPublicPlatform, emittedByPublicPlatform, platformEvidence, referenceEvidence);
             var cardinality = !subjectReady ? null : FrenchCdar15Cardinality.Check(xml, addressedToPublicPlatform || emittedByPublicPlatform == true);
+            var singleObject = subjectReady && (addressedToPublicPlatform || emittedByPublicPlatform == true) ? FrenchCdar15Cardinality.CheckSingleObject(xml, statusSubject!.Value) : null;
             var publicPartyIdentifiers = !subjectReady ? null : FrenchCdar15PartyIdentifiers.Check(xml, codeLists);
             var paris = !subjectReady ? null : FrenchCdar15TimestampContext.Check(xml, addressedToPublicPlatform || emittedByPublicPlatform == true, parisTimestampEvidence);
             var unitCodes = subjectReady && (addressedToPublicPlatform || emittedByPublicPlatform == true) ? FrenchCdarPublicUnitCodes.Check(xml, codeLists) : null;
@@ -546,7 +547,7 @@ public sealed class French15CompositeValidator
             return Combine([], [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (statusResult.Issues, statusResult.Complete),
                 (notes?.Issues ?? [], notes?.Complete ?? false), (reportingResult?.Issues ?? [], reportingResult?.Complete ?? false),
                 (referenceResult?.Issues ?? [], referenceResult?.Complete ?? false), (partyResult?.Issues ?? [], partyResult?.Complete ?? false),
-                (cardinality?.Issues ?? [], cardinality?.Complete ?? false), (publicPartyIdentifiers?.Issues ?? [], publicPartyIdentifiers?.Complete ?? false),
+                (cardinality?.Issues ?? [], cardinality?.Complete ?? false), (singleObject?.Issues ?? [], singleObject?.Complete ?? false), (publicPartyIdentifiers?.Issues ?? [], publicPartyIdentifiers?.Complete ?? false),
                 (paris?.Issues ?? [], paris?.Complete ?? false), (unitCodes?.Issues ?? [], unitCodes?.Complete ?? false), (attachments?.Issues ?? [], attachments?.Complete ?? false), (amountCodes?.Issues ?? [], amountCodes?.Complete ?? false), (contextConflict?.Issues ?? [], contextConflict?.Complete ?? false), (statusTimeConflict?.Issues ?? [], statusTimeConflict?.Complete ?? false)]) with
             {
                 CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
@@ -564,6 +565,7 @@ public sealed class French15CompositeValidator
         var (timestamp, publicExchangeContext) = FrenchCdar15StatusTimeEvidence.CheckForComposite(xml, statusTimeEvidence,
             addressedToPublicPlatform, emittedByPublicPlatform, timestampIsCet, parisTimestampEvidence);
         var publicExchange = publicExchangeContext == true;
+        var singleInvoiceObject = publicExchange ? FrenchCdar15Cardinality.CheckSingleObject(xml, FrenchStatusSubject.Invoice) : null;
         var publicUnitCodes = publicExchange ? FrenchCdarPublicUnitCodes.Check(xml, codeLists) : null;
         var cdarCardinality = FrenchCdar15Cardinality.Check(xml, publicExchange);
         var parisTimestamps = FrenchCdar15TimestampContext.CheckWithoutStatusBasis(xml, publicExchange, parisTimestampEvidence);
@@ -589,7 +591,7 @@ public sealed class French15CompositeValidator
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-04") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-05") &&
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-06") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-11") &&
             !(codes?.Complete == true && MatchesRule(i.Rule, "BR-FR-CDV-CL-09")));
-        return Combine(historical, [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (publicNotes?.Issues ?? [], publicNotes?.Complete ?? false), (additional.Issues, additional.Complete), (cdarCardinality.Issues, cdarCardinality.Complete), (timestamp.Issues, timestamp.Complete), (parisTimestamps.Issues, parisTimestamps.Complete), (publicUnitCodes?.Issues ?? [], publicUnitCodes?.Complete ?? false), (partyIdentifiers.Issues, partyIdentifiers.Complete), (publicParties.Issues, publicParties.Complete), (publicIssuer.Issues, publicIssuer.Complete), (reference.Issues, reference.Complete),
+        return Combine(historical, [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (publicNotes?.Issues ?? [], publicNotes?.Complete ?? false), (additional.Issues, additional.Complete), (cdarCardinality.Issues, cdarCardinality.Complete), (singleInvoiceObject?.Issues ?? [], singleInvoiceObject?.Complete ?? false), (timestamp.Issues, timestamp.Complete), (parisTimestamps.Issues, parisTimestamps.Complete), (publicUnitCodes?.Issues ?? [], publicUnitCodes?.Complete ?? false), (partyIdentifiers.Issues, partyIdentifiers.Complete), (publicParties.Issues, publicParties.Complete), (publicIssuer.Issues, publicIssuer.Complete), (reference.Issues, reference.Complete),
             (seller?.Issues ?? [], seller?.Complete ?? false), (codes?.Issues ?? [], codes?.Complete ?? false),
             (dates?.Issues ?? [], dates?.Complete ?? false), (invoiceFacts?.Issues ?? [], invoiceFacts?.Complete ?? false),
             (referenceContext?.Issues ?? [], referenceContext?.Complete ?? false), (platformContext?.Issues ?? [], platformContext?.Complete ?? false),
@@ -624,7 +626,7 @@ public sealed class French15CompositeValidator
     // field or reference cannot be assessed. Unclassified technical failures must
     // never turn an incomplete validation into a rejection.
     private static bool IsIndependentlyEstablishedRule(string? rule) =>
-        rule is "AFNOR-1.5-4.4.4" or "BR-01" or "BR-02" or "BR-03" or "BR-05" or "BR-06" or "BR-07" or "BR-09" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-27" or "BR-28" or "BR-29" or "BR-30" or "BR-31" or "BR-32" or "BR-33" or "BR-36" or "BR-37" or "BR-38" or "BR-CO-20" or "BR-64" or "BR-65" or "BR-41" or "BR-42" or "BR-43" or "BR-44" or "BR-48" or "BR-FREXT-BR-44" or "BR-FXEXT-BR-44" or "BR-FXEXT-13" or "BR-FXEXT-14" or "BR-49" or "BR-50" or "BR-51" or "BR-52" or "BR-53" or "BR-54" or "BR-55" or "BR-56" or "BR-57" or "BR-61" or "BR-CO-07" or "BR-CO-08" or "BR-FREXT-CO-08" or "BR-FXEXT-CO-08" or "BR-CO-10" or "BR-CO-11" or "BR-CO-12" or "BR-CO-13" or "BR-CO-14" or "BR-CO-15" or "BR-CO-25" or "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-06" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-15" or "BR-FR-16" or "BR-FR-18" or "BR-FR-20" or
+        rule is "AFNOR-1.5-4.4.4" or "BR-01" or "BR-02" or "BR-03" or "BR-05" or "BR-06" or "BR-07" or "BR-09" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-27" or "BR-28" or "BR-29" or "BR-30" or "BR-31" or "BR-32" or "BR-33" or "BR-36" or "BR-37" or "BR-38" or "BR-CO-19" or "BR-CO-20" or "BR-64" or "BR-65" or "BR-41" or "BR-42" or "BR-43" or "BR-44" or "BR-48" or "BR-FREXT-BR-44" or "BR-FXEXT-BR-44" or "BR-FXEXT-13" or "BR-FXEXT-14" or "BR-49" or "BR-50" or "BR-51" or "BR-52" or "BR-53" or "BR-54" or "BR-55" or "BR-56" or "BR-57" or "BR-61" or "BR-CO-07" or "BR-CO-08" or "BR-FREXT-CO-08" or "BR-FXEXT-CO-08" or "BR-CO-10" or "BR-CO-11" or "BR-CO-12" or "BR-CO-13" or "BR-CO-14" or "BR-CO-15" or "BR-CO-25" or "BR-FR-01" or "BR-FR-02" or "BR-FR-03" or "BR-FR-04" or "BR-FR-05" or "BR-FR-06" or "BR-FR-07" or "BR-FR-08" or "BR-FR-09" or "BR-FR-12" or "BR-FR-13" or "BR-FR-14" or "BR-FR-15" or "BR-FR-16" or "BR-FR-18" or "BR-FR-20" or
             "BR-FR-23" or "BR-FR-24" or "BR-FR-25" or "BR-FR-26" or "BR-FR-27" or "BR-FR-28" or "BR-FR-29" or "BR-FR-30" or "BR-FR-31" or "BR-FR-32" or
             "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-09" or "BR-FR-CO-10" or "BR-FR-CO-11" or "BR-FR-CO-12" or "BR-FR-CO-13" or "BR-FR-CO-14" or "BR-FR-CO-15" or "BR-FR-CO-16" or "BR-FR-CO-17" or "BR-FR-CO-18" or "BR-FR-BD-13" or
             "BR-FR-DEC-01" or "BR-FR-DEC-02" or "BR-FR-DEC-03" or "BR-FR-DEC-04" or "BR-FREXT-08" or "BR-FXEXT-08" or "BR-FREXT-CO-10" or "BR-FREXT-CO-11" or "BR-FREXT-CO-12" or "BR-FREXT-CO-13" or "BR-FREXT-CO-15" or "BR-FXEXT-CO-10" or "BR-FXEXT-CO-11" or "BR-FXEXT-CO-12" or "BR-FXEXT-CO-13" or "BR-FXEXT-CO-15" or "BR-FXEXT-CO-16" or

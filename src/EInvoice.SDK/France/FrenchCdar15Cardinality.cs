@@ -12,6 +12,40 @@ public static class FrenchCdar15Cardinality
     private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
     private static readonly XNamespace Qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
 
+    /// <summary>Checks the public-platform single-business-object requirement with a confirmed subject.</summary>
+    public static FrenchCdar15SupplementResult CheckSingleObject(byte[] xml, FrenchStatusSubject subject)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var profile = FrenchCdarPublicProfile.Check(xml, subject);
+            if (!profile.Complete || profile.Issues.Any(i => i.Severity == "error"))
+                return new(false, [new Issue("france-cdar-1.5", "information", "The lifecycle subject or profile is ambiguous.", "FR-PPF-P1-14")]);
+            if (subject == FrenchStatusSubject.TransportFlow) return new(true, []);
+            var root = FrenchBoundedXml.Load(xml);
+            var acknowledgement = root.Elements(Rsm + "AcknowledgementDocument").Single();
+            var references = acknowledgement.Elements(Ram + "ReferenceReferencedDocument").Take(2).ToArray();
+            if (subject == FrenchStatusSubject.Invoice)
+            {
+                var statuses = references.SelectMany(r => r.Elements(Ram + "ProcessConditionCode")).Take(2).ToArray();
+                if (references.Length != 1 || statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))
+                    return new(false, [new Issue("france-cdar-1.5", "information", "The invoice status does not establish whether the object is an unreadable flow.", "FR-PPF-P1-14")]);
+                if (statuses[0].Value == "501") return new(true, []);
+            }
+            var groups = acknowledgement.Elements(Ram + "MultipleReferencesIndicator").Take(2).ToArray();
+            var indicators = groups.SelectMany(g => g.Elements(Udt + "Indicator")).Take(2).ToArray();
+            if (indicators.Any(i => i.HasElements))
+                return new(false, [new Issue("france-cdar-1.5", "information", "The multiple-reference indicator is ambiguous.", "FR-PPF-P1-14")]);
+            if (references.Length != 1 || groups.Length != 1 || indicators.Length != 1 || indicators[0].Value is not ("false" or "0"))
+                return new(true, [new Issue("france-cdar-1.5", "error", "A public-platform business-object lifecycle message requires one reference and a false multiple-reference indicator.", "FR-PPF-P1-14")]);
+            return new(true, []);
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-cdar-1.5", "information", "The single-object requirement could not be checked.", "FR-PPF-P1-14")]);
+        }
+    }
+
     public static FrenchCdar15SupplementResult Check(byte[] xml, bool addressedToPublicPlatform)
     {
         ArgumentNullException.ThrowIfNull(xml);

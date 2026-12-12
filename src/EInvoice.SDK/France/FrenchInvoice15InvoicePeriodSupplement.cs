@@ -4,7 +4,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks the ordering of header invoicing period dates (BR-29).</summary>
+/// <summary>Checks header invoicing period date presence and ordering (BR-CO-19 and BR-29).</summary>
 public static class FrenchInvoice15InvoicePeriodSupplement
 {
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
@@ -37,6 +37,17 @@ public static class FrenchInvoice15InvoicePeriodSupplement
             else periods = root.Elements(cac + "InvoicePeriod").Take(2).ToArray();
             if (periods.Length > 1) return Incomplete();
             if (periods.Length == 0) return new(true, []);
+            var startFields = periods[0].Elements(isCii ? ram + "StartDateTime" : cbc + "StartDate").Take(2).ToArray();
+            var endFields = periods[0].Elements(isCii ? ram + "EndDateTime" : cbc + "EndDate").Take(2).ToArray();
+            if (startFields.Length == 0 && endFields.Length == 0)
+            {
+                var position = (IXmlLineInfo)periods[0];
+                return new(true, [new Issue("france-invoice-1.5", "error", "An invoice period requires a start or end date.", "BR-CO-19")
+                {
+                    Line = position.HasLineInfo() ? position.LineNumber : null,
+                    Column = position.HasLineInfo() ? position.LinePosition : null
+                }]);
+            }
             bool Read(XName name, out DateOnly? date)
             {
                 date = null;
