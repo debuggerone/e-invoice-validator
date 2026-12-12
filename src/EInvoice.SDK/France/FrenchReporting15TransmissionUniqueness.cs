@@ -34,17 +34,19 @@ public static class FrenchReporting15TransmissionUniqueness
                 var elements = parent.Elements(name).Take(2).ToArray();
                 return elements.Length == 1 ? elements[0] : throw new InvalidDataException();
             }
-            string Text(XElement element)
+            string Text(XElement element, bool allowScheme = false)
             {
-                if (element.HasElements || string.IsNullOrWhiteSpace(element.Value)) throw new InvalidDataException();
+                if (element.HasElements || string.IsNullOrWhiteSpace(element.Value) ||
+                    element.Attributes().Any(a => !a.IsNamespaceDeclaration && !(allowScheme && a.Name == XName.Get("schemeId"))))
+                    throw new InvalidDataException();
                 return element.Value;
             }
             var document = One(root, "ReportDocument");
             var transmissionId = Text(One(document, "Id"));
             var platform = One(One(document, "Sender"), "Id");
             var declarant = One(One(document, "Issuer"), "Id");
-            var platformId = Text(platform);
-            var siren = Text(declarant);
+            var platformId = Text(platform, allowScheme: true);
+            var siren = Text(declarant, allowScheme: true);
             if ((string?)platform.Attribute("schemeId") != "0238" || platformId.Length != 4 || platformId.Any(c => c is < '0' or > '9') ||
                 (string?)declarant.Attribute("schemeId") != "0002" || siren.Length != 9 || siren.Any(c => c is < '0' or > '9'))
                 throw new InvalidDataException();
@@ -52,7 +54,8 @@ public static class FrenchReporting15TransmissionUniqueness
             if (reports.Length != 1) throw new InvalidDataException();
             var period = One(reports[0], "ReportPeriod");
             if (!DateOnly.TryParseExact(Text(One(period, "StartDate")), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var start) ||
-                !DateOnly.TryParseExact(Text(One(period, "EndDate")), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) || end <= start)
+                !DateOnly.TryParseExact(Text(One(period, "EndDate")), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var end) ||
+                start.Year is < 2000 or > 2099 || end.Year is < 2000 or > 2099 || end <= start)
                 throw new InvalidDataException();
             var identity = new FrenchReportingTransmissionIdentity(transmissionId, platformId, siren, start, end);
             var complete = true;
@@ -61,7 +64,8 @@ public static class FrenchReporting15TransmissionUniqueness
             {
                 if (prior is null || string.IsNullOrWhiteSpace(prior.TransmissionId) || prior.PlatformId is null || prior.PlatformId.Length != 4 ||
                     prior.PlatformId.Any(c => c is < '0' or > '9') || prior.DeclarantSiren is null || prior.DeclarantSiren.Length != 9 ||
-                    prior.DeclarantSiren.Any(c => c is < '0' or > '9') || prior.PeriodEnd <= prior.PeriodStart)
+                    prior.DeclarantSiren.Any(c => c is < '0' or > '9') || prior.PeriodStart.Year is < 2000 or > 2099 ||
+                    prior.PeriodEnd.Year is < 2000 or > 2099 || prior.PeriodEnd <= prior.PeriodStart)
                 {
                     complete = false;
                     continue;
