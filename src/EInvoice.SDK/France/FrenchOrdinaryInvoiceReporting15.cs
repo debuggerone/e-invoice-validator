@@ -576,6 +576,11 @@ public static class FrenchOrdinaryInvoiceReporting15
                     throw new InvalidDataException("A UBL VAT category repeats a field and cannot be projected losslessly.");
                 if (category.Elements(Cac + "TaxScheme").Any(scheme => scheme.Elements(Cbc + "ID").Skip(1).Any()))
                     throw new InvalidDataException("A UBL VAT tax scheme repeats its identifier and cannot be projected losslessly.");
+                // The neutral reader retains only scalar text for these fields.
+                var scalarFields = category.Elements().Where(field => scalarNames.Contains(field.Name) && field.Name != Cac + "TaxScheme")
+                    .Concat(category.Elements(Cac + "TaxScheme").Elements(Cbc + "ID"));
+                if (scalarFields.Any(field => field.HasElements || field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration)))
+                    throw new InvalidDataException("A UBL VAT classification contains metadata that cannot be projected losslessly.");
             }
         }
     }
