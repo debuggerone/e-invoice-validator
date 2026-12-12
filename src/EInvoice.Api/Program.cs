@@ -387,8 +387,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.Use(async (HttpContext context, RequestDelegate next) =>
 {
-    if (HttpMethods.IsPost(context.Request.Method) && (IssuanceSafety.IsIssuancePath(context.Request.Path.Value) ||
-        string.Equals(context.Request.Path.Value?.TrimEnd('/'), "/v2/invoices/validate", StringComparison.OrdinalIgnoreCase)))
+    if (HttpMethods.IsPost(context.Request.Method) && IssuanceSafety.IsIssuancePath(context.Request.Path.Value))
     {
         context.Response.Headers["Cache-Control"] = "no-store";
         context.Response.Headers["X-Content-Type-Options"] = "nosniff";
@@ -499,24 +498,6 @@ async ValueTask<object?> AuthorizeInvoices(EndpointFilterInvocationContext conte
 
 var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(AuthorizeInvoices);
 var invoicesV2 = app.MapGroup("/v2/invoices").AddEndpointFilter(AuthorizeInvoices);
-var apiV2 = app.MapGroup("/v2").AddEndpointFilter(AuthorizeInvoices);
-apiV2.MapGet("/formats", () => Results.Ok(new[]
-{
-    new { id = "xrechnung-ubl", syntax = "UBL Invoice", profile = "XRechnung" },
-    new { id = "xrechnung-ubl-creditnote", syntax = "UBL CreditNote", profile = "XRechnung" },
-    new { id = "xrechnung-cii", syntax = "CII", profile = "XRechnung" },
-    new { id = "zugferd-en16931", syntax = "CII", profile = "ZUGFeRD EN 16931" }
-}));
-apiV2.MapGet("/profiles", () => Results.Ok(new[]
-{
-    new { id = "xrechnung", specificationId = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0", processId = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0" },
-    new { id = "zugferd-en16931", specificationId = "urn:cen.eu:en16931:2017", processId = (string?)null }
-}));
-apiV2.MapGet("/schemas/invoice", () =>
-{
-    var schema = Path.Combine(AppContext.BaseDirectory, "schemas", "invoice-input-v2.schema.json");
-    return File.Exists(schema) ? Results.File(schema, "application/schema+json") : Results.NotFound();
-});
 
 SharedIssuanceContext CaptureSharedContext()
 {
@@ -587,24 +568,6 @@ invoices.MapPost("/issue-xml", async (HttpRequest request, CancellationToken can
         request.HttpContext.Items["shared-issuance-diagnostic"] = JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues });
         return (xml, null);
     }, cancellationToken, CaptureSharedContext);
-});
-
-invoicesV2.MapPost("/validate", async (HttpRequest request, string format, bool? calculate, CancellationToken cancellationToken) =>
-{
-    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
-        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an application/json invoice input.");
-    var input = await ReadBoundedAsync(request, cancellationToken);
-    if (input.Error is not null) return ProblemFor(input.Error);
-    byte[] xml;
-    try { xml = InvoiceJson.PrepareXml(InvoiceJsonV2.SelectFormat(InvoiceJsonV2.Read(input.Bytes!), format, calculate ?? false)); }
-    catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
-    { return Results.Problem(statusCode: 400, title: "Invoice input could not be prepared."); }
-    Result result;
-    try { result = await ValidateIssuanceAsync(xml, request, cancellationToken); }
-    catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
-    { return Results.Problem(statusCode: 503, title: "Invoice validation is unavailable."); }
-    return Results.Json(new { valid = result.IsValid, outcome = result.Outcome, result.Complete, result.Issues },
-        statusCode: result.IsValid ? 200 : result.Outcome == "rejected" ? 422 : 503);
 });
 
 invoicesV2.MapPost("/", async (HttpRequest request, string format, bool? calculate, CancellationToken cancellationToken) =>

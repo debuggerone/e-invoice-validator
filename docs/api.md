@@ -118,14 +118,3 @@ The API also serves a local invoice-entry page at `/`. The page uses the same
 bearer token and the JSON v2 issuance endpoint; the token is entered for the
 current page session and is not saved by the page. Only the selected language
 is retained in browser storage. The page sends requests to its own origin.
-
-Authenticated clients can discover the v2 output selectors through `GET
-/v2/formats`, inspect their associated technical profiles through `GET
-/v2/profiles`, and download the version 2 input schema from `GET
-/v2/schemas/invoice`. The selected rule package still determines which
-validations are available in a particular installation.
-
-`POST /v2/invoices/validate?format=xrechnung-ubl&calculate=true` accepts the
-same JSON as v2 issuance and returns JSON with `valid`, `outcome`, `complete`
-and `issues` instead of returning the prepared XML. A rule rejection uses HTTP
-422; an incomplete validation uses HTTP 503.
