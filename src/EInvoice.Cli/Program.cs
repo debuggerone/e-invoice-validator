@@ -42,7 +42,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice offline <installed-assets> <profile-relative-path> <work-directory> <command> [arguments...]");
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
-    output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE> [--payment-date=YYYY-MM-DD]");
+    output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE> [--payment-date=YYYY-MM-DD] [--context=PATH]");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
     output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH] [--transport-evidence=PATH] [--anomaly-evidence=PATH] [--codelists=PATH --codelists-sha256=SHA256]");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
@@ -2289,7 +2289,7 @@ try
     }
     if (args.Length >= 3 && args[0] == "france-1.4-invoice")
     {
-        string? manifestHash = null, publicKeyPath = null, signaturePath = null;
+        string? manifestHash = null, publicKeyPath = null, signaturePath = null, contextPath = null;
         DateOnly? paymentDate = null;
         foreach (var option in args.Skip(3))
         {
@@ -2297,13 +2297,23 @@ try
             else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
             else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
             else if (option.StartsWith("--payment-date=", StringComparison.Ordinal) && paymentDate is null && DateOnly.TryParseExact(option["--payment-date=".Length..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedPaymentDate)) paymentDate = parsedPaymentDate;
+            else if (option.StartsWith("--context=", StringComparison.Ordinal) && contextPath is null && option.Length > "--context=".Length) contextPath = option["--context=".Length..];
             else return Usage();
         }
         if ((manifestHash is null && (publicKeyPath is null || signaturePath is null)) ||
             (manifestHash is not null && (publicKeyPath is not null || signaturePath is not null))) return Usage();
         var invoice = ReadInput(args[2], FrenchInvoiceIntakePolicy.DefaultInvoiceXmlLimits.MaxBytes);
         var paymentEvidence = paymentDate is null ? null : new FrenchInvoice14PaymentEvidence(Convert.ToHexString(SHA256.HashData(invoice)), paymentDate.Value);
-        var check = new FrenchInvoice14Validator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash)).Check(invoice, paymentEvidence);
+        FrenchInvoice14ExternalEvidence? context = null;
+        if (contextPath is not null)
+        {
+            var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+                RespectRequiredConstructorParameters = true, RespectNullableAnnotations = true, MaxDepth = 8 };
+            options.Converters.Add(new JsonStringEnumConverter<FrenchNoteMeaning>(allowIntegerValues: false));
+            context = JsonSerializer.Deserialize<FrenchInvoice14ExternalEvidence>(ReadCdarContextJson(contextPath), options)
+                ?? throw new InvalidDataException("Missing French invoice context.");
+        }
+        var check = new FrenchInvoice14Validator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash)).Check(invoice, paymentEvidence, context);
         Console.WriteLine(JsonSerializer.Serialize(check, new JsonSerializerOptions { WriteIndented = true }));
         return check.Outcome switch { "valid" => 0, "rejected" => 2, _ => 3 };
     }

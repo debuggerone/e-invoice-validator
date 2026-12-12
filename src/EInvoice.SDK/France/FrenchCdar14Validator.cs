@@ -60,6 +60,26 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     public bool? InvoiceHistoryComplete { get; init; }
     public bool? DuplicateInvoiceExists { get; init; }
     public bool? SenderIsB2gPlatform { get; init; }
+    public bool? RuleCodeMatchesFailure { get; init; }
+    public bool? SubjectIdentifiesInvalidData { get; init; }
+    public bool? ErrorMessageMatchesSubject { get; init; }
+    public bool? SubjectIdentifiesInvalidFile { get; init; }
+    public bool? RecipientEntityIncorrect { get; init; }
+    public bool? InvoiceDoesNotMatchDelivery { get; init; }
+    public bool? IssuerUnknownToRecipient { get; init; }
+    public bool? ContractEnded { get; init; }
+    public bool? DeliveryAlreadyInvoiced { get; init; }
+    public bool? TaxRateIncorrect { get; init; }
+    public bool? InvoiceTotalIncorrect { get; init; }
+    public bool? CalculationIncorrect { get; init; }
+    public bool? UnitPriceIncorrect { get; init; }
+    public bool? DiscountMissingOrIncorrect { get; init; }
+    public bool? QuantityIncorrect { get; init; }
+    public bool? ProductIncorrect { get; init; }
+    public bool? PaymentTermsIncorrect { get; init; }
+    public bool? DeliveredItemDefective { get; init; }
+    public bool? DeliveryIncompleteOrNonconforming { get; init; }
+    public bool? RoutingInformationObsolete { get; init; }
 }
 
 /// <summary>Anomaly facts bound to the exact CDAR input bytes.</summary>
@@ -656,6 +676,23 @@ public static class FrenchCdar14Validator
                                     "SIRET_ERR" => reasonFact.RecipientSiretIncorrectOrRequiredAndMissing == false,
                                     "CODE_ROUTAGE_ERR" => reasonFact.RoutingCodeIncorrectOrRequiredAndMissing == false,
                                     "DOUBLON" => reasonFact.InvoiceHistoryComplete == true && reasonFact.DuplicateInvoiceExists == false,
+                                    "DEST_ERR" => reasonFact.RecipientEntityIncorrect == false,
+                                    "TRANSAC_INC" => reasonFact.InvoiceDoesNotMatchDelivery == false,
+                                    "EMMET_INC" => reasonFact.IssuerUnknownToRecipient == false,
+                                    "CONTRAT_TERM" => reasonFact.ContractEnded == false,
+                                    "DOUBLE_FACT" => reasonFact.InvoiceHistoryComplete == true && reasonFact.DeliveryAlreadyInvoiced == false,
+                                    "TX_TVA_ERR" => reasonFact.TaxRateIncorrect == false,
+                                    "MONTANTTOTAL_ERR" => reasonFact.InvoiceTotalIncorrect == false,
+                                    "CALCUL_ERR" => reasonFact.CalculationIncorrect == false,
+                                    "PU_ERR" => reasonFact.UnitPriceIncorrect == false,
+                                    "REM_ERR" => reasonFact.DiscountMissingOrIncorrect == false,
+                                    "QTE_ERR" => reasonFact.QuantityIncorrect == false,
+                                    "ART_ERR" => reasonFact.ProductIncorrect == false,
+                                    "MODPAI_ERR" => reasonFact.PaymentTermsIncorrect == false,
+                                    "QUALITE_ERR" => reasonFact.DeliveredItemDefective == false,
+                                    "LIVR_INCOMP" => reasonFact.DeliveryIncompleteOrNonconforming == false ||
+                                        (eventStatus == "210" && eventStatuses.Length == 1 && reasonFact.SenderIsB2gPlatform == false),
+                                    "ROUTAGE_ERR" => reasonFact.RoutingInformationObsolete == false,
                                     var code when eventStatus == "210" && eventStatuses.Length == 1 && B2gOnlyRefusalReasons.Contains(code) =>
                                         reasonFact.SenderIsB2gPlatform == false,
                                     _ => false
@@ -787,6 +824,25 @@ public static class FrenchCdar14Validator
                                             }
                                             else if (anomaly.IsApplicationAnomaly == true)
                                                 RequiredValue(notes.Elements(Ram + "SubjectCode"), "FR-PPF-G7-29", "An application anomaly requires the invalid file name.");
+                                            // Bind semantic facts only when there is one
+                                            // unambiguous note and one value for each field.
+                                            if (notes.Length == 1)
+                                            {
+                                                bool Scalar(XName name)
+                                                {
+                                                    var values = notes[0].Elements(name).Take(2).ToArray();
+                                                    return values.Length == 1 && !values[0].HasElements &&
+                                                        !values[0].Attributes().Any(a => !a.IsNamespaceDeclaration) && !string.IsNullOrWhiteSpace(values[0].Value);
+                                                }
+                                                var hasSubject = Scalar(Ram + "SubjectCode");
+                                                if (anomaly.IsFunctionalInvoiceAnomaly == true &&
+                                                    ((anomaly.RuleCodeMatchesFailure == false && Scalar(Ram + "ContentCode")) ||
+                                                     (anomaly.SubjectIdentifiesInvalidData == false && hasSubject) ||
+                                                     (anomaly.ErrorMessageMatchesSubject == false && hasSubject && Scalar(Ram + "Content"))) && issues.Count < 999)
+                                                    issues.Add(new Issue("france-cdar-1.4", "error", "The authenticated anomaly facts contradict the functional note.", "FR-PPF-G7-29"));
+                                                else if (anomaly.IsApplicationAnomaly == true && anomaly.SubjectIdentifiesInvalidFile == false && hasSubject && issues.Count < 999)
+                                                    issues.Add(new Issue("france-cdar-1.4", "error", "The authenticated anomaly facts contradict the application note.", "FR-PPF-G7-29"));
+                                            }
                                         }
                                 FrenchCdar14InvoiceFact? fact = null;
                                 if (boundFacts is not null && acknowledgements.Length == 1 && boundFacts.Keys.All(k => k <= references.Length))

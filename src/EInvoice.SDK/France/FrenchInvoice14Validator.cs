@@ -62,6 +62,10 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? PaidProcessCheck { get; init; }
     /// <summary>Selected checks of due-date ordering.</summary>
     public FrenchInvoice15BusinessResult? DueDateCheck { get; init; }
+    /// <summary>Selected checks of party identifier values and scope.</summary>
+    public FrenchInvoice15BusinessResult? PartyIdentifierCheck { get; init; }
+    /// <summary>Context-dependent checks, when caller-authenticated context was supplied.</summary>
+    public FrenchInvoice14ExternalResult? ExternalContextCheck { get; init; }
     /// <summary>The selected checks do not establish complete French 1.4 conformance.</summary>
     public bool Full14CoverageEstablished => false;
 }
@@ -82,10 +86,13 @@ public sealed class FrenchInvoice14Validator
         this.validator = validator ?? new Validator(new SaxonSchematron(40_000_000, limits), null, limits);
     }
 
-    public FrenchInvoice14Result Check(byte[] xml) => Check(xml, null);
+    public FrenchInvoice14Result Check(byte[] xml) => Check(xml, null, null);
 
     /// <remarks>The caller is responsible for authenticating the supplied payment evidence.</remarks>
-    public FrenchInvoice14Result Check(byte[] xml, FrenchInvoice14PaymentEvidence? paymentEvidence)
+    public FrenchInvoice14Result Check(byte[] xml, FrenchInvoice14PaymentEvidence? paymentEvidence) => Check(xml, paymentEvidence, null);
+
+    /// <remarks>The caller authenticates all supplied facts; their hashes bind them to the captured invoice.</remarks>
+    public FrenchInvoice14Result Check(byte[] xml, FrenchInvoice14PaymentEvidence? paymentEvidence, FrenchInvoice14ExternalEvidence? externalEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         // Bound the allocation before capturing the bytes shared by both checks.
@@ -184,6 +191,12 @@ public sealed class FrenchInvoice14Validator
         var dueDate = baseline.Profile is null
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Due-date checks require a matching baseline profile.")])
             : FrenchInvoice14DueDateSupplement.Check(snapshot);
+        var partyIdentifiers = baseline.Profile is null
+            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Party identifier checks require a matching baseline profile.")])
+            : FrenchInvoice14PartyIdentifiers.Check(snapshot);
+        var external = externalEvidence is null ? null : baseline.Profile is null
+            ? FrenchInvoice14ExternalContext.Check(snapshot, null)
+            : FrenchInvoice14ExternalContext.Check(snapshot, externalEvidence);
         var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" && i.Severity == "error") ||
             priorReferences.Issues.Any(i => i.Rule == "BR-55" && i.Severity == "error") ||
             delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error") ||
@@ -211,9 +224,12 @@ public sealed class FrenchInvoice14Validator
             credit.Issues.Any(i => i.Rule == "BR-FR-CO-05" && i.Severity == "error") ||
             euroAccounting.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error") ||
             paidProcess.Issues.Any(i => i.Rule == "BR-FR-CO-09" && i.Severity == "error") ||
-            dueDate.Issues.Any(i => i.Rule == "BR-FR-CO-07" && i.Severity == "error");
+            dueDate.Issues.Any(i => i.Rule == "BR-FR-CO-07" && i.Severity == "error") ||
+            partyIdentifiers.Issues.Any(i => i.Rule is "BR-FR-32" or "BR-FR-CO-11" && i.Severity == "error") ||
+            (external is not null && external.Rules.Values.SelectMany(result => result.Issues).Any(i => i.Severity == "error" &&
+                i.Rule is "BR-FR-07" or "BR-FR-14" or "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-13" or "BR-FR-CO-16" or "BR-FR-CO-17"));
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
-            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && totals.Complete && vatBreakdowns.Complete && payment.Complete && sellerIdentifier.Complete && lineAdjustments.Complete && documentAdjustments.Complete && accountingVat.Complete && process.Complete && linePeriods.Complete && payableTerms.Complete && cards.Complete && notes.Complete && schemes.Complete && objects.Complete && rebate.Complete && correction.Complete && credit.Complete && euroAccounting.Complete && paidProcess.Complete && dueDate.Complete ? "valid" : "incomplete";
-        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, TotalsCheck = totals, VatBreakdownCheck = vatBreakdowns, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments, AccountingVatCheck = accountingVat, ProcessCheck = process, LinePeriodCheck = linePeriods, PayableTermsCheck = payableTerms, CardCheck = cards, NoteSubjectCheck = notes, IdentifierSchemeCheck = schemes, ObjectReferenceCheck = objects, RebateReferenceCheck = rebate, CorrectionReferenceCheck = correction, CreditReferenceCheck = credit, EuroAccountingCheck = euroAccounting, PaidProcessCheck = paidProcess, DueDateCheck = dueDate };
+            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && totals.Complete && vatBreakdowns.Complete && payment.Complete && sellerIdentifier.Complete && lineAdjustments.Complete && documentAdjustments.Complete && accountingVat.Complete && process.Complete && linePeriods.Complete && payableTerms.Complete && cards.Complete && notes.Complete && schemes.Complete && objects.Complete && rebate.Complete && correction.Complete && credit.Complete && euroAccounting.Complete && paidProcess.Complete && dueDate.Complete && partyIdentifiers.Complete && (external?.Complete ?? true) ? "valid" : "incomplete";
+        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, TotalsCheck = totals, VatBreakdownCheck = vatBreakdowns, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments, AccountingVatCheck = accountingVat, ProcessCheck = process, LinePeriodCheck = linePeriods, PayableTermsCheck = payableTerms, CardCheck = cards, NoteSubjectCheck = notes, IdentifierSchemeCheck = schemes, ObjectReferenceCheck = objects, RebateReferenceCheck = rebate, CorrectionReferenceCheck = correction, CreditReferenceCheck = credit, EuroAccountingCheck = euroAccounting, PaidProcessCheck = paidProcess, DueDateCheck = dueDate, PartyIdentifierCheck = partyIdentifiers, ExternalContextCheck = external };
     }
 }
