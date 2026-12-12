@@ -53,6 +53,8 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     public bool? IsPublicPlatformFunctionalRejection { get; init; }
     /// <summary>Whether this explicitly coded detail describes the current event rather than a historical event.</summary>
     public bool? IsCurrentPublicPlatformEvent { get; init; }
+    /// <summary>Whether this particular historical event was emitted by the public platform.</summary>
+    public bool? IsPublicPlatformEventEmitter { get; init; }
     /// <summary>Status of the exact event to which the external reason policy applies.</summary>
     public string? PolicyEventStatus { get; init; }
     /// <summary>Caller-authenticated policy identity and event sender and recipient identities.</summary>
@@ -684,6 +686,29 @@ public static class FrenchCdar14Validator
                                     ambiguousPublicRejectionReason = true;
                             }
                         }
+                        // A historical detail has its own emitter; do not infer
+                        // it from the sender of the current lifecycle message.
+                        if (statuses.Length == 1 && !statuses[0].HasElements && !string.IsNullOrWhiteSpace(statuses[0].Value))
+                            for (var eventIndex = 0; eventIndex < details.Length; eventIndex++)
+                            {
+                                var eventStatuses = details[eventIndex].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                var eventReasons = details[eventIndex].Elements(Ram + "ReasonCode").Take(2).ToArray();
+                                if (eventStatuses.Length != 1 || eventStatuses[0].HasElements || string.IsNullOrWhiteSpace(eventStatuses[0].Value) ||
+                                    eventStatuses[0].Value == statuses[0].Value || eventReasons.Length != 1 || eventReasons[0].HasElements ||
+                                    string.IsNullOrWhiteSpace(eventReasons[0].Value)) continue;
+                                if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, eventIndex + 1), out var publicEvent) ||
+                                    publicEvent.ReasonCode != eventReasons[0].Value || publicEvent.PublicPlatformEventStatus != eventStatuses[0].Value ||
+                                    publicEvent.IsPublicPlatformEventEmitter != true || publicEvent.IsPublicPlatformFunctionalRejection != true ||
+                                    publicEvent.PublicPlatformFlow is not int flow || !PublicRejectionReasons.TryGetValue(flow, out var selection))
+                                {
+                                    if (unavailableLists.Add("historical-public-rejection-context") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "Authenticated historical public-platform rejection context is unavailable.", "FR-PPF-G7-19"));
+                                }
+                                else if (!selection.Contains(eventReasons[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not list this historical rejection reason for the authenticated flow.", "FR-PPF-G7-19"));
+                                else if (selection.Contains(eventReasons[0].Value) && acknowledgements.Length == 1 && references.Length == 1 && details.Length == 1)
+                                    ambiguousPublicRejectionReason = true;
+                            }
                         // External policies are specific to an authenticated event;
                         // a message sender cannot stand in for a historical sender.
                         for (var policyDetailIndex = 0; policyDetailIndex < details.Length; policyDetailIndex++)
