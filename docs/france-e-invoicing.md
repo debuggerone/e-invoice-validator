@@ -865,3 +865,5 @@ Selected ordinary reporting combines representable line price adjustments as all
 Selected CII VAT breakdown amounts may carry the invoice currency explicitly; empty or conflicting CII and UBL VAT currencies remain incomplete.
 
 Grouped UBL reporting marks unsupported detail fields and unusable document-reference contents incomplete; nested and CII fields still require further coverage.
+
+`FrenchReporting14Validator.CheckTransmissionFields` and `france-reporting-1.4-transmission-check` apply selected transmission checks from the supplied FNFE 1.4 Flux 10 Schematron to transaction or payment reports: G1.104's 50-character ID limit, G7.53's 14-digit timestamp shape and G1.36's 2000–2099 timestamp year. They do not execute the full 1.4 package or establish complete reporting conformance. The 1.5 reporting composites remain explicitly edition-specific.
