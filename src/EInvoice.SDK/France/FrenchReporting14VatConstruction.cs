@@ -1,0 +1,83 @@
+// Adds version-specific VAT breakdowns to an explicitly supplied 1.4 report template.
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Caller attestation binding the source invoice and report template snapshots.</summary>
+public sealed record FrenchReporting14VatBinding(string InvoiceSha256, string TemplateSha256);
+/// <summary>A selected-field report and the original 1.4 package's assessment, if construction succeeded.</summary>
+public sealed record FrenchReporting14VatConstructionResult(byte[]? Xml, FrenchReporting14PackageResult? Assessment, IReadOnlyList<Issue> Issues)
+{
+    /// <summary>These selected fields and package checks do not establish full reporting conformance.</summary>
+    public bool FullCoverageEstablished => false;
+}
+
+/// <summary>Constructs a 1.4 transaction report by adding mapped VAT to a caller-supplied template.</summary>
+public static class FrenchReporting14VatConstruction
+{
+    public static FrenchReporting14VatConstructionResult Create(byte[] invoiceXml, byte[] templateXml,
+        FrenchReporting14VatBinding binding, FrenchReporting14Package package)
+    {
+        ArgumentNullException.ThrowIfNull(invoiceXml);
+        ArgumentNullException.ThrowIfNull(templateXml);
+        ArgumentNullException.ThrowIfNull(binding);
+        ArgumentNullException.ThrowIfNull(package);
+        var limits = new XmlInputLimits();
+        if (invoiceXml.Length > limits.MaxBytes || templateXml.Length > limits.MaxBytes)
+            return Incomplete("The invoice or report template exceeds the input limit.");
+        var invoice = (byte[])invoiceXml.Clone();
+        var template = (byte[])templateXml.Clone();
+        static string Hash(byte[] value) => Convert.ToHexString(SHA256.HashData(value)).ToLowerInvariant();
+        if (!string.Equals(binding.InvoiceSha256, Hash(invoice), StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(binding.TemplateSha256, Hash(template), StringComparison.OrdinalIgnoreCase))
+            return Incomplete("The supplied source binding does not identify both exact inputs.");
+        var projection = FrenchReporting14VatProjection.Create(invoice);
+        if (!projection.Complete) return new(null, null, projection.Issues);
+        var parsed = InvoiceXml.Read(invoice);
+        if (!parsed.Succeeded || parsed.Document is null) return Incomplete("The source invoice could not be read.");
+        try
+        {
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(template);
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (root.Name != XName.Get("Report") || reports.Length != 1 || root.Elements("PaymentsReport").Any())
+                return Incomplete("The template must contain one transaction report and no payment report.");
+            var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(2).ToArray();
+            if (groups.Length != 1 || groups[0].Name != XName.Get("Invoice"))
+                return Incomplete("The template must contain one invoice group.");
+            var target = groups[0];
+            var ids = target.Elements("Id").Take(2).ToArray();
+            var dates = target.Elements("IssueDate").Take(2).ToArray();
+            var currencies = target.Elements("CurrencyCode").Take(2).ToArray();
+            var totals = target.Elements("MonetaryTotal").Take(2).ToArray();
+            if (ids.Length != 1 || dates.Length != 1 || currencies.Length != 1 || totals.Length != 1 ||
+                ids.Concat(dates).Concat(currencies).Any(e => e.HasElements || e.Attributes().Any(a => !a.IsNamespaceDeclaration)) ||
+                string.IsNullOrWhiteSpace(parsed.Document.Id) || ids[0].Value != parsed.Document.Id ||
+                parsed.Document.IssueDate is not DateOnly date || dates[0].Value != date.ToString("yyyyMMdd", CultureInfo.InvariantCulture) ||
+                string.IsNullOrWhiteSpace(parsed.Document.CurrencyCode) || currencies[0].Value != parsed.Document.CurrencyCode ||
+                target.Elements("TaxSubTotal").Any())
+                return Incomplete("The template invoice identity, currency or VAT insertion point is missing, conflicting or ambiguous.");
+            // Flux 10.1 places VAT subtotals after MonetaryTotal and before Line.
+            totals[0].AddAfterSelf(projection.TaxSubTotals.Select(XElement.Parse));
+            var bytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
+            var assessment = package.Check(bytes, limits);
+            if (!assessment.SchemaChecked || !assessment.RulesChecked || assessment.Outcome == "rejected")
+                return new(null, assessment, assessment.Issues);
+            // The original package deliberately returns incomplete when external
+            // facts remain open; preserve its assessment alongside the candidate.
+            return new(bytes, assessment, assessment.Issues);
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException)
+        {
+            return Incomplete("The source-bound report could not be constructed without ambiguity.");
+        }
+    }
+
+    private static FrenchReporting14VatConstructionResult Incomplete(string message) =>
+        new(null, null, [new Issue("france-invoice-reporting-1.4", "information", message)]);
+}
