@@ -78,7 +78,11 @@ public static class FrenchInvoice14FranchiseSupplement
                     var seller = sellers[0];
                     var legal = seller.Elements(isCii ? ram + "SpecifiedLegalOrganization" : cac + "PartyLegalEntity").Take(2).ToArray();
                     var legalIds = legal.Elements(isCii ? ram + "ID" : cbc + "CompanyID").Take(2).ToArray();
-                    if (legal.Length != 1 || legalIds.Length != 1 || legalIds[0].HasElements || legalIds[0].Value != siren) complete = false;
+                    // A classified SIREN may bind an unmarked legal ID, but
+                    // cannot reclassify an explicitly different identifier scheme.
+                    if (legal.Length != 1 || legalIds.Length != 1 || legalIds[0].HasElements ||
+                        (legalIds[0].Attribute("schemeID") is { } scheme && scheme.Value != "0002") ||
+                        legalIds[0].Value.Trim(' ', '\t', '\r', '\n') != siren) complete = false;
                     else
                     {
                         var registrations = seller.Elements(isCii ? ram + "SpecifiedTaxRegistration" : cac + "PartyTaxScheme").Take(10001).ToArray();
