@@ -43,7 +43,12 @@ class Readiness(unittest.TestCase):
       '<cbc:ID>INV-1</cbc:ID><cbc:DocumentDescription>unmapped</cbc:DocumentDescription></Invoice>').encode('utf-16')
     def convert(query):
      req=urllib.request.Request(f'http://127.0.0.1:{port}/v1/invoices/convert?{query}',data=source,headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
-     return urllib.request.urlopen(req,timeout=10)
+     # The single admission slot can be released just after the response reaches the client.
+     for attempt in range(20):
+      try: return urllib.request.urlopen(req,timeout=10)
+      except urllib.error.HTTPError as error:
+       if error.code != 503 or error.headers.get('Retry-After') != '1' or attempt == 19: raise
+       error.close();time.sleep(.05)
     with convert('target=UblInvoice') as response:
      self.assertEqual(response.headers.get('Content-Type'),'application/xml')
      self.assertEqual(response.read(),source)

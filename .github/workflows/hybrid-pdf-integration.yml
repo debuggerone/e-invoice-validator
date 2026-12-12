@@ -189,7 +189,7 @@ jobs:
             printf '  owner "%s/var/**" rw,\n' "$GITHUB_WORKSPACE" | sudo tee -a /etc/apparmor.d/local/gs >/dev/null
             sudo apparmor_parser -r /etc/apparmor.d/gs
           fi
-          "$ghostscript" --version
+          env -u LD_LIBRARY_PATH "$ghostscript" --version
           "$pdftext" -v 2>&1 | head -1
           sha256sum "$ghostscript" "$pdftext"
           export JAVA_HOME="$GITHUB_WORKSPACE/var/dependencies/hybrid/jre"
@@ -199,6 +199,12 @@ jobs:
           verapdf="$GITHUB_WORKSPACE/var/dependencies/hybrid/verapdf/verapdf"
           icc="$GITHUB_WORKSPACE/var/dependencies/hybrid/downloads/srgb.icc"
           work="$GITHUB_WORKSPACE/var/runtime/hybrid"
+          # Keep the bundled qpdf libraries scoped to qpdf. System tools must
+          # resolve their own libraries under Ubuntu's AppArmor profile.
+          printf '#!/bin/sh\nexport LD_LIBRARY_PATH="%s"\nexec "%s" "$@"\n' "$GITHUB_WORKSPACE/var/dependencies/hybrid/qpdf/lib" "$qpdf" > "$work/qpdf-wrapper"
+          chmod 700 "$work/qpdf-wrapper"
+          qpdf="$work/qpdf-wrapper"
+          unset LD_LIBRARY_PATH
           df -h "$work"
           df -i "$work"
           if ! command -v strace >/dev/null; then
