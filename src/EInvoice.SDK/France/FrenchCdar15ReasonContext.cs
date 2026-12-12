@@ -203,6 +203,7 @@ public static class FrenchCdar15ReasonContext
                 return new(false, [new Issue("france-cdar-1.5", "information", "The reason context cannot be associated with a unique CDAR acknowledgement.", rule)]);
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").ToArray();
             var boundEvents = BindEvents(xml, root, evidence);
+            if (!AllEvidenceBound(xml, root, evidence, boundEvents, BindDetails(xml, root, evidence))) Unknown();
             string? Scalar(XElement[] elements) => elements.Length == 1 && !elements[0].HasElements && !string.IsNullOrWhiteSpace(elements[0].Value) ? elements[0].Value : null;
             var examined = 0;
             for (var i = 0; i < references.Length; i++)
