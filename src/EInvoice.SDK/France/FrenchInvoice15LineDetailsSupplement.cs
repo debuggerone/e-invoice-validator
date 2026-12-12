@@ -70,6 +70,32 @@ public static class FrenchInvoice15LineDetailsSupplement
                     Column = location.HasLineInfo() ? location.LinePosition : null
                 });
             }
+            // The published 1.4 rule applies to EN 16931 and EXTENDED-CTC-FR lines.
+            if (profiles[0].Value is En or Ctc)
+            {
+                foreach (var line in invoiceLines)
+                {
+                    var containers = line.Elements(isCii ? ram + "SpecifiedLineTradeSettlement" : cac + "Item").Take(2).ToArray();
+                    if (containers.Length > 1) { complete = false; continue; }
+                    var taxes = containers.Elements(isCii ? ram + "ApplicableTradeTax" : cac + "ClassifiedTaxCategory").Take(10001).ToArray();
+                    if (taxes.Length > 10000) { complete = false; continue; }
+                    var vat = new List<XElement>();
+                    var unknown = false;
+                    foreach (var tax in taxes)
+                    {
+                        if (!FrenchInvoice15VatAssignment.TryIsVatTax(tax, isCii, out var isVat)) unknown = true;
+                        else if (isVat) vat.Add(tax);
+                    }
+                    if (unknown || vat.Count > 1) { complete = false; continue; }
+                    var codes = vat.Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
+                    if (codes.Length > 1 || codes.Any(code => code.HasElements)) { complete = false; continue; }
+                    if (codes.Length == 0 || string.IsNullOrWhiteSpace(codes[0].Value))
+                    {
+                        if (issues.Count >= 1000) { complete = false; break; }
+                        Add(line, "BR-CO-04", "An invoice line requires an item VAT category code.");
+                    }
+                }
+            }
             // BR-54 applies to the core and Factur-X BASIC profiles, not the extended profiles.
             if (profiles[0].Value is En or Basic)
             {
