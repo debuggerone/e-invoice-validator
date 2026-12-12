@@ -61,6 +61,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          echo "Runner-user threads before CLI: $(ps -u "$(id -u)" -T --no-headers | wc -l)"
           root="$GITHUB_WORKSPACE/var/ci/erp-distribution/linux-x64"
           unzip -q "$root/einvoice-erp-linux-x64.zip" -d "$root/extracted"
           rules="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"

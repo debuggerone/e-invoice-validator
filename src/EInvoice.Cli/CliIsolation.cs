@@ -146,7 +146,10 @@ internal static class CliIsolation
                 launcherArguments.AddRange(["/usr/bin/prlimit", "--as=" + addressSpaceBytes.ToString(CultureInfo.InvariantCulture),
                     "--data=" + memoryBytes.ToString(CultureInfo.InvariantCulture),
                     "--cpu=" + seconds.ToString(CultureInfo.InvariantCulture), "--fsize=1073741824", "--nofile=1024"]);
-                if (cgroup is null) launcherArguments.Add("--nproc=128");
+                // RLIMIT_NPROC counts all threads belonging to the runner user,
+                // not only this child; 128 can prevent CoreCLR from creating its
+                // startup threads while concurrent build services are present.
+                if (cgroup is null) launcherArguments.Add("--nproc=512");
                 launcherArguments.AddRange(["--core=0", "--", executable]);
             }
             else if (OperatingSystem.IsWindows())
