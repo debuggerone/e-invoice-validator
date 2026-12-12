@@ -451,6 +451,22 @@ public static class FrenchReporting14VatConstruction
                 sourceLines.Any(line => line is null || string.IsNullOrWhiteSpace(line.Description)) ||
                 sourceLines.Select(line => line.Description).Distinct(StringComparer.Ordinal).Count() != sourceLines.Count)
                 return Incomplete("The source and template lines cannot be bound unambiguously.");
+            // BT-153 maps to mandatory TT-76. Without an existing product
+            // name, a single source/template line is the only unambiguous binding.
+            if (sourceLines.Count == 1)
+            {
+                var products = templateLines[0].Elements("Product").Take(2).ToArray();
+                if (products.Length > 1) return Incomplete("The template line product is ambiguous.");
+                if (products.Length == 0)
+                    templateLines[0].Add(new XElement("Product", new XElement("Name", sourceLines[0].Description)));
+                else if (!products[0].Elements("Name").Any())
+                {
+                    if (products[0].HasElements || products[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                        products[0].Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                        return Incomplete("The template product contains unsupported data.");
+                    products[0].Add(new XElement("Name", sourceLines[0].Description));
+                }
+            }
             for (var index = 0; index < sourceLines.Count; index++)
             {
                 var sourceLine = sourceLines[index];
