@@ -20,7 +20,7 @@ For buyer-specific directory requirements (CPRO-11–13), SDK callers can pass `
 
 Optional `buyerIsPublic`, `agentSiretActivity`, and `sellerSiretPrivacy` evidence supports the public-buyer, seller-agent registration and private-seller checks. The latter two are JSON objects keyed by the exact SIRET; absent evidence leaves the relevant check incomplete.
 
-Optional `sellerIdentifierRegistryMatches` binds a registry-match boolean to `scheme:identifier` for foreign, RIDET and TAHITI seller identifiers. For EU and non-EU identifiers of exactly 18 characters the supplied rule and its descriptive identifier list conflict; the check reports that case as incomplete rather than guessing.
+Optional `sellerIdentifierRegistryMatches` binds a registry-match boolean to `scheme:identifier` for foreign, RIDET and TAHITI seller identifiers. The explicit CPRO-04 and CPRO-05 rules require EU and non-EU identifiers to be shorter than 18 characters, although the descriptive identifier list mentions 18 characters. Ambiguous seller structures or mixed-content seller identifiers leave the seller identifier checks incomplete.
 
 For UBL payment-account identifiers without an explicit scheme, optional `accountIsIban` evidence maps the exact account identifier to a boolean. Without a matching classification the IBAN-specific Chorus Pro checks remain incomplete; unrelated evidence is never applied to the account.
 

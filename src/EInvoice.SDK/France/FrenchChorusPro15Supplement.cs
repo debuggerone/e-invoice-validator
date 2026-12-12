@@ -72,7 +72,7 @@ public static class FrenchChorusPro15Supplement
                 limitedFields.AddRange(values.Select(value => (rule, value.Value, maximum)));
             void LimitAttributes(string rule, IEnumerable<XAttribute> values, int maximum) =>
                 limitedFields.AddRange(values.Select(value => (rule, value.Value, maximum)));
-            bool sublines, ambiguousPaymentAccount, typeMissingOrAmbiguous, buyerIdentityAmbiguous, endpointAmbiguous, ignoredThirdParty;
+            bool sublines, ambiguousPaymentAccount, typeMissingOrAmbiguous, buyerIdentityAmbiguous, sellerIdentityAmbiguous, endpointAmbiguous, ignoredThirdParty;
             int lineCount;
             if (root.Name == Cii + "CrossIndustryInvoice")
             {
@@ -104,6 +104,9 @@ public static class FrenchChorusPro15Supplement
                     (transaction?.Elements(Ram + "ApplicableHeaderTradeAgreement").Skip(1).Any() ?? false) ||
                     (agreement?.Elements(Ram + "BuyerTradeParty").Skip(1).Any() ?? false);
                 var seller = agreement?.Element(Ram + "SellerTradeParty");
+                sellerIdentityAmbiguous = root.Elements(Cii + "SupplyChainTradeTransaction").Skip(1).Any() ||
+                    (transaction?.Elements(Ram + "ApplicableHeaderTradeAgreement").Skip(1).Any() ?? false) ||
+                    (agreement?.Elements(Ram + "SellerTradeParty").Skip(1).Any() ?? false);
                 sellerContacts = seller?.Elements(Ram + "DefinedTradeContact") ?? [];
                 buyerContacts = buyer?.Elements(Ram + "DefinedTradeContact") ?? [];
                 var settlement = transaction?.Element(Ram + "ApplicableHeaderTradeSettlement");
@@ -174,6 +177,8 @@ public static class FrenchChorusPro15Supplement
                 ignoredThirdParty = root.Elements(Cac + "AccountingCustomerParty").SelectMany(c => c.Elements(Cac + "Party"))
                     .Any(p => p.Elements(Cac + "AgentParty").Any() || p.Elements(Cac + "ServiceProviderParty").SelectMany(service => service.Elements(Cac + "Party")).Any());
                 var seller = root.Element(Cac + "AccountingSupplierParty")?.Element(Cac + "Party");
+                sellerIdentityAmbiguous = root.Elements(Cac + "AccountingSupplierParty").Skip(1).Any() ||
+                    (root.Element(Cac + "AccountingSupplierParty")?.Elements(Cac + "Party").Skip(1).Any() ?? false);
                 agentParties = seller?.Elements(Cac + "AgentParty") ?? [];
                 payeeParties = root.Elements(Cac + "PayeeParty");
                 // BG-3 is the BillingReference group itself. Its nested document
@@ -346,7 +351,14 @@ public static class FrenchChorusPro15Supplement
             foreach (var field in limitedFields.Where(field => FrenchBoundedXml.ExceedsCharacterLimit(field.Value, field.Maximum)).DistinctBy(field => field.Rule))
                 Add(field.Rule, $"A field exceeds its Chorus Pro limit of {field.Maximum} characters.");
             var sellerIds = sellerIdentifiers.ToArray();
-            if (routing.Contains("FACTURES_PUBLIQUES", StringComparer.Ordinal))
+            sellerIdentityAmbiguous |= sellerIds.Any(id => id.HasElements) || sellerLegalIdentifiers.Any(id => id.HasElements) ||
+                sellerVatIds.Any(id => id.HasElements);
+            if (sellerIdentityAmbiguous)
+            {
+                complete = false;
+                issues.Add(new Issue("france-chorus-pro-1.5", "information", "The seller or a seller identifier is ambiguous; seller identifier checks are incomplete.", "BR-FR-CPRO-03"));
+            }
+            if (!sellerIdentityAmbiguous && routing.Contains("FACTURES_PUBLIQUES", StringComparer.Ordinal))
             {
                 var candidates = sellerIds.Where(id => SellerIdentifierSchemes.Contains((string?)id.Attribute("schemeID") ?? "") && !string.IsNullOrWhiteSpace(id.Value))
                     .Select(id => (Scheme: (string)id.Attribute("schemeID")!, Id: id.Value)).Distinct().ToArray();
@@ -369,9 +381,9 @@ public static class FrenchChorusPro15Supplement
             var contractTypeValues = contractTypes.Select(typeCode => typeCode.Value).ToArray();
             if (contractTypeValues.Any(value => value is not ("CT" or "GC")))
                 Add("BR-FR-CPRO-01", "A Chorus Pro contract type must be CT or GC.");
-            if (!sellerIds.Any(id => !string.IsNullOrWhiteSpace(id.Value) && SellerIdentifierSchemes.Contains((string?)id.Attribute("schemeID") ?? "")))
+            if (!sellerIdentityAmbiguous && !sellerIds.Any(id => !string.IsNullOrWhiteSpace(id.Value) && SellerIdentifierSchemes.Contains((string?)id.Attribute("schemeID") ?? "")))
                 Add("BR-FR-CPRO-03", "A seller private identifier with an accepted Chorus Pro scheme is required.");
-            foreach (var sellerId in sellerIds)
+            foreach (var sellerId in sellerIdentityAmbiguous ? Array.Empty<XElement>() : sellerIds)
             {
                 var scheme = (string?)sellerId.Attribute("schemeID");
                 var length = sellerId.Value.Count(c => !char.IsLowSurrogate(c));
@@ -412,7 +424,7 @@ public static class FrenchChorusPro15Supplement
                     else if (!matchesRegistry) Add(rule, "The seller identifier does not match the authenticated registry evidence.");
                 }
             }
-            if (sellerLegalIdentifiers.Any(id => (string?)id.Attribute("schemeID") == "0002" && !string.IsNullOrWhiteSpace(id.Value)))
+            if (!sellerIdentityAmbiguous && sellerLegalIdentifiers.Any(id => (string?)id.Attribute("schemeID") == "0002" && !string.IsNullOrWhiteSpace(id.Value)))
             {
                 var sellerSirets = sellerIds.Where(id => (string?)id.Attribute("schemeID") == "0009" && !string.IsNullOrWhiteSpace(id.Value)).Select(id => id.Value).Distinct(StringComparer.Ordinal).ToArray();
                 if (sellerSirets.Length == 0) Add("BR-FR-CPRO-09", "A seller with a SIREN must also provide a SIRET private identifier.");
