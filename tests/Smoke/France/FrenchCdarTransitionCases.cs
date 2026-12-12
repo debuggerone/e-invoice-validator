@@ -33,6 +33,10 @@ internal static class FrenchCdarTransitionCases
         var wrongProfile = FrenchCdar15Transitions.Check(conflictingProfile, evidence with { InputSha256 = Convert.ToHexString(SHA256.HashData(conflictingProfile)) }, policy);
         check(!wrongProfile.Complete && !wrongProfile.Issues.Any(i => i.Severity == "error"),
             "An explicit reporting profile conflicts with invoice transition evidence");
+        var unreadableFlow = Encoding.UTF8.GetBytes(message.Replace("<a:ProcessConditionCode>212</a:ProcessConditionCode>", "<a:ProcessConditionCode>501</a:ProcessConditionCode>"));
+        var flowResult = FrenchCdar15Transitions.Check(unreadableFlow, evidence with { InputSha256 = Convert.ToHexString(SHA256.HashData(unreadableFlow)) }, policy);
+        check(!flowResult.Complete && flowResult.Issues.Count(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error") == 1,
+            "Unreadable-flow status 501 is not treated as an invoice state, and independent transition findings remain");
         var unknown = FrenchCdar15Transitions.Check(xml, evidence with { PriorByReference = new Dictionary<int, FrenchCdarPriorStatus15>
         { [1] = new("INV-1", "200"), [2] = new("INV-2", "unknown") } }, policy);
         check(!unknown.Complete && unknown.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error"),
