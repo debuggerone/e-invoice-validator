@@ -39,6 +39,7 @@ for case, rule in (
     ('invalid-status-sender', 'AFNOR-1.4-CDAR-ACTORS'),
     ('invalid-status-issuer', 'AFNOR-1.4-CDAR-ACTORS'),
     ('invalid-status-recipient', 'AFNOR-1.4-CDAR-ACTORS'),
+    ('invalid-processing-recipient', 'AFNOR-1.4-CDAR-ACTORS'),
 ):
     variant = ET.parse(positive)
     root = variant.getroot()
@@ -62,10 +63,12 @@ for case, rule in (
         doc.find(ram + 'IssuerTradeParty').find(ram + 'RoleCode').text = 'SE'
     else:
         doc.find(ram + 'RecipientTradeParty').find(ram + 'GlobalID').text = '123456789'
+        if case == 'invalid-processing-recipient':
+            reference.find(ram + 'ProcessConditionCode').text = '204'
     case_path = work / (case + '.xml')
     variant.write(case_path, encoding='utf-8', xml_declaration=True)
     options = []
-    if case in ('invalid-status-sender', 'invalid-status-issuer', 'invalid-status-recipient'):
+    if case in ('invalid-status-sender', 'invalid-status-issuer', 'invalid-status-recipient', 'invalid-processing-recipient'):
         facts_path = work / 'sender-actor-evidence.json'
         facts_path.write_text(json.dumps({'inputSha256': hashlib.sha256(case_path.read_bytes()).hexdigest(),
             'references': {'1': {'identifier': reference.find(ram + 'IssuerAssignedID').text,
@@ -76,7 +79,7 @@ for case, rule in (
     if result.returncode != 2 or not any(issue.get('Rule') == rule and issue.get('Severity') == 'error' for issue in payload.get('Issues', [])):
         raise RuntimeError(f'{case}: expected rejection {rule}; got {result.returncode}')
     report.append({'case': case, 'exit': result.returncode})
-    if case in ('invalid-status-sender', 'invalid-status-issuer', 'invalid-status-recipient'):
+    if case in ('invalid-status-sender', 'invalid-status-issuer', 'invalid-status-recipient', 'invalid-processing-recipient'):
         facts = json.loads(facts_path.read_text(encoding='utf-8'))
         facts['references']['1']['isB2b'] = False
         facts_path.write_text(json.dumps(facts), encoding='utf-8')

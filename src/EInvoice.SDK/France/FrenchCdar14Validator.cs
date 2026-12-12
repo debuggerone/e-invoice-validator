@@ -187,6 +187,8 @@ public static class FrenchCdar14Validator
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "224", "225", "226", "227", "228" };
     private static readonly HashSet<string> PeerB2bPlatformIssuerStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "213" };
+    private static readonly HashSet<string> PeerB2bInvoiceIssuerRecipientStatuses = new(StringComparer.Ordinal)
+        { "200", "201", "202", "203", "204", "205", "206", "207", "208", "210", "211", "213", "214" };
     // The pinned stylesheet includes these additional object statuses. Keep
     // its full accepted set here; it does not establish an exhaustive invoice list.
     private static readonly HashSet<string> OtherPackageStatuses = new(StringComparer.Ordinal)
@@ -884,10 +886,10 @@ public static class FrenchCdar14Validator
                                 issuerRoles.Length == 1 && !issuerRoles[0].HasElements &&
                                 !string.IsNullOrWhiteSpace(issuerRoles[0].Value) && issuerRoles[0].Value != "WK" && issues.Count < 999)
                                 issues.Add(new Issue("france-cdar-1.4", "error", "This B2B peer invoice status requires a platform issuer role WK.", "AFNOR-1.4-CDAR-ACTORS"));
-                            // In the 1.4 peer B2B actor table, statuses 200–203
-                            // are addressed to the invoice issuer (C1). Compare
+                            // These rows in the 1.4 B2B actor table include the
+                            // invoice issuer (C1) as a recipient. Compare
                             // only identifiers that use the same explicit scheme.
-                            if (statuses[0].Value is "200" or "201" or "202" or "203" &&
+                            if (PeerB2bInvoiceIssuerRecipientStatuses.Contains(statuses[0].Value) &&
                                 objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value) &&
                                 objectIds.Length == 1 && !objectIds[0].HasElements && boundFacts is not null &&
                                 boundFacts.TryGetValue(referenceIndex + 1, out var recipientFact) && recipientFact.IsB2b == true &&
