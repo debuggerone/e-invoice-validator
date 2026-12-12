@@ -66,6 +66,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             // source of the signed reporting amount.
             var readerRoot = new XElement(root);
             PrepareCiiVatBreakdownCurrenciesForReader(readerRoot);
+            CheckUblVatBreakdownCategories(readerRoot);
             PreparePriceAdjustmentsForReader(readerRoot);
             var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(readerRoot, new XmlInputLimits());
             var parsed = InvoiceXml.Read(selectedInput);
@@ -533,6 +534,19 @@ public static class FrenchOrdinaryInvoiceReporting15
                     throw new InvalidDataException("A CII VAT breakdown amount currency does not match the invoice currency.");
                 currency.Remove();
             }
+        }
+    }
+
+    private static void CheckUblVatBreakdownCategories(XElement root)
+    {
+        if (root.Name != XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") &&
+            root.Name != XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2")) return;
+        foreach (var subtotal in root.Elements(Cac + "TaxTotal").Elements(Cac + "TaxSubtotal"))
+        {
+            // The invoice reader selects one category. Do not silently drop
+            // additional classifications when projecting to a reporting subtotal.
+            if (subtotal.Elements(Cac + "TaxCategory").Skip(1).Any())
+                throw new InvalidDataException("A UBL VAT breakdown repeats its category and cannot be projected losslessly.");
         }
     }
 
