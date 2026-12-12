@@ -105,6 +105,7 @@ public static class FrenchCdar15Cardinality
             foreach (var document in documents)
             {
                 Groups(document, Ram + "ID", "MDT-4", 1, 1);
+                Groups(document, Ram + "Name", "MDT-5", addressedToPublicPlatform ? 1 : 0, 1);
                 Timestamp(document, Ram + "IssueDateTime", "MDG-4", "MDT-8", true, Udt);
                 Party(document, Ram + "SenderTradeParty", "MDG-9", 1, 1, "MDT-21", "MDG-15", "MDT-35");
                 Party(document, Ram + "IssuerTradeParty", "MDG-16", 1, 1, "MDT-40", "MDG-22", "MDT-54");
@@ -116,6 +117,7 @@ public static class FrenchCdar15Cardinality
                 foreach (var reference in Groups(acknowledgement, Ram + "ReferenceReferencedDocument", "MDG-32", 1, addressedToPublicPlatform ? 1 : null))
                 {
                     Groups(reference, Ram + "IssuerAssignedID", "MDT-87", 1, 1);
+                    Groups(reference, Ram + "ProcessConditionCode", "MDT-105", addressedToPublicPlatform ? 1 : 0, 1);
                     Timestamp(reference, Ram + "ReceiptDateTime", "MDG-34", "MDT-95", addressedToPublicPlatform, Udt);
                     Timestamp(reference, Ram + "FormattedIssueDateTime", "MDG-35", "MDT-100", false, Qdt);
                     Party(reference, Ram + "IssuerTradeParty", "MDG-40", 0, 1, "MDT-132", "MDT-151", "MDT-152");

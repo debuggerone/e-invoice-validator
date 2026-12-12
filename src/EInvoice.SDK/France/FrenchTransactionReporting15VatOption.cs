@@ -31,8 +31,11 @@ public static partial class FrenchTransactionReporting15Validator
             var reports = root.Elements("TransactionsReport").Take(2).ToArray();
             if (reports.Length != 1) throw new InvalidDataException();
             var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
-            if (groups.Length is 0 or > 10000 || evidence?.ByGroup.Keys.Any(key => key < 0 || key >= groups.Length || groups[key].Name != XName.Get("Transactions")) == true)
-                throw new InvalidDataException();
+            if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+            // Unused facts cannot establish applicability, but do not invalidate
+            // separately bound facts for other transaction groups.
+            if (evidence?.ByGroup.Keys.Any(key => key < 0 || key >= groups.Length || groups[key].Name != XName.Get("Transactions")) == true)
+                complete = false;
             for (var index = 0; index < groups.Length; index++)
             {
                 if (groups[index].Name != XName.Get("Transactions")) continue;

@@ -31,7 +31,8 @@ public static partial class FrenchTransactionReporting15Validator
             var reports = root.Elements("TransactionsReport").Take(2).ToArray();
             if (reports.Length != 1) throw new InvalidDataException();
             var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
-            if (groups.Length is 0 or > 10000 || evidence?.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length || groups[i].Name != XName.Get("Invoice")) == true) throw new InvalidDataException();
+            if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+            if (evidence?.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length || groups[i].Name != XName.Get("Invoice")) == true) complete = false;
             for (var i = 0; i < groups.Length; i++)
             {
                 if (groups[i].Name != XName.Get("Invoice")) continue;
