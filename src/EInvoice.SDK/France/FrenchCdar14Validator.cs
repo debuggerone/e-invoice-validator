@@ -62,6 +62,8 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> RequestedActions = new(StringComparer.Ordinal) { "NOA", "PIN", "NIN", "CNF", "CNP", "CNA", "OTH" };
     private static readonly HashSet<string> B2gOnlyRefusalReasons = new(StringComparer.Ordinal)
         { "RETRAIT_MAN_SERV", "ST_CT_NON_DECLAR", "SUPPR_COMP_AVOIR", "TRANSF_PMNT_REGIE", "CONTACT_ACHTR", "AUTRE", "COORD_BANC_ERR", "LIVR_INCOMP" };
+    private static readonly HashSet<string> ReasonsRequiringNotes = new(StringComparer.Ordinal)
+        { "RETRAIT_MAN_SERV", "ST_CT_NON_DECLAR", "SUPPR_COMP_AVOIR", "TRANSF_PMNT_REGIE", "CONTACT_ACHTR", "AUTRE" };
     private static readonly HashSet<string> TransmissionStatusCodes = new(StringComparer.Ordinal) { "10", "51", "43", "8", "48" };
     private static readonly HashSet<string> ProcessingStatusCodes = new(StringComparer.Ordinal) { "45", "39", "37", "50", "49", "47", "46", "1", "5" };
     private static readonly IReadOnlyDictionary<(string Type, string Status), string> KnownStandardStatuses =
@@ -214,6 +216,12 @@ public static class FrenchCdar14Validator
                         if (!identifier.HasElements && !ValidPublicPartyIdentifier(identifier) && issues.Count < 999)
                             issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform party identifier or its scheme is not permitted.", "FR-PPF-G1-73"));
                 }
+                void IdentifierSchemes(IEnumerable<XElement> identifiers, string field)
+                {
+                    foreach (var identifier in identifiers)
+                        if (!identifier.HasElements && string.IsNullOrWhiteSpace((string?)identifier.Attribute("schemeID")) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The mapped identifier requires a scheme qualifier.", "AFNOR-1.4-CARDINALITY-" + field));
+                }
                 foreach (var context in root.Elements(Rsm + "ExchangedDocumentContext"))
                 {
                     Required(context, Ram + "GuidelineSpecifiedDocumentContextParameter", "BR-FR-CDV-01", "A lifecycle guideline group is required.");
@@ -263,6 +271,21 @@ public static class FrenchCdar14Validator
                 }
                 foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
                 {
+                    if (invoiceProfile)
+                    {
+                        var senderParties = document.Elements(Ram + "SenderTradeParty");
+                        var issuerParties = document.Elements(Ram + "IssuerTradeParty");
+                        var recipientParties = document.Elements(Ram + "RecipientTradeParty");
+                        IdentifierSchemes(senderParties.Elements(Ram + "GlobalID"), "MDT-18");
+                        if (!publicProfile)
+                        {
+                            IdentifierSchemes(issuerParties.Elements(Ram + "GlobalID"), "MDT-37");
+                            IdentifierSchemes(recipientParties.Elements(Ram + "GlobalID"), "MDT-56");
+                        }
+                        IdentifierSchemes(senderParties.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-35-1");
+                        IdentifierSchemes(issuerParties.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-54-1");
+                        IdentifierSchemes(recipientParties.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-73-1");
+                    }
                     RequiredValue(document.Elements(Ram + "ID"), "BR-FR-CDV-03", "A lifecycle message identifier is required.");
                     if (publicProfile)
                     {
@@ -360,6 +383,18 @@ public static class FrenchCdar14Validator
                     for (var referenceIndex = 0; referenceIndex < references.Length; referenceIndex++)
                     {
                         var reference = references[referenceIndex];
+                        if (invoiceProfile)
+                        {
+                            var issuers = reference.Elements(Ram + "IssuerTradeParty");
+                            var recipients = reference.Elements(Ram + "RecipientTradeParty");
+                            if (!publicProfile)
+                            {
+                                IdentifierSchemes(issuers.Elements(Ram + "GlobalID"), "MDT-130");
+                                IdentifierSchemes(recipients.Elements(Ram + "GlobalID"), "MDT-156");
+                            }
+                            IdentifierSchemes(issuers.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-152-1");
+                            IdentifierSchemes(recipients.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "MDT-178-1");
+                        }
                         RequiredValue(reference.Elements(Ram + "IssuerAssignedID"), "BR-FR-CDV-10", "A referenced invoice or unreadable-file identifier is required.");
                         // MDT-91 is required in the 1.4 invoice mapping. The
                         // historical BR-FR-04 assertion only runs if it exists.
@@ -451,6 +486,14 @@ public static class FrenchCdar14Validator
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        if (invoiceProfile && details.SelectMany(d => d.Elements(Ram + "ReasonCode"))
+                            .Any(r => !r.HasElements && ReasonsRequiringNotes.Contains(r.Value)))
+                        {
+                            // A note on another detail may explain the same event;
+                            // only establish absence across the entire reference.
+                            RequiredValue(details.SelectMany(d => d.Elements(Ram + "IncludedNote")).Elements(Ram + "Content"),
+                                "BR-FR-CDV-CL-09", "This lifecycle reason requires an explanatory note.");
+                        }
                         if (invoiceProfile)
                         {
                             void CheckStatus(IEnumerable<XElement> candidates)
