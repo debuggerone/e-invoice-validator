@@ -87,7 +87,7 @@ internal static class JsonCases
         check(conflict, "Calculation cannot replace supplied booked amounts");
         var calculatedCii = new InvoiceDocument
         {
-            Syntax = InvoiceSyntax.CrossIndustryInvoice, TypeCode = "380", Id = "CALC-1",
+            Syntax = InvoiceSyntax.CrossIndustryInvoice, CustomizationId = "urn:cen.eu:en16931:2017", TypeCode = "380", Id = "CALC-1",
             IssueDate = new DateOnly(2026, 12, 1), CurrencyCode = "EUR",
             Lines = [new InvoiceLine("1", "Consulting", 2m, "HUR", 90m, null, "S", 19m, "VAT")]
         };
