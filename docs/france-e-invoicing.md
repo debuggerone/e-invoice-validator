@@ -244,6 +244,8 @@ The 1.4 entry point independently checks populated message-recipient roles (CDV-
 
 It also independently checks a supplied, unambiguous requested-action code against the seven codes in the 1.4 action table (CDV-CL-10), retaining violations if the historical stylesheet cannot complete.
 
+For a supplied standard status code, the 1.4 CDV-CL-05 supplement checks the code list for message type 23 or 305 and selected documented status correspondences. The historical stylesheet checks the type-specific list but does not check the correspondence; unlisted or ambiguous lifecycle mappings remain outside this check.
+
 For the 1.4 public-platform invoice profile, the supplement also applies the mapped requirements for a message name (MDT-5), sender identifier (MDT-19), a single reference (MDG-32), its receipt timestamp group (MDG-34) and its reference profile (MDT-97). These are selected field checks, not a complete platform validation.
 
 When a 1.4 public-platform invoice reference has an unambiguous listed invoice type and a status other than 501, the supplement checks that MDT-97 identifies the invoice profile (G7.14) and the multiple-reference indicator is false (P1.14). Unreadable flows and conflicting or ambiguous object context do not establish those checks.
