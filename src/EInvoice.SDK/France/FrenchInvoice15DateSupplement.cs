@@ -162,7 +162,9 @@ public static class FrenchInvoice15DateSupplement
         if (field.Name.LocalName != "DateTimeString" || field.HasElements) return false;
         var format = (string?)field.Attribute("format");
         if (format == "102")
-            return DateOnly.TryParseExact(field.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+            // The authenticated 1.4 CII date rule permits XML whitespace
+            // around YYYYMMDD, but not within the date itself.
+            return DateOnly.TryParseExact(field.Value.Trim(' ', '\t', '\r', '\n'), "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
         if (format == "205")
         {
             var value = field.Value;
@@ -292,7 +294,8 @@ public static class FrenchInvoice15DateSupplement
             "204" => "yyyyMMddHHmmss",
             _ => null
         };
-        if (format is null || !DateTime.TryParseExact(field.Value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) return false;
+        var text = (string?)field.Attribute("format") == "102" ? field.Value.Trim(' ', '\t', '\r', '\n') : field.Value;
+        if (format is null || !DateTime.TryParseExact(text, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) return false;
         year = date.Year;
         return true;
     }
