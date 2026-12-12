@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.Validation;
@@ -50,6 +51,24 @@ public static class FrenchCdar14Validator
         return value.Length - (point < 0 ? 0 : 1) > 19 || (point >= 0 && value.Length - point - 1 > 6);
     }
 
+    private static bool ValidPublicPartyIdentifier(XElement identifier)
+    {
+        var length = 0;
+        foreach (var _ in identifier.Value.EnumerateRunes()) length++;
+        return (string?)identifier.Attribute("schemeID") switch
+        {
+            "0002" => length == 9 && identifier.Value.All(char.IsAsciiDigit),
+            "0009" => length == 14 && identifier.Value.All(char.IsAsciiDigit),
+            "0223" or "0227" => length is > 0 and <= 18,
+            "0224" => length is > 0 and <= 100,
+            "0226" => length is > 0 and <= 80,
+            "0228" => length is 9 or 10,
+            "0229" => length == 9,
+            "0238" => length == 4,
+            _ => false
+        };
+    }
+
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
     {
@@ -96,6 +115,12 @@ public static class FrenchCdar14Validator
                         !DateTime.TryParseExact(values[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform timestamp requires a valid yyyyMMddHHmmss value and format 204.", "FR-PPF-G7-06"));
                 }
+                void PartyIdentifiers(IEnumerable<XElement> parties)
+                {
+                    foreach (var identifier in parties.Elements(Ram + "GlobalID"))
+                        if (!identifier.HasElements && !ValidPublicPartyIdentifier(identifier) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform party identifier or its scheme is not permitted.", "FR-PPF-G1-73"));
+                }
                 foreach (var context in root.Elements(Rsm + "ExchangedDocumentContext"))
                 {
                     Required(context, Ram + "GuidelineSpecifiedDocumentContextParameter", "BR-FR-CDV-01", "A lifecycle guideline group is required.");
@@ -136,6 +161,8 @@ public static class FrenchCdar14Validator
                         }
                     }
                     var issuers = document.Elements(Ram + "IssuerTradeParty").ToArray();
+                    if (publicProfile)
+                        PartyIdentifiers(document.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
                     if (messageType == "23")
                         RequiredValue(issuers.SelectMany(i => i.Elements(Ram + "GlobalID")), "BR-FR-CDV-07", "A processing lifecycle message requires an issuer identifier.");
                     var recipients = document.Elements(Ram + "RecipientTradeParty").ToArray();
@@ -178,6 +205,7 @@ public static class FrenchCdar14Validator
                             RequiredValue(reference.Elements(Ram + "TypeCode"), "AFNOR-1.4-CARDINALITY-MDT-91", "A referenced document type is required by the 1.4 invoice mapping.");
                         if (publicProfile)
                         {
+                            PartyIdentifiers(reference.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
                             Required(reference, Ram + "ReceiptDateTime", "AFNOR-1.4-CARDINALITY-MDG-34", "A public-platform reference receipt timestamp is required.");
                             RequiredValue(reference.Elements(Ram + "ReferenceTypeCode"), "AFNOR-1.4-CARDINALITY-MDT-97", "A public-platform reference profile is required.");
                             Timestamp(reference.Elements(Ram + "ReceiptDateTime"));
@@ -237,6 +265,18 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                var messageDocuments = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
+                                if (messageDocuments.Length == 1)
+                                    foreach (var recipient in messageDocuments[0].Elements(Ram + "RecipientTradeParty"))
+                                    {
+                                        RequiredValue(recipient.Elements(Ram + "RoleCode"), "FR-PPF-G7-32", "Each public-platform business-object recipient requires a role.");
+                                        var ids = recipient.Elements(Ram + "GlobalID");
+                                        // A mixed identifier is left to the XSD;
+                                        // do not infer whether it can identify a party.
+                                        if (!ids.Any(id => id.HasElements || (!string.IsNullOrWhiteSpace(id.Value) &&
+                                            !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID")))) && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "error", "Each public-platform business-object recipient requires a qualified identifier.", "FR-PPF-G7-32"));
+                                    }
                                 var sirens = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID")
                                     .Where(id => (string?)id.Attribute("schemeID") == "0002").Take(2).ToArray();
                                 if ((sirens.Length != 1 || (!sirens[0].HasElements &&
