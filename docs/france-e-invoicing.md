@@ -260,6 +260,8 @@ With a matching subject and profile and an explicitly selected public-platform s
 
 For a confirmed public-platform business-object subject and profile, P1.14 in the supplied 1.5 material requires one reference and a false multiple-reference indicator (`false` or XML boolean `0`). Transport-flow subjects and invoice status 501 are treated as flow cases; an ambiguous invoice status leaves this check incomplete.
 
+The selected public-platform CDAR cardinality checks also require one message name element (MDT-5) and one status-code element per reference (MDT-105), as mapped in the supplied 1.5 material. These checks count elements; separate checks assess their values.
+
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
 Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them. This check also applies in the non-invoice composite path independently of whether the supplied subject and profile can be reconciled.

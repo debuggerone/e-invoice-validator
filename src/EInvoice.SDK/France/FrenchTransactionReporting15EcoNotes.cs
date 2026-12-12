@@ -30,7 +30,8 @@ public static partial class FrenchTransactionReporting15Validator
             var invoices = reports[0].Elements("Invoice");
             var notes = invoices.Elements("IncludedNote").Select(n => (Note: n, Subject: "Subject", Content: "Content"))
                 .Concat(invoices.Elements("Line").Elements("Note").Select(n => (Note: n, Subject: "Code", Content: "Comment"))).Take(10001).ToArray();
-            if (notes.Length > 10000 || evidence?.IsEnvironmentalTaxByNote.Keys.Any(i => i < 0 || i >= notes.Length) == true) throw new InvalidDataException();
+            if (notes.Length > 10000) throw new InvalidDataException();
+            if (evidence?.IsEnvironmentalTaxByNote.Keys.Any(i => i < 0 || i >= notes.Length) == true) complete = false;
             for (var i = 0; i < notes.Length; i++)
             {
                 var (note, subjectName, contentName) = notes[i];
