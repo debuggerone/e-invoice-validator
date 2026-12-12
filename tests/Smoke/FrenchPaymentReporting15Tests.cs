@@ -37,6 +37,10 @@ internal static class FrenchPaymentReporting15Tests
         Assert(Has(FrenchPaymentReporting15Validator.Check(Xml(amount: "12345678901234567890"), control), "FR-PPF-G7-07"));
         var combined = Encoding.UTF8.GetBytes("<Report><TransactionsReport><Transactions/></TransactionsReport><PaymentsReport><Transactions><Payment><Date>20261102</Date><SubTotals><TaxPercent>20</TaxPercent><CurrencyCode>EUR</CurrencyCode><Amount>1</Amount></SubTotals></Payment></Transactions></PaymentsReport></Report>");
         Assert(Has(FrenchPaymentReporting15Validator.Check(combined, control), "FR-PPF-G6-29"));
+        var ambiguous = FrenchPaymentReporting15Validator.Check(Xml(extra: "<TransactionsReport/><PaymentsReport/>"), control);
+        Assert(!ambiguous.Complete && Has(ambiguous, "FR-PPF-G6-29"));
+        var transactionsOnly = FrenchPaymentReporting15Validator.Check(Encoding.UTF8.GetBytes("<Report><TransactionsReport/></Report>"), control);
+        Assert(!transactionsOnly.Complete && !Has(transactionsOnly, "FR-PPF-G6-29"));
         Assert(!FrenchPaymentReporting15Validator.Check(Encoding.UTF8.GetBytes("<Report><PaymentsReport><Invoice><Payment/></Invoice></PaymentsReport></Report>"), control).Complete);
         Assert(!FrenchPaymentReporting15Validator.Check(Encoding.UTF8.GetBytes("<!DOCTYPE Report [<!ENTITY x 'x'>]><Report/>"), control).Complete);
     }
