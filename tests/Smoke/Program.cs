@@ -1057,6 +1057,13 @@ try
         var contextWrongHash = EInvoice.SDK.France.FrenchCdar15ReasonContext.Check(contextBytes, contextEvidence with { InputSha256 = new string('0', 64) });
         var contextDuplicate = EInvoice.SDK.France.FrenchCdar15ReasonContext.Check(contextBytes, contextEvidence with { Events = [contextEvent, contextEvent] });
         var contextWrongSequence = EInvoice.SDK.France.FrenchCdar15ReasonContext.Check(contextBytes, contextEvidence with { Events = [contextEvent with { Sequence = "2" }] });
+        var contextMixed = EInvoice.SDK.France.FrenchCdar15ReasonContext.Check(contextBytes, contextEvidence with
+        {
+            Events = [contextEvent with { OrderProvidedBeforeInvoicing = false }, contextEvent with { Sequence = "2" }]
+        });
+        CheckFrench(!contextMixed.Complete && contextMixed.Issues.Any(issue => issue.Severity == "information") &&
+              contextMixed.Issues.Any(issue => issue.Severity == "error"),
+              "French CDAR unmatched evidence leaves the check incomplete without hiding a bound refusal error");
         var duplicateDetailBytes = Encoding.UTF8.GetBytes(contextXml.Replace("</a:ReferenceReferencedDocument>", "<a:SpecifiedDocumentStatus><a:SequenceNumeric>1</a:SequenceNumeric></a:SpecifiedDocumentStatus></a:ReferenceReferencedDocument>"));
         var duplicateDetailEvidence = contextEvidence with { InputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(duplicateDetailBytes)) };
         var contextDuplicateDetail = EInvoice.SDK.France.FrenchCdar15ReasonContext.Check(duplicateDetailBytes, duplicateDetailEvidence);
