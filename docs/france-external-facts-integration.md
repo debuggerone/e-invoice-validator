@@ -36,4 +36,12 @@ For G1.69, an aggregate group's optional `aggregateSellerSirenPresent` fact dist
 {"inputSha256":"<report-sha256>","byGroup":{"0":{"seller":{"subjectToFrenchVat":true},"aggregateIsB2C":true,"aggregateSellerSirenPresent":false}}}
 ```
 
+An aggregate can instead authenticate `aggregateSellerBinding` as `{"source":"issuer"}` or `{"source":"invoiceSeller","invoiceGroupIndex":0}`. The latter index uses the same zero-based invoice/transaction group ordering as `byGroup`. The former requires one report issuer with role `SE`; neither relationship is inferred from the XML. The selected party must have one unambiguous scheme `0002` SIREN. When an independently supplied `aggregateSellerSiren` or seller `assessedSiren` is present, it must match that XML value before its registry result can be used. Invoice seller and buyer facts also accept `assessedSiren` to bind the INSEE result to the exact `CompanyId`; omitted values retain the existing report-hash and group/party binding. An unresolved XML link does not suppress a separately authenticated external seller failure, while contradictory identifiers remain incomplete. Unrecognized attributes on a party identifier leave that identifier comparison incomplete. Other groups' errors are retained. For example:
+
+```json
+{"inputSha256":"<report-sha256>","byGroup":{"0":{"seller":{"subjectToFrenchVat":true,"reportedSirenKnownToInsee":false,"assessedSiren":"123456789"},"aggregateIsB2C":true,"aggregateSellerBinding":{"source":"issuer"}}}}
+```
+
+The authenticated relationship identifies a seller for comparing evidence; it does not put an invoice seller field inside the aggregate. Applicable B2C aggregate assessments remain incomplete because the supplied rule's listed invoice field and aggregate scope conflict. A hash binds facts to the report but does not authenticate them.
+
 The evidence JSON readers reject duplicate properties, noncanonical group indexes and unknown fields. Missing facts remain incomplete. The registered synthetic cases cover these paths, but they do not establish full reporting or lifecycle conformance. G6.06, G6.07, G1.16, G1.69, CDV-CL-02, CDV-CL-04 and CDV-CL-09 retain their existing limitations in the private inventory.

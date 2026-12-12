@@ -236,6 +236,7 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingPeriod15))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingPriorInvoice15))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingProfileEvidence))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingAggregateSellerBinding))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingRegistrationContext))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingRegistrationEvidence))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReportingRegistrationParty))]
