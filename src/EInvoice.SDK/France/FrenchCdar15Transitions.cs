@@ -90,6 +90,9 @@ public static class FrenchCdar15Transitions
                 var referenceProfiles = references[index].Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
                 if (referenceProfiles.Length > 1 || referenceProfiles.Any(p => p.HasElements || OtherPublicProfiles.Contains(p.Value)))
                 { complete = false; continue; }
+                var types = references[index].Elements(Ram + "TypeCode").Take(2).ToArray();
+                if (types.Length > 1 || types.Any(t => t.HasElements || !FrenchInvoice15IdentitySupplement.IsSupportedDocumentType(t.Value)))
+                { complete = false; continue; }
                 var ids = references[index].Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
                 var statuses = references[index].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                 if (ids.Length != 1 || statuses.Length != 1 || ids[0].HasElements || statuses[0].HasElements ||
