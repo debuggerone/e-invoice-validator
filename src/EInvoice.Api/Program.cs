@@ -205,10 +205,10 @@ bool frenchInvoiceSchemaConfigured = false;
 if (!string.IsNullOrWhiteSpace(frenchInvoiceRoot))
 {
     var keyPath = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_PUBLIC_KEY_PATH");
-    var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_SIGNATURE_PATH");
+    var frenchInvoiceSignaturePath = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_SIGNATURE_PATH");
     if (isolatedOptions is null || !Path.IsPathFullyQualified(frenchInvoiceRoot) ||
         string.IsNullOrWhiteSpace(keyPath) || !Path.IsPathFullyQualified(keyPath) ||
-        string.IsNullOrWhiteSpace(signaturePath) || !Path.IsPathFullyQualified(signaturePath))
+        string.IsNullOrWhiteSpace(frenchInvoiceSignaturePath) || !Path.IsPathFullyQualified(frenchInvoiceSignaturePath))
         throw new InvalidOperationException("French invoice validation requires an isolated worker and a signed package configuration.");
     var root = Path.GetFullPath(frenchInvoiceRoot);
     var keyRelative = Path.GetRelativePath(root, keyPath);
@@ -217,7 +217,7 @@ if (!string.IsNullOrWhiteSpace(frenchInvoiceRoot))
     using var rsa = RSA.Create();
     rsa.ImportFromPem(Encoding.UTF8.GetString(SignedRuleTrust.ReadProtectedFile(keyPath, 16384)));
     var key = rsa.ExportSubjectPublicKeyInfo();
-    var signature = SignedRuleTrust.ReadProtectedFile(signaturePath, 8192);
+    var signature = SignedRuleTrust.ReadProtectedFile(frenchInvoiceSignaturePath, 8192);
     var package = new SignedRuleTrust(key, signature).LoadWithIdentity(root);
     if (package.Standard != "france-invoice" || package.Version is not ("1.4.0.04" or "1.5-partial-facturx-1.10.0"))
         throw new InvalidOperationException("Unsupported French invoice baseline.");

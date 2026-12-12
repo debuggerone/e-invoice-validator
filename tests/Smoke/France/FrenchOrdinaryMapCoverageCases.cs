@@ -2,6 +2,7 @@ using System.Text;
 using System.Xml.Linq;
 using EInvoice.SDK.France;
 using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
 
 namespace SmokeCases.France;
 
