@@ -31,6 +31,8 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
     private static readonly HashSet<string> PublicAmountTypes = new(StringComparer.Ordinal) { "RAP", "ESC", "RAB", "REM", "MPA", "MEN" };
+    private static readonly HashSet<string> ProcessingSenderRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "WK", "PE", "PR", "II", "IV" };
+    private static readonly HashSet<string> ProcessingIssuerRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "PE", "PR", "II", "IV" };
     private static readonly HashSet<decimal> VatRates = [0m, 10m, 13m, 20m, 8.5m, 19.6m, 2.1m, 5.5m, 7m, 20.6m, 1.05m, 0.9m, 1.75m, 9.2m, 9.6m];
 
     private static bool ValidPublicVatRate(string value)
@@ -180,6 +182,11 @@ public static class FrenchCdar14Validator
                     foreach (var sender in document.Elements(Ram + "SenderTradeParty"))
                     {
                         RequiredValue(sender.Elements(Ram + "RoleCode"), "BR-FR-CDV-06", "A lifecycle sender role is required.");
+                        var senderRoleValues = sender.Elements(Ram + "RoleCode").Take(2).ToArray();
+                        if (senderRoleValues.Length == 1 && !senderRoleValues[0].HasElements && !string.IsNullOrWhiteSpace(senderRoleValues[0].Value) &&
+                            ((messageType == "305" && senderRoleValues[0].Value != "WK") ||
+                             (messageType == "23" && !ProcessingSenderRoles.Contains(senderRoleValues[0].Value))) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle sender role is not permitted for this message type.", "BR-FR-CDV-CL-02"));
                         if (publicProfile)
                         {
                             var senderRoles = sender.Elements(Ram + "RoleCode").Take(2).ToArray();
@@ -193,6 +200,14 @@ public static class FrenchCdar14Validator
                         }
                     }
                     var issuers = document.Elements(Ram + "IssuerTradeParty").ToArray();
+                    if ((messageType is "23" or "305") && issuers.Length <= 1)
+                    {
+                        var issuerRoles = issuers.SelectMany(i => i.Elements(Ram + "RoleCode")).Take(2).ToArray();
+                        if (issuerRoles.Length <= 1 && !issuerRoles.Any(r => r.HasElements) &&
+                            (issuerRoles.Length == 0 || string.IsNullOrWhiteSpace(issuerRoles[0].Value) ||
+                             (messageType == "305" ? issuerRoles[0].Value != "WK" : !ProcessingIssuerRoles.Contains(issuerRoles[0].Value))) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle issuer role is not permitted for this message type.", "BR-FR-CDV-CL-03"));
+                    }
                     if (publicProfile)
                         PartyIdentifiers(document.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
                     if (messageType == "23")
@@ -222,7 +237,10 @@ public static class FrenchCdar14Validator
                 }
                 foreach (var acknowledgement in root.Elements(Rsm + "AcknowledgementDocument"))
                 {
-                    Required(acknowledgement, Ram + "TypeCode", "BR-FR-CDV-09", "A lifecycle message type is required.");
+                    var messageTypes = acknowledgement.Elements(Ram + "TypeCode").Take(2).ToArray();
+                    if (messageTypes.Length <= 1 && !messageTypes.Any(t => t.HasElements) &&
+                        (messageTypes.Length == 0 || messageTypes[0].Value is not ("23" or "305")) && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", "A lifecycle message type must be 23 or 305.", "BR-FR-CDV-09"));
                     if (publicProfile) Timestamp(acknowledgement.Elements(Ram + "IssueDateTime"));
                     if (publicProfile && acknowledgement.Descendants(Ram + "AttachmentBinaryObject").Any() && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not accept lifecycle attachments.", "FR-PPF-G7-49"));
