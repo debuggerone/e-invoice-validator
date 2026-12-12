@@ -9,6 +9,44 @@ public static class FrenchCdarPublicStatuses
 {
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly HashSet<string> PublicAmountTypes = new(StringComparer.Ordinal) { "RAP", "ESC", "RAB", "REM", "MPA", "MEN" };
+
+    /// <summary>Checks selected amount codes in a CDAR addressed to the public platform.</summary>
+    public static FrenchCdar15SupplementResult CheckAmountCodes(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse" || acknowledgements.Length != 1)
+                return new(false, [new Issue("france-cdar-1.5", "information", "The CDAR acknowledgement is missing or ambiguous.", "FR-PPF-G7-12")]);
+            var characteristics = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument")
+                .Elements(Ram + "SpecifiedDocumentStatus").Elements(Ram + "SpecifiedDocumentCharacteristic").Take(10001).ToArray();
+            var issues = new List<Issue>();
+            var complete = characteristics.Length <= 10000;
+            foreach (var characteristic in characteristics.Take(10000))
+            {
+                var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
+                if (amounts.Length == 0) continue;
+                var codes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
+                if (amounts.Length > 1 || amounts.Any(a => a.HasElements) || codes.Length > 1 || codes.Any(c => c.HasElements))
+                { complete = false; continue; }
+                if (codes.Length == 0 || string.IsNullOrWhiteSpace(amounts[0].Value) || string.IsNullOrWhiteSpace(codes[0].Value)) continue;
+                if (!PublicAmountTypes.Contains(codes[0].Value))
+                {
+                    if (issues.Count >= 999) { complete = false; break; }
+                    issues.Add(new Issue("france-cdar-1.5", "error", "The public-platform amount code is not permitted.", "FR-PPF-G7-12"));
+                }
+            }
+            if (!complete) issues.Add(new Issue("france-cdar-1.5", "information", "A CDAR amount or amount code is ambiguous.", "FR-PPF-G7-12"));
+            return new(complete, issues.AsReadOnly());
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-cdar-1.5", "information", "The CDAR amount codes could not be checked.", "FR-PPF-G7-12")]);
+        }
+    }
 
     /// <summary>Checks the public-platform restriction on CDAR attachments independently of the object profile.</summary>
     public static FrenchCdar15SupplementResult CheckAttachments(byte[] xml)
