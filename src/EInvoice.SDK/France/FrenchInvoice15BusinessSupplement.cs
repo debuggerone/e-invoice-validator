@@ -159,8 +159,13 @@ public static class FrenchInvoice15BusinessSupplement
             var ambiguousPartyIdentifier = false;
             var seenDeliverySirets = new HashSet<string>(StringComparer.Ordinal);
             if (deliverySirens is { Count: > 10000 } || (deliverySirens is not null && deliverySirens.Any(pair =>
-                pair.Key.Length != 14 || pair.Key.Any(c => c is < '0' or > '9') || pair.Value is null || pair.Value.Length != 9 || pair.Value.Any(c => c is < '0' or > '9'))))
-                throw new InvalidDataException("Invalid delivery SIREN context.");
+                pair.Key is null || pair.Key.Length != 14 || pair.Key.Any(c => c is < '0' or > '9') || pair.Value is null || pair.Value.Length != 9 || pair.Value.Any(c => c is < '0' or > '9'))))
+            {
+                // Ignore unusable external evidence while retaining independent
+                // invoice findings and an incomplete delivery-context result.
+                deliverySirens = null;
+                missingDeliverySiren = true;
+            }
             bool DeliveryMatches(string siret, string[] legalIds)
             {
                 seenDeliverySirets.Add(siret);
