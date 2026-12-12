@@ -465,7 +465,7 @@ static FrenchReportingRegistrationEvidence ReadReportingRegistration(string path
                         foreach (var binding in party.Value.EnumerateObject())
                         {
                             if (binding.NameEquals("source") && source is null && binding.Value.ValueKind == JsonValueKind.String) source = binding.Value.GetString();
-                            else if (binding.NameEquals("invoiceGroupIndex") && invoiceGroupIndex is null && binding.Value.ValueKind == JsonValueKind.Number && binding.Value.TryGetInt32(out var value) && value >= 0) invoiceGroupIndex = value;
+                            else if (binding.NameEquals("invoiceGroupIndex") && invoiceGroupIndex is null && binding.Value.ValueKind == JsonValueKind.Number && binding.Value.TryGetInt32(out var groupIndex) && groupIndex >= 0) invoiceGroupIndex = groupIndex;
                             else throw new InvalidDataException("Invalid or duplicate aggregate seller binding field.");
                         }
                         if ((source == "issuer" && invoiceGroupIndex is null) || (source == "invoiceSeller" && invoiceGroupIndex is not null))
