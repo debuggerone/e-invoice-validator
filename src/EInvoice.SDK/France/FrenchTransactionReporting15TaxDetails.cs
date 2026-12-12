@@ -52,11 +52,12 @@ public static partial class FrenchTransactionReporting15Validator
                     var codes = adjustment.Elements("TaxCategoryCode").Take(2).ToArray();
                     var rates = adjustment.Elements("TaxPercent").Take(2).ToArray();
                     var indicator = (string?)adjustment.Attribute("ChargeIndicator");
-                    if (codes.Length != 1 || codes[0].HasElements || string.IsNullOrWhiteSpace(codes[0].Value) ||
-                        rates.Length > 1 || rates.Any(x => x.HasElements) || indicator is not ("true" or "false" or "1" or "0"))
+                    if (codes.Length != 1 || codes[0].HasElements || string.IsNullOrWhiteSpace(codes[0].Value))
                     { complete = false; continue; }
                     if (!IsReportingVatCategory(codes[0].Value))
                         issues.Add(new Issue("france-reporting-1.5", "error", "The document adjustment VAT category is not permitted.", "FR-PPF-G2-31"));
+                    if (rates.Length > 1 || rates.Any(x => x.HasElements) || indicator is not ("true" or "false" or "1" or "0"))
+                    { complete = false; continue; }
                     if (indicator is "false" or "0" && codes[0].Value != "O" && (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)))
                         issues.Add(new Issue("france-reporting-1.5", "error", "A document allowance requires a VAT rate.", "FR-PPF-G6-18"));
                     if (indicator is "true" or "1" && codes[0].Value != "O" && (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)))
