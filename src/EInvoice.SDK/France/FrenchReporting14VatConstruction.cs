@@ -80,6 +80,23 @@ public static class FrenchReporting14VatConstruction
             // BT-5 maps directly to TT-22; the original 1.4 package remains
             // responsible for validating the resulting currency and report.
             if (currencies.Length == 0) mappedType.AddAfterSelf(new XElement("CurrencyCode", parsed.Document.CurrencyCode));
+            // The 1.4 annex explicitly maps UBL BT-8 code 3 to TT-24.
+            // Other code-list values and CII translation require separate evidence.
+            var dueCodes = target.Elements("TaxDueDateTypeCode").Take(2).ToArray();
+            var sourceDueCode = parsed.Document.TaxPointDateCode;
+            if (dueCodes.Length > 1 || dueCodes.Any(field => field.HasElements ||
+                field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || field.Value != sourceDueCode) ||
+                (sourceDueCode is not null && (sourceDueCode != "3" ||
+                    parsed.Document.Syntax is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote))))
+                return Incomplete("The VAT due-date code is missing, conflicting or unsupported by the 1.4 mapping.");
+            if (dueCodes.Length == 0 && sourceDueCode is not null)
+            {
+                var dueDates = target.Elements("DueDate").Take(2).ToArray();
+                var mappedCurrencies = target.Elements("CurrencyCode").Take(2).ToArray();
+                if (dueDates.Length > 1 || mappedCurrencies.Length != 1)
+                    return Incomplete("The VAT due-date code insertion point is ambiguous.");
+                (dueDates.SingleOrDefault() ?? mappedCurrencies[0]).AddAfterSelf(new XElement("TaxDueDateTypeCode", sourceDueCode));
+            }
             // The 1.4 workbook maps seller country BT-40 to mandatory TT-35.
             // Its report address has no other fields; never overwrite any
             // pre-existing address content that cannot be represented here.
