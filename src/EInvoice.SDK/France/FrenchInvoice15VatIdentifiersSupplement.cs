@@ -125,6 +125,12 @@ public static class FrenchInvoice15VatIdentifiersSupplement
                 Read(adjustment.Elements(isCii ? ram + "CategoryTradeTax" : cac + "TaxCategory"), flags[0].Value.Trim() is "true" or "1" ? 4 : 3);
             }
             var issues = new List<Issue>();
+            if (representative.Length == 1)
+            {
+                if (repVat is null) complete = false;
+                else if (repVat == false)
+                    issues.Add(new Issue("france-invoice-1.5", "error", "A seller tax representative requires a VAT identifier.", "BR-56"));
+            }
             foreach (var (category, position) in triggers)
             {
                 if (category == "O")
