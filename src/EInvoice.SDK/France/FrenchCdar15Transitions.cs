@@ -94,7 +94,7 @@ public static class FrenchCdar15Transitions
                 var statuses = references[index].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                 if (ids.Length != 1 || statuses.Length != 1 || ids[0].HasElements || statuses[0].HasElements ||
                     ids[0].Attributes().Any(a => !a.IsNamespaceDeclaration) || statuses[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
-                    string.IsNullOrWhiteSpace(ids[0].Value) || string.IsNullOrWhiteSpace(statuses[0].Value) ||
+                    string.IsNullOrWhiteSpace(ids[0].Value) || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501" ||
                     !evidence.PriorByReference.TryGetValue(index + 1, out var previous) || previous is null ||
                     previous.InvoiceReference != ids[0].Value || string.IsNullOrWhiteSpace(previous.PreviousStatus))
                 { complete = false; continue; }
