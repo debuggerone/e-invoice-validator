@@ -131,6 +131,7 @@ public static class FrenchCdar14Validator
             issues.Add(new Issue("france-cdar-1.4", "information", "The invoice evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-23"));
         var optionalPeerProcessAbsent = false;
         var ambiguousContactRefusal = false;
+        var recognizedInvoiceProfile = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
         try
         {
@@ -176,6 +177,7 @@ public static class FrenchCdar14Validator
                     .Elements(Ram + "GuidelineSpecifiedDocumentContextParameter").Elements(Ram + "ID").Take(2).ToArray();
                 var invoiceProfile = profiles.Length == 1 && !profiles[0].HasElements &&
                     profiles[0].Value is "urn.cpro.gouv.fr:1p0:CDV:invoice" or "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2";
+                recognizedInvoiceProfile = invoiceProfile;
                 var publicProfile = invoiceProfile && profiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2";
                 var contexts = root.Elements(Rsm + "ExchangedDocumentContext").Take(2).ToArray();
                 // In 1.4 MDG-2 is optional for peer messages; the pinned
@@ -528,6 +530,8 @@ public static class FrenchCdar14Validator
                 ? i with { Severity = "information", Message = "The 1.4 mapping permits the absent business-process group; the historical stylesheet requires it." }
             : ambiguousContactRefusal && i.Rule == "BR-FR-CDV-CL-09_MDT-113_210B2G"
                 ? i with { Severity = "information", Message = "The 1.4 reason table and stylesheet differ for CONTACT_ACHTR; B2G context requires independent confirmation." }
+            : recognizedInvoiceProfile && i.Rule == "BR-FR-CDV-CL-11_MDT-207"
+                ? i with { Severity = "information", Message = "The 1.4 characteristic-code list is marked as incomplete; this unlisted value needs further assessment." }
             : i).ToArray();
         var decisive = issues.Any(i => i.Severity is not ("warning" or "information")) || baseline.RejectedDuringSchema ||
             (baseline.Complete && historical.Any(i => i.Severity is not ("warning" or "information")));

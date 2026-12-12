@@ -44,7 +44,7 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? PayableTermsCheck { get; init; }
     /// <summary>Selected checks of payment card information.</summary>
     public FrenchInvoice15BusinessResult? CardCheck { get; init; }
-    /// <summary>Selected checks of required and unique invoice note subjects.</summary>
+    /// <summary>Selected checks of required and unique invoice note subjects and text presence.</summary>
     public FrenchInvoice15BusinessResult? NoteSubjectCheck { get; init; }
     /// <summary>The selected checks do not establish complete French 1.4 conformance.</summary>
     public bool Full14CoverageEstablished => false;
