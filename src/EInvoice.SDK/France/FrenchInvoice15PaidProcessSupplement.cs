@@ -56,8 +56,8 @@ public static class FrenchInvoice15PaidProcessSupplement
                 totals = settlement.Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation");
                 currencies = settlement.Elements(ram + "InvoiceCurrencyCode");
                 var dateContainers = settlement.Elements(ram + "SpecifiedTradePaymentTerms").Elements(ram + "DueDateDateTime").Take(2).ToArray();
-                ambiguousDueContainer = dateContainers.Length > 1 || dateContainers.Any(container => container.Elements(udt + "DateTimeString").Take(2).Count() != 1);
-                dates = dateContainers.Elements(udt + "DateTimeString");
+                ambiguousDueContainer = dateContainers.Length > 1 || dateContainers.Any(container => container.Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime").Take(2).Count() != 1);
+                dates = dateContainers.Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime");
                 gross = ram + "GrandTotalAmount"; prepaid = ram + "TotalPrepaidAmount"; payable = ram + "DuePayableAmount";
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -106,8 +106,8 @@ public static class FrenchInvoice15PaidProcessSupplement
                     .Elements(ram + "SpecifiedTradePaymentTerms").Elements(ram + "DueDateDateTime").Any()) complete = false;
                 else findings.Add(Error("The payment date must be supplied as the due date for an already-paid invoice."));
             }
-            else if (due.Length != 1 || due[0].HasElements || (isCii && (string?)due[0].Attribute("format") != "102") ||
-                !DateOnly.TryParseExact(due[0].Value, isCii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) complete = false;
+            else if (due.Length != 1 || !(isCii ? FrenchInvoice15DateSupplement.TryReadCiiDateTime(due[0], out var date)
+                : FrenchInvoice15DateSupplement.TryReadUblDate(due[0], out date))) complete = false;
             else if (paymentDate is null) complete = false;
             else if (date != paymentDate) findings.Add(Error("The due date does not match the independently established payment date."));
             if (!complete) findings.Add(new Issue("france-invoice-1.5", "information", "Payment totals or independently established payment date are incomplete."));

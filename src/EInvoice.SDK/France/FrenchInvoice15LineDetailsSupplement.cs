@@ -80,10 +80,9 @@ public static class FrenchInvoice15LineDetailsSupplement
                     value = null;
                     if (elements.Length == 0) return true;
                     if (elements.Length != 1) return false;
-                    var dates = isCii ? elements[0].Elements(udt + "DateTimeString").Take(2).ToArray() : elements;
-                    if (dates.Length != 1 || dates[0].HasElements ||
-                        (isCii && (string?)dates[0].Attribute("format") != "102") ||
-                        !DateOnly.TryParseExact(dates[0].Value, isCii ? "yyyyMMdd" : "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) return false;
+                    var dates = isCii ? elements[0].Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime").Take(2).ToArray() : elements;
+                    if (dates.Length != 1 || !(isCii ? FrenchInvoice15DateSupplement.TryReadCiiDateTime(dates[0], out var date)
+                        : FrenchInvoice15DateSupplement.TryReadUblDate(dates[0], out date))) return false;
                     value = date;
                     return true;
                 }
