@@ -195,6 +195,53 @@
           "items": {
             "$ref": "#/$defs/adjustment"
           }
+        },
+        "salesOrderReference": {
+          "type": "string",
+          "title": "Sales order reference",
+          "x-en16931": {
+            "id": "BT-14",
+            "cardinality": "0..1"
+          }
+        },
+        "despatchAdviceReference": {
+          "type": "string",
+          "title": "Despatch advice reference",
+          "x-en16931": {
+            "id": "BT-16",
+            "cardinality": "0..1"
+          }
+        },
+        "receivingAdviceReference": {
+          "type": "string",
+          "title": "Receiving advice reference",
+          "x-en16931": {
+            "id": "BT-15",
+            "cardinality": "0..1"
+          }
+        },
+        "projectReference": {
+          "type": "string",
+          "title": "Project reference",
+          "x-en16931": {
+            "id": "BT-11",
+            "cardinality": "0..1"
+          }
+        },
+        "delivery": {
+          "$ref": "#/$defs/delivery"
+        },
+        "additionalPreviousInvoices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference"
+          }
+        },
+        "supportingDocuments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/supportingDocument"
+          }
         }
       }
     },
@@ -570,6 +617,105 @@
         "vatRate": {
           "type": "number",
           "title": "VAT rate"
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Deliver to party name",
+          "x-en16931": {
+            "id": "BT-70",
+            "cardinality": "0..1"
+          }
+        },
+        "locationIdentifier": {
+          "type": "string",
+          "title": "Deliver to location identifier",
+          "x-en16931": {
+            "id": "BT-71",
+            "cardinality": "0..1"
+          }
+        },
+        "locationScheme": {
+          "type": "string",
+          "title": "Deliver to location scheme"
+        },
+        "address": {
+          "$ref": "#/$defs/address"
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "invoiceNumber": {
+          "type": "string",
+          "title": "Preceding invoice reference",
+          "x-en16931": {
+            "id": "BT-25",
+            "cardinality": "1..1"
+          }
+        },
+        "issueDate": {
+          "type": "string",
+          "title": "Preceding invoice issue date",
+          "format": "date",
+          "x-en16931": {
+            "id": "BT-26",
+            "cardinality": "0..1"
+          }
+        }
+      }
+    },
+    "supportingDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "title": "Supporting document reference",
+          "x-en16931": {
+            "id": "BT-122",
+            "cardinality": "1..1"
+          }
+        },
+        "description": {
+          "type": "string",
+          "title": "Supporting document description",
+          "x-en16931": {
+            "id": "BT-123",
+            "cardinality": "0..1"
+          }
+        },
+        "uri": {
+          "type": "string",
+          "title": "External document location",
+          "x-en16931": {
+            "id": "BT-124",
+            "cardinality": "0..1"
+          }
+        },
+        "content": {
+          "type": "string",
+          "title": "Attached document content",
+          "contentEncoding": "base64",
+          "x-en16931": {
+            "id": "BT-125",
+            "cardinality": "0..1"
+          }
+        },
+        "mimeType": {
+          "type": "string",
+          "title": "Attached document MIME type"
+        },
+        "fileName": {
+          "type": "string",
+          "title": "Attached document filename"
         }
       }
     }
