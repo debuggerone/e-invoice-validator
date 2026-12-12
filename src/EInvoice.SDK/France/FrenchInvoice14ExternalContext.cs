@@ -25,9 +25,17 @@ public sealed record FrenchInvoice14UblNoteSection(int NoteIndex, int Offset, Fr
 /// <summary>Complete caller-authenticated boundaries and meanings for UBL invoice notes.</summary>
 public sealed record FrenchInvoice14UblNoteEvidence(string InputSha256, IReadOnlyList<FrenchInvoice14UblNoteSection> Sections);
 
+/// <summary>Caller-authenticated invoice processing and party directory facts for the 1.4 routing rules.</summary>
+public sealed record FrenchInvoice14PartyEvidence(bool? ProcessedAsB2B, bool? ExpectsLifecycleStatuses)
+{
+    public FrenchInvoice15DirectoryEvidence? SellerDirectory { get; init; }
+    public FrenchInvoice15DirectoryEvidence? BuyerDirectory { get; init; }
+}
+
 /// <summary>Caller-authenticated external facts bound to the exact invoice bytes.</summary>
 public sealed record FrenchInvoice14ExternalEvidence(string InputSha256)
 {
+    public FrenchInvoice14PartyEvidence? Parties { get; init; }
     public DateOnly? ValidationDate { get; init; }
     public FrenchInvoice15DuplicateEvidence? DuplicateEvidence { get; init; }
     public FrenchDepositPayment15Evidence? AdvancePayment { get; init; }
@@ -49,13 +57,34 @@ public static class FrenchInvoice14ExternalContext
         ArgumentNullException.ThrowIfNull(xml);
         var rules = new Dictionary<string, FrenchInvoice15BusinessResult>(StringComparer.Ordinal);
         FrenchInvoice15BusinessResult Missing(string id) => new(false, [new Issue("france-invoice-1.4", "information", "Authenticated evidence is missing, mismatched or ambiguous.", id)]);
+        string[] contextRules = ["BR-FR-07", "BR-FR-14", "BR-FR-CO-01", "BR-FR-CO-02", "BR-FR-CO-06", "BR-FR-CO-13", "BR-FR-CO-16", "BR-FR-CO-17"];
+        if (evidence?.Parties is not null)
+            contextRules = [.. contextRules, "BR-FR-10", "BR-FR-11", "BR-FR-12", "BR-FR-13", "BR-FR-21", "BR-FR-22"];
         if (evidence is null || !string.Equals(evidence.InputSha256, System.Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase))
         {
-            foreach (var id in new[] { "BR-FR-07", "BR-FR-14", "BR-FR-CO-01", "BR-FR-CO-02", "BR-FR-CO-06", "BR-FR-CO-13", "BR-FR-CO-16", "BR-FR-CO-17" }) rules[id] = Missing(id);
+            foreach (var id in contextRules) rules[id] = Missing(id);
             return new(false, rules);
         }
         try
         {
+            if (evidence.Parties is { } parties)
+            {
+                foreach (var seller in new[] { true, false })
+                {
+                    var rule = seller ? "BR-FR-10" : "BR-FR-11";
+                    var directory = seller ? parties.SellerDirectory : parties.BuyerDirectory;
+                    var check = directory is null
+                        ? FrenchInvoice15DirectorySupplement.Check(xml, null, null, parties.ProcessedAsB2B, seller, !seller)
+                        : FrenchInvoice15DirectorySupplement.CheckWithEvidence(xml, directory, seller, parties.ProcessedAsB2B);
+                    rules[rule] = Convert(check.Complete, check.Issues, rule);
+                }
+                var lifecycle = FrenchInvoice15RoutingSupplement.CheckLifecycleAddresses(xml, parties.ExpectsLifecycleStatuses);
+                foreach (var rule in new[] { "BR-FR-12", "BR-FR-13" })
+                    rules[rule] = Convert(lifecycle.Complete, lifecycle.Issues, rule);
+                var routing = FrenchInvoice15RoutingSupplement.Check(xml, parties.ProcessedAsB2B);
+                foreach (var rule in new[] { "BR-FR-21", "BR-FR-22" })
+                    rules[rule] = Convert(routing.Complete, routing.Issues, rule);
+            }
             var issueDate = FrenchInvoiceContext15.ReadIssueDate(xml);
             rules["BR-FR-CO-01"] = issueDate is null || evidence.ValidationDate is null ? Missing("BR-FR-CO-01") :
                 issueDate > evidence.ValidationDate ? new(true, [new Issue("france-invoice-1.4", "error", "The invoice date is after the authenticated control date.", "BR-FR-CO-01")]) : new(true, []);
@@ -89,7 +118,7 @@ public static class FrenchInvoice14ExternalContext
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or ArgumentException)
         {
-            foreach (var id in new[] { "BR-FR-07", "BR-FR-14", "BR-FR-CO-01", "BR-FR-CO-02", "BR-FR-CO-06", "BR-FR-CO-13", "BR-FR-CO-16", "BR-FR-CO-17" })
+            foreach (var id in contextRules)
                 if (!rules.ContainsKey(id)) rules[id] = Missing(id);
             return new(false, rules);
         }

@@ -27,39 +27,60 @@ public static class FrenchInvoice14DeliveryAddressSupplement
             if (isCii && profile == "urn:factur-x.eu:1p0:basicwl") return new(true, []);
             if (profile is not ("urn:cen.eu:en16931:2017" or "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr") &&
                 !(isCii && profile is ("urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic" or "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"))) return Incomplete();
-            XElement[] addresses;
+            var complete = true;
+            IEnumerable<XElement> Children(IEnumerable<XElement> parents, XName name)
+            {
+                foreach (var parent in parents)
+                {
+                    var first = true;
+                    foreach (var child in parent.Elements(name))
+                    {
+                        if (!first) complete = false;
+                        first = false;
+                        yield return child;
+                    }
+                }
+            }
+
+            IEnumerable<XElement> addresses;
             if (isCii)
             {
-                var tx = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
-                if (tx.Length != 1) return Incomplete();
-                var delivery = tx[0].Elements(ram + "ApplicableHeaderTradeDelivery").Take(2).ToArray();
-                var parties = delivery.Elements(ram + "ShipToTradeParty").Take(2).ToArray();
-                if (delivery.Length > 1 || parties.Length > 1) return Incomplete();
-                addresses = parties.Elements(ram + "PostalTradeAddress").Take(2).ToArray();
+                if (!root.Elements(cii + "SupplyChainTradeTransaction").Any()) return Incomplete();
+                var transactions = Children([root], cii + "SupplyChainTradeTransaction");
+                var deliveries = Children(transactions, ram + "ApplicableHeaderTradeDelivery");
+                var parties = Children(deliveries, ram + "ShipToTradeParty");
+                addresses = Children(parties, ram + "PostalTradeAddress");
             }
             else
             {
-                var deliveries = root.Elements(cac + "Delivery").Take(2).ToArray();
-                var locations = deliveries.Elements(cac + "DeliveryLocation").Take(2).ToArray();
-                if (deliveries.Length > 1 || locations.Length > 1) return Incomplete();
-                addresses = locations.Elements(cac + "Address").Take(2).ToArray();
+                var deliveries = Children([root], cac + "Delivery");
+                var locations = Children(deliveries, cac + "DeliveryLocation");
+                addresses = Children(locations, cac + "Address");
             }
-            if (addresses.Length > 1) return Incomplete();
-            if (addresses.Length == 0) return new(true, []);
-            var countries = isCii ? addresses[0].Elements(ram + "CountryID").Take(2).ToArray() : addresses[0].Elements(cac + "Country").Take(2).ToArray();
-            if (!isCii)
+
+            // BR-57 applies to each mapped address. One delivery cannot supply another's country.
+            var issues = new List<Issue>();
+            var count = 0;
+            foreach (var address in addresses)
             {
-                if (countries.Length > 1) return Incomplete();
-                countries = countries.Elements(cbc + "IdentificationCode").Take(2).ToArray();
+                if (++count > 10000 || issues.Count >= 999) { complete = false; break; }
+                var parents = isCii ? new[] { address } : address.Elements(cac + "Country").Take(2).ToArray();
+                var codes = parents.Elements(isCii ? ram + "CountryID" : cbc + "IdentificationCode").Take(2).ToArray();
+                if (parents.Length > 1 || codes.Length > 1 || codes.Any(code => code.HasElements))
+                {
+                    complete = false;
+                    continue;
+                }
+                if (codes.Length == 1 && !string.IsNullOrWhiteSpace(codes[0].Value)) continue;
+                var location = (IXmlLineInfo)address;
+                issues.Add(new Issue("france-invoice-1.4", "error", "A deliver-to address requires a country code.", "BR-57")
+                {
+                    Line = location.HasLineInfo() ? location.LineNumber : null,
+                    Column = location.HasLineInfo() ? location.LinePosition : null
+                });
             }
-            if (countries.Length > 1 || countries.Any(c => c.HasElements)) return Incomplete();
-            if (countries.Length == 1 && !string.IsNullOrWhiteSpace(countries[0].Value)) return new(true, []);
-            var location = (IXmlLineInfo)addresses[0];
-            return new(true, [new Issue("france-invoice-1.4", "error", "A deliver-to address requires a country code.", "BR-57")
-            {
-                Line = location.HasLineInfo() ? location.LineNumber : null,
-                Column = location.HasLineInfo() ? location.LinePosition : null
-            }]);
+            if (!complete) issues.AddRange(Incomplete().Issues);
+            return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }

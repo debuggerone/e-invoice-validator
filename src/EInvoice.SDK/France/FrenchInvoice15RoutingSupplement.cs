@@ -38,8 +38,12 @@ public static class FrenchInvoice15RoutingSupplement
                 var (buyerParty, multipleBuyers) = Unique(agreement?.Elements(ram + "BuyerTradeParty") ?? []);
                 sellerParentAmbiguous = multipleTransactions || multipleAgreements || multipleSellers;
                 buyerParentAmbiguous = multipleTransactions || multipleAgreements || multipleBuyers;
-                sellerAddresses = sellerParty?.Elements(ram + "URIUniversalCommunication").SelectMany(x => x.Elements(ram + "URIID")) ?? [];
-                buyerAddresses = buyerParty?.Elements(ram + "URIUniversalCommunication").SelectMany(x => x.Elements(ram + "URIID")) ?? [];
+                var (sellerCommunication, multipleSellerCommunications) = Unique(sellerParty?.Elements(ram + "URIUniversalCommunication") ?? []);
+                var (buyerCommunication, multipleBuyerCommunications) = Unique(buyerParty?.Elements(ram + "URIUniversalCommunication") ?? []);
+                sellerParentAmbiguous |= multipleSellerCommunications;
+                buyerParentAmbiguous |= multipleBuyerCommunications;
+                sellerAddresses = sellerCommunication?.Elements(ram + "URIID") ?? [];
+                buyerAddresses = buyerCommunication?.Elements(ram + "URIID") ?? [];
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
@@ -129,17 +133,16 @@ public static class FrenchInvoice15RoutingSupplement
             if (selfBilled ? sellerAmbiguous : buyerAmbiguous) return Incomplete();
             var classifiedSiren = selfBilled ? sellerSiren : buyerSiren;
             var party = selfBilled ? seller : buyer;
-            var ids = (ciiDocument
-                ? party?.Elements(ram + "SpecifiedLegalOrganization").SelectMany(x => x.Elements(ram + "ID")) ?? []
-                : party?.Elements(cac + "PartyLegalEntity").SelectMany(x => x.Elements(cbc + "CompanyID")) ?? []).Take(2).ToArray();
-            var addresses = (ciiDocument
-                ? party?.Elements(ram + "URIUniversalCommunication").SelectMany(x => x.Elements(ram + "URIID")) ?? []
-                : party?.Elements(cbc + "EndpointID") ?? []).Take(2).ToArray();
-            if (addresses.Length > 1 || addresses.Any(x => x.HasElements)) return Incomplete();
+            var legal = party?.Elements(ciiDocument ? ram + "SpecifiedLegalOrganization" : cac + "PartyLegalEntity").Take(2).ToArray() ?? [];
+            var ids = legal.Elements(ciiDocument ? ram + "ID" : cbc + "CompanyID").Take(2).ToArray();
+            var communications = ciiDocument ? party?.Elements(ram + "URIUniversalCommunication").Take(2).ToArray() ?? [] : [];
+            var addresses = ciiDocument ? communications.Elements(ram + "URIID").Take(2).ToArray()
+                : party?.Elements(cbc + "EndpointID").Take(2).ToArray() ?? [];
+            if (communications.Length > 1 || addresses.Length > 1) return Incomplete();
             var rule = selfBilled ? "BR-FR-22" : "BR-FR-21";
             if (addresses.Length == 0 || (string?)addresses[0].Attribute("schemeID") != "0225")
                 return new(true, [new Issue("france-invoice-1.5", "error", "The B2B routing address must use scheme 0225.", rule)]);
-            if (ids.Length != 1 || ids[0].HasElements || ids[0].Value.Length != 9 || ids[0].Value.Any(c => c is < '0' or > '9')) return Incomplete();
+            if (addresses[0].HasElements || legal.Length > 1 || ids.Length != 1 || ids[0].HasElements || ids[0].Value.Length != 9 || ids[0].Value.Any(c => c is < '0' or > '9')) return Incomplete();
             var scheme = (string?)ids[0].Attribute("schemeID");
             if ((scheme != "0002" && !(scheme is null && classifiedSiren == ids[0].Value)) ||
                 (classifiedSiren is not null && classifiedSiren != ids[0].Value)) return Incomplete();
