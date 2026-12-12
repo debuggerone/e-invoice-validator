@@ -2,7 +2,7 @@
   <PropertyGroup><Description>Connect ERP systems to electronic invoicing with versioned invoice JSON and existing-PDF input contracts.</Description></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />
-    <Compile Include="../EInvoice.SDK/Invoices/InvoiceJson.cs;../EInvoice.SDK/Invoices/ExistingPdfJson.cs" Link="Invoices/%(Filename)%(Extension)" />
-    <None Include="../../schemas/invoice-input-v1.schema.json;../../schemas/existing-pdf-input-v1.schema.json" Pack="true" PackagePath="schemas/" />
+    <Compile Include="../EInvoice.SDK/Invoices/InvoiceJson.cs;../EInvoice.SDK/Invoices/InvoiceJsonV2.cs;../EInvoice.SDK/Invoices/ExistingPdfJson.cs" Link="Invoices/%(Filename)%(Extension)" />
+    <None Include="../../schemas/invoice-input-v1.schema.json;../../schemas/invoice-input-v2.schema.json;../../schemas/existing-pdf-input-v1.schema.json" Pack="true" PackagePath="schemas/" />
   </ItemGroup>
 </Project>

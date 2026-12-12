@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/debuggerone/e-invoice-validator/schemas/invoice-input-v2.schema.json",
+  "title": "Invoice input version 2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "invoice"
+  ],
+  "properties": {
+    "version": {
+      "const": "2"
+    },
+    "invoice": {
+      "$ref": "#/$defs/invoice"
+    }
+  },
+  "$defs": {
+    "invoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "invoiceNumber": {
+          "type": "string",
+          "title": "Invoice number",
+          "minLength": 1,
+          "x-en16931": {
+            "id": "BT-1",
+            "cardinality": "1..1"
+          }
+        },
+        "issueDate": {
+          "type": "string",
+          "title": "Invoice issue date",
+          "format": "date",
+          "x-en16931": {
+            "id": "BT-2",
+            "cardinality": "1..1"
+          }
+        },
+        "dueDate": {
+          "type": "string",
+          "title": "Payment due date",
+          "format": "date",
+          "x-en16931": {
+            "id": "BT-9",
+            "cardinality": "0..1"
+          }
+        },
+        "invoiceTypeCode": {
+          "type": "string",
+          "title": "Invoice type code",
+          "pattern": "^[0-9]{3}$",
+          "x-en16931": {
+            "id": "BT-3",
+            "cardinality": "1..1"
+          }
+        },
+        "currencyCode": {
+          "type": "string",
+          "title": "Invoice currency code",
+          "x-en16931": {
+            "id": "BT-5",
+            "cardinality": "1..1"
+          }
+        },
+        "buyerReference": {
+          "type": "string",
+          "title": "Buyer reference",
+          "x-en16931": {
+            "id": "BT-10",
+            "cardinality": "0..1"
+          }
+        },
+        "seller": {
+          "$ref": "#/$defs/party"
+        },
+        "buyer": {
+          "$ref": "#/$defs/party"
+        },
+        "invoiceLines": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/line"
+          }
+        }
+      }
+    },
+    "party": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Party name"
+        },
+        "vatIdentifier": {
+          "type": "string",
+          "title": "VAT identifier"
+        },
+        "address": {
+          "$ref": "#/$defs/address"
+        }
+      }
+    },
+    "address": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "street": {
+          "type": "string",
+          "title": "Street"
+        },
+        "postalCode": {
+          "type": "string",
+          "title": "Postal code"
+        },
+        "city": {
+          "type": "string",
+          "title": "City"
+        },
+        "countryCode": {
+          "type": "string",
+          "title": "Country code"
+        }
+      }
+    },
+    "line": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "title": "Invoice line identifier",
+          "x-en16931": {
+            "id": "BT-126",
+            "cardinality": "1..1"
+          }
+        },
+        "itemName": {
+          "type": "string",
+          "title": "Item name",
+          "x-en16931": {
+            "id": "BT-153",
+            "cardinality": "1..1"
+          }
+        },
+        "quantity": {
+          "type": "number",
+          "title": "Invoiced quantity",
+          "x-en16931": {
+            "id": "BT-129",
+            "cardinality": "1..1"
+          }
+        },
+        "unitCode": {
+          "type": "string",
+          "title": "Invoiced quantity unit of measure code",
+          "x-en16931": {
+            "id": "BT-130",
+            "cardinality": "1..1"
+          }
+        },
+        "netUnitPrice": {
+          "type": "number",
+          "title": "Item net price",
+          "x-en16931": {
+            "id": "BT-146",
+            "cardinality": "1..1"
+          }
+        },
+        "vatCategoryCode": {
+          "type": "string",
+          "title": "Invoiced item VAT category code",
+          "x-en16931": {
+            "id": "BT-151",
+            "cardinality": "1..1"
+          }
+        },
+        "vatRate": {
+          "type": "number",
+          "title": "Invoiced item VAT rate",
+          "x-en16931": {
+            "id": "BT-152",
+            "cardinality": "0..1"
+          }
+        },
+        "netAmount": {
+          "type": "number",
+          "title": "Invoice line net amount",
+          "x-en16931": {
+            "id": "BT-131",
+            "cardinality": "1..1"
+          }
+        }
+      }
+    }
+  }
+}

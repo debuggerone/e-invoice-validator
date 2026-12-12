@@ -147,7 +147,7 @@ public static class InvoiceJson
             throw new ArgumentException("An invoice syntax and a three-digit document type are required.");
     }
 
-    private static void CheckDuplicates(JsonElement element)
+    internal static void CheckDuplicates(JsonElement element)
     {
         if (element.ValueKind == JsonValueKind.Object)
         {

@@ -68,3 +68,15 @@ The verified package and any active authorization are rechecked under the store 
 The [distribution instructions](erp-distribution.md) describe self-contained portable staging, checksum and SBOM requirements, the Windows installer and silent installation. Rule packages and PDF tools remain independently provisioned where their redistribution terms are not established. The packaging and installer inputs have not yet undergone the shared post-integration verification or release signing.
 
 On 64-bit Windows, a 32-bit legacy application can start the 64-bit CLI as a separate process and exchange UTF-8 files or standard streams. This does not require loading a 64-bit library in the 32-bit process. The packaging script can attempt a `win-x86` build for investigation, but that combination and SaxonCS support must be verified on an actual 32-bit Windows system before it is offered. No 32-bit interoperability result is claimed.
+
+## Syntax-independent input (v2 foundation)
+
+`InvoiceJsonV2.Read` accepts the version 2 business-data envelope described by
+`schemas/invoice-input-v2.schema.json`. `InvoiceJsonV2.SelectTarget` maps the
+supplied fields to the existing model; the caller explicitly supplies the output
+syntax and any profile identifiers. Calculation remains opt-in and the existing
+preparation and profile validation steps still apply. The schema's
+`x-en16931` object records a business-term identifier and its core cardinality;
+these annotations are metadata, not an assertion that the input satisfies a
+profile. Version 1 remains unchanged. This first set of fields is not a complete
+EN 16931 model; unknown input fields are rejected rather than discarded.
