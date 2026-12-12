@@ -77,7 +77,8 @@ public static partial class FrenchTransactionReporting15Validator
     {
         var ids = reference.Elements("ID").Take(2).ToArray();
         var dates = reference.Elements("IssueDate").Take(2).ToArray();
-        if (ids.Length > 1 || dates.Length > 1 || ids.Any(e => e.HasElements) || dates.Any(e => e.HasElements)) return null;
+        if (ids.Length > 1 || dates.Length > 1 || ids.Concat(dates).Any(e => e.HasElements ||
+            e.Attributes().Any(a => !a.IsNamespaceDeclaration))) return null;
         return ids.Length == 1 && dates.Length == 1 && !string.IsNullOrWhiteSpace(ids[0].Value) && !string.IsNullOrWhiteSpace(dates[0].Value);
     }
 }
