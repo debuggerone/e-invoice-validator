@@ -71,6 +71,28 @@ public static class FrenchInvoice14VatBreakdownPresence
                     // assertion compares the category text literally.
                     var category = isCii ? codes[0].Value : codes[0].Value.Trim(' ', '\t', '\r', '\n');
                     if (category != "O") Require(categories[0], isCii ? ram + "RateApplicablePercent" : cbc + "Percent", "BR-48", "A VAT breakdown requires a category rate unless it is outside the scope of VAT.");
+                    var reasonRule = category switch
+                    {
+                        "E" => "BR-E-10", "AE" => "BR-AE-10", "O" => "BR-O-10",
+                        "G" => "BR-G-10", "K" => "BR-IC-10", _ => null
+                    };
+                    if (reasonRule is not null)
+                    {
+                        var reasons = categories[0].Elements(isCii ? ram + "ExemptionReason" : cbc + "TaxExemptionReason").Take(2).ToArray();
+                        var reasonCodes = categories[0].Elements(isCii ? ram + "ExemptionReasonCode" : cbc + "TaxExemptionReasonCode").Take(2).ToArray();
+                        if (reasons.Length > 1 || reasonCodes.Length > 1 || reasons.Concat(reasonCodes).Any(value => value.HasElements)) complete = false;
+                        else if (reasons.Length == 0 && reasonCodes.Length == 0)
+                        {
+                            if (issues.Count >= 1000) complete = false;
+                            else issues.Add(new Issue("france-invoice-1.4", "error", "This VAT category requires an exemption reason or reason code.", reasonRule));
+                        }
+                        else if (!reasons.Concat(reasonCodes).Any(value => !string.IsNullOrWhiteSpace(value.Value)))
+                        {
+                            // Official XSLT checks node existence. An empty node
+                            // does not establish a meaningful reason for callers.
+                            complete = false;
+                        }
+                    }
                 }
             }
             if (vatCount == 0 && !unknownTax) issues.Add(new Issue("france-invoice-1.4", "error", "At least one VAT breakdown is required.", "BR-CO-18"));
