@@ -181,6 +181,10 @@ public static class FrenchGroupedInvoiceReporting15
             if (tax.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || tax.Elements().Any(field => !allowed.Contains(field.Name)) ||
                 tax.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
                 throw new InvalidDataException("A grouped tax breakdown contains fields that cannot be projected into the report.");
+            // The target has one value per breakdown field. Repeated source
+            // fields cannot be reduced to the reader's selected scalar safely.
+            if (tax.Elements().GroupBy(field => field.Name).Any(fields => fields.Skip(1).Any()))
+                throw new InvalidDataException("A grouped tax breakdown repeats a field that cannot be projected losslessly.");
             var types = cii ? tax.Elements(Ram + "TypeCode").Take(2).ToArray() :
                 tax.Elements(cac + "TaxCategory").Elements(cac + "TaxScheme").Elements(Cbc + "ID").Take(2).ToArray();
             if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT")
@@ -199,6 +203,8 @@ public static class FrenchGroupedInvoiceReporting15
                         field.Name != Cbc + "TaxExemptionReason" && field.Name != Cbc + "TaxExemptionReasonCode" && field.Name != cac + "TaxScheme") ||
                     categories[0].Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
                     throw new InvalidDataException("A grouped VAT category contains unsupported fields.");
+                if (categories[0].Elements().GroupBy(field => field.Name).Any(fields => fields.Skip(1).Any()))
+                    throw new InvalidDataException("A grouped VAT category repeats a field that cannot be projected losslessly.");
                 foreach (var field in categories[0].Elements().Where(field => field.Name != cac + "TaxScheme"))
                     if (field.HasElements || field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
                         throw new InvalidDataException("A grouped VAT category contains unsupported scalar metadata.");
