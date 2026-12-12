@@ -256,7 +256,13 @@ public static class FrenchCdar14Validator
                         // MDT-91 is required in the 1.4 invoice mapping. The
                         // historical BR-FR-04 assertion only runs if it exists.
                         if (invoiceProfile)
+                        {
                             RequiredValue(reference.Elements(Ram + "TypeCode"), "AFNOR-1.4-CARDINALITY-MDT-91", "A referenced document type is required by the 1.4 invoice mapping.");
+                            var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                            if (objectTypes.Length == 1 && !objectTypes[0].HasElements && !string.IsNullOrWhiteSpace(objectTypes[0].Value) &&
+                                !InvoiceTypes.Contains(objectTypes[0].Value) && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The referenced invoice type is not permitted by the 1.4 rule.", "BR-FR-04"));
+                        }
                         if (publicProfile)
                         {
                             PartyIdentifiers(reference.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
