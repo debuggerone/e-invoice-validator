@@ -15,6 +15,12 @@ public sealed record FrenchInvoice14DeliveryEvidence
     public FrenchDeliveryDates15Evidence? Dates { get; init; }
 }
 
+/// <summary>An authenticated UBL note section starting at a UTF-16 character offset.</summary>
+public sealed record FrenchInvoice14UblNoteSection(int NoteIndex, int Offset, FrenchNoteMeaning Meaning);
+
+/// <summary>Complete caller-authenticated boundaries and meanings for UBL invoice notes.</summary>
+public sealed record FrenchInvoice14UblNoteEvidence(string InputSha256, IReadOnlyList<FrenchInvoice14UblNoteSection> Sections);
+
 /// <summary>Caller-authenticated external facts bound to the exact invoice bytes.</summary>
 public sealed record FrenchInvoice14ExternalEvidence(string InputSha256)
 {
@@ -23,6 +29,7 @@ public sealed record FrenchInvoice14ExternalEvidence(string InputSha256)
     public FrenchDepositPayment15Evidence? AdvancePayment { get; init; }
     public FrenchInvoice14DeliveryEvidence? Delivery { get; init; }
     public FrenchNoteMeaning15Evidence? NoteMeanings { get; init; }
+    public FrenchInvoice14UblNoteEvidence? UblNoteSections { get; init; }
     public FrenchInvoice14EntityDirectoryEvidence? EntityDirectory { get; init; }
     public FrenchInvoice14FranchiseEvidence? Franchise { get; init; }
 }
@@ -69,7 +76,8 @@ public static class FrenchInvoice14ExternalContext
             // check does not assess that mapping, so do not reject while one is present.
             if (facts?.Dates?.IsPeriodicInvoice != true && delivery is not null && delivery.Issues.Any(i => i.Rule == "BR-FR-CO-17" && i.Severity == "error") && HasLinePeriod(xml)) delivery = null;
             rules["BR-FR-CO-17"] = delivery is null ? Missing("BR-FR-CO-17") : Convert(delivery.Complete, delivery.Issues, "BR-FR-CO-17");
-            var notes = evidence.NoteMeanings is null || HasConcatenatedUblNotes(xml) ? null : FrenchNoteMeaning15.CheckInvoiceXmlWithEvidence(xml, evidence.NoteMeanings);
+            var notes = evidence.UblNoteSections is not null ? CheckUblNoteSections(xml, evidence.UblNoteSections) :
+                evidence.NoteMeanings is null || HasConcatenatedUblNotes(xml) ? null : FrenchNoteMeaning15.CheckInvoiceXmlWithEvidence(xml, evidence.NoteMeanings);
             rules["BR-FR-07"] = notes is null ? Missing("BR-FR-07") : Convert(notes.Complete, notes.Issues, "BR-FR-07");
             rules["BR-FR-CO-13"] = FrenchInvoice14EntityDirectory.Check(xml, evidence.EntityDirectory);
             rules["BR-FR-CO-16"] = FrenchInvoice14FranchiseSupplement.Check(xml, evidence.Franchise);
@@ -145,6 +153,37 @@ public static class FrenchInvoice14ExternalContext
         return root.Name == cii + "CrossIndustryInvoice"
             ? root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "IncludedSupplyChainTradeLineItem").Elements(ram + "SpecifiedLineTradeSettlement").Elements(ram + "BillingSpecifiedPeriod").Any()
             : root.Elements().Where(e => e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine").Elements(cac + "InvoicePeriod").Any();
+    }
+
+    private static FrenchNoteMeaning15Result? CheckUblNoteSections(byte[] xml, FrenchInvoice14UblNoteEvidence evidence)
+    {
+        if (!string.Equals(evidence.InputSha256, System.Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase) ||
+            evidence.Sections is null || evidence.Sections.Count > 10000) return null;
+        var root = FrenchBoundedXml.Load(xml);
+        if (root.Name != XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") &&
+            root.Name != XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2")) return null;
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        var notes = root.Elements(cbc + "Note").Take(10001).ToArray();
+        if (notes.Length > 10000 || notes.Any(n => n.HasElements) ||
+            evidence.Sections.Any(s => s is null || s.NoteIndex < 0 || s.NoteIndex >= notes.Length || !Enum.IsDefined(s.Meaning))) return null;
+        var classified = new List<FrenchClassifiedNote15>();
+        var sectionsByNote = evidence.Sections.GroupBy(s => s.NoteIndex).ToDictionary(g => g.Key, g => g.OrderBy(s => s.Offset).ToArray());
+        for (var index = 0; index < notes.Length; index++)
+        {
+            if (!sectionsByNote.TryGetValue(index, out var sections) || sections[0].Offset != 0) return null;
+            var value = notes[index].Value;
+            for (var section = 0; section < sections.Length; section++)
+            {
+                var offset = sections[section].Offset;
+                if (offset < 0 || offset >= value.Length || (section > 0 && offset <= sections[section - 1].Offset + 4)) return null;
+                var hasCode = offset + 5 <= value.Length && value[offset] == '#' && value[offset + 4] == '#';
+                // Boundaries are supplied by the caller: marker-looking text within a
+                // section is not silently treated as a separate business meaning.
+                if (sections.Length > 1 && !hasCode) return null;
+                classified.Add(new FrenchClassifiedNote15(hasCode ? value.Substring(offset + 1, 3) : null, sections[section].Meaning));
+            }
+        }
+        return FrenchNoteMeaning15.Check(classified);
     }
 
     private static bool HasConcatenatedUblNotes(byte[] xml)
