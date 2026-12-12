@@ -50,6 +50,7 @@ cleanup() {
   rm -rf "$scratch"
 }
 trap cleanup EXIT
+trap 'printf "ERP integration failed at line %s\n" "$LINENO" >&2; if [ -f "$scratch/api.log" ]; then tail -80 "$scratch/api.log" >&2; fi' ERR
 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" - > "$scratch/cli.xml" 2> "$scratch/diagnostic.json"
 python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["outcome"] == "valid"' "$scratch/diagnostic.json"
 syntax=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["document"]["syntax"])' "$invoice")
