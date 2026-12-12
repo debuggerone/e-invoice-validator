@@ -13,6 +13,7 @@ public static partial class FrenchTransactionReporting15Validator
         ArgumentNullException.ThrowIfNull(xml);
         var issues = new List<Issue>();
         var complete = true;
+        var conflictingPriceSign = false;
         try
         {
             var root = FrenchBoundedXml.Load(xml);
@@ -60,12 +61,17 @@ public static partial class FrenchTransactionReporting15Validator
                     // its correction column expressly allows them. Do not select
                     // either interpretation without resolving that contradiction.
                     // A signed decimal zero is not a negative numeric price.
+                {
                     complete = false;
+                    conflictingPriceSign = true;
+                }
                 if (issues.Count >= 998) { complete = false; break; }
             }
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { complete = false; }
-        if (!complete) issues.Add(new Issue("france-reporting-1.5", "information", "Some reporting number formats could not be assessed."));
+        if (conflictingPriceSign)
+            issues.Add(new Issue("france-reporting-1.5", "information", "The supplied requirements conflict on whether negative unit prices are allowed.", "FR-PPF-G1-16"));
+        if (!complete) issues.Add(new Issue("france-reporting-1.5", "information", "Some reporting numbers could not be fully assessed."));
         return new(complete, issues.AsReadOnly());
     }
 }

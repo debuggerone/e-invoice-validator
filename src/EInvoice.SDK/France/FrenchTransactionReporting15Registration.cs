@@ -10,7 +10,11 @@ namespace EInvoice.SDK.France;
 public sealed record FrenchReportingRegistrationParty(bool? SubjectToFrenchVat, bool? ReportedSirenKnownToInsee);
 /// <summary>Independent seller and buyer facts for one invoice.</summary>
 public sealed record FrenchReportingRegistrationContext(FrenchReportingRegistrationParty? Seller, FrenchReportingRegistrationParty? Buyer,
-    bool? AggregateIsB2C = null, string? AggregateSellerSiren = null);
+    bool? AggregateIsB2C = null, string? AggregateSellerSiren = null)
+{
+    /// <summary>Authenticated presence or absence of the B2C aggregate seller's SIREN; null means unknown.</summary>
+    public bool? AggregateSellerSirenPresent { get; init; }
+}
 /// <summary>Facts indexed by transaction group order and bound to the exact report bytes.</summary>
 public sealed record FrenchReportingRegistrationEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchReportingRegistrationContext> ByGroup);
 
@@ -46,7 +50,7 @@ public static partial class FrenchTransactionReporting15Validator
                     if (issues.Count >= 998) { complete = false; break; }
                     continue;
                 }
-                if (context?.AggregateIsB2C is not null || context?.AggregateSellerSiren is not null) complete = false;
+                if (context?.AggregateIsB2C is not null || context?.AggregateSellerSiren is not null || context?.AggregateSellerSirenPresent is not null) complete = false;
                 CheckParty(groups[i], "Seller", context?.Seller, "FR-PPF-G1-65");
                 CheckParty(groups[i], "Buyer", context?.Buyer, "FR-PPF-G1-66");
                 if (issues.Count >= 998) { complete = false; break; }
@@ -66,6 +70,12 @@ public static partial class FrenchTransactionReporting15Validator
             var seller = context.Seller;
             if (seller?.SubjectToFrenchVat is null) { complete = false; return; }
             if (seller.SubjectToFrenchVat == false) return;
+            if (context.AggregateSellerSirenPresent == false)
+            {
+                if (context.AggregateSellerSiren is not null || seller.ReportedSirenKnownToInsee is not null) { complete = false; return; }
+                issues.Add(new Issue("france-reporting-1.5", "error", "The B2C seller has no SIREN according to the supplied evidence.", "FR-PPF-G1-69"));
+                return;
+            }
             if (context.AggregateSellerSiren is null) { complete = false; return; }
             if (!FrenchReporting15Mapping.IsValidReportingPartyIdentifier("0002", context.AggregateSellerSiren))
             {

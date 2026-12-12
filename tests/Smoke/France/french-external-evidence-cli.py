@@ -59,6 +59,19 @@ with tempfile.TemporaryDirectory(prefix='fr-evidence-cli-', dir='var') as tempor
     _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--creation-context=' + str(creation_path))
     assert result.get('error') == 'InvalidDataException'
 
+    registration_path = root / 'registration.json'
+    registration = {'inputSha256': digest(transaction), 'byGroup': {'0': {'seller': {'subjectToFrenchVat': True}, 'aggregateIsB2C': True, 'aggregateSellerSirenPresent': False}}}
+    registration_path.write_text(json.dumps(registration))
+    _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
+    assert errors(result, 'FR-PPF-G1-69')
+    registration['byGroup']['0']['aggregateSellerSiren'] = '123456789'
+    registration_path.write_text(json.dumps(registration))
+    _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
+    assert not errors(result, 'FR-PPF-G1-69')
+    registration_path.write_text('{"inputSha256":"' + digest(transaction) + '","byGroup":{"0":{"aggregateSellerSirenPresent":true,"aggregateSellerSirenPresent":false}}}')
+    _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
+    assert result.get('error') == 'InvalidDataException'
+
     package = root / 'package'
     package.mkdir()
     xsd = b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100"><xs:element name="CrossDomainAcknowledgementAndResponse" type="xs:anyType"/></xs:schema>'
