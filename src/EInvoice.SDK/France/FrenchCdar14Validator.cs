@@ -42,6 +42,8 @@ public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? Fl
     /// <summary>Caller-authenticated reporting-transmission classification and identifier for this reference.</summary>
     public bool? IsReportingTransmission { get; init; }
     public string? ReportingTransmissionId { get; init; }
+    /// <summary>Authenticated reporting flow number when a reporting transmission is referenced.</summary>
+    public int? ReportingFlowNumber { get; init; }
     /// <summary>Caller-authenticated transport subject and flow-name decomposition.</summary>
     public bool? IsTransportFlow { get; init; }
     public FrenchCdar14FlowNameFact? FlowName { get; init; }
@@ -1113,6 +1115,41 @@ public static class FrenchCdar14Validator
                                     !string.IsNullOrWhiteSpace(id.Value) || !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID")))) && issues.Count < 999)
                                     issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not populate recipient identifiers or roles on flow statuses.", "FR-PPF-G7-32"));
                             }
+                        }
+                        if (publicContext && businessTypes.Length == 1 && !businessTypes[0].HasElements &&
+                            statuses.Length == 1 && !statuses[0].HasElements && !string.IsNullOrWhiteSpace(statuses[0].Value))
+                        {
+                            // 304 covers F1 as well as reporting flows 8/9/10;
+                            // the object type alone cannot distinguish their profiles.
+                            string? expectedProfile = businessTypes[0].Value switch
+                            {
+                                "303" => "urn.cpro.gouv.fr:1p0:CDV:flux",
+                                "305" when statuses[0].Value != "501" => "urn.cpro.gouv.fr:1p0:CDV:messageCDV",
+                                "306" when statuses[0].Value != "501" => "urn.cpro.gouv.fr:1p0:CDV:annuaire",
+                                _ => null
+                            };
+                            if (businessTypes[0].Value == "304" && statuses[0].Value != "501" && acknowledgements.Length == 1 &&
+                                boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
+                                boundFlows.TryGetValue(referenceIndex + 1, out var profileFact))
+                            {
+                                var profileIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                                var expectedId = profileFact.IsMandatoryInvoiceData == true ? profileFact.SourceObjectIdentifier : profileFact.ReportingTransmissionId;
+                                if (profileIds.Length == 1 && !profileIds[0].HasElements && !string.IsNullOrWhiteSpace(profileIds[0].Value) &&
+                                    !string.IsNullOrWhiteSpace(expectedId) && profileIds[0].Value == expectedId && profileFact.IsTransportFlow != true &&
+                                    profileFact.IsInvoiceLifecycleMessage != true &&
+                                    !(profileFact.IsMandatoryInvoiceData == true && profileFact.IsReportingTransmission == true))
+                                {
+                                    if (profileFact.IsMandatoryInvoiceData == true && profileFact.ReportingFlowNumber is null)
+                                        expectedProfile = "urn.cpro.gouv.fr:1p0:CDV:einvoicingF1";
+                                    else if (profileFact.IsReportingTransmission == true && profileFact.ReportingFlowNumber == 10)
+                                        expectedProfile = "urn.cpro.gouv.fr:1p0:CDV:ereportingF10";
+                                }
+                            }
+                            if (expectedProfile is not null && businessProfiles.Length <= 1 && !businessProfiles.Any(p => p.HasElements) &&
+                                (businessProfiles.Length == 0 || businessProfiles[0].Value != expectedProfile) && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform reference profile does not match the identified object.", "FR-PPF-G7-14"));
+                            else if (expectedProfile is null && unavailableLists.Add("public-reference-profile-context") && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "information", "The public-platform reference profile cannot be determined from the object context.", "FR-PPF-G7-14"));
                         }
                         var businessSubject = businessProfiles.Length == 1 && !businessProfiles[0].HasElements &&
                             businessTypes.Length == 1 && !businessTypes[0].HasElements && ((businessProfiles[0].Value, businessTypes[0].Value) switch
