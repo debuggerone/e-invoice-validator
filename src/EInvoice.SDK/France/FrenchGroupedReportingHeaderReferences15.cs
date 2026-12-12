@@ -39,9 +39,18 @@ internal static class FrenchGroupedReportingHeaderReferences15
         if (!string.Equals(context.InputSha256, hash, StringComparison.OrdinalIgnoreCase) || context.ByInvoice is null || context.ByInvoice.Count > 10000)
             throw new InvalidDataException("Header invoice reference allocation is missing or not bound to the source and groups.");
         var facts = new Dictionary<string, bool>(context.ByInvoice, StringComparer.Ordinal);
-        var fine = context.HeaderReferenceOccurrencesByInvoice is null
-            ? new Dictionary<string, IReadOnlyDictionary<int, bool>>(StringComparer.Ordinal)
-            : new Dictionary<string, IReadOnlyDictionary<int, bool>>(context.HeaderReferenceOccurrencesByInvoice, StringComparer.Ordinal);
+        var fine = new Dictionary<string, IReadOnlyDictionary<int, bool>>(StringComparer.Ordinal);
+        if (context.HeaderReferenceOccurrencesByInvoice is { } suppliedOccurrences)
+        {
+            if (suppliedOccurrences.Count > 10000)
+                throw new InvalidDataException("Too many header reference allocations.");
+            foreach (var entry in suppliedOccurrences)
+            {
+                if (entry.Value is null || entry.Value.Count > 10000)
+                    throw new InvalidDataException("A header reference allocation is missing or exceeds its limit.");
+                fine.Add(entry.Key, new Dictionary<int, bool>(entry.Value));
+            }
+        }
         var invoiceIds = views.Select(view => view.InvoiceId).ToHashSet(StringComparer.Ordinal);
         if (fine.Count > 10000 || facts.Keys.Any(key => !invoiceIds.Contains(key)) || fine.Keys.Any(key => !invoiceIds.Contains(key)) ||
             fine.Any(entry => entry.Value is null || facts.ContainsKey(entry.Key)))
