@@ -510,8 +510,8 @@ public static class FrenchReporting14VatConstruction
                     }
                 }
             }
-            // BT-127 maps to line note TT-61-1. Only a single unqualified
-            // UBL or CII note is mapped; qualified notes need separate binding.
+            // BT-127 maps to TT-61-1; the 1.4 UBL extension subject maps to
+            // TT-61-0. Multiple notes and qualified CII notes need separate binding.
             var lineNoteRoot = FrenchBoundedXml.Load(invoice);
             XNamespace noteCac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace noteCbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
@@ -543,10 +543,24 @@ public static class FrenchReporting14VatConstruction
                     content = contents[0];
                 }
                 if (content.HasElements || content.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
-                    string.IsNullOrWhiteSpace(content.Value) ||
-                    (ublNotes && content.Value.Length >= 5 && content.Value[0] == '#' && content.Value[4] == '#'))
+                    string.IsNullOrWhiteSpace(content.Value))
                     return Incomplete("A source line note has unsupported or ambiguous subject metadata.");
-                var mappedLineNote = new XElement("Note", new XElement("Comment", content.Value));
+                string? noteSubject = null;
+                var noteComment = content.Value;
+                // The published UBL mapping places EXT-FR-FE-183 between
+                // leading # delimiters. Preserve the code, without claiming
+                // membership in an unverified UNTDID 4451 list.
+                if (ublNotes && noteComment.Length >= 5 && noteComment[0] == '#' && noteComment[4] == '#')
+                {
+                    var candidate = noteComment.Substring(1, 3);
+                    if (!candidate.All(character => character is >= 'A' and <= 'Z' or >= '0' and <= '9'))
+                        return Incomplete("A UBL line note subject has an unsupported format.");
+                    noteSubject = candidate;
+                    noteComment = noteComment[5..];
+                    if (string.IsNullOrWhiteSpace(noteComment)) return Incomplete("A UBL line note has no content after its subject.");
+                }
+                var mappedLineNote = new XElement("Note", noteSubject is null ? null : new XElement("Code", noteSubject),
+                    new XElement("Comment", noteComment));
                 if (templateLineNotes.Length == 1 && !XNode.DeepEquals(templateLineNotes[0], mappedLineNote))
                     return Incomplete("A template line note conflicts with the source or contains unsupported data.");
                 if (templateLineNotes.Length == 0) templateLines[index].AddFirst(mappedLineNote);
