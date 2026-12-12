@@ -66,7 +66,16 @@ public static class FrenchReporting14VatConstruction
             // matching values and insert missing values in the 1.4 XSD order.
             var invoiceId = ids.SingleOrDefault();
             if (invoiceId is null) { invoiceId = new XElement("Id", parsed.Document.Id); target.AddFirst(invoiceId); }
-            if (dates.Length == 0) invoiceId.AddAfterSelf(new XElement("IssueDate", date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));
+            var issueDate = dates.SingleOrDefault();
+            if (issueDate is null) { issueDate = new XElement("IssueDate", date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)); invoiceId.AddAfterSelf(issueDate); }
+            // TT-21 is mapped from BT-3. Type 262 requires the separate global
+            // rebate transformation, which this selected-field path cannot perform.
+            var types = target.Elements("TypeCode").Take(2).ToArray();
+            var sourceType = parsed.Document.TypeCode;
+            if (string.IsNullOrWhiteSpace(sourceType) || sourceType == "262" || types.Length > 1 ||
+                types.Any(type => type.HasElements || type.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || type.Value != sourceType))
+                return Incomplete("The invoice type is missing, conflicting or needs an unsupported transformation.");
+            if (types.Length == 0) issueDate.AddAfterSelf(new XElement("TypeCode", sourceType));
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
                 return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
