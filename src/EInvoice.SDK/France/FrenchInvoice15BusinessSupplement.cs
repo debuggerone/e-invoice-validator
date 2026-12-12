@@ -46,7 +46,9 @@ public static class FrenchInvoice15BusinessSupplement
             IEnumerable<string?> attachmentDescriptions;
             if (root.Name == Cii + "CrossIndustryInvoice")
             {
-                type = SingleValue(SingleElement(root, Cii + "ExchangedDocument"), Ram + "TypeCode");
+                if (root.Elements(Cii + "SupplyChainTradeTransaction").Take(2).Count() > 1) return Incomplete();
+                try { type = SingleValue(SingleElement(root, Cii + "ExchangedDocument"), Ram + "TypeCode"); }
+                catch (InvalidDataException) { type = null; }
                 process = (string?)root.Element(Cii + "ExchangedDocumentContext")?.Element(Ram + "BusinessProcessSpecifiedDocumentContextParameter")?.Element(Ram + "ID");
                 var transaction = root.Element(Cii + "SupplyChainTradeTransaction");
                 headerObjectSchemes = (transaction?.Element(Ram + "ApplicableHeaderTradeAgreement")?.Elements(Ram + "AdditionalReferencedDocument") ?? [])
@@ -64,7 +66,8 @@ public static class FrenchInvoice15BusinessSupplement
                     .SelectMany(l => l.Elements(Ram + "SpecifiedTradeProduct")).SelectMany(p => p.Elements(Ram + "ApplicableProductCharacteristic"));
                 routingIdentifiers = (transaction?.Descendants(Ram + "GlobalID") ?? [])
                     .Where(i => i.Parent?.Name.LocalName.EndsWith("TradeParty", StringComparison.Ordinal) == true && (string?)i.Attribute("schemeID") == "0224");
-                processingNotes = (root.Element(Cii + "ExchangedDocument")?.Elements(Ram + "IncludedNote") ?? [])
+                var documents = root.Elements(Cii + "ExchangedDocument").Take(2).ToArray();
+                processingNotes = (documents.Length == 1 ? documents[0].Elements(Ram + "IncludedNote") : Enumerable.Empty<XElement>())
                     .Where(n => (string?)n.Element(Ram + "SubjectCode") == "BAR")
                     .Select(n => (string?)n.Element(Ram + "Content") ?? "");
                 var seller = transaction?.Element(Ram + "ApplicableHeaderTradeAgreement")?.Element(Ram + "SellerTradeParty");
@@ -82,7 +85,8 @@ public static class FrenchInvoice15BusinessSupplement
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
-                type = SingleValue(root, Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode"));
+                try { type = SingleValue(root, Cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode")); }
+                catch (InvalidDataException) { type = null; }
                 headerObjectSchemes = root.Elements(Cac + "AdditionalDocumentReference").Where(d => (string?)d.Element(Cbc + "DocumentTypeCode") == "130")
                     .Select(d => (string?)d.Element(Cbc + "ID")?.Attribute("schemeID"));
                 attachmentDescriptions = root.Elements(Cac + "AdditionalDocumentReference")
@@ -115,7 +119,7 @@ public static class FrenchInvoice15BusinessSupplement
                 reasons = header.Concat(lines).SelectMany(t => t.Elements(Cbc + "TaxExemptionReasonCode"));
             }
             else return Incomplete();
-            if (string.IsNullOrWhiteSpace(type)) return Incomplete();
+            if (string.IsNullOrWhiteSpace(type)) type = null;
             var reasonList = reasons.ToArray();
             var missingDeliverySiren = false;
             var missingPartySirenClassification = false;
@@ -246,7 +250,7 @@ public static class FrenchInvoice15BusinessSupplement
             if (properties.SelectMany(p => p.Elements(ciiDocument ? Ram + "TypeCode" : Cbc + "NameCode"))
                 .Select(c => (string?)c.Attribute("listID")).Any(id => id is not null && !allowedCharacteristicLists.Contains(id)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "The declared item attribute code list is not permitted.", "AFNOR-1.5-CODE-characteristicList"));
-            if (process is "S9" or "B9" or "M9" && !SelfBillingTypes.Contains(type))
+            if (type is not null && process is ("S9" or "B9" or "M9") && !SelfBillingTypes.Contains(type))
                 issues.Add(new Issue("france-invoice-1.5", "error", "This bidirectional process requires a supported self-billing invoice type.", "BR-FR-BD-13"));
             if (routingIdentifiers.Any(i => i.Value.Length == 0 || i.Value.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or '-' or '_' or '.'))))
                 issues.Add(new Issue("france-invoice-1.5", "error", "Routing identifiers may contain only ASCII letters, digits, hyphens, underscores and periods.", "BR-FR-24"));
@@ -254,7 +258,7 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "error", "Routing identifiers must not exceed 100 characters.", "BR-FR-26"));
             if (processingNotes.Any(note => !ProcessingTypes.Contains(note)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "The BAR processing note contains an unrecognised value.", "BR-FR-20"));
-            if (!CreditTypes.Contains(type) && reasonList.Any(e => e.Value == "VATEX-FR-CNWVAT"))
+            if (type is not null && !CreditTypes.Contains(type) && reasonList.Any(e => e.Value == "VATEX-FR-CNWVAT"))
                 issues.Add(new Issue("france-invoice-1.5", "error", "This VAT exemption code is restricted to credit notes.", "BR-FR-CO-18"));
             var franchise = reasonList.Where(e => e.Value == "VATEX-FR-FRANCHISE").ToArray();
             var unknownFranchise = requireFranchiseContext && sellerInFranchise is null && franchise.Length == 0;
@@ -280,7 +284,9 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise status was not supplied; BR-FR-CO-16 remains unchecked."));
             if (conflictingFranchise)
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise context conflicts with the invoice exemption code."));
-            return new(!missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
+            if (type is null)
+                issues.Add(new Issue("france-invoice-1.5", "information", "Document type is missing or ambiguous; type-dependent business rules remain unchecked."));
+            return new(type is not null && !missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
