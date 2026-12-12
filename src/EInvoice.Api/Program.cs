@@ -374,6 +374,19 @@ var app = builder.Build();
 var metrics = app.Services.GetRequiredService<ApiMetrics>();
 app.Use(async (HttpContext context, RequestDelegate next) =>
 {
+    if (HttpMethods.IsGet(context.Request.Method) && !context.Request.Path.StartsWithSegments("/v1") &&
+        !context.Request.Path.StartsWithSegments("/v2"))
+    {
+        context.Response.Headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    }
+    await next(context);
+});
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.Use(async (HttpContext context, RequestDelegate next) =>
+{
     if (HttpMethods.IsPost(context.Request.Method) && IssuanceSafety.IsIssuancePath(context.Request.Path.Value))
     {
         context.Response.Headers["Cache-Control"] = "no-store";

@@ -198,6 +198,15 @@ with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
 if cli != api or [item['outcome'] for item in api['documents']] != ['valid', 'rejected']:
     raise SystemExit('CLI and API batch outcomes or document bytes differ')
 PY
+# The local interface is served with same-origin resource restrictions.
+status=$(curl -sS -D "$scratch/ui-headers" -o "$scratch/ui.html" -w '%{http_code}' "http://127.0.0.1:$port/")
+[ "$status" = 200 ]
+grep -qi '^Content-Security-Policy:.*default-src' "$scratch/ui-headers"
+grep -qi '^X-Content-Type-Options: nosniff' "$scratch/ui-headers"
+grep -q 'id="invoice-form"' "$scratch/ui.html"
+status=$(curl -sS -o "$scratch/ui-en.json" -w '%{http_code}' "http://127.0.0.1:$port/locales/en.json")
+[ "$status" = 200 ]
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["generate"]' "$scratch/ui-en.json"
 # Version 2 uses the same authentication and rejects unsupported output formats.
 status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary '{"version":"2","invoice":{}}' "http://127.0.0.1:$port/v2/invoices?format=xrechnung-ubl")
 [ "$status" = 401 ]
