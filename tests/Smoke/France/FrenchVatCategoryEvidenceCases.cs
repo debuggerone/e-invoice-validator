@@ -33,6 +33,19 @@ internal static class FrenchVatCategoryEvidenceCases
             check(!FrenchVatCategory15Supplement.CheckWithEvidence(unknownProfileXml, unknownProfileFacts).Complete,
                 "Tax classification cannot establish an unknown profile's mapping");
         }
+        foreach (var input in new[]
+        {
+            cii.Replace("</r:ExchangedDocumentContext>", "</r:ExchangedDocumentContext><r:ExchangedDocumentContext/>"),
+            cii.Replace("</r:ExchangedDocumentContext>", "<a:GuidelineSpecifiedDocumentContextParameter/></r:ExchangedDocumentContext>")
+        })
+        {
+            var xml = Encoding.UTF8.GetBytes(input);
+            var facts = new FrenchVatCategory15Evidence(Convert.ToHexString(SHA256.HashData(xml)),
+                new Dictionary<int, bool> { [1] = true, [2] = true });
+            var result = FrenchVatCategory15Supplement.CheckWithEvidence(xml, facts);
+            check(!result.Complete && result.Issues.Count(i => i.Rule == "BR-FR-15" && i.Severity == "error") == 1,
+                "Duplicate CII profile containers prevent evidence classification but preserve explicit VAT errors");
+        }
         var duplicateTransaction = Encoding.UTF8.GetBytes(cii.Replace("</r:CrossIndustryInvoice>", "<r:SupplyChainTradeTransaction/></r:CrossIndustryInvoice>"));
         var duplicateFacts = new FrenchVatCategory15Evidence(Convert.ToHexString(SHA256.HashData(duplicateTransaction)), new Dictionary<int, bool> { [1] = false, [2] = true });
         check(!FrenchVatCategory15Supplement.CheckWithEvidence(duplicateTransaction, duplicateFacts).Complete,
