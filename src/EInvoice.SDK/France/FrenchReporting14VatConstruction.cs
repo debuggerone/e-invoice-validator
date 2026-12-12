@@ -132,6 +132,25 @@ public static class FrenchReporting14VatConstruction
             {
                 var buyerCountry = parsed.Document.Buyer?.CountryCode;
                 if (string.IsNullOrWhiteSpace(buyerCountry)) return Incomplete("The source buyer country is missing.");
+                // BT-48 maps to TT-38, qualified as VAT in the 1.4 rules.
+                // The optional buyer CompanyId is a separate source field.
+                var buyerVat = parsed.Document.Buyer?.VatId;
+                var buyerRegistrations = buyers[0].Elements("TaxRegistrationId").Take(2).ToArray();
+                if (buyerRegistrations.Length > 1 || (string.IsNullOrWhiteSpace(buyerVat) && buyerRegistrations.Length != 0))
+                    return Incomplete("The buyer VAT identifier is missing or ambiguous.");
+                if (!string.IsNullOrWhiteSpace(buyerVat))
+                {
+                    var mappedRegistration = new XElement("TaxRegistrationId", new XAttribute("qualifyingId", "VAT"), buyerVat);
+                    if (buyerRegistrations.Length == 1 && !XNode.DeepEquals(buyerRegistrations[0], mappedRegistration))
+                        return Incomplete("The template buyer VAT identifier conflicts with the source or contains unsupported data.");
+                    if (buyerRegistrations.Length == 0)
+                    {
+                        var companyIds = buyers[0].Elements("CompanyId").Take(2).ToArray();
+                        if (companyIds.Length > 1) return Incomplete("The buyer VAT identifier insertion point is ambiguous.");
+                        if (companyIds.Length == 1) companyIds[0].AddAfterSelf(mappedRegistration);
+                        else buyers[0].AddFirst(mappedRegistration);
+                    }
+                }
                 var buyerAddresses = buyers[0].Elements("PostalAddress").Take(2).ToArray();
                 if (buyerAddresses.Length > 1 || buyerAddresses.Any(address => address.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
                     address.Elements().Any(field => field.Name != XName.Get("CountryId")) ||
