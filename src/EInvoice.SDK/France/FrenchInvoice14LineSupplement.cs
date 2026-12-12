@@ -60,8 +60,27 @@ public static class FrenchInvoice14LineSupplement
                 Require(products, isCii ? ram + "Name" : cbc + "Name", "BR-25", "An invoice line requires an item name.");
                 const string en = "urn:cen.eu:en16931:2017";
                 const string ctc = "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr";
+                const string fxExtended = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
+                // The selected CII and UBL code lists share these values;
+                // Factur-X EN16931's narrower list is also checked by its
+                // authenticated official baseline.
+                var categoryCodes = isCii
+                    ? line.Elements(ram + "SpecifiedLineTradeSettlement").Elements(ram + "ApplicableTradeTax").Elements(ram + "CategoryCode").Take(10001).ToArray()
+                    : products.Elements(cac + "ClassifiedTaxCategory").Elements(cbc + "ID").Take(10001).ToArray();
+                if (categoryCodes.Length > 10000) complete = false;
+                foreach (var categoryCode in categoryCodes.Take(10000))
+                {
+                    if (categoryCode.HasElements) { complete = false; continue; }
+                    var value = categoryCode.Value.Trim(' ', '\t', '\r', '\n');
+                    if (profile == fxExtended && value.Length == 0) continue;
+                    if (value is not ("AE" or "L" or "M" or "E" or "S" or "Z" or "G" or "O" or "K" or "B"))
+                    {
+                        if (issues.Count >= 1000) complete = false;
+                        else issues.Add(new Issue("france-invoice-1.4", "error", "An invoice-line tax category is outside the applicable published code list.", profile == fxExtended ? "FX-SCH-A-001128" : "BR-CL-18"));
+                    }
+                }
                 bool? calculating = profile == en ? true : null;
-                if (profile == ctc && isCii)
+                if (profile is ctc or fxExtended && isCii)
                 {
                     var statuses = idParents.Elements(ram + "LineStatusReasonCode").Take(2).ToArray();
                     if (idParents.Length > 1 || statuses.Length > 1 || statuses.Any(status => status.HasElements)) calculating = null;
@@ -96,7 +115,7 @@ public static class FrenchInvoice14LineSupplement
                         }
                     }
                 }
-                if (profile is en or ctc && calculating is null) complete = false;
+                if (profile is en or ctc or fxExtended && calculating is null) complete = false;
                 if (calculating == true)
                 {
                     var taxParents = isCii ? line.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray() : products;
@@ -105,20 +124,23 @@ public static class FrenchInvoice14LineSupplement
                     {
                         var taxes = taxParents.Elements(isCii ? ram + "ApplicableTradeTax" : cac + "ClassifiedTaxCategory").Take(10001).ToArray();
                         var foundCategory = false;
+                        var foundExactVat = false;
                         var unknownTax = taxes.Length > 10000;
                         foreach (var tax in taxes.Take(10000))
                         {
+                            if (profile == fxExtended && tax.Elements(ram + "TypeCode").Any(code => !code.HasElements && code.Value == "VAT")) foundExactVat = true;
                             if (!FrenchInvoice14VatScheme.TryClassify(tax, isCii, out var isVat)) { unknownTax = true; continue; }
                             if (!isVat) continue;
                             var codes = tax.Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
                             if (codes.Length > 1 || codes.Any(code => code.HasElements)) { unknownTax = true; continue; }
                             if (codes.Length == 1 && !string.IsNullOrWhiteSpace(codes[0].Value)) foundCategory = true;
                         }
-                        if (!foundCategory && unknownTax) complete = false;
-                        else if (!foundCategory)
+                        var missingRequiredCategory = !foundCategory || (profile == fxExtended && !foundExactVat);
+                        if (missingRequiredCategory && unknownTax) complete = false;
+                        else if (missingRequiredCategory)
                         {
                             if (issues.Count >= 1000) complete = false;
-                            else issues.Add(new Issue("france-invoice-1.4", "error", "An invoice line requires an item VAT category code.", profile == ctc ? "BR-FREXT-CO-04" : "BR-CO-04"));
+                            else issues.Add(new Issue("france-invoice-1.4", "error", "An invoice line requires an item VAT category code.", profile == ctc ? "BR-FREXT-CO-04" : profile == fxExtended ? "BR-FXEXT-CO-04" : "BR-CO-04"));
                         }
                     }
                 }
