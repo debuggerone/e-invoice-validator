@@ -111,6 +111,13 @@ internal static class JsonCases
         try { _ = InvoiceJson.PrepareXml(InvoiceJsonV2.SelectTarget(booked, InvoiceSyntax.UblInvoice, calculate: true)); }
         catch (ArgumentException) { bookedCalculationRejected = true; }
         check(bookedCalculationRejected, "JSON v2 calculation does not overwrite supplied booked amounts");
+        var adjusted = InvoiceJsonV2.Read(Bytes("""{"version":"2","invoice":{"seller":{"name":"Seller","electronicAddress":"seller@example.org","electronicAddressScheme":"EM","contactEmail":"contact@example.org"},"adjustments":[{"isCharge":false,"amount":5,"reason":"discount","vatCategoryCode":"S","vatRate":19}],"invoiceLines":[{"id":"1","netUnitPrice":90,"grossUnitPrice":100,"priceDiscountAmount":10,"adjustments":[{"isCharge":true,"amount":2,"reason":"surcharge"}]}]}}"""));
+        var mappedAdjustment = InvoiceJsonV2.SelectTarget(adjusted, InvoiceSyntax.UblInvoice).Document;
+        check(mappedAdjustment.Seller?.EndpointId == "seller@example.org" && mappedAdjustment.Seller.EndpointScheme == "EM" &&
+            mappedAdjustment.Seller.ContactEmail == "contact@example.org" && mappedAdjustment.Adjustments.Single().Reason == "discount" &&
+            mappedAdjustment.Lines.Single().GrossUnitPrice == 100m && mappedAdjustment.Lines.Single().PriceDiscountAmount == 10m &&
+            mappedAdjustment.Lines.Single().Adjustments!.Single().Reason == "surcharge",
+            "JSON v2 preserves electronic addresses and invoice and line adjustments");
         var v2Rejected = 0;
         foreach (var invalid in new[] {
             """{"version":"2","invoice":{"invoiceNumber":"a","invoiceNumber":"b"}}""",
@@ -128,6 +135,6 @@ internal static class JsonCases
         try { _ = ExistingPdfJson.Read(Bytes(envelope.Replace("\"pdf\":\"JVBERg==\"", "\"pdf\":\"JVBERg==\",\"pdf\":\"JVBERg==\"", StringComparison.Ordinal))); }
         catch (JsonException) { duplicateEnvelope = true; }
         check(duplicateEnvelope, "Existing PDF envelope rejects duplicate PDF properties");
-        return 20;
+        return 21;
     }
 }

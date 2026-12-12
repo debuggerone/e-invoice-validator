@@ -15,12 +15,19 @@ public sealed record InvoiceJsonV2Document(
     DateOnly? PeriodEnd = null, string? PurchaseOrderReference = null, string? ContractReference = null,
     string? PreviousInvoiceNumber = null, DateOnly? PreviousInvoiceDate = null, string? Note = null,
     string? PaymentTerms = null, string? PaymentReference = null, InvoiceJsonV2Payment? Payment = null,
-    IReadOnlyList<InvoiceJsonV2Tax>? VatBreakdown = null, InvoiceJsonV2Totals? Totals = null);
-public sealed record InvoiceJsonV2Party(string? Name, string? VatIdentifier, InvoiceJsonV2Address? Address);
+    IReadOnlyList<InvoiceJsonV2Tax>? VatBreakdown = null, InvoiceJsonV2Totals? Totals = null,
+    IReadOnlyList<InvoiceJsonV2Adjustment>? Adjustments = null);
+public sealed record InvoiceJsonV2Party(string? Name, string? VatIdentifier, InvoiceJsonV2Address? Address,
+    string? ElectronicAddress = null, string? ElectronicAddressScheme = null,
+    string? LegalRegistrationIdentifier = null, string? LegalRegistrationScheme = null,
+    string? ContactName = null, string? ContactTelephone = null, string? ContactEmail = null);
 public sealed record InvoiceJsonV2Address(string? Street, string? PostalCode, string? City, string? CountryCode);
 public sealed record InvoiceJsonV2Line(string? Id, string? ItemName, decimal? Quantity, string? UnitCode,
     decimal? NetUnitPrice, string? VatCategoryCode, decimal? VatRate, decimal? NetAmount,
-    decimal? PriceBaseQuantity = null, string? Description = null);
+    decimal? PriceBaseQuantity = null, string? Description = null, decimal? GrossUnitPrice = null,
+    decimal? PriceDiscountAmount = null, IReadOnlyList<InvoiceJsonV2Adjustment>? Adjustments = null);
+public sealed record InvoiceJsonV2Adjustment(bool? IsCharge, decimal? Amount, decimal? BaseAmount,
+    decimal? Percentage, string? ReasonCode, string? Reason, string? VatCategoryCode, decimal? VatRate);
 public sealed record InvoiceJsonV2Payment(string? MeansCode, string? AccountIdentifier, string? FinancialInstitutionIdentifier);
 public sealed record InvoiceJsonV2Tax(string? CategoryCode, decimal? Rate, decimal? TaxableAmount,
     decimal? TaxAmount, string? ExemptionReasonCode, string? ExemptionReason);
@@ -49,7 +56,9 @@ public static class InvoiceJsonV2
             ?? throw new JsonException("An invoice input is required.");
         if (input.Version != "2" || input.Invoice is null)
             throw new JsonException("Unsupported contract version or missing invoice.");
-        if (input.Invoice.InvoiceLines?.Any(line => line is null) == true || input.Invoice.VatBreakdown?.Any(tax => tax is null) == true)
+        if (input.Invoice.InvoiceLines?.Any(line => line is null) == true || input.Invoice.VatBreakdown?.Any(tax => tax is null) == true ||
+            input.Invoice.Adjustments?.Any(adjustment => adjustment is null) == true ||
+            input.Invoice.InvoiceLines?.Any(line => line?.Adjustments?.Any(adjustment => adjustment is null) == true) == true)
             throw new JsonException("Invoice collections must not contain null objects.");
         return input;
     }
@@ -85,11 +94,13 @@ public static class InvoiceJsonV2
                 invoice.Totals.AllowanceAmount, invoice.Totals.ChargeAmount, invoice.Totals.PaidAmount,
                 invoice.Totals.RoundingAmount, invoice.Totals.PayableAmount),
             Seller = MapParty(invoice.Seller), Buyer = MapParty(invoice.Buyer),
+            Adjustments = MapAdjustments(invoice.Adjustments) ?? Array.Empty<InvoiceAdjustment>(),
             Lines = invoice.InvoiceLines?.Select(line => line is null
                 ? throw new ArgumentException("Invoice lines must not contain null objects.", nameof(input))
                 : new InvoiceLine(line.Id, line.ItemName, line.Quantity, line.UnitCode, line.NetUnitPrice,
                     line.NetAmount, line.VatCategoryCode, line.VatRate, line.VatCategoryCode is null ? null : "VAT",
-                    PriceBaseQuantity: line.PriceBaseQuantity, ItemDetail: line.Description)).ToArray()
+                    Adjustments: MapAdjustments(line.Adjustments), PriceBaseQuantity: line.PriceBaseQuantity,
+                    ItemDetail: line.Description) { GrossUnitPrice = line.GrossUnitPrice, PriceDiscountAmount = line.PriceDiscountAmount }).ToArray()
                 ?? Array.Empty<InvoiceLine>()
         }, calculate);
     }
@@ -110,7 +121,17 @@ public static class InvoiceJsonV2
         };
     }
 
+    private static IReadOnlyList<InvoiceAdjustment>? MapAdjustments(IReadOnlyList<InvoiceJsonV2Adjustment>? adjustments) =>
+        adjustments?.Select(adjustment => adjustment is null
+            ? throw new ArgumentException("Adjustments must not contain null objects.", nameof(adjustments))
+            : new InvoiceAdjustment(adjustment.IsCharge, adjustment.Amount, adjustment.BaseAmount,
+                adjustment.Percentage, adjustment.ReasonCode, adjustment.Reason, adjustment.VatCategoryCode,
+                adjustment.VatRate, adjustment.VatCategoryCode is null ? null : "VAT")).ToArray();
+
     private static InvoiceParty? MapParty(InvoiceJsonV2Party? party) => party is null ? null : new InvoiceParty(
-        Name: party.Name, VatId: party.VatIdentifier, CountryCode: party.Address?.CountryCode,
+        Name: party.Name, EndpointId: party.ElectronicAddress, EndpointScheme: party.ElectronicAddressScheme,
+        VatId: party.VatIdentifier, CompanyId: party.LegalRegistrationIdentifier, CompanyScheme: party.LegalRegistrationScheme,
+        ContactName: party.ContactName, ContactTelephone: party.ContactTelephone, ContactEmail: party.ContactEmail,
+        CountryCode: party.Address?.CountryCode,
         Street: party.Address?.Street, City: party.Address?.City, PostalCode: party.Address?.PostalCode);
 }
