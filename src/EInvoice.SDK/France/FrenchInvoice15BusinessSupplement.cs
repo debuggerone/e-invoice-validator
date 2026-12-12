@@ -42,6 +42,7 @@ public static class FrenchInvoice15BusinessSupplement
             var ambiguousSellerFiscalFields = false;
             IEnumerable<XElement> routingIdentifiers;
             IEnumerable<string> processingNotes;
+            var ambiguousProcessingNotes = false;
             IEnumerable<XElement> itemProperties;
             IEnumerable<XElement> parties;
             IEnumerable<string?> headerObjectSchemes;
@@ -114,8 +115,20 @@ public static class FrenchInvoice15BusinessSupplement
                 process = (string?)root.Element(Cbc + "ProfileID");
                 routingIdentifiers = root.Descendants(Cac + "PartyIdentification").SelectMany(p => p.Elements(Cbc + "ID"))
                     .Where(i => (string?)i.Attribute("schemeID") == "0224");
-                processingNotes = root.Elements(Cbc + "Note").Select(n => n.Value)
-                    .Where(n => n.StartsWith("#BAR#", StringComparison.Ordinal)).Select(n => n[5..]);
+                var notes = root.Elements(Cbc + "Note").ToArray();
+                // A grouped UBL note needs authenticated section boundaries;
+                // marker-like free text alone cannot classify each section.
+                static bool HasLaterMarker(string value)
+                {
+                    for (var index = 5; index + 4 < value.Length; index++)
+                        if (value[index] == '#' && value[index + 4] == '#' &&
+                            value.AsSpan(index + 1, 3).ToArray().All(c => c is >= 'A' and <= 'Z')) return true;
+                    return false;
+                }
+                ambiguousProcessingNotes = notes.Any(n => n.Value.Contains("#BAR#", StringComparison.Ordinal) &&
+                    (n.HasElements || !n.Value.StartsWith("#BAR#", StringComparison.Ordinal) || HasLaterMarker(n.Value)));
+                processingNotes = notes.Where(n => !n.HasElements && n.Value.StartsWith("#BAR#", StringComparison.Ordinal) && !HasLaterMarker(n.Value))
+                    .Select(n => n.Value[5..]);
                 var seller = root.Element(Cac + "AccountingSupplierParty")?.Element(Cac + "Party");
                 var sellerIdentifiers = seller?.Elements(Cac + "PartyLegalEntity").Elements(Cbc + "CompanyID").Take(2).ToArray() ?? [];
                 ambiguousSellerFiscalFields = root.Elements(Cac + "AccountingSupplierParty").Skip(1).Any() ||
@@ -338,6 +351,8 @@ public static class FrenchInvoice15BusinessSupplement
             }
             if (ambiguousSellerFiscalFields && (sellerInFranchise == true || franchise))
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller fiscal identifiers are ambiguous; the franchise identifier check is incomplete.", "BR-FR-CO-16"));
+            if (ambiguousProcessingNotes)
+                issues.Add(new Issue("france-invoice-1.5", "information", "Grouped or mixed-content processing notes cannot be classified unambiguously."));
             if (missingDeliverySiren)
                 issues.Add(new Issue("france-invoice-1.5", "information", "A delivery SIRET cannot be compared without the delivery party's legal SIREN.", "BR-FR-09"));
             if (missingPartySirenClassification)
@@ -352,7 +367,7 @@ public static class FrenchInvoice15BusinessSupplement
                 issues.Add(new Issue("france-invoice-1.5", "information", "Seller VAT franchise context conflicts with the invoice exemption code."));
             if (type is null)
                 issues.Add(new Issue("france-invoice-1.5", "information", "Document type is missing or ambiguous; type-dependent business rules remain unchecked."));
-            return new(type is not null && !(ambiguousSellerFiscalFields && (sellerInFranchise == true || franchise)) && !missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !ambiguousCode && !ambiguousBreakdown && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
+            return new(type is not null && !ambiguousProcessingNotes && !(ambiguousSellerFiscalFields && (sellerInFranchise == true || franchise)) && !missingDeliverySiren && !missingPartySirenClassification && !ambiguousPartyIdentifier && !ambiguousCode && !ambiguousBreakdown && !unknownFranchise && !conflictingFranchise, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException)
         {
