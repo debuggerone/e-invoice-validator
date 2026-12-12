@@ -1188,6 +1188,24 @@ public static class FrenchCdar14Validator
                             CheckMappedNameLength(messageDocuments[0].Elements(Ram + "RecipientTradeParty").Elements(Ram + "Name"), "MDT-58");
                             CheckMappedNameLength(acknowledgement.Elements(Ram + "Name"), "MDT-76");
                             CheckMappedNameLength(reference.Elements(Ram + "Name"), "MDT-94");
+                            var mappedRoleParties = messageDocuments[0].Elements().Where(p => p.Name == Ram + "SenderTradeParty" ||
+                                p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty")
+                                .Concat(reference.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
+                            foreach (var roleParty in mappedRoleParties)
+                            {
+                                var mappedRoles = roleParty.Elements(Ram + "RoleCode").Take(2).ToArray();
+                                if (mappedRoles.Length != 1 || mappedRoles[0].HasElements || string.IsNullOrWhiteSpace(mappedRoles[0].Value)) continue;
+                                var role = mappedRoles[0].Value;
+                                if (role == "BE")
+                                {
+                                    // Several 1.4 field descriptions list BE,
+                                    // but the G7.01 list uses PE for payee.
+                                    if (unavailableLists.Add("public-role-be-conflict") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "The 1.4 role field descriptions and G7.01 list differ for BE.", "FR-PPF-G7-01"));
+                                }
+                                else if (role != "DFH" && !ProcessingSenderRoles.Contains(role) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform party role is not in the G7.01 list.", "FR-PPF-G7-01"));
+                            }
                             if (messageSenders.Length == 1)
                             {
                                 var sender = messageSenders[0];
