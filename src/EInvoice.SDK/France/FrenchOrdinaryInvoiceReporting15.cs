@@ -554,6 +554,12 @@ public static class FrenchOrdinaryInvoiceReporting15
         var currencies = root.Elements(Cbc + "DocumentCurrencyCode").Take(2).ToArray();
         foreach (var subtotal in root.Elements(Cac + "TaxTotal").Elements(Cac + "TaxSubtotal"))
         {
+            // The reporting subtotal has only taxable amount, tax amount and
+            // tax category; other source content must not disappear silently.
+            if (subtotal.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                subtotal.Elements().Any(field => field.Name != Cbc + "TaxableAmount" && field.Name != Cbc + "TaxAmount" && field.Name != Cac + "TaxCategory") ||
+                subtotal.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                throw new InvalidDataException("A UBL VAT breakdown contains fields that cannot be projected losslessly.");
             foreach (var amount in subtotal.Elements().Where(field => field.Name == Cbc + "TaxableAmount" || field.Name == Cbc + "TaxAmount"))
             {
                 // The neutral reader retains only the decimal, so a specified
