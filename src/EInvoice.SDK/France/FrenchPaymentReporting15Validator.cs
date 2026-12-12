@@ -29,21 +29,27 @@ public static class FrenchPaymentReporting15Validator
             var count = 0;
             foreach (var group in groups)
             {
-                var payment = One(group, "Payment", true)!;
+                XElement payment;
+                try { payment = One(group, "Payment", true)!; }
+                catch (InvalidDataException) { complete = false; continue; }
                 foreach (var subtotal in payment.Elements("SubTotals"))
                 {
-                    if (++count > 10000) throw new InvalidDataException();
-                    var currency = One(subtotal, "CurrencyCode", false);
-                    if (currency is null) continue;
-                    var code = Value(currency);
-                    if (string.IsNullOrWhiteSpace(code))
-                        issues.Add(new Issue("france-reporting-1.5", "error", "A present payment currency code must not be empty.", "FR-PPF-G1-10"));
-                    else if (codeLists?.HasList("currency") != true) complete = false;
-                    else if (!codeLists.Contains("currency", code))
-                        issues.Add(new Issue("france-reporting-1.5", "error", "The payment currency is not in the trusted currency list.", "FR-PPF-G1-10"));
+                    if (++count > 10000) { complete = false; break; }
+                    try
+                    {
+                        var currency = One(subtotal, "CurrencyCode", false);
+                        if (currency is null) continue;
+                        var code = Value(currency);
+                        if (string.IsNullOrWhiteSpace(code))
+                            issues.Add(new Issue("france-reporting-1.5", "error", "A present payment currency code must not be empty.", "FR-PPF-G1-10"));
+                        else if (codeLists?.HasList("currency") != true) complete = false;
+                        else if (!codeLists.Contains("currency", code))
+                            issues.Add(new Issue("france-reporting-1.5", "error", "The payment currency is not in the trusted currency list.", "FR-PPF-G1-10"));
+                    }
+                    catch (InvalidDataException) { complete = false; }
                     if (issues.Count >= 998) { complete = false; break; }
                 }
-                if (issues.Count >= 998) break;
+                if (issues.Count >= 998 || count > 10000) break;
             }
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { complete = false; }
