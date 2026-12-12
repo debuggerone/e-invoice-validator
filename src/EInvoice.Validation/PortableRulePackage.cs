@@ -166,6 +166,11 @@ public static class PortableRulePackage
                 foreach (var dependency in step.Dependencies ?? [])
                     Resolve(dependency);
             }
+            // Different manifest keys can name the same captured bytes.  Such aliases
+            // do not supply the two independent historical invoice rule layers.
+            if (manifest.Version == "1.4.0.04" && manifest.Standard == "france-invoice" &&
+                string.Equals(manifest.Artifacts[steps[1].Artifact].Sha256, manifest.Artifacts[steps[2].Artifact].Sha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Historical French invoice rule layers must have distinct content");
             if (steps.Skip(1).Any(s => s.PreloadedSchemas is not null || s.TrustedInternalDtdSchemas is not null))
                 throw new InvalidDataException("Schema preload options are restricted to the XSD step");
             var dependencies = new HashSet<string>(steps[0].Dependencies ?? [], StringComparer.Ordinal);
