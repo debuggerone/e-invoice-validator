@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.Validation;
@@ -27,12 +28,21 @@ public static class FrenchCdarPublicStatuses
             var complete = characteristics.Length <= 10000;
             foreach (var characteristic in characteristics.Take(10000))
             {
+                var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
+                if (rates.Length > 1 || rates.Any(r => r.HasElements)) complete = false;
+                else if (rates.Length == 1 &&
+                    (!FrenchCdar15Supplement.ValidAmount(rates[0].Value, maximumFractionDigits: 2, allowNegative: false, maximumPositions: 5) ||
+                     !decimal.TryParse(rates[0].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var rate) ||
+                     !FrenchReporting15Mapping.IsAllowedReportingVatRate(rate)))
+                {
+                    if (issues.Count >= 999) { complete = false; break; }
+                    issues.Add(new Issue("france-cdar-1.5", "error", "The reported VAT rate is not accepted by the public platform.", "FR-PPF-G1-24"));
+                }
                 var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
                 if (amounts.Length == 0) continue;
                 var codes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
                 if (amounts.Length > 1 || amounts.Any(a => a.HasElements))
                 { complete = false; continue; }
-                var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
                 if (rates.Length > 1 || rates.Any(r => r.HasElements)) complete = false;
                 else if (!string.IsNullOrWhiteSpace(amounts[0].Value) &&
                     (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)))
