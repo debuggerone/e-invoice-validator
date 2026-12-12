@@ -181,7 +181,7 @@ public sealed class IsolatedValidator
     /// <summary>Runs a French composite in the same bounded worker supervisor. Context is bounded JSON; artifacts come only from host configuration.</summary>
     public Task<Result> ValidateFrenchAsync(byte[] xml, string packageRoot, string version, string operation, string contextJson, CancellationToken cancellationToken = default)
     {
-        if (operation is not ("cdar" or "transaction-reporting" or "payment-reporting") || contextJson is null || System.Text.Encoding.UTF8.GetByteCount(contextJson) > 8192)
+        if (operation is not ("invoice" or "cdar" or "transaction-reporting" or "payment-reporting") || contextJson is null || System.Text.Encoding.UTF8.GetByteCount(contextJson) > 8192)
             throw new ArgumentException("Invalid French worker operation or context.");
         return ValidateCoreAsync(xml, packageRoot, version, options with { FrenchOperation = operation, FrenchContext = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(contextJson)) }, cancellationToken);
     }

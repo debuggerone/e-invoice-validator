@@ -31,8 +31,8 @@ internal static class FrenchWorker
         French15CodeLists? lists = null;
         if (artifacts?.CodeListPath is not null)
             lists = French15CodeLists.Load(ReadBounded(Resolve(request.PackageRoot, artifacts.CodeListPath), 16_000_000), artifacts.CodeListSha256!);
-        var schemaDir = request.FrenchOperation == "cdar" ? artifacts?.CdarSchemaDirectory : artifacts?.ReportingSchemaDirectory;
-        var schemaHash = request.FrenchOperation == "cdar" ? artifacts?.CdarSchemaSha256 : artifacts?.ReportingSchemaSha256;
+        var schemaDir = request.FrenchOperation is "cdar" or "invoice" ? artifacts?.CdarSchemaDirectory : artifacts?.ReportingSchemaDirectory;
+        var schemaHash = request.FrenchOperation is "cdar" or "invoice" ? artifacts?.CdarSchemaSha256 : artifacts?.ReportingSchemaSha256;
         FrenchExchangeSchemaValidator? schema = null;
         if (schemaDir is not null)
         {
@@ -45,6 +45,16 @@ internal static class FrenchWorker
         IReadOnlyList<Issue> issues;
         switch (request.FrenchOperation)
         {
+            case "invoice":
+                var invoice = payload.Context.Deserialize<FrenchInvoice15ApiContext>(Options) ?? throw new InvalidDataException("Invalid invoice context.");
+                var invoiceValidator = new French15CompositeValidator(package, validator, limits, schema);
+                var checkedInvoice = invoiceValidator.CheckInvoiceWithCorrectionEvidence(xml, invoice.ProcessedAsB2CInternational,
+                    invoice.SellerSirenListedInDirectory, invoice.CorrectionEvidence, lists, invoice.AddressedToChorusPro,
+                    invoice.BuyerEndpointListedInDirectory, invoice.InvoiceContext, invoice.SellerInFranchise, invoice.BusinessContext,
+                    invoice.GroupGrossAmounts, invoice.NoteMeanings, invoice.ProcessedAsB2B, invoice.ExpectsLifecycleStatuses,
+                    invoice.SellerDirectoryActive, invoice.BuyerDirectoryActive, invoice.DeliverySirens, invoice.RequiredNoteContent,
+                    invoice.ChorusBuyerSiren, invoice.ChorusDirectoryEvidence, invoice.SellerLegalSiren, invoice.BuyerLegalSiren, invoice.ActualPaymentDate);
+                result = checkedInvoice; issues = checkedInvoice.Issues; break;
             case "cdar":
                 var cdar = payload.Context.Deserialize<FrenchCdar15Context>(Options) ?? throw new InvalidDataException("Invalid CDAR context.");
                 var checkedCdar = FrenchCdar15EntryPoint.Check(new French15CompositeValidator(package, validator, limits), xml, cdar with { Schema = schema, CodeLists = lists });
