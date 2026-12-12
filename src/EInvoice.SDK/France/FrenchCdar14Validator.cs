@@ -791,10 +791,12 @@ public static class FrenchCdar14Validator
                                         reasons.Length != 1 || reasons[0].HasElements || string.IsNullOrWhiteSpace(reasons[0].Value)) continue;
                                     // The current message recipient does not establish a historical flow recipient.
                                     if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var flowFact) ||
-                                        flowFact.ReasonCode != reasons[0].Value || flowFact.IsPublicPlatformFlowRecipient != true)
+                                        flowFact.ReasonCode != reasons[0].Value || flowFact.IsPublicPlatformFlowRecipient != true ||
+                                        // A detail with another status cannot be the current event.
+                                        flowFact.IsCurrentPublicPlatformEvent == true)
                                     {
                                         if (unavailableLists.Add("historical-flow-recipient") && issues.Count < 999)
-                                            issues.Add(new Issue("france-cdar-1.4", "information", "The historical unreadable flow recipient is not authenticated.", "FR-PPF-G7-18"));
+                                            issues.Add(new Issue("france-cdar-1.4", "information", "The historical unreadable flow context is unavailable or conflicting.", "FR-PPF-G7-18"));
                                         continue;
                                     }
                                     var reason = reasons[0].Value;
