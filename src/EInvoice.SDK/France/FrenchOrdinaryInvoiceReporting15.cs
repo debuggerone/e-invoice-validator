@@ -572,6 +572,16 @@ public static class FrenchOrdinaryInvoiceReporting15
             {
                 // The reader also selects one value within the category.
                 var scalarNames = new[] { Cbc + "ID", Cbc + "Percent", Cbc + "TaxExemptionReasonCode", Cbc + "TaxExemptionReason", Cac + "TaxScheme" };
+                // The reporting category cannot carry other category or scheme
+                // children, container attributes, or non-whitespace mixed text.
+                if (category.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                    category.Elements().Any(field => !scalarNames.Contains(field.Name)) ||
+                    category.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)) ||
+                    category.Elements(Cac + "TaxScheme").Any(scheme =>
+                        scheme.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                        scheme.Elements().Any(field => field.Name != Cbc + "ID") ||
+                        scheme.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))))
+                    throw new InvalidDataException("A UBL VAT category or tax scheme contains fields that cannot be projected losslessly.");
                 if (scalarNames.Any(name => category.Elements(name).Skip(1).Any()))
                     throw new InvalidDataException("A UBL VAT category repeats a field and cannot be projected losslessly.");
                 if (category.Elements(Cac + "TaxScheme").Any(scheme => scheme.Elements(Cbc + "ID").Skip(1).Any()))
