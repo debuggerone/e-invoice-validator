@@ -193,6 +193,11 @@ with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
 if cli != api or [item['outcome'] for item in api['documents']] != ['valid', 'rejected']:
     raise SystemExit('CLI and API batch outcomes or document bytes differ')
 PY
+# Version 2 uses the same authentication and rejects unsupported output formats.
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary '{"version":"2","invoice":{}}' "http://127.0.0.1:$port/v2/invoices?format=xrechnung-ubl")
+[ "$status" = 401 ]
+status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary '{"version":"2","invoice":{}}' "http://127.0.0.1:$port/v2/invoices?format=unknown")
+[ "$status" = 400 ]
 status=$(curl -sS -D "$scratch/issuance-headers" -o "$scratch/api.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
 [ "$status" = 200 ]
 cmp "$scratch/cli.xml" "$scratch/api.xml"

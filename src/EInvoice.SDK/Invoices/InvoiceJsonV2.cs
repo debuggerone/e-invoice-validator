@@ -94,6 +94,22 @@ public static class InvoiceJsonV2
         }, calculate);
     }
 
+    /// <summary>Resolves published format names to their technical profile identifiers.</summary>
+    public static InvoiceJsonInput SelectFormat(InvoiceJsonV2Input input, string format, bool calculate = false)
+    {
+        const string xrechnung = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
+        const string process = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0";
+        const string en16931 = "urn:cen.eu:en16931:2017";
+        return format switch
+        {
+            "xrechnung-ubl" => SelectTarget(input, InvoiceSyntax.UblInvoice, xrechnung, process, calculate),
+            "xrechnung-ubl-creditnote" => SelectTarget(input, InvoiceSyntax.UblCreditNote, xrechnung, process, calculate),
+            "xrechnung-cii" => SelectTarget(input, InvoiceSyntax.CrossIndustryInvoice, xrechnung, process, calculate),
+            "zugferd-en16931" => SelectTarget(input, InvoiceSyntax.CrossIndustryInvoice, en16931, null, calculate),
+            _ => throw new ArgumentException("Unsupported invoice format.", nameof(format))
+        };
+    }
+
     private static InvoiceParty? MapParty(InvoiceJsonV2Party? party) => party is null ? null : new InvoiceParty(
         Name: party.Name, VatId: party.VatIdentifier, CountryCode: party.Address?.CountryCode,
         Street: party.Address?.Street, City: party.Address?.City, PostalCode: party.Address?.PostalCode);

@@ -80,3 +80,9 @@ preparation and profile validation steps still apply. The schema's
 these annotations are metadata, not an assertion that the input satisfies a
 profile. Version 1 remains unchanged. This first set of fields is not a complete
 EN 16931 model; unknown input fields are rejected rather than discarded.
+
+The API accepts the same envelope at `POST /v2/invoices?format=xrechnung-ubl&calculate=true`.
+Currently supported format names are `xrechnung-ubl`, `xrechnung-ubl-creditnote`,
+`xrechnung-cii` and `zugferd-en16931`. The bearer token, request bounds, trusted
+validation and idempotency settings are shared with the v1 issuance endpoint.
+The format and calculation choice are included in the idempotency identity.
