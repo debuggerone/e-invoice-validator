@@ -1188,6 +1188,16 @@ public static class FrenchCdar14Validator
                                     senderPlatformIds.Any(id => !id.HasElements && (id.Value.Length != 4 || !id.Value.All(char.IsAsciiDigit)))) && issues.Count < 999)
                                     issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform sender identifier must use scheme 0238 and four digits.", "FR-PPF-G7-54"));
                             }
+                            foreach (var party in messageDocuments[0].Elements().Where(p => p.Name == Ram + "SenderTradeParty" ||
+                                p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"))
+                            {
+                                var partyRoles = party.Elements(Ram + "RoleCode").Take(2).ToArray();
+                                // WK and DFH are expressly exempt. A missing or
+                                // ambiguous role cannot establish the exception.
+                                if (partyRoles.Length == 1 && !partyRoles[0].HasElements && !string.IsNullOrWhiteSpace(partyRoles[0].Value) &&
+                                    partyRoles[0].Value is not ("WK" or "DFH"))
+                                    RequiredValue(party.Elements(Ram + "Name"), "FR-PPF-G7-46", "A non-platform party requires a name in a public-platform message.");
+                            }
                         }
                         if (publicContext && businessSubject && statuses.Length == 1 && !statuses[0].HasElements &&
                             !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501")
