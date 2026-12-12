@@ -770,3 +770,5 @@ Grouped reporting also requires any explicit detail-adjustment amount or UBL pri
 Grouped reporting checks selected line-note structures before projecting them. Unsupported attributes, CII note fields or mixed content leave conversion incomplete rather than dropping those values.
 
 Grouped reporting also reports unsupported top-level product fields on selected details before projection. Recognized item descriptions and identifiers remain subject to the existing reporting-target checks; the group seller marker is handled by the grouped reader.
+
+Allocated inverse UBL payment terms on the header or a detail line reverse their payment, settlement-discount and penalty amounts, while retaining percentages, dates, currency attributes and other metadata. Unsupported or ambiguous monetary leaves stop mapping.

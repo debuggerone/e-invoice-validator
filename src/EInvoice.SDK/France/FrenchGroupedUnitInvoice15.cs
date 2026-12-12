@@ -933,7 +933,13 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     ? new HashSet<XName> { cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "LegalMonetaryTotal", cac + "InvoiceLine", cac + "CreditNoteLine" }
                     : new HashSet<XName> { cac + "AllowanceCharge", cac + "TaxTotal", cac + "LegalMonetaryTotal", cac + "InvoiceLine", cac + "CreditNoteLine" };
                 var before = target.Elements().FirstOrDefault(element => following.Contains(element.Name));
-                foreach (var field in fields) if (before is null) target.Add(new XElement(field)); else before.AddBeforeSelf(new XElement(field));
+                foreach (var field in fields)
+                {
+                    var copy = new XElement(field);
+                    if (name == cac + "PaymentTerms" && !multi && SourceInvoiceId(original, false) != view.InvoiceId)
+                        ReverseUblPaymentTerms(copy);
+                    if (before is null) target.Add(copy); else before.AddBeforeSelf(copy);
+                }
             }
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
@@ -1305,8 +1311,23 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             {
                 var copy = new XElement(field);
                 if (inverse && (name == cac + "PricingReference" || name == cac + "ItemPriceExtension")) ReverseUblPriceReferenceAmounts(copy);
+                if (inverse && name == cac + "PaymentTerms") ReverseUblPaymentTerms(copy);
                 if (before is null) target.Add(copy); else before.AddBeforeSelf(copy);
             }
+        }
+    }
+
+    private static void ReverseUblPaymentTerms(XElement terms)
+    {
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        foreach (var amount in terms.Descendants().Where(element => element.Name.LocalName.EndsWith("Amount", StringComparison.Ordinal)))
+        {
+            var supported = amount.Parent == terms && (amount.Name == cbc + "Amount" || amount.Name == cbc + "SettlementDiscountAmount" || amount.Name == cbc + "PenaltyAmount");
+            if (!supported || amount.HasElements || !decimal.TryParse(amount.Value,
+                System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                System.Globalization.CultureInfo.InvariantCulture, out var value))
+                throw new InvalidDataException("An inverse UBL payment term contains an unsupported or ambiguous amount.");
+            amount.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
     }
 
