@@ -21,7 +21,7 @@ chmod -R a+rX "$rules" "$tools"
 docker build -t einvoice-docker-hybrid-test .
 docker run -d --name "$name" --read-only --tmpfs /tmp:rw,noexec,nosuid,size=512m --cap-drop ALL --security-opt no-new-privileges \
   -p 127.0.0.1:15879:8080 -v "$rules:/rules:ro" -v "$tools:/tools:ro" -v "$work/api-key:/run/secrets/einvoice_api_key:ro" \
-  -e EINVOICE_API_KEY_FILE=/run/secrets/einvoice_api_key -e EINVOICE_RULE_PACKAGE_PATH=/rules -e EINVOICE_RULE_VERSION="$version" \
+  -e EINVOICE_HYBRID_DEBUG_DIAGNOSTICS=1 -e EINVOICE_API_KEY_FILE=/run/secrets/einvoice_api_key -e EINVOICE_RULE_PACKAGE_PATH=/rules -e EINVOICE_RULE_VERSION="$version" \
   -e EINVOICE_QPDF_PATH=/usr/local/bin/einvoice-qpdf -e EINVOICE_VERAPDF_PATH=/tools/verapdf/verapdf \
   -e EINVOICE_HYBRID_WORK_PATH=/tmp/einvoice-hybrid -e EINVOICE_HYBRID_ICC_PATH=/tools/downloads/srgb.icc \
   -e EINVOICE_HYBRID_FONT_PATH=/tools/font.ttf -e JAVA_HOME=/tools/jre \

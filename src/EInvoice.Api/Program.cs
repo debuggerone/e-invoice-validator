@@ -548,7 +548,11 @@ invoices.MapPost("/issue-xml", async (HttpRequest request, CancellationToken can
         byte[] xml;
         try { xml = InvoiceJson.PrepareXml(InvoiceJson.Read(input.Bytes!)); }
         catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
-        { return (null, Results.Problem(statusCode: 400, title: "Invoice input could not be prepared.")); }
+        {
+            if (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_DEBUG_DIAGNOSTICS") == "1")
+                Console.Error.WriteLine($"Synthetic issuance preparation failed: {ex.GetType().Name}: {ex.Message}");
+            return (null, Results.Problem(statusCode: 400, title: "Invoice input could not be prepared."));
+        }
         Result result;
         try
         {
