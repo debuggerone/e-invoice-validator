@@ -80,6 +80,8 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     /// <summary>Caller-authenticated source flow and status for this exact public-platform rejection event.</summary>
     public int? PublicPlatformFlow { get; init; }
     public string? PublicPlatformEventStatus { get; init; }
+    /// <summary>Whether this particular invoice-status event was transmitted to the public platform.</summary>
+    public bool? IsInvoiceStatusTransmittedToPublicPlatform { get; init; }
     /// <summary>Referenced object type authenticated for this rejection event, when known.</summary>
     public string? PublicPlatformObjectType { get; init; }
     public bool? IsPublicPlatformFunctionalRejection { get; init; }
@@ -1708,6 +1710,24 @@ public static class FrenchCdar14Validator
                                         "FR-PPF-G7-25", "A refused or suspended invoice requires an explanatory comment.");
                                 if (InvoiceStatuses.Contains(statuses[0].Value) && statuses[0].Value is not ("200" or "210" or "212" or "213") && issues.Count < 999)
                                     issues.Add(new Issue("france-cdar-1.4", "error", "The invoice status is not transmitted to the public platform.", "FR-PPF-G7-44"));
+                                for (var transmittedIndex = 0; transmittedIndex < details.Length; transmittedIndex++)
+                                {
+                                    var transmittedStatuses = details[transmittedIndex].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                    if (transmittedStatuses.Length != 1 || transmittedStatuses[0].HasElements ||
+                                        transmittedStatuses[0].Value == statuses[0].Value || !InvoiceStatuses.Contains(transmittedStatuses[0].Value) ||
+                                        transmittedStatuses[0].Value is "200" or "210" or "212" or "213") continue;
+                                    // A detail may describe history; apply G7.44 only
+                                    // when this exact event's transmission is authenticated.
+                                    if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, transmittedIndex + 1), out var transmittedFact) ||
+                                        transmittedFact.PublicPlatformEventStatus != transmittedStatuses[0].Value ||
+                                        transmittedFact.IsCurrentPublicPlatformEvent == true || transmittedFact.IsInvoiceStatusTransmittedToPublicPlatform is null)
+                                    {
+                                        if (unavailableLists.Add("historical-invoice-status-transmission") && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "information", "The historical invoice-status transmission context is unavailable.", "FR-PPF-G7-44"));
+                                    }
+                                    else if (transmittedFact.IsInvoiceStatusTransmittedToPublicPlatform == true && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The authenticated invoice-status event is not among those transmitted to the public platform.", "FR-PPF-G7-44"));
+                                }
                                 var referenceProfiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
                                 if (referenceProfiles.Length == 1 && !referenceProfiles[0].HasElements &&
                                     !string.IsNullOrWhiteSpace(referenceProfiles[0].Value) && referenceProfiles[0].Value != profiles[0].Value && issues.Count < 999)
