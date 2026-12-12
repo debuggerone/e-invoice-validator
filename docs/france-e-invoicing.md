@@ -30,6 +30,8 @@ The reporting invoice fragment preserves invoice identifiers up to the 35-charac
 
 The invoice composite checks changed child cardinalities for UBL order references and tax exchange rates and for CII header and line notes when their optional parent groups are present. It does not infer a requirement to create an absent optional group.
 
+For mandatory invoice note subjects, an ambiguous CII subject or mixed-content UBL note leaves the missing-subject assessment incomplete. Independently identified duplicate PMT, PMD, AAB or TXD subjects still produce BR-FR-06.
+
 Delivery-address fields used by the business-context check are taken from the invoice. If caller-supplied address evidence conflicts with those XML fields, the check is incomplete instead of treating the supplied address as present in the invoice.
 
 For service invoices where the seller has opted for VAT on debits, the invoice composite checks the applicable due-date code. The optional business-context fields `isServiceSupply` and `sellerOptedVatOnDebits` must be established by the caller; missing facts produce an incomplete check.
