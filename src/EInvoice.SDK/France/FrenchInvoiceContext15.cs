@@ -36,6 +36,12 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public FrenchAccountingVat15Evidence? AccountingVat { get; init; }
     /// <summary>Caller-authenticated VAT group classifications bound to the invoice.</summary>
     public FrenchVatCategory15Evidence? VatCategory { get; init; }
+    /// <summary>SHA-256 of the invoice for the authenticated CII card-date facts below.</summary>
+    public string? CardDateInputSha256 { get; init; }
+    /// <summary>UN/CEFACT date-only format codes keyed by zero-based CII card-date position.</summary>
+    public IReadOnlyDictionary<int, string>? CardDateFormats { get; init; }
+    /// <summary>Optional authenticated full calendar years for the corresponding CII card dates.</summary>
+    public IReadOnlyDictionary<int, int>? CardDateYears { get; init; }
     /// <summary>Caller-authenticated VAT-inclusive invoice total calculation context.</summary>
     public FrenchInvoice15VatInclusiveTotalEvidence? VatInclusiveTotal { get; init; }
 }
