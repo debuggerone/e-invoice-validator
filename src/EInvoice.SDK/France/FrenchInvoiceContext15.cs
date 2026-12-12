@@ -42,6 +42,8 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public IReadOnlyDictionary<int, string>? CardDateFormats { get; init; }
     /// <summary>Optional authenticated full calendar years for the corresponding CII card dates.</summary>
     public IReadOnlyDictionary<int, int>? CardDateYears { get; init; }
+    /// <summary>Caller-authenticated note meanings bound to the exact invoice bytes.</summary>
+    public FrenchNoteMeaning15Evidence? NoteMeanings { get; init; }
     /// <summary>Caller-authenticated VAT-inclusive invoice total calculation context.</summary>
     public FrenchInvoice15VatInclusiveTotalEvidence? VatInclusiveTotal { get; init; }
 }

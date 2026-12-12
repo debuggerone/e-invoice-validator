@@ -183,6 +183,7 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchNegativeInvoicePurpose))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchNoteMeaning))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchNoteMeaning15))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchNoteMeaning15Evidence))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchNoteMeaning15Result))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchOrdinaryInvoiceReporting15))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchOrdinaryInvoiceReporting15Context))]

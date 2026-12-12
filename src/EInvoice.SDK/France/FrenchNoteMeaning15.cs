@@ -24,12 +24,28 @@ public enum FrenchNoteMeaning
 /// <summary>An invoice note subject and its caller-assigned business meaning.</summary>
 public sealed record FrenchClassifiedNote15(string? SubjectCode, FrenchNoteMeaning Meaning);
 
+/// <summary>Caller-authenticated note classifications bound to the exact source invoice.</summary>
+public sealed record FrenchNoteMeaning15Evidence(string InputSha256, IReadOnlyDictionary<int, FrenchNoteMeaning> Meanings);
+
 /// <summary>Result of checking supplied note classifications, not automatic interpretation of free text.</summary>
 public sealed record FrenchNoteMeaning15Result(bool Complete, IReadOnlyList<Issue> Issues);
 
 /// <summary>Checks the explicit subject assignments in BR-FR-07.</summary>
 public static class FrenchNoteMeaning15
 {
+    /// <summary>Checks note positions only when the evidence matches the captured invoice bytes.</summary>
+    public static FrenchNoteMeaning15Result CheckInvoiceXmlWithEvidence(byte[] xml, FrenchNoteMeaning15Evidence evidence)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(evidence);
+        var snapshot = (byte[])xml.Clone();
+        if (evidence.InputSha256 is null || evidence.InputSha256.Length != 64 || !evidence.InputSha256.All(char.IsAsciiHexDigit) ||
+            evidence.Meanings is null || evidence.Meanings.Any(pair => !Enum.IsDefined(pair.Value)) ||
+            !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                System.Security.Cryptography.SHA256.HashData(snapshot), Convert.FromHexString(evidence.InputSha256)))
+            return new(false, [new Issue("france-note-context-1.5", "information", "Note classifications do not match the captured invoice.")]);
+        return CheckInvoiceXml(snapshot, evidence.Meanings);
+    }
     /// <summary>Checks caller classifications keyed by the zero-based invoice-note position in the XML.</summary>
     /// <remarks>The caller is responsible for classifying the notes in this exact document; unclassified notes remain incomplete.</remarks>
     public static FrenchNoteMeaning15Result CheckInvoiceXml(byte[] xml, IReadOnlyDictionary<int, FrenchNoteMeaning> meanings)
