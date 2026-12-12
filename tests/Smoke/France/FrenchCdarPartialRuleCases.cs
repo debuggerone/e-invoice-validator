@@ -39,6 +39,16 @@ internal static class FrenchCdarPartialRuleCases
             "Conflicting message types do not select a sender-role rule");
         var badRole = Supplement(duplicateType.Replace("<a:TypeCode>305</a:TypeCode><a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>"));
         check(Has(badRole, "BR-FR-CDV-CL-02", "error"), "An unambiguous transmission type still checks the sender role");
+        var impossibleSender = Supplement(duplicateType.Replace("<a:RoleCode>SE</a:RoleCode>", "<a:RoleCode>INVALID</a:RoleCode>"));
+        var ambiguousSenders = Supplement(message.Replace("<a:RoleCode>WK</a:RoleCode>", "<a:RoleCode>BAD1</a:RoleCode><a:RoleCode>BAD2</a:RoleCode>"));
+        var mixedSenders = Supplement(message.Replace("<a:RoleCode>WK</a:RoleCode>", "<a:RoleCode>BAD1</a:RoleCode><a:RoleCode>DFH</a:RoleCode>"));
+        var transmissionSenders = Supplement(message.Replace("<a:TypeCode>23</a:TypeCode>", "<a:TypeCode>305</a:TypeCode>")
+            .Replace("<a:RoleCode>WK</a:RoleCode>", "<a:RoleCode>BY</a:RoleCode><a:RoleCode>SE</a:RoleCode>"));
+        check(!impossibleSender.Complete && Has(impossibleSender, "BR-FR-CDV-CL-02", "error") &&
+            !ambiguousSenders.Complete && Has(ambiguousSenders, "BR-FR-CDV-CL-02", "error") &&
+            !mixedSenders.Complete && !Has(mixedSenders, "BR-FR-CDV-CL-02", "error") &&
+            !transmissionSenders.Complete && Has(transmissionSenders, "BR-FR-CDV-CL-02", "error"),
+            "Sender roles are rejected only when every ambiguous type and role candidate is disallowed");
         var nestedType = Supplement(duplicateType.Replace("<a:TypeCode>305</a:TypeCode><a:TypeCode>23</a:TypeCode>", "<a:TypeCode><a:Value>305</a:Value></a:TypeCode>"));
         check(!nestedType.Complete && !Has(nestedType, "BR-FR-CDV-CL-02", "error") && !Has(nestedType, "BR-FR-CDV-09", "error"),
             "Nested message type is not interpreted as a scalar");
@@ -60,6 +70,11 @@ internal static class FrenchCdarPartialRuleCases
         check(!recipientResult.Complete && Has(recipientResult, "BR-FR-CDV-CL-04", "information") &&
             !Has(recipientResult, "FR-PPF-G7-55", "error") && !Has(recipientResult, "FR-PPF-G7-32", "error"),
             "Nested recipient identifier is not treated as a missing or different platform identifier");
+        var badRecipientRoles = Supplement(message.Replace("<a:RoleCode>DFH</a:RoleCode>", "<a:RoleCode>BAD1</a:RoleCode><a:RoleCode>BAD2</a:RoleCode>"));
+        var mixedRecipientRoles = Supplement(message.Replace("<a:RoleCode>DFH</a:RoleCode>", "<a:RoleCode>BAD1</a:RoleCode><a:RoleCode>DFH</a:RoleCode>"));
+        check(!badRecipientRoles.Complete && Has(badRecipientRoles, "BR-FR-CDV-CL-04", "error") &&
+            !mixedRecipientRoles.Complete && !Has(mixedRecipientRoles, "BR-FR-CDV-CL-04", "error"),
+            "Recipient roles retain an independent error only when all ambiguous candidates are outside the list and platform conflict");
 
         const string time = "<a:IssueDateTime><u:DateTimeString format=\"204\">20261210123000</u:DateTimeString></a:IssueDateTime>";
         var badTime = "<a:IssueDateTime><u:DateTimeString format=\"204\">bad</u:DateTimeString></a:IssueDateTime>";

@@ -52,5 +52,46 @@ internal static class FrenchCdarRefusalListCases
         var multiResult = FrenchCdarB2gRefusalReasons.Check(multiXml, null, lists, multiFacts);
         check(!multiResult.Complete && multiResult.Issues.Any(i => i.Rule == "BR-FR-CDV-CL-09" && i.Severity == "error"),
             "Duplicate event evidence does not suppress a separate uniquely bound refusal violation");
+
+        var noNote = xml.Replace("<a:ReasonCode>B2G</a:ReasonCode>", "<a:ReasonCode>RETRAIT_MAN_SERV</a:ReasonCode>")
+            .Replace("<a:ProcessConditionCode>210</a:ProcessConditionCode>", "<a:ProcessConditionCode>210</a:ProcessConditionCode><a:ProcessConditionCode>213</a:ProcessConditionCode>");
+        var noteResult = Check(noNote, null, null);
+        check(!noteResult.Complete && noteResult.Issues.Any(i => i.Rule == "BR-FR-CDV-CL-09" && i.Severity == "error"),
+            "An ambiguous status does not hide the independently required refusal note");
+
+        var conflictSenderXml = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(boundXml).Replace(">9999</a:GlobalID>", ">1234</a:GlobalID>"));
+        var conflictSenderHash = Convert.ToHexString(SHA256.HashData(conflictSenderXml));
+        var conflictingInvoiceFacts = new FrenchCdar15ReasonEvidence(conflictSenderHash,
+            [new("invoice-1", "1", "B2G", InvoiceIsB2g: true), new("invoice-1", "1", "", InvoiceIsB2g: false)]);
+        var senderError = FrenchCdarB2gRefusalReasons.Check(conflictSenderXml, null, lists, conflictingInvoiceFacts);
+        var conflictingSenderFacts = new FrenchCdar15ReasonEvidence(conflictSenderHash,
+            [new("invoice-1", "1", "B2G", SenderIsB2gPlatform: true, InvoiceIsB2g: false),
+             new("invoice-1", "1", "", SenderIsB2gPlatform: false, InvoiceIsB2g: false)]);
+        var invoiceError = FrenchCdarB2gRefusalReasons.Check(conflictSenderXml, null, lists, conflictingSenderFacts);
+        check(!senderError.Complete && senderError.Issues.Any(i => i.Rule == "BR-FR-CDV-CL-09" && i.Message.Contains("sender")) &&
+            !invoiceError.Complete && invoiceError.Issues.Any(i => i.Rule == "BR-FR-CDV-CL-09" && i.Message.Contains("invoice")),
+            "Conflicting invoice and sender facts leave only the affected conclusion unresolved");
+
+        var directionDescriptor = Encoding.UTF8.GetBytes("""{"schemaVersion":1,"standard":"afnor-xp-z12-012","version":"1.5","sourceArchiveSha256":"0000000000000000000000000000000000000000000000000000000000000000","lists":{"cdarReason207":["GOOD"],"cdarReason210B2B":["B2B"],"cdarReason210B2G":["B2G"],"cdarReason213Emission":["COMMON","EMIT"],"cdarReason213Reception":["COMMON","RECV"]}}""");
+        var directionLists = French15CodeLists.Load(directionDescriptor, Convert.ToHexString(SHA256.HashData(directionDescriptor)));
+        var rejectionXml = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(boundXml).Replace(">210</a:ProcessConditionCode>", ">213</a:ProcessConditionCode>").Replace(">B2G</a:ReasonCode>", ">OTHER</a:ReasonCode>"));
+        var bothReject = French15CodeListChecks.Check(rejectionXml, directionLists);
+        var bothAllow = French15CodeListChecks.Check(Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(rejectionXml).Replace(">OTHER</a:ReasonCode>", ">COMMON</a:ReasonCode>")), directionLists);
+        var disagree = French15CodeListChecks.Check(Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(rejectionXml).Replace(">OTHER</a:ReasonCode>", ">EMIT</a:ReasonCode>")), directionLists);
+        check(bothReject.Complete && bothReject.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-cdarReason213Emission" && i.Severity == "error") &&
+            bothAllow.Complete && !bothAllow.Issues.Any(i => i.Severity == "error") && !disagree.Complete,
+            "Two trusted direction-specific lists decide shared outcomes even when their union is not supplied");
+
+        var status207Xml = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(boundXml).Replace(">210</a:ProcessConditionCode>", ">207</a:ProcessConditionCode>").Replace(">B2G</a:ReasonCode>", ">OTHER</a:ReasonCode>"));
+        var status207Facts = new FrenchCdar15ReasonEvidence(Convert.ToHexString(SHA256.HashData(status207Xml)),
+            [new("invoice-1", "1", "OTHER", SenderIsB2gPlatform: true), new("invoice-1", "1", "", SenderIsB2gPlatform: false)]);
+        var fixedStatus = French15CodeListChecks.Check(status207Xml, directionLists, null, status207Facts);
+        var bad210Xml = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(boundXml).Replace(">B2G</a:ReasonCode>", ">OTHER</a:ReasonCode>"));
+        var bad210Facts = new FrenchCdar15ReasonEvidence(Convert.ToHexString(SHA256.HashData(bad210Xml)),
+            [new("invoice-1", "1", "OTHER", SenderIsB2gPlatform: false)]);
+        var bothRefusalListsReject = French15CodeListChecks.Check(bad210Xml, directionLists, null, bad210Facts);
+        check(!fixedStatus.Complete && fixedStatus.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-cdarReason207" && i.Severity == "error") &&
+            !bothRefusalListsReject.Complete && bothRefusalListsReject.Issues.Any(i => i.Rule == "AFNOR-1.5-CODE-cdarReason210B2B" && i.Severity == "error"),
+            "Conflicting sender facts do not hide reason-list errors that hold for every applicable list");
     }
 }

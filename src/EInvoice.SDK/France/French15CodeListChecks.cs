@@ -325,39 +325,64 @@ public static class French15CodeListChecks
                         {
                             if (reason.HasElements) { unavailableContexts.Add("ambiguous reason code"); continue; }
                             boundEvents.TryGetValue(reason, out var eventEvidence);
-                            if (eventEvidence?.IsCurrentStatus is not null && detailEvidence?.IsCurrentStatus is not null &&
-                                eventEvidence.IsCurrentStatus != detailEvidence.IsCurrentStatus)
-                            { unavailableContexts.Add("conflicting event context"); continue; }
-                            var isCurrent = eventEvidence?.IsCurrentStatus ?? detailEvidence?.IsCurrentStatus;
+                            if (status is "200" or "206" or "207" or "208" or "221" or "501")
+                            {
+                                // These lists depend on status alone. Conflicts in
+                                // unrelated event facts remain incomplete but do not
+                                // suppress an independently decidable membership error.
+                                var directCurrentConflict = eventEvidence?.IsCurrentStatus is not null && detailEvidence?.IsCurrentStatus is not null && eventEvidence.IsCurrentStatus != detailEvidence.IsCurrentStatus;
+                                if (directCurrentConflict ||
+                                    (eventEvidence?.SenderIsB2gPlatform is not null && detailEvidence?.SenderIsB2gPlatform is not null && eventEvidence.SenderIsB2gPlatform != detailEvidence.SenderIsB2gPlatform) ||
+                                    (eventEvidence?.RejectedAtEmission is not null && detailEvidence?.RejectedAtEmission is not null && eventEvidence.RejectedAtEmission != detailEvidence.RejectedAtEmission))
+                                    unavailableContexts.Add("conflicting event context");
+                                var current = directCurrentConflict ? null : eventEvidence?.IsCurrentStatus ?? detailEvidence?.IsCurrentStatus;
+                                if (detailStatus.Length == 0 && current is null && !directCurrentConflict) current = true;
+                                if ((detailStatus.Length == 0 && current == false) ||
+                                    (detailStatus.Length == 1 && current == true && (referenceStatus.Length != 1 || referenceStatus[0].HasElements || referenceStatus[0].Value != status)))
+                                    unavailableContexts.Add("conflicting event context");
+                                var eventSender = eventEvidence?.SenderIsB2gPlatform ?? detailEvidence?.SenderIsB2gPlatform;
+                                var directEventDirection = eventEvidence?.RejectedAtEmission ?? detailEvidence?.RejectedAtEmission;
+                                if (current == true && ((eventSender is not null && senderCode is not null && eventSender != (senderCode == "9999")) ||
+                                    (directEventDirection is not null && rejectedAtEmission is not null && directEventDirection != rejectedAtEmission)))
+                                    unavailableContexts.Add("conflicting event context");
+                                var directList = "cdarReason" + status;
+                                if (lists.HasList(directList)) items.Add((directList, reason, reason.Value));
+                                else unavailableContexts.Add("status reason list or status context");
+                                continue;
+                            }
+                            var currentConflict = eventEvidence?.IsCurrentStatus is not null && detailEvidence?.IsCurrentStatus is not null &&
+                                eventEvidence.IsCurrentStatus != detailEvidence.IsCurrentStatus;
+                            if (currentConflict) unavailableContexts.Add("conflicting event context");
+                            var isCurrent = currentConflict ? null : eventEvidence?.IsCurrentStatus ?? detailEvidence?.IsCurrentStatus;
                             if (detailStatus.Length == 0)
                             {
-                                if (isCurrent == false) { unavailableContexts.Add("conflicting event context"); continue; }
-                                isCurrent = true;
+                                if (isCurrent == false) { unavailableContexts.Add("conflicting event context"); currentConflict = true; }
+                                isCurrent = currentConflict ? null : true;
                             }
                             else if (referenceStatus.Length == 1 && !referenceStatus[0].HasElements && !string.IsNullOrWhiteSpace(referenceStatus[0].Value))
                             {
                                 if (referenceStatus[0].Value != status)
                                 {
-                                    if (isCurrent == true) { unavailableContexts.Add("conflicting event context"); continue; }
-                                    isCurrent = false;
+                                    if (isCurrent == true || currentConflict) { unavailableContexts.Add("conflicting event context"); isCurrent = null; }
+                                    else isCurrent = false;
                                 }
                             }
-                            else if (isCurrent == true) { unavailableContexts.Add("ambiguous current status context"); continue; }
-                            if (status == "210" && isCurrent == true && senderAmbiguous) { unavailableContexts.Add("ambiguous sender context"); continue; }
-                            if (eventEvidence?.SenderIsB2gPlatform is not null && detailEvidence?.SenderIsB2gPlatform is not null &&
-                                eventEvidence.SenderIsB2gPlatform != detailEvidence.SenderIsB2gPlatform)
-                            { unavailableContexts.Add("conflicting sender context"); continue; }
-                            var senderFact = eventEvidence?.SenderIsB2gPlatform ?? detailEvidence?.SenderIsB2gPlatform;
-                            var eventSenderCode = isCurrent == true ? senderCode : senderFact switch { true => "9999", false => "other", null => null };
+                            else if (isCurrent == true) { unavailableContexts.Add("ambiguous current status context"); isCurrent = null; }
+                            if (status == "210" && isCurrent == true && senderAmbiguous) unavailableContexts.Add("ambiguous sender context");
+                            var senderConflict = eventEvidence?.SenderIsB2gPlatform is not null && detailEvidence?.SenderIsB2gPlatform is not null &&
+                                eventEvidence.SenderIsB2gPlatform != detailEvidence.SenderIsB2gPlatform;
+                            if (senderConflict) unavailableContexts.Add("conflicting sender context");
+                            var senderFact = senderConflict ? null : eventEvidence?.SenderIsB2gPlatform ?? detailEvidence?.SenderIsB2gPlatform;
+                            var eventSenderCode = senderConflict ? null : isCurrent == true ? (senderAmbiguous ? null : senderCode) : senderFact switch { true => "9999", false => "other", null => null };
                             if (isCurrent == true && senderFact is not null && senderCode is not null && (senderCode == "9999") != senderFact.Value)
-                            { unavailableContexts.Add("conflicting sender context"); continue; }
-                            if (eventEvidence?.RejectedAtEmission is not null && detailEvidence?.RejectedAtEmission is not null &&
-                                eventEvidence.RejectedAtEmission != detailEvidence.RejectedAtEmission)
-                            { unavailableContexts.Add("conflicting rejection direction"); continue; }
-                            var eventDirection = eventEvidence?.RejectedAtEmission ?? detailEvidence?.RejectedAtEmission;
+                            { unavailableContexts.Add("conflicting sender context"); eventSenderCode = null; }
+                            var directionConflict = eventEvidence?.RejectedAtEmission is not null && detailEvidence?.RejectedAtEmission is not null &&
+                                eventEvidence.RejectedAtEmission != detailEvidence.RejectedAtEmission;
+                            if (directionConflict) unavailableContexts.Add("conflicting rejection direction");
+                            var eventDirection = directionConflict ? null : eventEvidence?.RejectedAtEmission ?? detailEvidence?.RejectedAtEmission;
                             if (isCurrent == true && eventDirection is not null && rejectedAtEmission is not null && eventDirection != rejectedAtEmission)
-                            { unavailableContexts.Add("conflicting rejection direction"); continue; }
-                            var rejectionDirection = eventDirection ?? (isCurrent == true ? rejectedAtEmission : null);
+                            { unavailableContexts.Add("conflicting rejection direction"); directionConflict = true; }
+                            var rejectionDirection = directionConflict ? null : eventDirection ?? (isCurrent == true ? rejectedAtEmission : null);
                             var list = status switch
                             {
                                 "200" or "206" or "207" or "208" or "221" or "501" => "cdarReason" + status,
@@ -365,6 +390,13 @@ public static class French15CodeListChecks
                                 "210" => eventSenderCode == "9999" ? "cdarReason210B2G" : "cdarReason210B2B",
                                 _ => null
                             };
+                            if (status == "213" && rejectionDirection is null && !lists.HasList("cdarReason213") &&
+                                lists.HasList("cdarReason213Emission") && lists.HasList("cdarReason213Reception"))
+                            {
+                                if (lists.Contains("cdarReason213Emission", reason.Value) == lists.Contains("cdarReason213Reception", reason.Value))
+                                    list = "cdarReason213Emission";
+                                else { unavailableContexts.Add("rejection direction"); continue; }
+                            }
                             if (list is null)
                             {
                                 if (status is not null && FrenchCdar15Supplement.IsKnownInvoiceStatus(status) && lists.HasList("cdarReasonStatuses") &&
@@ -374,7 +406,7 @@ public static class French15CodeListChecks
                                 continue;
                             }
                             if (!lists.HasList(list)) { unavailableContexts.Add("status reason list or status context"); continue; }
-                            if (status == "213" && rejectionDirection is null && lists.Contains(list, reason.Value))
+                            if (status == "213" && rejectionDirection is null && list == "cdarReason213" && lists.Contains(list, reason.Value))
                             {
                                 if (!lists.HasList("cdarReason213Emission") || !lists.HasList("cdarReason213Reception") ||
                                     lists.Contains("cdarReason213Emission", reason.Value) != lists.Contains("cdarReason213Reception", reason.Value))

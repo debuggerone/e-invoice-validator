@@ -28,5 +28,16 @@ internal static class FrenchCdarStatusTimeEvidenceCases
         check(nonPlatformGood.Complete && nonPlatformBad.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error") &&
             !badTimestamp.Complete && !contradictory.Complete && !FrenchCdar15StatusTimeEvidence.Check(duplicate, facts with { InputSha256 = Convert.ToHexString(SHA256.HashData(duplicate)) }).Complete,
             "Non-platform status timestamps use CET evidence and reject ambiguous or mismatched bindings");
+        var unknownExchangeBad = FrenchCdar15StatusTimeEvidence.Check(xml, facts with { IsPublicPlatformExchange = null, UsesCet = false, UsesParisTime = false });
+        var unknownExchangeGood = FrenchCdar15StatusTimeEvidence.Check(xml, facts with { IsPublicPlatformExchange = null });
+        var unknownExchangeSplit = FrenchCdar15StatusTimeEvidence.Check(xml, facts with { IsPublicPlatformExchange = null, UsesCet = false });
+        var unknownExchangeStale = FrenchCdar15StatusTimeEvidence.Check(xml, facts with { IsPublicPlatformExchange = null, UsesCet = false, UsesParisTime = false, InputSha256 = new string('0', 64) });
+        var conflictBothFail = FrenchCdar15StatusTimeEvidence.Check(publicXml, facts with
+            { InputSha256 = Convert.ToHexString(SHA256.HashData(publicXml)), IsPublicPlatformExchange = false, UsesCet = false, UsesParisTime = false });
+        check(unknownExchangeBad.Complete && unknownExchangeBad.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error") &&
+            unknownExchangeGood.Complete && !unknownExchangeSplit.Complete && !unknownExchangeStale.Complete &&
+            !unknownExchangeStale.Issues.Any(i => i.Severity == "error") && !conflictBothFail.Complete &&
+            conflictBothFail.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
+            "Both interpretations can agree without exchange classification, but mismatched evidence cannot establish an outcome");
     }
 }
