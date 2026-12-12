@@ -80,7 +80,7 @@ public static class FrenchReporting15Supplement
                     issues.Add(new Issue("france-reporting-1.5", "error", "The reporting period end must be after its start.", "FR-PPF-G6-25"));
                 if (end is DateOnly endDate) ends.Add(endDate);
             }
-            if (!hasPeriod) throw new InvalidDataException("No reporting period was supplied.");
+            if (!hasPeriod) complete = false;
             if (ends.Any(end => end >= controlDate) || (creationValid &&
                 (DateOnly.FromDateTime(creation) >= controlDate || ends.Any(end => end >= DateOnly.FromDateTime(creation)))))
                 issues.Add(new Issue("france-reporting-1.5", "error", "Reporting creation and period-end dates do not precede the required dates.", "FR-PPF-G7-43"));
