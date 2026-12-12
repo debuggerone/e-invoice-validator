@@ -1178,6 +1178,13 @@ public static class FrenchCdar14Validator
                         if (publicContext && businessSubject && statuses.Length == 1 && !statuses[0].HasElements &&
                             !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501")
                         {
+                            if (!invoiceProfile && acknowledgements.Length == 1 && references.Length == 1)
+                            {
+                                // G1.73 also applies to message and referenced
+                                // parties on these non-invoice business objects.
+                                PartyIdentifiers(messageDocuments[0].Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
+                                PartyIdentifiers(reference.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
+                            }
                             // G7.30 covers the mapped measurement unit on
                             // non-invoice business-object status details too.
                             foreach (var measure in details.SelectMany(d => d.Elements(Ram + "SpecifiedDocumentCharacteristic"))
