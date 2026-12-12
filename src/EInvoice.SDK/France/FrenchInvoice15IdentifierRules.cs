@@ -53,7 +53,14 @@ public static class FrenchInvoice15IdentifierRules
             {
                 Assess(root.Elements(cbc + "ID"));
                 references = new[] { root }.Concat(root.Elements(root.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine"))
-                    .SelectMany(parent => parent.Elements(cac + "BillingReference")).SelectMany(reference => reference.Elements(cac + "InvoiceDocumentReference"));
+                    .SelectMany(parent => parent.Elements(cac + "BillingReference"))
+                    .SelectMany(reference =>
+                    {
+                        var documents = reference.Elements(cac + "InvoiceDocumentReference").Take(2).ToArray();
+                        if (documents.Length <= 1) return documents;
+                        complete = false;
+                        return Array.Empty<XElement>();
+                    });
                 identifier = cbc + "ID";
             }
             else return Incomplete();
