@@ -800,6 +800,12 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
         if (!root.TryGetProperty("xml", out var xmlProperty) || xmlProperty.ValueKind != JsonValueKind.String ||
             !root.TryGetProperty("context", out var context) || context.ValueKind != JsonValueKind.Object)
             return Results.BadRequest(new { error = "Base64 XML and a context object are required." });
+        foreach (var item in context.EnumerateObject().Where(p => p.Name.Equals("transitionEvidence", StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind == JsonValueKind.Object))
+        foreach (var positions in item.Value.EnumerateObject().Where(p => p.Name.Equals("priorByReference", StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind == JsonValueKind.Object))
+        foreach (var entry in positions.Value.EnumerateObject())
+            if (!int.TryParse(entry.Name, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var position) ||
+                position <= 0 || entry.Name != position.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                return Results.BadRequest(new { error = "Invalid transition reference position." });
         foreach (var field in context.EnumerateObject())
             if (field.Name.Equals("schema", StringComparison.OrdinalIgnoreCase) || field.Name.Equals("codeLists", StringComparison.OrdinalIgnoreCase) || field.Name.Equals("inputLimits", StringComparison.OrdinalIgnoreCase))
                 return Results.BadRequest(new { error = "Artifacts and resource limits are configured by the host." });
