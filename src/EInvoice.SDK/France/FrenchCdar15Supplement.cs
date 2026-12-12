@@ -656,6 +656,22 @@ public static class FrenchCdar15Supplement
                 Add("BR-FR-CDV-09", "The lifecycle message type must be 23 or 305.", acknowledgement ?? root);
             else if (!typeAmbiguous && messageType is ("23" or "305") && !string.IsNullOrWhiteSpace(senderRole) && !platformSender && (messageType == "305" ? senderRole != "WK" : !SenderRoles.Contains(senderRole)))
                 Add("BR-FR-CDV-CL-02", "The sender role is not permitted for this lifecycle message type.", root);
+            else if (typeAmbiguous && !string.IsNullOrWhiteSpace(senderRole) && !platformSender && !SenderRoles.Contains(senderRole))
+            {
+                var possibleTypes = acknowledgement?.Elements(Ram + "TypeCode").Take(10001).ToArray() ?? [];
+                if (possibleTypes.Length is > 0 and <= 10000 && possibleTypes.All(t => !t.HasElements && t.Value is "23" or "305"))
+                    Add("BR-FR-CDV-CL-02", "The sender role is not permitted for any of the supplied lifecycle message types.", root);
+            }
+            if (senderRoleAmbiguous)
+            {
+                var possibleRoles = sender?.Elements(Ram + "RoleCode").Take(10001).ToArray() ?? [];
+                var possibleTypes = acknowledgement?.Elements(Ram + "TypeCode").Take(10001).ToArray() ?? [];
+                if (possibleRoles.Length is > 0 and <= 10000 && possibleTypes.Length is > 0 and <= 10000 &&
+                    possibleTypes.All(t => !t.HasElements && t.Value is "23" or "305") &&
+                    possibleRoles.All(r => !r.HasElements && !string.IsNullOrWhiteSpace(r.Value) && r.Value != "DFH" &&
+                        possibleTypes.All(t => t.Value == "305" ? r.Value != "WK" : !SenderRoles.Contains(r.Value))))
+                    Add("BR-FR-CDV-CL-02", "None of the supplied sender roles is permitted for the supplied lifecycle message types.", sender ?? root);
+            }
             var issuer = exchanged?.Element(Ram + "IssuerTradeParty");
             var issuerRole = PartyRole(issuer, out var issuerRoleAmbiguous);
             var issuerIds = issuer?.Elements(Ram + "GlobalID").ToArray() ?? [];
@@ -681,6 +697,13 @@ public static class FrenchCdar15Supplement
             // the CL-04 list omits it; report the other listed recipient roles normally.
             foreach (var item in recipientRoles)
             {
+                if (item.Ambiguous)
+                {
+                    var possibleRoles = item.Party.Elements(Ram + "RoleCode").Take(10001).ToArray();
+                    if (possibleRoles.Length is > 0 and <= 10000 && possibleRoles.All(r =>
+                        !r.HasElements && !string.IsNullOrWhiteSpace(r.Value) && r.Value != "DFH" && !SenderRoles.Contains(r.Value)))
+                        Add("BR-FR-CDV-CL-04", "None of the supplied recipient roles is permitted.", item.Party);
+                }
                 if (!item.Ambiguous && item.Role == "DFH")
                 {
                     complete = false;

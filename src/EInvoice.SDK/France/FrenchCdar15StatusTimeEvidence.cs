@@ -26,23 +26,24 @@ public static class FrenchCdar15StatusTimeEvidence
             XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
             XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+            if (root.Name != rsm + "CrossDomainAcknowledgementAndResponse") return (Incomplete(), knownPublic);
             var exchanged = root.Elements(rsm + "ExchangedDocument").Take(2).ToArray();
             if (exchanged.Length > 1) return (Incomplete(), knownPublic);
+            var exchangeConflict = false;
             if (HasIdentifiedPlatform(exchanged, ram))
             {
-                if (knownPublic == false) return (Incomplete(), true);
+                if (knownPublic == false) exchangeConflict = true;
                 knownPublic = true;
             }
             if (legacyParis?.Count > 10000) return (Incomplete(), knownPublic);
             var acknowledgements = root.Elements(rsm + "AcknowledgementDocument").Take(2).ToArray();
             var groups = acknowledgements.Elements(ram + "IssueDateTime").Take(2).ToArray();
             var values = groups.Elements(udt + "DateTimeString").Take(2).ToArray();
-            if (acknowledgements.Length != 1 || groups.Length != 1 || values.Length != 1 || values[0].HasElements)
+            if (acknowledgements.Length != 1 || groups.Length != 1 || values.Length != 1 || !ValidTimestamp(values[0]))
                 return (Incomplete(), knownPublic);
             bool? paris = legacyParis is not null && legacyParis.TryGetValue("status", out var value) ? value : null;
             if (evidence is null)
             {
-                if (knownPublic is null) return (Incomplete(), null);
                 evidence = new(Convert.ToHexString(SHA256.HashData(xml)), values[0].Value, knownPublic, legacyCet, paris);
             }
             else
@@ -50,8 +51,9 @@ public static class FrenchCdar15StatusTimeEvidence
                 var bound = string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase) &&
                     evidence.StatusTimestamp == values[0].Value;
                 if (!bound) return (Incomplete(), knownPublic);
-                if ((knownPublic is not null && evidence.IsPublicPlatformExchange is not null && knownPublic != evidence.IsPublicPlatformExchange) ||
-                    (legacyCet is not null && evidence.UsesCet is not null && legacyCet != evidence.UsesCet) ||
+                if (knownPublic is not null && evidence.IsPublicPlatformExchange is not null && knownPublic != evidence.IsPublicPlatformExchange)
+                    exchangeConflict = true;
+                if ((legacyCet is not null && evidence.UsesCet is not null && legacyCet != evidence.UsesCet) ||
                     (paris is not null && evidence.UsesParisTime is not null && paris != evidence.UsesParisTime))
                     return (Incomplete(), knownPublic);
                 knownPublic ??= evidence.IsPublicPlatformExchange;
@@ -62,6 +64,8 @@ public static class FrenchCdar15StatusTimeEvidence
                     UsesParisTime = evidence.UsesParisTime ?? paris
                 };
             }
+            if (exchangeConflict)
+                return (evidence.UsesCet == false && evidence.UsesParisTime == false ? ConflictWithViolation() : Incomplete(), knownPublic);
             return (Check(xml, evidence), knownPublic);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return (Incomplete(), knownPublic); }
@@ -83,17 +87,17 @@ public static class FrenchCdar15StatusTimeEvidence
             var acknowledgements = root.Elements(rsm + "AcknowledgementDocument").Take(2).ToArray();
             var groups = acknowledgements.Elements(ram + "IssueDateTime").Take(2).ToArray();
             var values = groups.Elements(udt + "DateTimeString").Take(2).ToArray();
-            if (acknowledgements.Length != 1 || groups.Length != 1 || values.Length != 1 || values[0].HasElements ||
-                (string?)values[0].Attribute("format") != "204" || values[0].Value.Length != 14 ||
-                !values[0].Value.All(char.IsAsciiDigit) ||
-                !DateTime.TryParseExact(values[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) return Incomplete();
+            if (acknowledgements.Length != 1 || groups.Length != 1 || values.Length != 1 || !ValidTimestamp(values[0])) return Incomplete();
             if (evidence is null || !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(snapshot)), StringComparison.OrdinalIgnoreCase) ||
-                evidence.StatusTimestamp != values[0].Value || evidence.IsPublicPlatformExchange is null) return Incomplete();
+                evidence.StatusTimestamp != values[0].Value) return Incomplete();
             var exchanged = root.Elements(rsm + "ExchangedDocument").Take(2).ToArray();
             if (exchanged.Length > 1) return Incomplete();
-            if (evidence.IsPublicPlatformExchange == false && HasIdentifiedPlatform(exchanged, ram)) return Incomplete();
+            if (evidence.IsPublicPlatformExchange == false && HasIdentifiedPlatform(exchanged, ram))
+                return evidence.UsesCet == false && evidence.UsesParisTime == false ? ConflictWithViolation() : Incomplete();
             if (evidence.IsPublicPlatformExchange == false)
                 return evidence.UsesCet switch { true => new(true, []), false => Violation(), _ => Incomplete() };
+            // If exchange context is unknown, agreement between both possible
+            // interpretations still establishes the same outcome.
             if (evidence.UsesCet == true && evidence.UsesParisTime == true) return new(true, []);
             if (evidence.UsesCet == false && evidence.UsesParisTime == false) return Violation();
             return Incomplete();
@@ -109,9 +113,17 @@ public static class FrenchCdar15StatusTimeEvidence
                 p.Elements(ram + "GlobalID").Any(id => !id.HasElements && (string?)id.Attribute("schemeID") == "0238" && id.Value == "0000");
         });
 
+    private static bool ValidTimestamp(XElement value) => !value.HasElements && (string?)value.Attribute("format") == "204" &&
+        value.Value.Length == 14 && value.Value.All(char.IsAsciiDigit) &&
+        DateTime.TryParseExact(value.Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+
     private static FrenchCdar15SupplementResult Incomplete() => new(false,
         [new Issue("france-cdar-1.5", "information", "The status time basis or the applicable interpretation is uncertain or not bound to this message.", "BR-FR-CDV-18")]);
 
     private static FrenchCdar15SupplementResult Violation() => new(true,
         [new Issue("france-cdar-1.5", "error", "The authenticated status time basis fails the applicable interpretations.", "BR-FR-CDV-18")]);
+
+    private static FrenchCdar15SupplementResult ConflictWithViolation() => new(false,
+        [new Issue("france-cdar-1.5", "error", "The authenticated status time basis fails the applicable interpretations.", "BR-FR-CDV-18"),
+         new Issue("france-cdar-1.5", "information", "The public-platform exchange evidence conflicts with the message or other context.", "BR-FR-CDV-18")]);
 }

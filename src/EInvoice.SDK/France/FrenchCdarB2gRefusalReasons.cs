@@ -62,22 +62,7 @@ public static class FrenchCdarB2gRefusalReasons
                         Incomplete();
                         continue;
                     }
-                    var detailStatuses = reason.Parent!.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
-                    if (detailStatuses.Length > 1 || detailStatuses.Any(s => s.HasElements) ||
-                        (detailStatuses.Length == 0 && (referenceStatuses.Length > 1 || referenceStatuses.Any(s => s.HasElements))))
-                    {
-                        Incomplete();
-                        continue;
-                    }
-                    var statuses = detailStatuses.Length == 1 ? detailStatuses : referenceStatuses;
                     var reasonRequiresNote = B2gOnly.Contains(reason.Value);
-                    // A trusted table can also establish that a refusal reason
-                    // occurs only in the B2G column. Restrict that inference to
-                    // refusal: the same code may occur under another status.
-                    var exclusiveReason = reasonRequiresNote ||
-                        (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "210" &&
-                         codeLists is not null && codeLists.HasList("cdarReason210B2G") && codeLists.HasList("cdarReason210B2B") &&
-                         codeLists.Contains("cdarReason210B2G", reason.Value) && !codeLists.Contains("cdarReason210B2B", reason.Value));
                     if (reasonRequiresNote)
                     {
                         var notes = reason.Parent!.Elements(Ram + "IncludedNote").SelectMany(n => n.Elements(Ram + "Content")).ToArray();
@@ -88,6 +73,21 @@ public static class FrenchCdarB2gRefusalReasons
                         }
                         if (issues.Count >= 999) { Incomplete(); break; }
                     }
+                    var detailStatuses = reason.Parent!.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    if (detailStatuses.Length > 1 || detailStatuses.Any(s => s.HasElements) ||
+                        (detailStatuses.Length == 0 && (referenceStatuses.Length > 1 || referenceStatuses.Any(s => s.HasElements))))
+                    {
+                        Incomplete();
+                        continue;
+                    }
+                    var statuses = detailStatuses.Length == 1 ? detailStatuses : referenceStatuses;
+                    // A trusted table can also establish that a refusal reason
+                    // occurs only in the B2G column. Restrict that inference to
+                    // refusal: the same code may occur under another status.
+                    var exclusiveReason = reasonRequiresNote ||
+                        (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "210" &&
+                         codeLists is not null && codeLists.HasList("cdarReason210B2G") && codeLists.HasList("cdarReason210B2B") &&
+                         codeLists.Contains("cdarReason210B2G", reason.Value) && !codeLists.Contains("cdarReason210B2B", reason.Value));
                     boundEvents.TryGetValue(reason, out var eventEvidence);
                     boundDetails.TryGetValue(reason.Parent!, out var detailEvidence);
                     if (eventEvidence?.IsCurrentStatus is not null && detailEvidence?.IsCurrentStatus is not null && eventEvidence.IsCurrentStatus != detailEvidence.IsCurrentStatus)
@@ -107,18 +107,18 @@ public static class FrenchCdarB2gRefusalReasons
                         }
                     }
                     else if (isCurrent == true) { Incomplete(); continue; }
-                    if (eventEvidence?.InvoiceIsB2g is not null && detailEvidence?.InvoiceIsB2g is not null && eventEvidence.InvoiceIsB2g != detailEvidence.InvoiceIsB2g)
-                    { Incomplete(); continue; }
-                    var evidenceB2g = eventEvidence?.InvoiceIsB2g ?? detailEvidence?.InvoiceIsB2g;
-                    bool? eventB2g = evidenceB2g ?? isB2g;
+                    var b2gConflict = eventEvidence?.InvoiceIsB2g is not null && detailEvidence?.InvoiceIsB2g is not null && eventEvidence.InvoiceIsB2g != detailEvidence.InvoiceIsB2g;
+                    if (b2gConflict) Incomplete();
+                    var evidenceB2g = b2gConflict ? null : eventEvidence?.InvoiceIsB2g ?? detailEvidence?.InvoiceIsB2g;
+                    bool? eventB2g = b2gConflict ? null : evidenceB2g ?? isB2g;
                     if (evidenceB2g is not null && isB2g is not null && evidenceB2g != isB2g)
                     {
                         Incomplete();
                         eventB2g = null;
                     }
-                    if (eventEvidence?.SenderIsB2gPlatform is not null && detailEvidence?.SenderIsB2gPlatform is not null && eventEvidence.SenderIsB2gPlatform != detailEvidence.SenderIsB2gPlatform)
-                    { Incomplete(); continue; }
-                    var senderFact = eventEvidence?.SenderIsB2gPlatform ?? detailEvidence?.SenderIsB2gPlatform;
+                    var senderConflict = eventEvidence?.SenderIsB2gPlatform is not null && detailEvidence?.SenderIsB2gPlatform is not null && eventEvidence.SenderIsB2gPlatform != detailEvidence.SenderIsB2gPlatform;
+                    if (senderConflict) Incomplete();
+                    var senderFact = senderConflict ? null : eventEvidence?.SenderIsB2gPlatform ?? detailEvidence?.SenderIsB2gPlatform;
                     bool? b2gSender = null;
                     if (isCurrent != true) b2gSender = senderFact;
                     else if (sender.Length == 1)
@@ -130,6 +130,7 @@ public static class FrenchCdarB2gRefusalReasons
                     }
                     if (isCurrent == true && senderFact is not null && b2gSender is not null && senderFact != b2gSender)
                     { Incomplete(); b2gSender = null; }
+                    if (senderConflict) b2gSender = null;
                     if (!exclusiveReason)
                     {
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value))

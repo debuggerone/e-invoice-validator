@@ -47,6 +47,8 @@ internal static class FrenchExternalEvidenceCompositeCases
         var independent = Cdar(time, null, new Dictionary<string, bool> { ["message"] = false, ["status"] = true });
         var competingEvidence = Cdar(time with { UsesCet = true }, false, paris);
         var wrongExchange = Cdar(time with { IsPublicPlatformExchange = false }, null, paris);
+        var wrongExchangeBothFail = Cdar(time with { IsPublicPlatformExchange = false, UsesParisTime = false }, null,
+            new Dictionary<string, bool> { ["message"] = true, ["status"] = false });
         var complementary = Cdar(time with { IsPublicPlatformExchange = null, UsesCet = null, UsesParisTime = null }, true, paris);
         var complementaryFailure = Cdar(time with { IsPublicPlatformExchange = null, UsesCet = null, UsesParisTime = null }, false,
             new Dictionary<string, bool> { ["message"] = true, ["status"] = false });
@@ -58,6 +60,8 @@ internal static class FrenchExternalEvidenceCompositeCases
             "CDAR reconciles authenticated and legacy status time interpretations without stale fallback");
         check(!complementary.Issues.Any(i => i.Rule == "BR-FR-CDV-18") && TimeError(complementaryFailure),
             "Bound status evidence combines complementary authenticated exchange and time-basis facts");
+        check(TimeError(wrongExchangeBothFail) && wrongExchangeBothFail.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information"),
+            "Conflicting exchange evidence preserves a violation established under both time interpretations");
         check(independent.Outcome == "rejected" && independent.Issues.Any(i => i.Rule == "FR-PPF-G7-06" && i.Severity == "error" && i.Message.Contains("message", StringComparison.Ordinal)) &&
             !TimeError(independent), "CDAR preserves an independent message timestamp violation");
         var contradictedExchange = cdarComposite.CheckCdarWithStatusTime(cdarBytes, false, null, null, time with { IsPublicPlatformExchange = false },
@@ -70,8 +74,14 @@ internal static class FrenchExternalEvidenceCompositeCases
         var explicitOther = cdarComposite.CheckCdarWithStatusTime(otherXml, false, null, null, otherTime);
         var unknownOther = cdarComposite.CheckCdarWithStatusTime(otherXml, false, null, null, null, timestampIsCet: false);
         var legacyOther = cdarComposite.CheckCdarWithStatusTime(otherXml, false, null, null, null, timestampIsCet: false, emittedByPublicPlatform: false);
+        var unknownOtherBoth = cdarComposite.CheckCdarWithStatusTime(otherXml, false, null, null, null, timestampIsCet: false,
+            parisTimestampEvidence: new Dictionary<string, bool> { ["status"] = false });
+        var boundUnknownOther = cdarComposite.CheckCdarWithStatusTime(otherXml, false, null, null,
+            otherTime with { IsPublicPlatformExchange = null, UsesParisTime = false });
         check(TimeError(explicitOther) && !TimeError(unknownOther) && TimeError(legacyOther),
             "CDAR requires explicit non-platform context before relying on CET alone");
+        check(TimeError(unknownOtherBoth) && TimeError(boundUnknownOther),
+            "CDAR retains a time-basis error when both interpretations fail and exchange context is unknown");
         var malformed = Encoding.UTF8.GetBytes(cdar.Replace("20261210123000", "20261310123000"));
         var invalidSyntax = cdarComposite.CheckCdarWithStatusTime(malformed, true, null, null, time, parisTimestampEvidence: paris);
         check(invalidSyntax.Outcome == "rejected" && invalidSyntax.Issues.Any(i => i.Rule == "FR-PPF-G7-06" && i.Severity == "error"),
