@@ -171,6 +171,8 @@ jobs:
             "$GITHUB_WORKSPACE/var/runtime/hybrid"
       - name: Exercise JSON issuance and existing-PDF conversion
         if: ${{ !inputs.bundle_url }}
+        env:
+          EINVOICE_HYBRID_DEBUG_DIAGNOSTICS: '1'
         shell: bash
         run: |
           set -euo pipefail

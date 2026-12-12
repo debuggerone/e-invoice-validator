@@ -14,10 +14,11 @@ public sealed record QpdfExtractionResult(byte[]? Xml, IReadOnlyList<Issue> Issu
 
 // Diagnostic bytes are available only to the project integration runner. The
 // exception message intentionally contains no document or filesystem content.
-internal sealed class QpdfExecutionException(int exitCode, byte[] diagnostic) : InvalidOperationException("qpdf did not complete successfully.")
+internal sealed class QpdfExecutionException(int exitCode, byte[] diagnostic, byte[] output) : InvalidOperationException("qpdf did not complete successfully.")
 {
     internal int ExitCode { get; } = exitCode;
     internal byte[] Diagnostic { get; } = diagnostic;
+    internal byte[] Output { get; } = output;
 }
 
 /// <summary>
@@ -133,7 +134,7 @@ public sealed class QpdfAttachmentExtractor
             Task.WhenAll(stdout, stderr).GetAwaiter().GetResult();
             process.WaitForExitAsync(cancellation.Token).GetAwaiter().GetResult();
             if (process.ExitCode != 0)
-                throw new QpdfExecutionException(process.ExitCode, stderr.Result);
+                throw new QpdfExecutionException(process.ExitCode, stderr.Result, stdout.Result);
             return stdout.Result;
         }
         catch
