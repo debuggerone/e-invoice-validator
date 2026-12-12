@@ -419,6 +419,14 @@ internal static class Cases
         var tooSmall = new HybridPdfLimits(MaxAttachmentBytes: 4);
         check(!new HybridInvoiceReader(new FakeBackend(new([attachment], metadata)), new FakePdfA(true), tooSmall).Read(pdf).Succeeded,
             "Hybrid reader rejects oversized attachments");
+        var companion = new PdfAttachment("note.txt", "text/plain", "Data", [1, 2]);
+        var totalBytes = attachment.Content.Length + companion.Content.Length;
+        var attachmentLimits = new HybridPdfLimits(MaxAttachmentBytes: attachment.Content.Length, MaxTotalAttachmentBytes: totalBytes);
+        var exactTotal = new HybridInvoiceReader(new FakeBackend(new([attachment, companion], metadata)), new FakePdfA(true), attachmentLimits);
+        var overTotal = new HybridInvoiceReader(new FakeBackend(new([attachment, companion], metadata)), new FakePdfA(true),
+            attachmentLimits with { MaxTotalAttachmentBytes = totalBytes - 1 });
+        check(exactTotal.Read(pdf).Succeeded && !overTotal.Read(pdf).Succeeded,
+            "Hybrid attachment limits include invoice XML and separate attachments at the exact total boundary");
         var ciiRoundTrip = InvoiceXml.Read(InvoiceXml.Write(ciiRead.Document!));
         check(ciiRoundTrip.Succeeded && ciiRoundTrip.Document is { Totals.PayableAmount: 23.80m }, "CII serialization preserves modeled totals");
 

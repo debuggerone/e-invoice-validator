@@ -2,6 +2,7 @@
 
 using System.Runtime.CompilerServices;
 using EInvoice.SDK.Batch;
+using EInvoice.SDK;
 using EInvoice.Validation;
 using System.Text;
 using System.Text.Json;
@@ -124,6 +125,23 @@ internal static class Cases
         if (rejected.Count != 1 || rejected[0].Status != BatchDocumentStatus.Rejected || rejected[0].Validation is not null)
             throw new Exception("Oversized batch input was not rejected.");
 
+        var smallSdk = new EInvoiceSdk(new ProfileRuleRegistry([]), new Validator(new SaxonSchematron(), null, new XmlInputLimits(4, 4)));
+        foreach (var selectedOptions in new BatchValidationOptions?[] { null, new() { MaximumDocumentBytes = 5 } })
+        {
+            var sized = new List<BatchValidationResult>();
+            await foreach (var result in new InvoiceBatchValidator(smallSdk, selectedOptions).ValidateAsync(SizedDocuments())) sized.Add(result);
+            if (sized.Single(r => r.CorrelationId == "exact").Status != BatchDocumentStatus.Completed ||
+                sized.Single(r => r.CorrelationId == "over").Status != BatchDocumentStatus.Rejected)
+                throw new Exception("SDK batch admission did not honor its validator's byte limit.");
+        }
+        var smallWorker = new IsolatedValidator(new ValidationWorkerOptions(Path.GetFullPath("synthetic-worker"), [], TimeSpan.FromSeconds(1), 64_000_000, 32_000_000)
+        { InputLimits = new XmlInputLimits(4, 4) });
+        var oversizedWorkerBatch = new List<BatchValidationResult>();
+        await foreach (var result in new InvoiceBatchValidator(smallWorker, Path.GetFullPath("trusted-rules"), "v1",
+            new BatchValidationOptions { MaximumDocumentBytes = 5 }).ValidateAsync(SizedDocuments())) oversizedWorkerBatch.Add(result);
+        if (oversizedWorkerBatch.Single(r => r.CorrelationId == "over").Status != BatchDocumentStatus.Rejected)
+            throw new Exception("Isolated batch admission exceeded the worker's byte limit.");
+
         if (!instruments.Contains("einvoice.batch.queue.depth") || !instruments.Contains("einvoice.batch.workers.active") || !instruments.Contains("einvoice.batch.rejected"))
             throw new Exception("Batch telemetry did not record bounded queue and rejection measurements.");
         var issuer = new InvoiceBatchIssuer(new InvoiceBatchValidator(_ => new Result(Array.Empty<Issue>(), true)));
@@ -140,6 +158,16 @@ internal static class Cases
             throw new Exception("The isolated batch issuer did not enforce its host-selected version.");
         if (OperatingSystem.IsLinux() && File.Exists("/bin/sh") && File.Exists("/bin/sleep"))
         {
+            var singleSlot = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /bin/sleep 10"], TimeSpan.FromSeconds(3),
+                128_000_000, 64_000_000, MaxConcurrency: 1, MaxQueued: 0) { InputLimits = new XmlInputLimits(4, 4) });
+            using var stopWorker = new CancellationTokenSource();
+            var occupiedWorker = singleSlot.ValidateAsync("<x/>"u8.ToArray(), Path.GetFullPath("trusted-rules"), "v1", stopWorker.Token);
+            await Task.Delay(100);
+            var oversize = await singleSlot.ValidateAsync("<x />"u8.ToArray(), Path.GetFullPath("trusted-rules"), "v1");
+            if (!oversize.Issues.Any(i => i.Message.Contains("byte limit", StringComparison.Ordinal)))
+                throw new Exception("An oversized worker request occupied or waited for a worker slot.");
+            stopWorker.Cancel();
+            try { await occupiedWorker; } catch (OperationCanceledException) { }
             var sleepingWorker = new IsolatedValidator(new ValidationWorkerOptions("/bin/sh", ["-c", "exec /bin/sleep 10"], TimeSpan.FromSeconds(3), 128_000_000, 64_000_000));
             var boundedIssuer = new InvoiceBatchIssuer(sleepingWorker, Path.GetFullPath("trusted-rules"), "v1",
                 new BatchValidationOptions { MaximumWorkers = 1, MaximumCpuWorkers = 1, DocumentTimeout = TimeSpan.FromMilliseconds(200) });
@@ -200,6 +228,12 @@ internal static class Cases
             yield return new BatchValidationDocument(id, tenant, "<invoice/>"u8.ToArray(), "v1");
             await Task.Yield();
         }
+    }
+    private static async IAsyncEnumerable<BatchValidationDocument> SizedDocuments()
+    {
+        yield return new("exact", "a", "<x/>"u8.ToArray(), "v1");
+        yield return new("over", "a", "<x />"u8.ToArray(), "v1");
+        await Task.Yield();
     }
     private static async IAsyncEnumerable<BatchValidationDocument> One()
     {

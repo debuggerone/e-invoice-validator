@@ -569,6 +569,22 @@ Check(workerLimitRoundTrip?.InputLimits?.MaxBytes == 100_000_000 && workerLimitR
     "Worker protocol preserves configured byte, character and structural limits");
 var tinyInvoiceRead = InvoiceXml.Read(Encoding.UTF8.GetBytes("<Invoice/>"), new InvoiceReadLimits(4, 4, 2, 2));
 Check(!tinyInvoiceRead.Succeeded && tinyInvoiceRead.Issues.Count > 0, "Invoice model reading applies explicitly configured XML byte limits");
+var modelStructuralInput = Encoding.UTF8.GetBytes(profileStructure);
+var modelTooMany = InvoiceXml.Read(modelStructuralInput, new InvoiceReadLimits { MaxNodes = 2 });
+var modelAccepted = InvoiceXml.Read(modelStructuralInput, new InvoiceReadLimits { MaxNodes = 50 });
+Check(!modelTooMany.Succeeded && modelTooMany.Issues.Any(i => i.Message.Contains("node", StringComparison.OrdinalIgnoreCase)) && modelAccepted.Succeeded,
+    "Invoice model reading enforces configurable node and attribute limits");
+var modelSdk = new EInvoice.SDK.EInvoiceSdk(new ProfileRuleRegistry([]));
+Check(!modelSdk.Read(modelStructuralInput, new InvoiceReadLimits { MaxDepth = 1 }).Succeeded &&
+      modelSdk.Read(modelStructuralInput, new InvoiceReadLimits { MaxDepth = 8 }).Succeeded,
+    "SDK model reading forwards explicit depth limits");
+var smallHybridLimits = ApiHybridReadLimits.Create(1024, 3, 2048, 40_000_000);
+var frenchHybridLimits = ApiHybridReadLimits.Create(100_000_000, 32, 8_000_000, 40_000_000);
+Check(smallHybridLimits.MaxPdfBytes == 1024 && smallHybridLimits.MaxAttachmentBytes == 1024 && smallHybridLimits.MaxTotalAttachmentBytes == 1024 &&
+      smallHybridLimits.InvoiceXmlLimits.MaxBytes == 1024 && smallHybridLimits.InvoiceXmlLimits.MaxSupportingDocumentTotalBytes == 1024 &&
+      frenchHybridLimits.MaxPdfBytes == 100_000_000 && frenchHybridLimits.MaxTotalAttachmentBytes == 100_000_000 &&
+      frenchHybridLimits.InvoiceXmlLimits.MaxNodes == XmlInputLimits.HardMaxNodes,
+    "API hybrid extraction propagates lowered and French-sized limits to attachments and invoice XML");
 const string supportingBudgetXml = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cac:AdditionalDocumentReference><cbc:ID>one</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AQI=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference><cac:AdditionalDocumentReference><cbc:ID>two</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AwQ=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference></Invoice>""";
 var smallAttachmentBudget = InvoiceXml.Read(Encoding.UTF8.GetBytes(supportingBudgetXml), new InvoiceReadLimits(10000, 10000, 2, 3));
 var exactAttachmentBudget = InvoiceXml.Read(Encoding.UTF8.GetBytes(supportingBudgetXml), new InvoiceReadLimits(10000, 10000, 2, 4));
@@ -4019,7 +4035,9 @@ try
         var truncatedReportingNote = EInvoice.SDK.France.FrenchReporting15Mapping.MapNotes([new("AAB", longReportingNote)])[0].Content;
         CheckFrench(truncatedReportingNote == new string('a', 1023) + "\U0001F4C4" && EInvoice.SDK.France.FrenchReporting15Mapping.TruncateReportingText("short") == "short", "French reporting text is limited without splitting a supplementary character");
         var frenchInvoiceLimits = EInvoice.SDK.France.FrenchInvoiceIntakePolicy.DefaultInvoiceXmlLimits;
+        var frenchReadLimits = EInvoice.SDK.France.FrenchInvoiceIntakePolicy.DefaultInvoiceReadLimits;
         CheckFrench(frenchInvoiceLimits.MaxBytes == 100_000_000 && frenchInvoiceLimits.MaxCharacters == 100_000_000 && frenchInvoiceLimits.MaxNodes == 4_000_000 &&
+              frenchReadLimits.MaxBytes == 100_000_000 && frenchReadLimits.MaxSupportingDocumentTotalBytes == 100_000_000 && frenchReadLimits.MaxNodes == 4_000_000 &&
               EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(99_999_999, 0, frenchInvoiceLimits.MaxBytes) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.WithinCapacity &&
               EInvoice.SDK.France.FrenchInvoiceIntakePolicy.Assess(80_000_000, 20_000_001, frenchInvoiceLimits.MaxBytes) == EInvoice.SDK.France.FrenchInvoiceIntakeOutcome.AboveFrenchThreshold,
               "French invoice XML defaults cover the below-threshold byte and character envelope and intake counts attachments");

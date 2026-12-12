@@ -51,13 +51,7 @@ var hybridTimeoutSeconds = 120;
 if (hybridTimeoutSetting is not null && (!int.TryParse(hybridTimeoutSetting, out hybridTimeoutSeconds) || hybridTimeoutSeconds is < 1 or > 3600))
     throw new InvalidOperationException("EINVOICE_HYBRID_TIMEOUT_SECONDS must be between 1 and 3600.");
 var hybridTimeout = TimeSpan.FromSeconds(hybridTimeoutSeconds);
-HybridPdfLimits CreateHybridReadLimits() => hybridInputBytes > ApiLimits.MaxRequestBytes
-    ? new HybridPdfLimits(hybridInputBytes, hybridAttachmentCount, hybridInputBytes, hybridInputBytes)
-    {
-        MaxIndexBytes = hybridIndexBytes,
-        InvoiceXmlLimits = new InvoiceReadLimits(hybridInputBytes, hybridInputBytes, hybridInputBytes, hybridInputBytes)
-    }
-    : new HybridPdfLimits(MaxAttachments: hybridAttachmentCount) { MaxIndexBytes = hybridIndexBytes };
+HybridPdfLimits CreateHybridReadLimits() => ApiHybridReadLimits.Create(hybridInputBytes, hybridAttachmentCount, hybridIndexBytes, ApiLimits.MaxRequestBytes);
 var publicKeyPath = Environment.GetEnvironmentVariable("EINVOICE_RULE_PUBLIC_KEY_PATH");
 var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_RULE_SIGNATURE_PATH");
 SignedRuleTrust? ruleTrust = null;

@@ -41,6 +41,11 @@ public sealed class EInvoiceSdk
 
     public InvoiceReadResult Read(byte[] xml) => InvoiceXml.Read(xml);
 
+    /// <summary>Reads an invoice under caller-selected bounded XML and supporting-document limits.</summary>
+    public InvoiceReadResult Read(byte[] xml, InvoiceReadLimits limits) => InvoiceXml.Read(xml, limits);
+
+    internal XmlInputLimits InputLimits => validator.InputLimits;
+
     public byte[] Write(InvoiceDocument document) => InvoiceXml.Write(document);
 
     /// <summary>Renders invoice XML for reading and printing; this does not validate business rules.</summary>
