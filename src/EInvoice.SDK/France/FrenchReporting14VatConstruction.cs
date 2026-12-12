@@ -242,6 +242,25 @@ public static class FrenchReporting14VatConstruction
                     if (buyerCountries.Length == 0) buyerAddresses[0].Add(new XElement("CountryId", buyerCountry));
                 }
             }
+            // BT-73/BT-74 map to the 1.4 invoice period TT-42/TT-43.
+            // Do not infer either boundary from a different report period.
+            var periods = target.Elements("InvoicePeriod").Take(2).ToArray();
+            if (periods.Length > 1) return Incomplete("The template invoice period is ambiguous.");
+            var periodStart = parsed.Document.PeriodStart;
+            var periodEnd = parsed.Document.PeriodEnd;
+            XElement? mappedPeriod = null;
+            if (periodStart is not null || periodEnd is not null)
+                mappedPeriod = new XElement("InvoicePeriod",
+                    periodStart is DateOnly start ? new XElement("StartDate", start.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) : null,
+                    periodEnd is DateOnly end ? new XElement("EndDate", end.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) : null);
+            if (periods.Length == 1 && (mappedPeriod is null || !XNode.DeepEquals(periods[0], mappedPeriod)))
+                return Incomplete("The template invoice period conflicts with the source or contains unsupported data.");
+            if (periods.Length == 0 && mappedPeriod is not null)
+            {
+                // The period precedes document adjustments and monetary totals.
+                var next = target.Elements("AllowanceCharge").FirstOrDefault() ?? totals[0];
+                next.AddBeforeSelf(mappedPeriod);
+            }
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
                 return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
