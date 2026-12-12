@@ -96,7 +96,7 @@ public static class FrenchCdar15Transitions
                     ids[0].Attributes().Any(a => !a.IsNamespaceDeclaration) || statuses[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
                     string.IsNullOrWhiteSpace(ids[0].Value) || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501" ||
                     !evidence.PriorByReference.TryGetValue(index + 1, out var previous) || previous is null ||
-                    previous.InvoiceReference != ids[0].Value || string.IsNullOrWhiteSpace(previous.PreviousStatus))
+                    previous.InvoiceReference != ids[0].Value || string.IsNullOrWhiteSpace(previous.PreviousStatus) || previous.PreviousStatus == "501")
                 { complete = false; continue; }
                 if (!successors.TryGetValue(previous.PreviousStatus, out var allowed))
                 { complete = false; continue; }
