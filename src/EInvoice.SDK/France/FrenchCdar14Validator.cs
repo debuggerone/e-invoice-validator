@@ -23,6 +23,15 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
     private static readonly HashSet<string> PublicAmountTypes = new(StringComparer.Ordinal) { "RAP", "ESC", "RAB", "REM", "MPA", "MEN" };
+    private static readonly HashSet<decimal> VatRates = [0m, 10m, 13m, 20m, 8.5m, 19.6m, 2.1m, 5.5m, 7m, 20.6m, 1.05m, 0.9m, 1.75m, 9.2m, 9.6m];
+
+    private static bool ValidPublicVatRate(string value)
+    {
+        var parts = value.Split('.');
+        if (parts.Length is < 1 or > 2 || parts.Any(p => p.Length == 0 || !p.All(char.IsAsciiDigit)) ||
+            parts[0].Length > 3 || parts.Sum(p => p.Length) > 5 || (parts.Length == 2 && parts[1].Length > 2)) return false;
+        return decimal.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var rate) && VatRates.Contains(rate);
+    }
 
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
@@ -165,6 +174,8 @@ public static class FrenchCdar14Validator
                                 {
                                     var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
                                     var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
+                                    if (rates.Length == 1 && !rates[0].HasElements && !ValidPublicVatRate(rates[0].Value) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform VAT rate is not permitted.", "FR-PPF-G1-24"));
                                     var amountTypes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
                                     // MDT-207 also identifies non-amount data, so
                                     // G7.12 is applied only to populated amounts.
