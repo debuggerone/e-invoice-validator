@@ -47,3 +47,13 @@ If a requested XML link cannot be resolved, a registry result is not silently re
 The authenticated relationship identifies a seller for comparing evidence; it does not put an invoice seller field inside the aggregate. Applicable B2C aggregate assessments remain incomplete because the supplied rule's listed invoice field and aggregate scope conflict. A hash binds facts to the report but does not authenticate them.
 
 The evidence JSON readers reject duplicate properties, noncanonical group indexes and unknown fields. Missing facts remain incomplete. The registered synthetic cases cover these paths, but they do not establish full reporting or lifecycle conformance. G6.06, G6.07, G1.16, G1.69, CDV-CL-02, CDV-CL-04 and CDV-CL-09 retain their existing limitations in the private inventory.
+
+`FrenchReporting15TransmissionUniqueness.Check` applies G8.05 from the supplied 1.5 material to transaction or payment reports using caller-authenticated, complete prior transmission history bound to the report SHA-256. It compares transmission ID, platform registration number, declarant SIREN, and both period dates. Missing, stale, malformed or ambiguous evidence yields an incomplete result; the SDK does not retrieve or authenticate history. This standalone check does not establish full reporting conformance.
+
+Both reporting composites accept the history in `FrenchReportingExternalEvidence.TransmissionHistory`; the CLI option `--transmission-history=PATH` reads a separate JSON file, for example:
+
+```json
+{"inputSha256":"<report-sha256>","priorTransmissions":[{"transmissionId":"REPORT-1","platformId":"1234","declarantSiren":"123456789","periodStart":"2026-09-01","periodEnd":"2026-09-30"}]}
+```
+
+The caller must supply the complete relevant history, including an empty array when there are no prior transmissions. A hash binds the evidence to the input but does not authenticate the history. Existing composite calls remain supported and report G8.05 as incomplete when the history is omitted. A proven duplicate remains a rejection even if another check is incomplete.
