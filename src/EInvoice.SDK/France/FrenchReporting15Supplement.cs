@@ -79,11 +79,15 @@ public static class FrenchReporting15Supplement
 
     /// <summary>Extracts the named fields from a DGFiP flow 10 XML report and applies the focused checks.</summary>
     /// <remarks>This does not validate the report schema or the remaining e-reporting rules.</remarks>
-    public static FrenchReporting15Result CheckXml(byte[] xml)
+    public static FrenchReporting15Result CheckXml(byte[] xml) => CheckXml(xml, null);
+
+    /// <summary>Checks transmission fields with an independently authenticated exchange context.</summary>
+    public static FrenchReporting15Result CheckXml(byte[] xml, FrenchReportingPublicPlatformEvidence? evidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         try
         {
+            if (evidence is not null && !string.Equals(evidence.InputSha256, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException();
             var root = FrenchBoundedXml.Load(xml);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException("Expected a DGFiP reporting document.");
             var document = Child(root, "ReportDocument");
@@ -94,8 +98,8 @@ public static class FrenchReporting15Supplement
             if (references is not null && (reference is null || reference.Attribute("schemeId") is null))
                 throw new InvalidDataException("The reporting reference is incomplete.");
             var result = Check(new(Text(Child(document, "Id")), Text(Child(document, "TypeCode")),
-                (string?)reference?.Attribute("schemeId"), (string?)senderId?.Attribute("schemeId"), Text(senderId), Text(Child(sender, "RoleCode"))));
-            if (Text(Child(document, "Id"))?.StartsWith("PAPPF_", StringComparison.Ordinal) != true) return result;
+                (string?)reference?.Attribute("schemeId"), (string?)senderId?.Attribute("schemeId"), Text(senderId), Text(Child(sender, "RoleCode"))), evidence?.SentToPublicPlatform);
+            if (!(evidence?.SentToPublicPlatform ?? (Text(Child(document, "Id"))?.StartsWith("PAPPF_", StringComparison.Ordinal) == true))) return result;
             var issuerRole = Text(Child(Child(document, "Issuer"), "RoleCode"));
             if (issuerRole is "BY" or "SE") return result;
             return new(result.Complete, result.Issues.Concat([new Issue("france-reporting-1.5", "error", "The public-platform declarant role must be BY or SE.", "FR-PPF-G7-52")]).ToArray());
@@ -148,12 +152,14 @@ public static class FrenchReporting15Supplement
         return (string?)element;
     }
 
-    public static FrenchReporting15Result Check(FrenchReporting15Fields fields)
+    public static FrenchReporting15Result Check(FrenchReporting15Fields fields) => Check(fields, null);
+
+    private static FrenchReporting15Result Check(FrenchReporting15Fields fields, bool? publicPlatformContext)
     {
         ArgumentNullException.ThrowIfNull(fields);
         if (string.IsNullOrWhiteSpace(fields.TransmissionId))
             return new(false, [new Issue("france-reporting-1.5", "error", "Transmission identifier is required to establish the reporting context.", "BR-FR-EREP-00")]);
-        var publicPlatform = fields.TransmissionId.StartsWith("PAPPF_", StringComparison.Ordinal);
+        var publicPlatform = publicPlatformContext ?? fields.TransmissionId.StartsWith("PAPPF_", StringComparison.Ordinal);
         var issues = new List<Issue>();
         void Add(string rule, string message) => issues.Add(new Issue("france-reporting-1.5", "error", message, rule));
         var idLength = 0;
