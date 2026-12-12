@@ -694,11 +694,19 @@ public static class FrenchCdar14Validator
                                 var eventStatuses = details[eventIndex].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                                 var eventReasons = details[eventIndex].Elements(Ram + "ReasonCode").Take(2).ToArray();
                                 if (eventStatuses.Length != 1 || eventStatuses[0].HasElements || string.IsNullOrWhiteSpace(eventStatuses[0].Value) ||
-                                    eventStatuses[0].Value == statuses[0].Value || eventReasons.Length != 1 || eventReasons[0].HasElements ||
+                                    eventReasons.Length != 1 || eventReasons[0].HasElements ||
                                     string.IsNullOrWhiteSpace(eventReasons[0].Value)) continue;
+                                // An equal status may be a repeated earlier event;
+                                // the caller must distinguish it from the current one.
+                                if (eventStatuses[0].Value == statuses[0].Value && anomalyPositionsBound &&
+                                    boundAnomalies!.TryGetValue((referenceIndex + 1, eventIndex + 1), out var currentFact) &&
+                                    currentFact.ReasonCode == eventReasons[0].Value && currentFact.PublicPlatformEventStatus == eventStatuses[0].Value &&
+                                    currentFact.IsCurrentPublicPlatformEvent == true) continue;
                                 if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, eventIndex + 1), out var publicEvent) ||
                                     publicEvent.ReasonCode != eventReasons[0].Value || publicEvent.PublicPlatformEventStatus != eventStatuses[0].Value ||
                                     publicEvent.IsPublicPlatformEventEmitter != true || publicEvent.IsPublicPlatformFunctionalRejection != true ||
+                                    (eventStatuses[0].Value == statuses[0].Value && publicEvent.IsCurrentPublicPlatformEvent != false) ||
+                                    (eventStatuses[0].Value != statuses[0].Value && publicEvent.IsCurrentPublicPlatformEvent == true) ||
                                     publicEvent.PublicPlatformFlow is not int flow || !PublicRejectionReasons.TryGetValue(flow, out var selection))
                                 {
                                     if (unavailableLists.Add("historical-public-rejection-context") && issues.Count < 999)
