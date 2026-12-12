@@ -685,8 +685,14 @@ public static class FrenchCdar15Supplement
                 {
                     var role = PartyRole(party, out var roleAmbiguous);
                     if (roleAmbiguous) continue;
-                    if (!string.IsNullOrWhiteSpace(role) && role is not ("WK" or "DFH") &&
-                        string.IsNullOrWhiteSpace((string?)party.Element(Ram + "Name")))
+                    if (string.IsNullOrWhiteSpace(role) || role is "WK" or "DFH") continue;
+                    var names = party.Elements(Ram + "Name").Take(2).ToArray();
+                    if (names.Length > 1 || names.Any(name => name.HasElements))
+                    {
+                        complete = false;
+                        continue;
+                    }
+                    if (names.Length == 0 || string.IsNullOrWhiteSpace(names[0].Value))
                         Add("FR-PPF-G7-46", "A non-platform party requires a name in a public-platform message.", party);
                 }
             }

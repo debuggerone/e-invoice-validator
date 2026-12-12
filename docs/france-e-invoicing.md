@@ -242,7 +242,7 @@ For messages addressed to the public platform, the focused CDAR check also appli
 
 For messages sent to the public platform, the focused check requires sender role `WK` and a four-digit platform identifier using scheme `0238` (G7.51 and G7.54). The public party context retains independently identifiable role and malformed identifier findings even if another sender field is ambiguous; ambiguous identifiers still prevent binding directory evidence. These checks do not prove that the platform is accredited or that the identifier belongs to the sender.
 
-For those messages, G7.46 requires a name for sender, issuer and recipient parties with a non-platform role; `WK` and `DFH` are exempt from that name requirement.
+For those messages, G7.46 requires a name for sender, issuer and recipient parties with a non-platform role; `WK` and `DFH` are exempt from that name requirement. Duplicate or mixed-content name elements leave this check incomplete rather than establishing whether the required name is present.
 
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
