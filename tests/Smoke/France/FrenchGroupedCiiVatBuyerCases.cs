@@ -98,6 +98,19 @@ internal static class FrenchGroupedCiiVatBuyerCases
         { AdditionalCiiSettlementFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }).Single();
         check(!XDocument.Parse(Encoding.UTF8.GetString(excludedSettlement.Xml)).Descendants(ram + "InvoiceIssuerReference").Any(),
             "Grouped CII settlement allocation can exclude the fields");
+        var additionalLineSource = new XDocument(source);
+        var additionalLineAgreement = additionalLineSource.Descendants(ram + "IncludedSupplyChainTradeLineItem")
+            .Single(item => (string?)item.Element(ram + "AssociatedDocumentLineDocument")?.Element(ram + "LineID") == "2")
+            .Element(ram + "SpecifiedLineTradeAgreement")!;
+        additionalLineAgreement.Add(new XElement(ram + "UltimateCustomerOrderReferencedDocument", new XElement(ram + "IssuerAssignedID", "ORDER-1")),
+            new XElement(ram + "EffectiveNetProductTradePrice", new XElement(ram + "ChargeAmount", "75")));
+        var additionalLineBytes = Encoding.UTF8.GetBytes(additionalLineSource.ToString(SaveOptions.DisableFormatting));
+        var additionalLineUnit = FrenchGroupedUnitInvoiceBuilder15.Create(additionalLineBytes).Single();
+        var additionalLineOutput = XDocument.Parse(Encoding.UTF8.GetString(additionalLineUnit.Xml)).Descendants(ram + "SpecifiedLineTradeAgreement").Single();
+        check(XNode.DeepEquals(additionalLineAgreement.Element(ram + "UltimateCustomerOrderReferencedDocument"), additionalLineOutput.Element(ram + "UltimateCustomerOrderReferencedDocument")) &&
+            XNode.DeepEquals(additionalLineAgreement.Element(ram + "EffectiveNetProductTradePrice"), additionalLineOutput.Element(ram + "EffectiveNetProductTradePrice")) &&
+            additionalLineOutput.Elements().Last().Name == ram + "EffectiveNetProductTradePrice",
+            "Grouped CII detail retains ultimate customer reference and effective net price");
         var duplicate = new XDocument(source);
         var buyerVat = duplicate.Descendants(ram + "BuyerTradeParty").Single().Element(ram + "SpecifiedTaxRegistration")!;
         buyerVat.AddAfterSelf(new XElement(buyerVat));

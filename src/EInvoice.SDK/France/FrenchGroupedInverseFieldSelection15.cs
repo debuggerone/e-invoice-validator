@@ -21,7 +21,7 @@ internal static class FrenchGroupedInverseFieldSelection15
     private static readonly HashSet<XName> CiiAgreementFields =
     [Ram + "BuyerReference", Ram + "BuyerRequisitionerTradeParty", Ram + "ApplicableTradeDeliveryTerms", Ram + "SellerOrderReferencedDocument",
      Ram + "BuyerOrderReferencedDocument", Ram + "QuotationReferencedDocument", Ram + "ContractReferencedDocument", Ram + "DemandForecastReferencedDocument",
-     Ram + "PromotionalDealReferencedDocument", Ram + "AdditionalReferencedDocument"];
+     Ram + "PromotionalDealReferencedDocument", Ram + "AdditionalReferencedDocument", Ram + "UltimateCustomerOrderReferencedDocument"];
     private static readonly HashSet<XName> CiiAccountFields =
     [Ram + "PayableSpecifiedTradeAccountingAccount", Ram + "ReceivableSpecifiedTradeAccountingAccount", Ram + "PurchaseSpecifiedTradeAccountingAccount",
      Ram + "SalesSpecifiedTradeAccountingAccount", Ram + "SpecifiedTradeSettlementFinancialCard"];
@@ -37,7 +37,7 @@ internal static class FrenchGroupedInverseFieldSelection15
         {
             Known(line, [Ram + "AssociatedDocumentLineDocument", Ram + "SpecifiedTradeProduct", Ram + "SpecifiedLineTradeAgreement", Ram + "SpecifiedLineTradeDelivery", Ram + "SpecifiedLineTradeSettlement"]);
             var agreement = line.Elements(Ram + "SpecifiedLineTradeAgreement").Single();
-            var agreementSupported = new HashSet<XName>(CiiAgreementFields) { Ram + "GrossPriceProductTradePrice", Ram + "NetPriceProductTradePrice", Ram + "ItemSellerTradeParty" };
+            var agreementSupported = new HashSet<XName>(CiiAgreementFields) { Ram + "GrossPriceProductTradePrice", Ram + "NetPriceProductTradePrice", Ram + "ItemSellerTradeParty", Ram + "EffectiveNetProductTradePrice" };
             Known(agreement, agreementSupported);
             var settlement = line.Elements(Ram + "SpecifiedLineTradeSettlement").Single();
             var settlementSupported = new HashSet<XName>(CiiAccountFields) { Ram + "ApplicableTradeTax", Ram + "BillingSpecifiedPeriod", Ram + "SpecifiedTradeAllowanceCharge",

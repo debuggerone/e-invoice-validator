@@ -1032,7 +1032,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     ram + "DemandForecastReferencedDocument", ram + "PromotionalDealReferencedDocument", ram + "AdditionalReferencedDocument" };
                 var accountNames = new HashSet<XName> { ram + "PayableSpecifiedTradeAccountingAccount", ram + "ReceivableSpecifiedTradeAccountingAccount",
                     ram + "PurchaseSpecifiedTradeAccountingAccount", ram + "SalesSpecifiedTradeAccountingAccount", ram + "SpecifiedTradeSettlementFinancialCard" };
-                var hasPartyFields = fromAgreement.Elements().Any(e => partyReferenceNames.Contains(e.Name)) ||
+                var hasPartyFields = fromAgreement.Elements().Any(e => partyReferenceNames.Contains(e.Name) || e.Name == ram + "UltimateCustomerOrderReferencedDocument") ||
                     (originalSettlement?.Elements().Any(e => accountNames.Contains(e.Name)) ?? false);
                 var copyPartyFields = !inverse;
                 if (inverse && hasPartyFields && (inverseLineFacts is null || !inverseLineFacts.TryGetValue(Id(original), out copyPartyFields)))
@@ -1043,6 +1043,12 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     var references = fromAgreement.Elements().Where(e => partyReferenceNames.Contains(e.Name)).ToArray();
                     var anchor = toAgreement.Elements().FirstOrDefault();
                     foreach (var reference in references) if (anchor is null) toAgreement.Add(new XElement(reference)); else anchor.AddBeforeSelf(new XElement(reference));
+                    // EXTENDED places ultimate-customer references after prices and item seller.
+                    foreach (var reference in fromAgreement.Elements(ram + "UltimateCustomerOrderReferencedDocument"))
+                    {
+                        var before = toAgreement.Element(ram + "EffectiveNetProductTradePrice");
+                        if (before is null) toAgreement.Add(new XElement(reference)); else before.AddBeforeSelf(new XElement(reference));
+                    }
                     foreach (var account in originalSettlement?.Elements().Where(e => accountNames.Contains(e.Name)) ?? []) generatedSettlement.Add(new XElement(account));
                 }
             }
@@ -1269,6 +1275,15 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var anchor = existing.FirstOrDefault();
             foreach (var price in prices) if (anchor is null) toAgreement.Add(price); else anchor.AddBeforeSelf(price);
             foreach (var item in existing) item.Remove();
+            var effectivePrices = fromAgreement.Elements(ram + "EffectiveNetProductTradePrice").Take(2).ToArray();
+            if (effectivePrices.Length > 1) throw new InvalidDataException("A selected effective net price is ambiguous.");
+            toAgreement.Elements(ram + "EffectiveNetProductTradePrice").Remove();
+            foreach (var effectivePrice in effectivePrices)
+            {
+                var copy = new XElement(effectivePrice);
+                Reverse(copy, new HashSet<XName> { ram + "ChargeAmount", ram + "ActualAmount", ram + "BasisAmount", ram + "GrandTotalAmount", ram + "CalculatedAmount" });
+                toAgreement.Add(copy);
+            }
             var fromSettlement = source.Elements(ram + "SpecifiedLineTradeSettlement").Single();
             var toSettlement = target.Elements(ram + "SpecifiedLineTradeSettlement").Single();
             var taxes = fromSettlement.Elements(ram + "ApplicableTradeTax").Select(e => new XElement(e)).ToArray();
