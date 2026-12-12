@@ -1016,7 +1016,7 @@ public static class FrenchCdar15Supplement
                         Add("BR-FR-CDV-20", "MEN details require a valid collection date, amount, currency and VAT rate.", characteristic);
                 }
             }
-            var reasonContext = FrenchCdar15ReasonContext.Check(xml, reasonEvidence);
+            var reasonContext = FrenchCdar15ReasonContext.Check(xml, reasonEvidence, addressedToPublicPlatform);
             if (findings.Count + reasonContext.Issues.Count > 1000) return Truncated(findings, "The CDAR diagnostic limit was exceeded.");
             findings.AddRange(reasonContext.Issues);
             return new(complete && reasonContext.Complete, findings.AsReadOnly());
