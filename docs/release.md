@@ -43,3 +43,10 @@ When target frameworks or dependencies change, dispatch `framework-locks.yml` at
 A separate [hardened Compose profile](hardened-compose.md) adds container limits and requires a bubblewrap preflight and worker namespace. It builds a derived image and is not deployed by the release script; review, inventory and deploy that image separately as described there.
 
 The EDIFACT package is a v0.6.0 addition. The package workflow includes EDIFACT and the dependency inventory pins its package and notices. The assembled .NET 11 lock graph and all release wiring must be verified at integration before any release. Directory archives are supplied separately; see [EDIFACT directory licensing](edifact-directories.md).
+
+For a Docker-only release, the `Publish validated Docker image` workflow
+requires a successful complete validation batch for the same commit, verifies
+its container artifact and source revision, and pushes the validated image to
+`ghcr.io/debuggerone/e-invoice-validator:<version>`. It does not publish NuGet
+packages or Windows installers. Configure the GitHub Container Registry package
+visibility for the intended audience separately.

@@ -1,0 +1,62 @@
+name: Publish validated Docker image
+
+on:
+  workflow_dispatch:
+    inputs:
+      validation_run_id:
+        description: Successful validation batch for this exact commit
+        required: true
+        type: string
+      version:
+        description: Version tag for the image
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+  packages: write
+
+concurrency:
+  group: einvoice-docker-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VALIDATION_RUN: ${{ inputs.validation_run_id }}
+      RELEASE_VERSION: ${{ inputs.version }}
+    steps:
+      - name: Require a successful validation batch for this commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VALIDATION_RUN" =~ ^[0-9]+$ ]]
+          [[ "$RELEASE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/validation-batch.yml" --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN" | jq -e \
+            --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$workflow_id" \
+            '.status == "completed" and .conclusion == "success" and .event == "workflow_dispatch" and .head_sha == $sha and .workflow_id == $workflow and .head_repository.full_name == $repo' > /dev/null
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.validation_run_id }}
+          name: api-container
+          path: ${{ github.workspace }}/var/ci/container-release
+      - name: Publish the validated container image
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/var/ci/container-release"
+          sha256sum --check SHA256SUMS
+          docker load < api-image.tar.gz
+          image_id=$(cat image.id)
+          [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "$(docker image inspect "$image_id" --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" == "$GITHUB_SHA" ]]
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag "$image_id" "$image:$RELEASE_VERSION"
+          docker push "$image:$RELEASE_VERSION"
