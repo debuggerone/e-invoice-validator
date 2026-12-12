@@ -87,6 +87,7 @@ public static class FrenchCdar14Validator
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var baseline = package.Registry.Validate(snapshot, package.Version, validator);
         var issues = new List<Issue>();
+        var optionalPeerProcessAbsent = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
         try
         {
@@ -133,6 +134,11 @@ public static class FrenchCdar14Validator
                 var invoiceProfile = profiles.Length == 1 && !profiles[0].HasElements &&
                     profiles[0].Value is "urn.cpro.gouv.fr:1p0:CDV:invoice" or "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2";
                 var publicProfile = invoiceProfile && profiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2";
+                var contexts = root.Elements(Rsm + "ExchangedDocumentContext").Take(2).ToArray();
+                // In 1.4 MDG-2 is optional for peer messages; the pinned
+                // stylesheet incorrectly requires its ID unconditionally.
+                optionalPeerProcessAbsent = invoiceProfile && !publicProfile && contexts.Length == 1 &&
+                    !contexts[0].Elements(Ram + "BusinessProcessSpecifiedDocumentContextParameter").Any();
                 var types = acknowledgements.SelectMany(a => a.Elements(Ram + "TypeCode")).Take(2).ToArray();
                 var messageType = acknowledgements.Length == 1 && types.Length == 1 && !types[0].HasElements ? types[0].Value : null;
                 foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
@@ -333,9 +339,12 @@ public static class FrenchCdar14Validator
             }
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { }
+        var historical = baseline.Issues.Select(i => optionalPeerProcessAbsent && i.Rule == "BR-FR-CDV-CL-01_MDT-2"
+            ? i with { Severity = "information", Message = "The 1.4 mapping permits the absent business-process group; the historical stylesheet requires it." }
+            : i).ToArray();
         var decisive = issues.Count > 0 || baseline.RejectedDuringSchema ||
-            (baseline.Complete && baseline.Issues.Any(i => i.Severity is not ("warning" or "information")));
-        var combined = issues.Concat(baseline.Issues).Take(1000).ToArray();
+            (baseline.Complete && historical.Any(i => i.Severity is not ("warning" or "information")));
+        var combined = issues.Concat(historical).Take(1000).ToArray();
         return new(decisive ? "rejected" : "incomplete", package.ManifestSha256, hash, Array.AsReadOnly(combined));
     }
 }

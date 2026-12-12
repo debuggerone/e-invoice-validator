@@ -52,7 +52,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-reporting-1.4-transmission-check <report.xml>");
-    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH] [--control-date=YYYY-MM-DD] [--declarant-context=PATH] [--registration-context=PATH] [--invoice-history=PATH] [--transmission-history=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--eco-note-context=PATH] [--legal-fields-context=PATH] [--delivery-context=PATH] [--delivery-date-context=PATH]");
+    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH] [--control-date=YYYY-MM-DD] [--declarant-context=PATH] [--registration-context=PATH] [--invoice-history=PATH] [--transmission-history=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--eco-note-context=PATH] [--legal-fields-context=PATH] [--delivery-context=PATH] [--delivery-date-context=PATH] [--time-basis-context=PATH]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
@@ -1968,9 +1968,9 @@ try
             document.SelectedSchemaChecked, document.SchemaDescriptorSha256, document.FullCoverageEstablished }));
         return 0;
     }
-    if (args.Length is >= 3 and <= 18 && args[0] == "france-reporting-1.4-package")
+    if (args.Length is >= 3 and <= 19 && args[0] == "france-reporting-1.4-package")
     {
-        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null, declarantPath = null, registrationPath = null, invoiceHistoryPath = null, transmissionHistoryPath = null, codeListPath = null, codeListHash = null, ecoNotePath = null, legalFieldsPath = null, deliveryPath = null, deliveryTimingPath = null;
+        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null, declarantPath = null, registrationPath = null, invoiceHistoryPath = null, transmissionHistoryPath = null, codeListPath = null, codeListHash = null, ecoNotePath = null, legalFieldsPath = null, deliveryPath = null, deliveryTimingPath = null, timeBasisPath = null;
         DateOnly? controlDate = null;
         foreach (var option in args.Skip(3))
         {
@@ -2002,6 +2002,8 @@ try
                 deliveryPath = option["--delivery-context=".Length..];
             else if (option.StartsWith("--delivery-date-context=", StringComparison.Ordinal) && deliveryTimingPath is null && option.Length > "--delivery-date-context=".Length)
                 deliveryTimingPath = option["--delivery-date-context=".Length..];
+            else if (option.StartsWith("--time-basis-context=", StringComparison.Ordinal) && timeBasisPath is null && option.Length > "--time-basis-context=".Length)
+                timeBasisPath = option["--time-basis-context=".Length..];
             else if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
                 DateOnly.TryParseExact(option["--control-date=".Length..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) controlDate = date;
             else return Usage();
@@ -2021,7 +2023,8 @@ try
         var legalFields = legalFieldsPath is null ? null : ReadReportingLegalFields(legalFieldsPath);
         var delivery = deliveryPath is null ? null : ReadReportingDelivery(deliveryPath);
         var deliveryTiming = deliveryTimingPath is null ? null : ReadFrenchExternalEvidence<FrenchReporting14DeliveryTimingEvidence>(deliveryTimingPath);
-        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration, invoiceHistory, transmissionHistory, codeLists, ecoNotes, legalFields, delivery, deliveryTiming);
+        var timeBasis = timeBasisPath is null ? null : ReadFrenchExternalEvidence<FrenchReporting14TimeBasisEvidence>(timeBasisPath);
+        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration, invoiceHistory, transmissionHistory, codeLists, ecoNotes, legalFields, delivery, deliveryTiming, timeBasis);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
