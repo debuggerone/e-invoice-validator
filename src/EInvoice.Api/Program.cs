@@ -387,7 +387,8 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.Use(async (HttpContext context, RequestDelegate next) =>
 {
-    if (HttpMethods.IsPost(context.Request.Method) && IssuanceSafety.IsIssuancePath(context.Request.Path.Value))
+    if (HttpMethods.IsPost(context.Request.Method) && (IssuanceSafety.IsIssuancePath(context.Request.Path.Value) ||
+        string.Equals(context.Request.Path.Value?.TrimEnd('/'), "/v2/invoices/validate", StringComparison.OrdinalIgnoreCase)))
     {
         context.Response.Headers["Cache-Control"] = "no-store";
         context.Response.Headers["X-Content-Type-Options"] = "nosniff";
