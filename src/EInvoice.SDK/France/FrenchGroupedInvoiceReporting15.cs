@@ -75,6 +75,7 @@ public static class FrenchGroupedInvoiceReporting15
                 : root.Elements(Cbc + "ProfileID").Take(2).ToArray();
             if (processFields.Length != 1 || processFields[0].HasElements) return Incomplete("The grouped invoice process is missing or ambiguous.");
             var process = processFields[0].Value;
+            EnsureMappedHeaderPeriods(root, cii);
             if (cii && context.UblGroupGrossAmounts is not null)
                 return Incomplete("UBL group gross evidence cannot be used with a CII source invoice.");
             var multi = process is "S8" or "B8" or "M8";
@@ -122,20 +123,32 @@ public static class FrenchGroupedInvoiceReporting15
         }
     }
 
+    private static void EnsureMappedHeaderPeriods(XElement root, bool cii)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var periods = cii ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "BillingSpecifiedPeriod") : root.Elements(cac + "InvoicePeriod");
+        EnsureMappedPeriods(periods, cii);
+    }
+
     private static void EnsureMappedLinePeriods(XElement line, bool cii)
     {
         XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
         var periods = cii ? line.Elements(Ram + "SpecifiedLineTradeSettlement").Elements(Ram + "BillingSpecifiedPeriod") : line.Elements(cac + "InvoicePeriod");
+        EnsureMappedPeriods(periods, cii);
+    }
+
+    private static void EnsureMappedPeriods(IEnumerable<XElement> periods, bool cii)
+    {
         var allowed = cii ? new HashSet<XName> { Ram + "StartDateTime", Ram + "EndDateTime" } : new HashSet<XName> { Cbc + "StartDate", Cbc + "EndDate" };
         foreach (var period in periods)
         {
             if (period.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
                 period.Elements().Any(field => !allowed.Contains(field.Name)) ||
                 period.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
-                throw new InvalidDataException("A selected grouped line period contains fields that cannot be projected into the report.");
+                throw new InvalidDataException("A grouped invoice period contains fields that cannot be projected into the report.");
             foreach (var field in period.Elements())
                 if (field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || (!cii && field.HasElements))
-                    throw new InvalidDataException("A selected grouped line period contains unsupported date metadata.");
+                    throw new InvalidDataException("A grouped invoice period contains unsupported date metadata.");
         }
     }
 

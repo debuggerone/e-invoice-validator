@@ -776,3 +776,5 @@ Allocated inverse UBL payment terms on the header or a detail line reverse their
 Grouped reporting rejects selected line-period descriptions, completion dates and other fields or period attributes that do not map to the reporting start and end dates; these source details are no longer silently omitted by this projection.
 
 Grouped reporting checks adjustment indicator structure and attributes before projection; unsupported indicator metadata or mixed content leaves conversion incomplete.
+
+The grouped invoice-to-report converter applies the same period-field check to header periods as to detail periods; unrepresentable source descriptions and completion dates remain explicit incomplete outcomes.
