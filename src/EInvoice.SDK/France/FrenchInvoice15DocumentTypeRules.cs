@@ -82,7 +82,7 @@ public static class FrenchInvoice15DocumentTypeRules
                                 }
                             }
                             Reference(reference, cbc + "DocumentTypeCode");
-                            if (count > 10000) { exceeded = true; break; }
+                            if (count > 10000 || issues.Count >= 998) { exceeded = true; break; }
                         }
                         if (exceeded) break;
                     }
