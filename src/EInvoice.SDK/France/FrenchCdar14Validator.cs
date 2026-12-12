@@ -455,15 +455,24 @@ public static class FrenchCdar14Validator
                     {
                         RequiredValue(sender.Elements(Ram + "RoleCode"), "BR-FR-CDV-06", "A lifecycle sender role is required.");
                         var senderRoleValues = sender.Elements(Ram + "RoleCode").Take(2).ToArray();
+                        // G7.47 permits DFH while the pinned CDAR type-specific
+                        // sender lists omit it. Do not silently choose a source.
+                        var isConflictingPlatformSender = publicProfile && acknowledgements.Length == 1 &&
+                            root.Elements(Rsm + "ExchangedDocument").Take(2).Count() == 1 &&
+                            document.Elements(Ram + "SenderTradeParty").Take(2).Count() == 1 &&
+                            senderRoleValues.Length == 1 && !senderRoleValues[0].HasElements && senderRoleValues[0].Value == "DFH" &&
+                            messageType is "23" or "305";
+                        if (isConflictingPlatformSender && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "information", "G7.47 permits DFH while the pinned type-specific sender list omits it; the source conflict remains unresolved.", "FR-PPF-G7-47"));
                         if (senderRoleValues.Length == 1 && !senderRoleValues[0].HasElements && !string.IsNullOrWhiteSpace(senderRoleValues[0].Value) &&
                             ((messageType == "305" && senderRoleValues[0].Value != "WK") ||
                              (messageType == "23" && !ProcessingSenderRoles.Contains(senderRoleValues[0].Value))) && issues.Count < 999)
-                            issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle sender role is not permitted for this message type.", "BR-FR-CDV-CL-02"));
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle sender role is not permitted by the type-specific list.", "BR-FR-CDV-CL-02"));
                         if (publicProfile)
                         {
                             var senderRoles = sender.Elements(Ram + "RoleCode").Take(2).ToArray();
-                            if (senderRoles.Length == 1 && !senderRoles[0].HasElements && !string.IsNullOrWhiteSpace(senderRoles[0].Value) && senderRoles[0].Value != "WK" && issues.Count < 999)
-                                issues.Add(new Issue("france-cdar-1.4", "error", "A message sent to the public platform requires a WK sender role.", "FR-PPF-G7-51"));
+                            if (senderRoles.Length == 1 && !senderRoles[0].HasElements && !string.IsNullOrWhiteSpace(senderRoles[0].Value) && senderRoles[0].Value is not ("WK" or "DFH") && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform lifecycle sender role must be WK or DFH.", "FR-PPF-G7-47"));
                             RequiredValue(sender.Elements(Ram + "GlobalID"), "AFNOR-1.4-CARDINALITY-MDT-19", "A public-platform lifecycle sender identifier is required.");
                             var platformIds = sender.Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
                             if ((!platformIds.Any(id => id.HasElements || (id.Value.Length == 4 && id.Value.All(char.IsAsciiDigit))) ||
