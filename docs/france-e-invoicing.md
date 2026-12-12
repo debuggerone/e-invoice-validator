@@ -778,3 +778,5 @@ Grouped reporting rejects selected line-period descriptions, completion dates an
 Grouped reporting checks adjustment indicator structure and attributes before projection; unsupported indicator metadata or mixed content leaves conversion incomplete.
 
 The grouped invoice-to-report converter applies the same period-field check to header periods as to detail periods; unrepresentable source descriptions and completion dates remain explicit incomplete outcomes.
+
+Grouped reporting checks selected detail quantities, price bases, unit prices and line amounts for unsupported metadata and explicit currency conflicts before projection. Such inputs return an incomplete outcome instead of silently dropping unit metadata or relabeling amounts.
