@@ -44,6 +44,10 @@ public sealed record FrenchInvoiceContext15Evidence(DateOnly? InvoiceDate, DateO
     public IReadOnlyDictionary<int, int>? CardDateYears { get; init; }
     /// <summary>Caller-authenticated note meanings bound to the exact invoice bytes.</summary>
     public FrenchNoteMeaning15Evidence? NoteMeanings { get; init; }
+    /// <summary>Caller-authenticated seller directory status bound to the invoice and SIREN.</summary>
+    public FrenchInvoice15DirectoryEvidence? SellerDirectory { get; init; }
+    /// <summary>Caller-authenticated buyer directory status bound to the invoice and SIREN.</summary>
+    public FrenchInvoice15DirectoryEvidence? BuyerDirectory { get; init; }
     /// <summary>Caller-authenticated VAT-inclusive invoice total calculation context.</summary>
     public FrenchInvoice15VatInclusiveTotalEvidence? VatInclusiveTotal { get; init; }
 }
