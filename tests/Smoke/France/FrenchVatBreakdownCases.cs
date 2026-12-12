@@ -48,7 +48,10 @@ internal static class FrenchVatBreakdownCases
             var independentMethod = Check(cent, Evidence(cent, (0, true, "independent")));
             check(profile == Fx ? independentMethod.Complete && independentMethod.Issues.Count == 0 : !independentMethod.Complete,
                 "The one-cent independent calculation method is supported only in the Factur-X source");
-            var two = Document(profile, Tax("10.02") + Tax("10.00"));
+            var exactPair = Document(profile, Tax("10.00") + Tax("10.00"));
+            check(Check(exactPair, Evidence(exactPair, (0, true, "tax-first"))).Complete,
+                "An independently exact second breakdown does not need calculation-method evidence");
+            var two = Document(profile, Tax("10.02") + Tax("10.01"));
             var partial = Check(two, Evidence(two, (0, true, "tax-first")));
             var context = new FrenchInvoiceContext15Evidence(null, null, null) { VatBreakdowns = Evidence(two, (0, true, "tax-first")) };
             var combined = composite.CheckInvoice(Encoding.UTF8.GetBytes(two), false, null, context: context);
