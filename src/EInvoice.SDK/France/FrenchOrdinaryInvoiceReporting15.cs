@@ -329,7 +329,7 @@ public static class FrenchOrdinaryInvoiceReporting15
         return (invoiceId, dateValue);
     }
 
-    private static FrenchReportingDelivery15? LineDelivery(XElement line, bool cii)
+    internal static FrenchReportingDelivery15? LineDelivery(XElement line, bool cii)
     {
         if (!cii)
         {

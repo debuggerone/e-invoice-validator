@@ -80,6 +80,18 @@ public static class FrenchGroupedInvoiceReporting15
             var multi = process is "S8" or "B8" or "M8";
             if (!multi && process is not ("S9" or "B9" or "M9"))
                 return Incomplete("A multi-seller or bidirectional invoice process is required.");
+            if (ubl)
+            {
+                // The grouped reader projects delivery fields; reject unsupported nested
+                // UBL content before that projection can discard it.
+                XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+                var rawLines = root.Elements(root.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine").ToArray();
+                var extendedLines = French15ExtendedReader.Read(snapshot).Lines;
+                if (rawLines.Length != extendedLines.Count) return Incomplete("The grouped invoice lines are ambiguous.");
+                for (var index = 0; index < rawLines.Length; index++)
+                    if (extendedLines[index].LineSubtype == "DETAIL")
+                        _ = FrenchOrdinaryInvoiceReporting15.LineDelivery(rawLines[index], false);
+            }
             IReadOnlyList<FrenchReportingView15> views = cii
                 ? multi ? FrenchBidirectional15CiiReader.ReadMultiSeller(snapshot) : ReadBidirectionalCii(snapshot)
                 : FrenchBidirectional15UblReader.ReadForUnit(snapshot, context.UblGroupGrossAmounts, multi, new XmlInputLimits());
