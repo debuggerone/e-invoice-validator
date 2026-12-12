@@ -182,10 +182,20 @@ public sealed class French15CompositeValidator
         var dates = FrenchInvoice15DateSupplement.CheckWithEvidence(xml, context, includeIssueDate: false);
         var routing = FrenchInvoice15RoutingSupplement.CheckWithSirenClassification(xml, processedAsB2B, sellerLegalSiren, buyerLegalSiren);
         var lifecycleAddresses = FrenchInvoice15RoutingSupplement.CheckLifecycleAddresses(xml, expectsLifecycleStatuses);
-        var sellerDirectory = FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(xml, sellerDirectoryActive, buyerDirectoryActive, processedAsB2B,
-            checkBuyer: false, sellerSiren: sellerLegalSiren);
-        var buyerDirectory = FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(xml, sellerDirectoryActive, buyerDirectoryActive, processedAsB2B,
-            checkSeller: false, buyerSiren: buyerLegalSiren);
+        FrenchInvoice15BusinessResult DirectoryCheck(bool seller, FrenchInvoice15DirectoryEvidence? evidence, bool? legacyActive, string? classifiedSiren)
+        {
+            if (evidence is null)
+                return FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(xml, seller ? legacyActive : null, seller ? null : legacyActive,
+                    processedAsB2B, checkSeller: seller, checkBuyer: !seller, sellerSiren: seller ? classifiedSiren : null, buyerSiren: seller ? null : classifiedSiren);
+            if (legacyActive is not null || (classifiedSiren is not null && classifiedSiren != evidence.Siren))
+            {
+                var independent = FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(xml, null, null, processedAsB2B, checkSeller: seller, checkBuyer: !seller);
+                return new(false, independent.Issues.Concat([new Issue("france-invoice-1.5", "information", "Conflicting directory evidence was supplied.", seller ? "BR-FR-10" : "BR-FR-11")]).ToArray());
+            }
+            return FrenchInvoice15DirectorySupplement.CheckWithEvidence(xml, evidence, seller, processedAsB2B);
+        }
+        var sellerDirectory = DirectoryCheck(true, context?.SellerDirectory, sellerDirectoryActive, sellerLegalSiren);
+        var buyerDirectory = DirectoryCheck(false, context?.BuyerDirectory, buyerDirectoryActive, buyerLegalSiren);
         var multiSeller = FrenchMultiSeller15Supplement.Check(xml, groupGrossAmounts);
         var multiStructure = FrenchMultiSeller15Structure.Check(xml);
         var creditReference = FrenchInvoice15CreditReference.Check(xml);

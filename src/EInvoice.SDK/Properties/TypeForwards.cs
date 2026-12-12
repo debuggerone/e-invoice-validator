@@ -111,6 +111,7 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15DateSupplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15DepositPaymentSupplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15DirectorySupplement))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15DirectoryEvidence))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15DocumentTypeRules))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15DocumentVatRateSupplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15DueDateSupplement))]
