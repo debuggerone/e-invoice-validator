@@ -240,7 +240,7 @@ CDV-CL-06 checks both the referenced invoice status and any detail status agains
 
 For messages addressed to the public platform, the focused CDAR check also applies P1.18: a reported amount requires an applicable VAT rate, including in characteristics other than `MEN`. Supplied rates are checked against the G1.24 values and the mapped field's precision; equivalent values such as `20` and `20.00` are accepted.
 
-For messages sent to the public platform, the focused check requires sender role `WK` and a four-digit platform identifier using scheme `0238` (G7.51 and G7.54). These checks do not prove that the platform is accredited or that the identifier belongs to the sender.
+For messages sent to the public platform, the focused check requires sender role `WK` and a four-digit platform identifier using scheme `0238` (G7.51 and G7.54). The public party context retains independently identifiable role and malformed identifier findings even if another sender field is ambiguous; ambiguous identifiers still prevent binding directory evidence. These checks do not prove that the platform is accredited or that the identifier belongs to the sender.
 
 For those messages, G7.46 requires a name for sender, issuer and recipient parties with a non-platform role; `WK` and `DFH` are exempt from that name requirement.
 

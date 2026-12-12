@@ -81,26 +81,30 @@ public static class FrenchCdar15PublicPartyContext
             {
                 var roles = senders[0].Elements(Ram + "RoleCode").Take(2).ToArray();
                 var ids = senders[0].Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
-                if (roles.Length > 1 || roles.Any(r => r.HasElements) || ids.Any(id => id.HasElements)) { complete = false; effectiveEmitter = null; }
-                else
+                var ambiguousRole = roles.Length > 1 || roles.Any(r => r.HasElements);
+                var ambiguousIds = ids.Any(id => id.HasElements);
+                if (ambiguousRole || ambiguousIds) { complete = false; effectiveEmitter = null; }
+                var role = ambiguousRole ? null : roles.SingleOrDefault()?.Value;
+                if (!ambiguousRole && !ambiguousIds)
                 {
-                    var role = roles.SingleOrDefault()?.Value;
                     var platformSender = role == "DFH" && ids.Any(id => id.Value == "0000");
                     if (emittedByPublicPlatform is not null && emittedByPublicPlatform.Value != platformSender) { complete = false; effectiveEmitter = null; }
-                    if (addressedToPublicPlatform)
+                }
+                if (addressedToPublicPlatform)
+                {
+                    if (!ambiguousRole && (roles.Length != 1 || role != "WK"))
+                        Add("FR-PPF-G7-51", "The public-platform message sender must have role WK.");
+                    var scalarIds = ids.Where(id => !id.HasElements).ToArray();
+                    var valid = scalarIds.Where(id => id.Value.Length == 4 && id.Value.All(char.IsAsciiDigit)).Select(id => id.Value).Distinct(StringComparer.Ordinal).ToArray();
+                    if (scalarIds.Any(id => id.Value.Length != 4 || !id.Value.All(char.IsAsciiDigit)) || (valid.Length == 0 && !ambiguousIds))
                     {
-                        if (roles.Length != 1 || role != "WK") Add("FR-PPF-G7-51", "The public-platform message sender must have role WK.");
-                        var valid = ids.Where(id => id.Value.Length == 4 && id.Value.All(char.IsAsciiDigit)).Select(id => id.Value).Distinct(StringComparer.Ordinal).ToArray();
-                        if (valid.Length == 0 || ids.Any(id => id.Value.Length != 4 || !id.Value.All(char.IsAsciiDigit)))
-                        {
-                            Add("FR-PPF-G7-54", "Each sender platform matricule under scheme 0238 must have four digits.");
-                            complete = false;
-                        }
-                        else if (valid.Length != 1 || platformEvidence is null ||
-                            !string.Equals(platformEvidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase) ||
-                            platformEvidence.SenderPlatformId != valid[0]) complete = false;
-                        else if (!platformEvidence.IsAccredited) Add("FR-PPF-G7-51", "The authenticated directory evidence says the sender platform is not accredited.");
+                        Add("FR-PPF-G7-54", "Each sender platform matricule under scheme 0238 must have four digits.");
+                        complete = false;
                     }
+                    else if (ambiguousIds || valid.Length != 1 || platformEvidence is null ||
+                        !string.Equals(platformEvidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase) ||
+                        platformEvidence.SenderPlatformId != valid[0]) complete = false;
+                    else if (!platformEvidence.IsAccredited) Add("FR-PPF-G7-51", "The authenticated directory evidence says the sender platform is not accredited.");
                 }
             }
             var recipients = exchanged[0].Elements(Ram + "RecipientTradeParty").ToArray();
