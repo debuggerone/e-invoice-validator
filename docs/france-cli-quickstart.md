@@ -41,3 +41,8 @@ Check the JSON `Outcome`: `rejected` exits **2** and `incomplete` exits **3**.
 None of these four composites establishes full 1.5 conformance, even when no
 violation is found. See [French validation](france-e-invoicing.md) for optional
 schema checks, code lists and external evidence.
+
+Invalid command usage or options exit **64**. Operational exceptions from these
+French commands are reported as incomplete and exit **3**. The four composites
+currently do not return **0**: a result without a decisive violation remains
+incomplete because coverage is partial.
