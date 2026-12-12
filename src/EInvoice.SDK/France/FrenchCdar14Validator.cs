@@ -893,6 +893,17 @@ public static class FrenchCdar14Validator
                         // only report absence when no detail has a possible value.
                         if (referenceRequiresReason || detailRequiresReason)
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
+                        if (invoiceProfile && referenceRequiresReason && details.SelectMany(d => d.Elements(Ram + "ReasonCode")).Any() &&
+                            details.All(d =>
+                            {
+                                var reasons = d.Elements(Ram + "ReasonCode").ToArray();
+                                if (reasons.Length == 0) return true;
+                                var detailStatuses = d.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                // Only exclude reasons unambiguously assigned to a different status.
+                                return reasons.All(r => !r.HasElements) && detailStatuses.Length == 1 && !detailStatuses[0].HasElements &&
+                                    !string.IsNullOrWhiteSpace(detailStatuses[0].Value) && detailStatuses[0].Value != statuses[0].Value;
+                            }) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "This lifecycle status requires a reason for the current status; the supplied reasons belong to other statuses.", "BR-FR-CDV-15"));
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
                         var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                         if (invoiceProfile && referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value))

@@ -232,7 +232,7 @@ For 1.4, it also checks the guideline identifier itself (CDV-01), requires an is
 
 For these required scalar fields and the message and reference identifiers (CDV-03 and CDV-10), a whitespace-only value does not establish presence. Mixed-content values remain for the schema check rather than being treated as absent.
 
-For CDV-15, the 1.4 check also considers explicitly coded detail statuses when no detail has a possible reason value. The historical stylesheet only applies its presence assertion to the reference-level status. A reason in another detail is not assumed to be unrelated to the event.
+For CDV-15, the 1.4 check also considers explicitly coded detail statuses when no detail has a possible reason value. The historical stylesheet only applies its presence assertion to the reference-level status. For a reference status that requires a reason, the check also rejects when every supplied reason is explicitly assigned to a different detail status; a reason with an absent or ambiguous detail status remains potentially applicable.
 
 For either recognized 1.4 invoice lifecycle profile, the supplement requires the referenced document type (MDT-91), as specified by the 1.4 mapping. The historical BR-FR-04 stylesheet assertion checks its value only when the element is present. This 1.4 field requirement does not assert the later edition's optionality.
 
