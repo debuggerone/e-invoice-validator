@@ -1,5 +1,6 @@
 // Projects the VAT breakdown fields specified by the FNFE 1.4 annex and Flux 10 XSD.
 using System.Globalization;
+using System.Xml;
 using System.Xml.Linq;
 using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
@@ -7,7 +8,11 @@ using EInvoice.Validation;
 namespace EInvoice.SDK.France;
 
 /// <summary>Selected 1.4 invoice VAT fragments; completeness concerns projection only, not report conformance.</summary>
-public sealed record FrenchReporting14VatProjectionResult(bool Complete, IReadOnlyList<string> TaxSubTotals, IReadOnlyList<Issue> Issues);
+public sealed record FrenchReporting14VatProjectionResult(bool Complete, IReadOnlyList<string> TaxSubTotals, IReadOnlyList<Issue> Issues)
+{
+    /// <summary>Source-bound 1.4 invoice-level tax due-date code, when carried out of the CII breakdowns.</summary>
+    public string? TaxDueDateTypeCode { get; init; }
+}
 
 /// <summary>Maps invoice VAT breakdowns to the published FNFE 1.4 Flux 10.1 structure.</summary>
 public static class FrenchReporting14VatProjection
@@ -16,19 +21,43 @@ public static class FrenchReporting14VatProjection
     public static FrenchReporting14VatProjectionResult Create(byte[] invoiceXml)
     {
         ArgumentNullException.ThrowIfNull(invoiceXml);
-        var parsed = InvoiceXml.Read(invoiceXml);
+        var snapshot = (byte[])invoiceXml.Clone();
+        var parsed = InvoiceXml.Read(snapshot);
         if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Count != 0 || parsed.Document.Extensions.Count != 0)
             return Incomplete("The source invoice contains unreadable or unsupported data; VAT projection cannot be established.");
         var taxes = parsed.Document.TaxSubtotals;
         if (taxes.Count is 0 or > 10000)
             return Incomplete("The invoice VAT breakdown is missing or exceeds the projection limit.");
+        string? ciiDueCode = null;
+        if (parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice && taxes.Any(tax => tax?.TaxPointDateCode is not null))
+        {
+            try
+            {
+                // The neutral reader normalizes CII 5 to UBL 3. Preserve the
+                // original 1.4 CII code only when every source breakdown agrees.
+                XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+                XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+                var root = FrenchBoundedXml.Load(snapshot);
+                var settlements = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+                var sourceTaxes = settlements.Elements(ram + "ApplicableTradeTax").Take(10001).ToArray();
+                if (settlements.Length != 1 || sourceTaxes.Length != taxes.Count || sourceTaxes.Any(tax =>
+                {
+                    var codes = tax.Elements(ram + "DueDateTypeCode").Take(2).ToArray();
+                    return codes.Length != 1 || codes[0].HasElements ||
+                        codes[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || codes[0].Value != "5";
+                })) return Incomplete("The CII tax due-date codes are unsupported or do not agree across breakdowns.");
+                ciiDueCode = "5";
+            }
+            catch (Exception ex) when (ex is XmlException or InvalidDataException)
+            { return Incomplete("The source CII tax due-date code could not be established."); }
+        }
         var fragments = new List<string>(taxes.Count);
         foreach (var tax in taxes)
         {
             // BT-116..121 map to TT-54..59. The reporting breakdown has no
             // individual tax-point slot; never discard one from the source.
             if (tax is null || tax.TaxSchemeCode != "VAT" || tax.TaxableAmount is null || tax.TaxAmount is null || tax.Percent is null ||
-                tax.TaxPointDate is not null || tax.TaxPointDateCode is not null)
+                tax.TaxPointDate is not null || (tax.TaxPointDateCode is not null && !(ciiDueCode == "5" && tax.TaxPointDateCode == "3")))
                 return Incomplete("A VAT breakdown has missing, unsupported or unrepresentable source fields.");
             var category = new XElement("TaxCategory");
             if (!string.IsNullOrEmpty(tax.CategoryCode)) category.Add(new XElement("Code", tax.CategoryCode));
@@ -39,7 +68,7 @@ public static class FrenchReporting14VatProjection
                 new XElement("TaxAmount", Number(tax.TaxAmount.Value)), category);
             fragments.Add(subtotal.ToString(SaveOptions.DisableFormatting));
         }
-        return new(true, fragments.AsReadOnly(), []);
+        return new(true, fragments.AsReadOnly(), []) { TaxDueDateTypeCode = ciiDueCode };
     }
 
     private static string Number(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);

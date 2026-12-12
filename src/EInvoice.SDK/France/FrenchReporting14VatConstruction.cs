@@ -92,14 +92,15 @@ public static class FrenchReporting14VatConstruction
                 return Incomplete("The template due date is ambiguous, unsupported or differs from the source.");
             if (dueDates.Length == 0 && sourceDueDate is DateOnly mappedDueDate)
                 mappedCurrency.AddAfterSelf(new XElement("DueDate", mappedDueDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));
-            // The 1.4 annex explicitly maps UBL BT-8 code 3 to TT-24.
-            // Other code-list values and CII translation require separate evidence.
+            // The 1.4 annex maps BT-8 code 3 (UBL) or 5 (CII) to TT-24.
+            // CII code 5 is retained only after every breakdown agrees.
             var dueCodes = target.Elements("TaxDueDateTypeCode").Take(2).ToArray();
-            var sourceDueCode = parsed.Document.TaxPointDateCode;
+            var sourceDueCode = projection.TaxDueDateTypeCode ?? parsed.Document.TaxPointDateCode;
             if (dueCodes.Length > 1 || dueCodes.Any(field => field.HasElements ||
                 field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || field.Value != sourceDueCode) ||
-                (sourceDueCode is not null && (sourceDueCode != "3" ||
-                    parsed.Document.Syntax is not (InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote))))
+                (sourceDueCode is not null && !((sourceDueCode == "3" &&
+                    parsed.Document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) ||
+                    (sourceDueCode == "5" && parsed.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice))))
                 return Incomplete("The VAT due-date code is missing, conflicting or unsupported by the 1.4 mapping.");
             if (dueCodes.Length == 0 && sourceDueCode is not null)
             {
