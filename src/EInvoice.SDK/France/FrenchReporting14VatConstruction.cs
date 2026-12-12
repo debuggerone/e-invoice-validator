@@ -495,16 +495,39 @@ public static class FrenchReporting14VatConstruction
                     }
                 }
             }
+            // BT-134/135 map to line period TT-65/66. The preceding line
+            // checks bind each source line to its distinct template product.
+            for (var index = 0; index < sourceLines.Count; index++)
+            {
+                var sourceLine = sourceLines[index];
+                var templateLine = templateLines[index];
+                var linePeriods = templateLine.Elements("InvoicePeriod").Take(2).ToArray();
+                if (linePeriods.Length > 1) return Incomplete("The template line period is ambiguous.");
+                XElement? mappedLinePeriod = null;
+                if (sourceLine.PeriodStart is not null || sourceLine.PeriodEnd is not null)
+                    mappedLinePeriod = new XElement("InvoicePeriod",
+                        sourceLine.PeriodStart is DateOnly start ? new XElement("StartDate", start.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) : null,
+                        sourceLine.PeriodEnd is DateOnly end ? new XElement("EndDate", end.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) : null);
+                if (linePeriods.Length == 1 && (mappedLinePeriod is null || !XNode.DeepEquals(linePeriods[0], mappedLinePeriod)))
+                    return Incomplete("The template line period conflicts with the source or contains unsupported data.");
+                if (linePeriods.Length == 0 && mappedLinePeriod is not null)
+                {
+                    var following = templateLine.Elements().FirstOrDefault(field => field.Name == XName.Get("AllowanceCharge") ||
+                        field.Name == XName.Get("Price") || field.Name == XName.Get("Product"));
+                    if (following is null) return Incomplete("The line period insertion point is ambiguous.");
+                    following.AddBeforeSelf(mappedLinePeriod);
+                }
+            }
             // BT-136/141 map to line allowance/charge amounts TT-67/68.
             // Reasons, calculation bases and tax metadata have no target slot.
             var lineAdjustmentCount = 0;
             for (var index = 0; index < sourceLines.Count; index++)
             {
-                var sourceAdjustments = sourceLines[index].Adjustments ?? [];
-                lineAdjustmentCount += sourceAdjustments.Count;
+                var lineAdjustments = sourceLines[index].Adjustments ?? [];
+                lineAdjustmentCount += lineAdjustments.Count;
                 if (lineAdjustmentCount > 10000) return Incomplete("The line adjustment count exceeds the limit.");
-                var mappedLineAdjustments = new List<XElement>(sourceAdjustments.Count);
-                foreach (var adjustment in sourceAdjustments)
+                var mappedLineAdjustments = new List<XElement>(lineAdjustments.Count);
+                foreach (var adjustment in lineAdjustments)
                 {
                     if (adjustment is null || adjustment.IsCharge is null || adjustment.Amount is null || adjustment.BaseAmount is not null ||
                         adjustment.Percent is not null || adjustment.ReasonCode is not null || adjustment.Reason is not null ||
