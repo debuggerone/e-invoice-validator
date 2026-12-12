@@ -70,8 +70,27 @@ public static class FrenchReporting14VatConstruction
                 types.Any(type => type.HasElements || type.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || type.Value != sourceType))
                 return Incomplete("The invoice type is missing, conflicting or needs an unsupported transformation.");
             if (types.Length == 0) dates[0].AddAfterSelf(new XElement("TypeCode", sourceType));
+            var sourceTotals = parsed.Document.Totals;
+            if (sourceTotals?.TaxExclusiveAmount is not decimal net)
+                return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
+            // TT-52 requires EUR: BT-110 applies to EUR invoices, while BT-111
+            // is required when the invoice currency differs from EUR.
+            decimal? vat = parsed.Document.CurrencyCode == "EUR" ? sourceTotals.TaxAmount :
+                parsed.Document.TaxAccountingCurrencyCode == "EUR" ? parsed.Document.TaxAccountingAmount : null;
+            if (vat is null) return Incomplete("An unambiguous EUR invoice VAT total is required.");
+            var mappedTotal = new XElement("MonetaryTotal",
+                new XElement("TaxExclusiveAmount", net.ToString("0.############################", CultureInfo.InvariantCulture)),
+                new XElement("TaxAmount", new XAttribute("CurrencyCode", "EUR"), vat.Value.ToString("0.############################", CultureInfo.InvariantCulture)));
+            // A supplied total is accepted only when it exactly matches the
+            // source projection; never overwrite unknown or conflicting data.
+            if (totals[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                totals[0].Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                return Incomplete("The template monetary total contains unsupported data.");
+            if (totals[0].HasElements && !XNode.DeepEquals(totals[0], mappedTotal))
+                return Incomplete("The template monetary total conflicts with the source projection or contains unsupported data.");
+            totals[0].ReplaceWith(mappedTotal);
             // Flux 10.1 places VAT subtotals after MonetaryTotal and before Line.
-            totals[0].AddAfterSelf(projection.TaxSubTotals.Select(XElement.Parse));
+            mappedTotal.AddAfterSelf(projection.TaxSubTotals.Select(XElement.Parse));
             var bytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
             var assessment = package.Check(bytes, limits);
             if (!assessment.SchemaChecked || !assessment.RulesChecked || assessment.Outcome == "rejected")
