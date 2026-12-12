@@ -8,6 +8,7 @@ internal static class FrenchCdarStatusTimeEvidenceCases
 {
     internal static void Run(Action<bool, string> check)
     {
+        FrenchCdarTransitionCases.Run(check);
         const string source = """<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:u="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"><r:AcknowledgementDocument><a:IssueDateTime><u:DateTimeString format="204">20260701120000</u:DateTimeString></a:IssueDateTime></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>""";
         var xml = Encoding.UTF8.GetBytes(source);
         var facts = new FrenchCdarStatusTime15Evidence(Convert.ToHexString(SHA256.HashData(xml)), "20260701120000", true, true, true);
