@@ -26,7 +26,13 @@ public static class FrenchAggregateTransaction15DocumentBuilder
     /// <summary>Also checks the reported currency against a caller-trusted code list when supplied.</summary>
     public static FrenchReporting15Document Create(FrenchReporting15Envelope envelope,
         IReadOnlyList<FrenchAggregateTransaction15> transactions, XmlInputLimits? inputLimits,
-        FrenchExchangeSchemaValidator? schema, French15CodeLists? codeLists)
+        FrenchExchangeSchemaValidator? schema, French15CodeLists? codeLists) =>
+        Create(envelope, transactions, inputLimits, schema, codeLists, null);
+
+    /// <summary>Also checks G1.67 when caller-authenticated VAT option evidence is bound to the generated report.</summary>
+    public static FrenchReporting15Document Create(FrenchReporting15Envelope envelope,
+        IReadOnlyList<FrenchAggregateTransaction15> transactions, XmlInputLimits? inputLimits,
+        FrenchExchangeSchemaValidator? schema, French15CodeLists? codeLists, FrenchReportingVatOptionEvidence? vatOptionEvidence)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         ArgumentNullException.ThrowIfNull(transactions);
@@ -71,6 +77,12 @@ public static class FrenchAggregateTransaction15DocumentBuilder
             var currencies = FrenchTransactionReporting15Validator.CheckCurrencies(bytes, codeLists);
             if (!currencies.Complete || currencies.Issues.Any(i => i.Severity == "error"))
                 throw new InvalidDataException("The selected aggregate currency list check did not pass.");
+        }
+        if (vatOptionEvidence is not null)
+        {
+            var vatOption = FrenchTransactionReporting15Validator.CheckVatOption(bytes, vatOptionEvidence);
+            if (!vatOption.Complete || vatOption.Issues.Any(issue => issue.Severity == "error"))
+                throw new InvalidDataException("The selected aggregate VAT-on-debits check did not pass.");
         }
         return FrenchReporting15DocumentBuilder.CheckSelectedSchema(bytes, limits, schema) with
         { CodeListDescriptorSha256 = codeLists?.DescriptorSha256 };

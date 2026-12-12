@@ -26,9 +26,22 @@ internal static class FrenchAggregateTransactionBuilderCases
         catch (InvalidDataException) { invalidCurrencyRejected = true; }
         check(listed.CodeListDescriptorSha256 == lists.DescriptorSha256 && invalidCurrencyRejected,
             "Aggregate currency validation uses the selected trusted code list and records its identity");
-        static bool Refuses(FrenchReporting15Envelope context, FrenchAggregateTransaction15 value)
+        var service = transaction with { Category = "TPS1" };
+        var withDueCode = service with { TaxDueDateTypeCode = "3" };
+        var serviceReport = FrenchAggregateTransaction15DocumentBuilder.Create(envelope, [service]);
+        var dueReport = FrenchAggregateTransaction15DocumentBuilder.Create(envelope, [withDueCode]);
+        var evidence = new FrenchReportingVatOptionEvidence(dueReport.OutputSha256,
+            new Dictionary<int, FrenchReportingVatOptionContext> { [0] = new(true, true) });
+        var validated = FrenchAggregateTransaction15DocumentBuilder.Create(envelope, [withDueCode], null, null, null, evidence);
+        check(validated.OutputSha256 == dueReport.OutputSha256 && !validated.FullCoverageEstablished &&
+            Refuses(envelope, service, evidence with { InputSha256 = serviceReport.OutputSha256 }) &&
+            Refuses(envelope, withDueCode, evidence with { InputSha256 = serviceReport.OutputSha256 }) &&
+            Refuses(envelope, withDueCode, evidence with { ByGroup = new Dictionary<int, FrenchReportingVatOptionContext>() }),
+            "Aggregate VAT-on-debits validation requires matching, sufficient evidence and the applicable due-date field");
+        static bool Refuses(FrenchReporting15Envelope context, FrenchAggregateTransaction15 value,
+            FrenchReportingVatOptionEvidence? vatOptionEvidence = null)
         {
-            try { FrenchAggregateTransaction15DocumentBuilder.Create(context, [value]); return false; }
+            try { FrenchAggregateTransaction15DocumentBuilder.Create(context, [value], null, null, null, vatOptionEvidence); return false; }
             catch (InvalidDataException) { return true; }
         }
         check(Refuses(envelope, transaction with { TaxExclusiveAmount = 101m }) &&
