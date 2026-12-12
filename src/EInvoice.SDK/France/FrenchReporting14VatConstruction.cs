@@ -20,6 +20,10 @@ public sealed record FrenchReporting14VatConstructionResult(byte[]? Xml, FrenchR
 {
     /// <summary>These selected fields and package checks do not establish full reporting conformance.</summary>
     public bool FullCoverageEstablished => false;
+    /// <summary>Source typed-price groups retained when they prevent 1.4 projection; positions refer to the bound invoice.</summary>
+    public IReadOnlyList<FrenchReporting14TypedPriceSnapshot> TypedPrices { get; init; } = [];
+    /// <summary>Whether the bounded CII typed-price inventory was completely captured.</summary>
+    public bool TypedPriceInventoryComplete { get; init; }
 }
 
 /// <summary>Constructs a 1.4 transaction report by adding mapped VAT to a caller-supplied template.</summary>
@@ -42,7 +46,13 @@ public static class FrenchReporting14VatConstruction
             !string.Equals(binding.TemplateSha256, Hash(template), StringComparison.OrdinalIgnoreCase))
             return Incomplete("The supplied source binding does not identify both exact inputs.");
         var projection = FrenchReporting14VatProjection.Create(invoice);
-        if (!projection.Complete) return new(null, null, projection.Issues);
+        if (!projection.Complete)
+        {
+            // A typed price has no type-code slot in Flux 10.1. Preserve the
+            // complete source groups for review while keeping the result incomplete.
+            var inventory = FrenchReporting14TypedPriceInventory.Capture(invoice, limits);
+            return new(null, null, projection.Issues) { TypedPrices = inventory.Prices, TypedPriceInventoryComplete = inventory.Complete };
+        }
         var parsed = InvoiceXml.Read(invoice);
         if (!parsed.Succeeded || parsed.Document is null) return Incomplete("The source invoice could not be read.");
         try
