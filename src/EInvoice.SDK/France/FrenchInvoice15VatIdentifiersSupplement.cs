@@ -127,6 +127,11 @@ public static class FrenchInvoice15VatIdentifiersSupplement
             var issues = new List<Issue>();
             if (representative.Length == 1)
             {
+                var nameParents = isCii ? representative : representative[0].Elements(cac + "PartyName").Take(2).ToArray();
+                var names = nameParents.Elements(isCii ? ram + "Name" : cbc + "Name").Take(2).ToArray();
+                if (nameParents.Length > 1 || names.Length > 1 || names.Any(name => name.HasElements)) complete = false;
+                else if (names.Length == 0 || string.IsNullOrWhiteSpace(names[0].Value))
+                    issues.Add(new Issue("france-invoice-1.5", "error", "A seller tax representative requires a name.", "BR-18"));
                 if (repVat is null) complete = false;
                 else if (repVat == false)
                     issues.Add(new Issue("france-invoice-1.5", "error", "A seller tax representative requires a VAT identifier.", "BR-56"));
