@@ -69,61 +69,6 @@ The [distribution instructions](erp-distribution.md) describe self-contained por
 
 On 64-bit Windows, a 32-bit legacy application can start the 64-bit CLI as a separate process and exchange UTF-8 files or standard streams. This does not require loading a 64-bit library in the 32-bit process. The packaging script can attempt a `win-x86` build for investigation, but that combination and SaxonCS support must be verified on an actual 32-bit Windows system before it is offered. No 32-bit interoperability result is claimed.
 
-## Syntax-independent input (v2 foundation)
-
-`InvoiceJsonV2.Read` accepts the version 2 business-data envelope described by
-`schemas/invoice-input-v2.schema.json`. `InvoiceJsonV2.SelectTarget` maps the
-supplied fields to the existing model; the caller explicitly supplies the output
-syntax and any profile identifiers. Calculation remains opt-in and the existing
-preparation and profile validation steps still apply. The schema's
-`x-en16931` object records a business-term identifier and its core cardinality;
-these annotations are metadata, not an assertion that the input satisfies a
-profile. Version 1 remains unchanged. This first set of fields is not a complete
-EN 16931 model; unknown input fields are rejected rather than discarded.
-
-The API accepts the same envelope at `POST /v2/invoices?format=xrechnung-ubl&calculate=true`.
-Currently supported format names are `xrechnung-ubl`, `xrechnung-ubl-creditnote`,
-`xrechnung-cii` and `zugferd-en16931`. The bearer token, request bounds, trusted
-validation and idempotency settings are shared with the v1 issuance endpoint.
-The format and calculation choice are included in the idempotency identity.
-
-For the CLI, `einvoice issue-xml-v2 <rule-package-root> <rule-version> <invoice.json> <output.xml> <format> [--calculate]` uses the same named formats and isolated validation. The corresponding `offline` command accepts the input, output, format and optional calculation flag after `issue-xml-v2`.
-
-`InvoiceJsonV2.MigrateFromV1` returns the v2 business document, the original
-syntax and profile identifiers separately, and model paths for fields that v2
-cannot yet represent. A v1 calculation request is also reported because v2
-selects calculation outside the business document. Callers must inspect the loss
-list before discarding the original. `InvoiceJsonV2.Write` serializes the
-resulting envelope with the same size, precision and duplicate-key protections
-as the reader.
-
-The generated [semantic field inventory](validation/en16931-json-v2-coverage.json)
-records the currently annotated v2 properties and their SDK mappings. Regenerate
-it with `python3 tools/semantic-coverage/generate.py`. Its scope is the fields
-present in the schema; missing terms, normative wording, rule associations,
-profile-specific mappings and per-field test evidence still require independent
-source-backed work. It is not a completeness or conformance claim.
-
-## Integrating an existing ERP system
-
-1. Configure the API, bearer key and trusted validation rules as described in
-   [API deployment](api.md). The API chooses validation rules from its own
-   configuration, not from arbitrary files supplied in a request.
-2. Have the ERP produce the business-data envelope illustrated in
-   [`examples/erp/invoice-v2.json`](../examples/erp/invoice-v2.json). Supply
-   the actual seller, buyer, payment and line data from the originating system.
-3. Send it as `application/json` with a bearer key to
-   `/v2/invoices?format=xrechnung-ubl&calculate=true`. Set `calculate=false`
-   when supplying booked amounts; the API will not replace them.
-4. On HTTP 200, consume the returned `application/xml` bytes in the ERP. On
-   HTTP 422, inspect the rule findings; on HTTP 503, handle an incomplete
-   validation as a technical failure. Other errors describe the request or
-   configuration problem.
-
-The caller owns the returned document and its subsequent processing. The
-[Python example](../examples/erp/create_invoice.py) demonstrates this exchange
-against a local API; it writes the result only after a successful XML response.
-
 ## Reading invoice XML in an existing system
 
 Send the original XML to `POST /v1/invoices/inspect` with an XML content type

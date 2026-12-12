@@ -69,22 +69,6 @@ latter two before relying on all extracted values. Parsing and validation are
 separate operations. See the [API guide](docs/api.md) for rule validation and
 hybrid PDF extraction.
 
-## Connect an existing system
-
-Your ERP or accounting system supplies the business data as JSON. Send it to the
-invoice API with the chosen output format; the API prepares and validates the
-invoice and returns the XML. Your system decides what to do with the returned
-file.
-
-```bash
-export EINVOICE_API_KEY='your-local-api-key'
-python3 examples/erp/create_invoice.py examples/erp/invoice-v2.json invoice.xml
-```
-
-The example assumes the API and its trusted rule package are already configured
-on `127.0.0.1:8080`. See the [integration guide](docs/erp-json-integration.md)
-for the JSON contract, authentication, output formats and error handling.
-
 ## Install packages
 
 The published v0.5.0 packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.

@@ -1,0 +1,7 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #000; background: #fff; } * { box-sizing: border-box; }
+body { margin: 0; font-size: 18px; line-height: 1.5; } main { width: min(950px, 90%); margin: auto; padding-bottom: 4rem; }
+header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #ddd; }
+h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.1; } form { display: grid; gap: 1rem; max-width: 40rem; }
+label { display: grid; gap: .3rem; } input, select, button { font: inherit; color: #000; border: 1px solid #000; background: #fff; padding: .5rem; min-width: 0; }
+button { color: #fff; background: #000; cursor: pointer; } pre { white-space: pre-wrap; overflow-wrap: anywhere; } a { color: #000; }
+:focus-visible { outline: 3px solid #000; outline-offset: 3px; } @media (max-width: 600px) { body { font-size: 16px; } }
