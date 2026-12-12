@@ -24,6 +24,14 @@ internal static class FrenchOrdinaryReportingCases
                 Totals = new InvoiceTotals(100m, 100m, 0m, 100m, null, null, null, null, 100m)
             };
             var bytes = InvoiceXml.Write(invoice);
+            var vatProjection = FrenchReporting14VatProjection.Create(bytes);
+            var projectedVat = vatProjection.TaxSubTotals.Count == 1 ? XElement.Parse(vatProjection.TaxSubTotals[0]) : null;
+            check(vatProjection.Complete && (string?)projectedVat?.Element("TaxableAmount") == "100" &&
+                (string?)projectedVat?.Element("TaxAmount") == "0" &&
+                (string?)projectedVat?.Element("TaxCategory")?.Element("Code") == "E" &&
+                (string?)projectedVat?.Element("TaxCategory")?.Element("Percent") == "0" &&
+                (string?)projectedVat?.Element("TaxCategory")?.Element("TaxExemptionReasonCode") == "VATEX-TEST",
+                "French 1.4 transaction VAT projection preserves the source breakdown");
             FrenchFlow1PriceAdjustmentCases.Run(check, invoice);
             FrenchOrdinaryPriceAdjustmentCases.Run(check, invoice, context);
             FrenchOrdinaryMapCoverageCases.Run(check, invoice, context);

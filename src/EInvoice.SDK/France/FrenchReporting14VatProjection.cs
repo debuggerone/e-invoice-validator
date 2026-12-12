@@ -55,13 +55,21 @@ public static class FrenchReporting14VatProjection
             { return Incomplete("The source CII tax due-date code could not be established."); }
         }
         var fragments = new List<string>(taxes.Count);
+        var issues = new List<Issue>();
+        var taxIndex = 0;
         foreach (var tax in taxes)
         {
+            taxIndex++;
             // BT-116..121 map to TT-54..59. The reporting breakdown has no
             // individual tax-point slot; never discard one from the source.
             if (tax is null || tax.TaxSchemeCode != "VAT" || tax.TaxableAmount is null || tax.TaxAmount is null || tax.Percent is null ||
                 tax.TaxPointDate is not null || (tax.TaxPointDateCode is not null && !(ciiDueCode == "5" && tax.TaxPointDateCode == "3")))
-                return Incomplete("A VAT breakdown has missing, unsupported or unrepresentable source fields.");
+            {
+                issues.Add(new Issue("france-invoice-reporting-1.4", "information",
+                    "The VAT breakdown has missing, unsupported or unrepresentable source fields.", "BR-FR-MAP-VAT")
+                { Location = $"/invoice/tax-breakdowns/{taxIndex}" });
+                continue;
+            }
             var category = new XElement("TaxCategory");
             if (!string.IsNullOrEmpty(tax.CategoryCode)) category.Add(new XElement("Code", tax.CategoryCode));
             category.Add(new XElement("Percent", Number(tax.Percent.Value)));
@@ -71,6 +79,8 @@ public static class FrenchReporting14VatProjection
                 new XElement("TaxAmount", Number(tax.TaxAmount.Value)), category);
             fragments.Add(subtotal.ToString(SaveOptions.DisableFormatting));
         }
+        // Never emit a partial set of breakdowns when any source entry cannot be mapped.
+        if (issues.Count != 0) return new(false, [], issues.AsReadOnly());
         return new(true, fragments.AsReadOnly(), []) { TaxDueDateTypeCode = ciiDueCode };
     }
 
