@@ -9,6 +9,12 @@ public static class FrenchInvoice14PriceAllowance
 {
     private static readonly HashSet<string> AllowanceReasons = new(StringComparer.Ordinal)
         { "41", "42", "60", "62", "63", "64", "65", "66", "67", "68", "70", "71", "88", "95", "100", "102", "103", "104", "105" };
+    private static readonly HashSet<string> ChargeReasons = new(
+        "AA AAA AAC AAD AAE AAF AAH AAI AAS AAT AAV AAY AAZ ABA ABB ABC ABD ABF ABK ABL ABN ABR ABS ABT ABU ACF ACG ACH ACI ACJ ACK ACL ACM ACS ADC ADE ADJ ADK ADL ADM ADN ADO ADP ADQ ADR ADT ADW ADY ADZ AEA AEB AEC AED AEF AEH AEI AEJ AEK AEL AEM AEN AEO AEP AES AET AEU AEV AEW AEX AEY AEZ AJ AU CA CAB CAD CAE CAF CAI CAJ CAK CAL CAM CAN CAO CAP CAQ CAR CAS CAT CAU CAV CAW CAX CAY CAZ CD CG CS CT DAB DAD DAC DAF DAG DAH DAI DAJ DAK DAL DAM DAN DAO DAP DAQ DL EG EP ER FAA FAB FAC FC FH FI GAA HAA HD HH IAA IAB ID IF IR IS KO L1 LA LAA LAB LF MAE MI ML NAA OA PA PAA PC PL PRV RAB RAC RAD RAF RE RF RH RV SA SAA SAD SAE SAI SG SH SM SU TAB TAC TT TV V1 V2 WH XAA YY ZZZ".Split(' '), StringComparer.Ordinal);
+    // The published UBL EXTENDED-CTC-FR 5153 list is narrower than
+    // the Factur-X EXTENDED code database below.
+    private static readonly HashSet<string> CtcTaxReasons = new(
+        "AAA AAB AAC AAD AAE AAF AAG AAH AAI AAJ AAK AAL AAM AAO AAP ADD BOL CAP CAR COC CST CUD CVD ENV EXC EXP FET FRE GCN GST ILL IMP IND LAC LCN LDP LOC LST MCA MCD OTH PDB PDC PRF SCN SSS STT SUP SUR SWT TAC TOT TOX TTA VAD".Split(' '), StringComparer.Ordinal);
     private static readonly HashSet<string> FacturXTaxReasons = new(StringComparer.Ordinal)
         { "AAA", "AAB", "AAC", "AAD", "AAE", "AAF", "AAG", "AAH", "AAI", "AAJ", "AAK", "AAL", "AAM", "AAO", "AAP", "ADD", "BOL", "CAP", "CAR", "COC", "CST", "CUD", "CVD", "ENV", "EXC", "EXP", "FET", "FRE", "GCN", "GST", "ILL", "IMP", "IND", "LAC", "LCN", "LDP", "LOC", "LST", "MCA", "MCD", "OTH", "PDB", "PDC", "PRF", "SCN", "SSS", "STT", "SUP", "SUR", "SWT", "TAC", "TOT", "TOX", "TTA", "VAD", "VAT" };
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
@@ -76,6 +82,7 @@ public static class FrenchInvoice14PriceAllowance
                         }
                         if (!hasFalse && !hasTrue) complete = false;
                     }
+                    var isCharge = indicators.Any(i => !i.HasElements && i.Value.Trim(' ', '\t', '\r', '\n') is "true" or "1");
                     var isAllowance = indicators.Any(i => !i.HasElements && i.Value.Trim(' ', '\t', '\r', '\n') is "false" or "0");
                     var reasons = adjustment.Elements(isCii ? ram + "ReasonCode" : cbc + "AllowanceChargeReasonCode").Take(10001).ToArray();
                     if (reasons.Length > 10000) complete = false;
@@ -87,6 +94,22 @@ public static class FrenchInvoice14PriceAllowance
                             Add("FX-SCH-A-001033", "The typed price allowance reason is outside the Factur-X code list.");
                         if (isCii && profiles[0].Value == extended && hasTrue && (string?)reason.Attribute("listID") == "5153" && text.Length != 0 && !FacturXTaxReasons.Contains(text))
                             Add("FX-SCH-A-001036", "The typed price charge tax reason is outside the Factur-X code list.");
+                        if (!isCii && isCharge && profiles[0].Value is en or ctc)
+                        {
+                            var code = text.Trim(' ', '\t', '\r', '\n');
+                            var list = (string?)reason.Attribute("listID");
+                            if (profiles[0].Value == en && !ChargeReasons.Contains(code))
+                                Add("BR-CL-20", "The price charge reason is outside the published code list.");
+                            else if (profiles[0].Value == ctc)
+                            {
+                                if ((list is null or "7161") && !ChargeReasons.Contains(code))
+                                    Add("BR-FREXT-CL-20", "The price charge reason is outside the published 7161 list.");
+                                if (list == "5153" && !CtcTaxReasons.Contains(code))
+                                    Add("BR-FREXT-CL-20-TAX", "The price charge tax reason is outside the published 5153 list.");
+                                if (list is { Length: > 0 } && list.Trim(' ', '\t', '\r', '\n') is not ("7161" or "5153"))
+                                    Add("BR-FREXT-CL-20-LISTID", "The price charge reason list identifier is not supported.");
+                            }
+                        }
                         if (isAllowance && (isCii ? profiles[0].Value == ctc : profiles[0].Value is en or ctc))
                         {
                             var code = text.Trim(' ', '\t', '\r', '\n');
