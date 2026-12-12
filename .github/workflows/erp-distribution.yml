@@ -56,6 +56,8 @@ jobs:
           python scripts/build-erp-distribution.py '${{ matrix.rid }}' 'var/ci/erp-distribution/${{ matrix.rid }}' --sbom var/ci/security/dependency-sbom.cdx.json --version "$ERP_VERSION" --source-commit "$GITHUB_SHA"
       - name: Test portable issuance and HTTP parity
         if: runner.os == 'Linux'
+        env:
+          EINVOICE_CLI_DEBUG_DIAGNOSTICS: '1'
         shell: bash
         run: |
           set -euo pipefail

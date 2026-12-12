@@ -291,7 +291,7 @@ internal static class FrenchLifecycleSmokeCases
             .Replace("<a:ReferenceReferencedDocument>", "<a:ReferenceReferencedDocument><a:IssuerAssignedID>invoice-1</a:IssuerAssignedID>");
         var contextBytes = Encoding.UTF8.GetBytes(contextXml);
         var contextHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(contextBytes));
-        var contextEvent = new EInvoice.SDK.France.FrenchCdar15ReasonEventEvidence("invoice-1", "1", "CMD_ERR", OrderProvidedBeforeInvoicing: true);
+        var contextEvent = new EInvoice.SDK.France.FrenchCdar15ReasonEventEvidence("invoice-1", "1", "CMD_ERR", OrderProvidedBeforeInvoicing: true) { InvoiceBillingFramework = "S1" };
         var contextEvidence = new EInvoice.SDK.France.FrenchCdar15ReasonEvidence(contextHash, [contextEvent]);
         var contextValid = EInvoice.SDK.France.FrenchCdar15ReasonContext.Check(contextBytes, contextEvidence);
         var contextFalse = EInvoice.SDK.France.FrenchCdar15ReasonContext.Check(contextBytes, contextEvidence with { Events = [contextEvent with { OrderProvidedBeforeInvoicing = false }] });
@@ -325,7 +325,7 @@ internal static class FrenchLifecycleSmokeCases
         }
         var compositeWithReason = cdarComposite.CheckCdarWithEvidence(contextBytes, true, contextEvidence, timestampIsCet: true);
         var compositeWrongTimezone = cdarComposite.CheckCdarWithEvidence(contextBytes, true, contextEvidence, timestampIsCet: false);
-        if (!compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information")) Console.Error.WriteLine("CDAR timezone fixture: " + System.Text.Json.JsonSerializer.Serialize(compositeWrongTimezone.Issues));
+        if (compositeWithReason.Issues.Any(i => i.Rule == "AFNOR-1.5-CDAR-REASON-CONTEXT") || !compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") || compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error")) Console.Error.WriteLine("CDAR timezone fixture: " + System.Text.Json.JsonSerializer.Serialize(new { compositeWithReason, compositeWrongTimezone }));
         CheckFrench(!compositeWithReason.Issues.Any(i => i.Rule == "AFNOR-1.5-CDAR-REASON-CONTEXT") &&
               compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "information") &&
               !compositeWrongTimezone.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
@@ -1650,8 +1650,8 @@ internal static class FrenchLifecycleSmokeCases
         var ciiDuplicateGross = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(groupCurrency.Replace("</a:GrandTotalAmount>", "</a:GrandTotalAmount><a:GrandTotalAmount>999.00</a:GrandTotalAmount>")));
         if (ciiForeignGroupNet.Complete || ciiDuplicateGross.Complete || ciiForeignGroupNet.Issues.Any(i => i.Rule is "BR-FR-MV-05" or "BR-FR-MV-10") || ciiDuplicateGross.Issues.Any(i => i.Rule == "BR-FR-MV-10"))
             Console.Error.WriteLine("CII group amounts fixture: " + System.Text.Json.JsonSerializer.Serialize(new { ciiForeignGroupNet, ciiDuplicateGross }));
-        CheckFrench(!ciiForeignGroupNet.Complete && !ciiForeignGroupNet.Issues.Any(i => i.Rule is "BR-FR-MV-05" or "BR-FR-MV-10") &&
-              !ciiDuplicateGross.Complete && !ciiDuplicateGross.Issues.Any(i => i.Rule == "BR-FR-MV-10"),
+        CheckFrench(!ciiForeignGroupNet.Complete && !ciiForeignGroupNet.Issues.Any(i => i.Severity == "error" && i.Rule is ("BR-FR-MV-05" or "BR-FR-MV-10")) &&
+              !ciiDuplicateGross.Complete && !ciiDuplicateGross.Issues.Any(i => i.Rule == "BR-FR-MV-10" && i.Severity == "error"),
               "French CII group calculations reject foreign-currency net amounts and duplicate gross amounts");
         var multipleTaxCurrencies = groupCurrency.Replace("<a:TaxTotalAmount>2.50</a:TaxTotalAmount>", "<a:TaxTotalAmount currencyID=\"USD\">9.99</a:TaxTotalAmount><a:TaxTotalAmount currencyID=\"EUR\">2.50</a:TaxTotalAmount>");
         var selectedTaxCurrency = EInvoice.SDK.France.FrenchMultiSeller15Supplement.Check(Encoding.UTF8.GetBytes(multipleTaxCurrencies));

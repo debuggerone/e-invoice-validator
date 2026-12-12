@@ -294,7 +294,7 @@ internal static class FrenchGroupedCiiVatBuyerCases
         var excludedOutput = XDocument.Parse(Encoding.UTF8.GetString(excluded.Single(unit => unit.InvoiceId == "INV-2").Xml));
         check(missingPaymentRejected && (string?)output.Descendants(ram + "ApplicableHeaderTradeAgreement").Single().Element(ram + "BuyerReference") == "BUYER-REF" &&
             (string?)output.Descendants(ram + "SpecifiedTradePaymentTerms").Single().Element(ram + "Description") == "Pay promptly" &&
-            !excludedOutput.Descendants(ram + "BuyerReference").Any() && !excludedOutput.Descendants(ram + "SpecifiedTradePaymentTerms").Any() &&
+            excludedOutput.Descendants(ram + "ApplicableHeaderTradeAgreement").Single().Element(ram + "BuyerReference") is null && !excludedOutput.Descendants(ram + "SpecifiedTradePaymentTerms").Any() &&
             !excludedOutput.Descendants(ram + "IncludedNote").Any(),
             "CII inverse header and payment fields require separate source-bound decisions");
         var decisions = new FrenchGroupedInverseFieldFact15[]

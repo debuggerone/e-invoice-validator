@@ -25,7 +25,7 @@ internal static class FrenchInvoice14AmountCases
               FrenchInvoice14GrossTotal.Check(good) is { Complete: true, Issues.Count: 0 },
               "French invoice amount checks accept reconciled VAT, net and gross totals");
 
-        var wrongVat = invoice.Replace("<cbc:TaxAmount currencyID=\"EUR\">20.00</cbc:TaxAmount>\n    <cac:TaxCategory>", "<cbc:TaxAmount currencyID=\"EUR\">25.00</cbc:TaxAmount>\n    <cac:TaxCategory>");
+        var wrongVat = invoice.Replace("<cbc:TaxableAmount currencyID=\"EUR\">100.00</cbc:TaxableAmount><cbc:TaxAmount currencyID=\"EUR\">20.00", "<cbc:TaxableAmount currencyID=\"EUR\">100.00</cbc:TaxableAmount><cbc:TaxAmount currencyID=\"EUR\">25.00");
         check(FrenchInvoice14VatAmount.Check(Bytes(wrongVat)).Issues.Any(i => i.Rule == "BR-CO-17"),
               "French invoice VAT breakdown reports a calculated amount mismatch");
         var wrongNet = invoice.Replace("<cbc:TaxExclusiveAmount currencyID=\"EUR\">100.00", "<cbc:TaxExclusiveAmount currencyID=\"EUR\">90.00");

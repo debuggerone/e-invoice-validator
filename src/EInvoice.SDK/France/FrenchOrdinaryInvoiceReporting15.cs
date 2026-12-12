@@ -85,7 +85,8 @@ public static class FrenchOrdinaryInvoiceReporting15
             try { buyer = Party(invoice.Buyer, context.BuyerIdScheme); }
             catch (InvalidDataException ex) { AddIssue(new Issue("france-invoice-reporting-1.5", "information", "Buyer identity: " + ex.Message, "BR-FR-MAP-16")); }
             foreach (var issue in FrenchUnsupportedInvoiceFields.Collect(parsed, "france-invoice-reporting-1.5",
-                path => IsUblMappedLinePath(path, root) || IsMappedLineNotePath(path, root), IsMappedLineExtension))
+                path => IsUblMappedLinePath(path, root) || IsMappedCiiLinePath(path, root) || IsMappedLineNotePath(path, root),
+                extension => IsMappedLineExtension(extension) || IsMappedCiiLinePath(extension.SourcePath, root)))
                 AddIssue(issue);
             if (projectionIssues.Count != 0)
                 return new(false, null, projectionIssues.AsReadOnly()) { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
@@ -287,6 +288,13 @@ public static class FrenchOrdinaryInvoiceReporting15
         ((extension.Node.LocalName == "ShipToTradeParty" && extension.ParentPath.EndsWith("/SpecifiedLineTradeDelivery", StringComparison.Ordinal)) ||
          (extension.Node.LocalName == "InvoiceReferencedDocument" && extension.ParentPath.EndsWith("/SpecifiedLineTradeSettlement", StringComparison.Ordinal)) ||
          (extension.Node.LocalName == "IncludedNote" && extension.ParentPath.EndsWith("/AssociatedDocumentLineDocument", StringComparison.Ordinal)));
+
+    // These CII subtrees are read from the original XML and validated in full by
+    // LineDelivery, LineReference and LineNotes before a report is emitted.
+    private static bool IsMappedCiiLinePath(string path, XElement root) => root.Name == Cii + "CrossIndustryInvoice" &&
+        System.Text.RegularExpressions.Regex.IsMatch(path,
+            @"^/CrossIndustryInvoice/SupplyChainTradeTransaction/IncludedSupplyChainTradeLineItem(\[\d+\])?/(SpecifiedLineTradeDelivery/ShipToTradeParty|SpecifiedLineTradeSettlement/InvoiceReferencedDocument|AssociatedDocumentLineDocument/IncludedNote)(\[\d+\])?(/| \(|$)",
+            System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     private static bool IsUblMappedLinePath(string path, XElement root) => root.Name.NamespaceName.StartsWith("urn:oasis:names:specification:ubl:schema:xsd:", StringComparison.Ordinal) &&
         System.Text.RegularExpressions.Regex.IsMatch(path, @"^/(Invoice|CreditNote)/(InvoiceLine|CreditNoteLine)(\[\d+\])?/(Delivery|BillingReference)(\[\d+\])?(/|$)", System.Text.RegularExpressions.RegexOptions.CultureInvariant);

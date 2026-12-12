@@ -35,9 +35,8 @@ internal static class FrenchVatIdentifiersCases
             check(Check(valid) is { Complete: true, Issues.Count: 0 } && Check(invalid).Issues.Any(i => i.Rule == rule), "VAT category requires the mapped party identifiers for each contributor type");
             check(composite.CheckInvoice(Encoding.UTF8.GetBytes(invalid), false, null).Issues.Any(i => i.Rule == rule), "Composite retains category-dependent identifier findings");
         }
-        const string ciiFiscal = "<a:SellerTradeParty><a:SpecifiedTaxRegistration><a:ID schemeID=\"FC\">123</a:ID></a:SpecifiedTaxRegistration></a:SellerTradeParty>";
+        const string ciiFiscal = "<a:SellerTradeParty><a:ID>seller</a:ID><a:SpecifiedTaxRegistration><a:ID schemeID=\"FC\">123</a:ID></a:SpecifiedTaxRegistration></a:SellerTradeParty>";
         const string buyerLegal = "<a:BuyerTradeParty><a:SpecifiedLegalOrganization><a:ID>456</a:ID></a:SpecifiedLegalOrganization></a:BuyerTradeParty>";
-        Console.Error.WriteLine("VAT identifier fixtures: " + System.Text.Json.JsonSerializer.Serialize(new { reverse = Check(Cii(Fx, "AE", 3, ciiFiscal + buyerLegal)), outOfScope = Check(Cii("urn:cen.eu:en16931:2017", "O", 3, "")) }));
         check(Check(Cii(Fx, "AE", 3, ciiFiscal + buyerLegal)) is { Complete: true, Issues.Count: 0 } && Check(Cii(Ctc, "K", 3, ciiFiscal + buyerLegal)).Issues.Any(i => i.Rule == "BR-IC-03"), "Reverse charge permits fiscal and buyer legal IDs; intra-community supply requires VAT IDs");
         check(Check(Cii(BasicWl, "S", 3, "")).Issues.Any(i => i.Rule == "BR-S-03"), "Document adjustment checks apply to BASIC-WL");
         check(!Check(Cii(BasicWl, "L", 3, "")).Issues.Any(i => i.Rule == "BR-IG-03") && Check(Cii(Ctc, "L", 3, "")).Issues.Any(i => i.Rule == "BR-IG-03"), "Island-tax identifier rules follow the profile matrix");
@@ -45,7 +44,7 @@ internal static class FrenchVatIdentifiersCases
         foreach (var position in new[] { 3, 4 })
         {
             var rule = "BR-O-0" + position;
-            check(Check(Cii(en, "O", position, ciiParties)).Issues.Any(i => i.Rule == rule) && Check(Cii(en, "O", position, "")) is { Complete: true, Issues.Count: 0 } &&
+            check(Check(Cii(en, "O", position, ciiParties)).Issues.Any(i => i.Rule == rule) && Check(Cii(en, "O", position, "<a:SellerTradeParty><a:ID>seller</a:ID></a:SellerTradeParty>")) is { Complete: true, Issues.Count: 0 } &&
                 !Check(Cii(Ctc, "O", position, ciiParties)).Issues.Any(i => i.Rule == rule), "Out-of-scope document VAT identifier prohibitions follow the profile matrix");
         }
         var unknown = Cii(Ctc, "S", 2, ciiFiscal.Replace(" schemeID=\"FC\"", ""));

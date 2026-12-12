@@ -79,6 +79,7 @@ internal static class CliIsolation
         var started = false;
         var childDrained = false;
         var parentGuardTriggered = false;
+        string? debugDiagnostic = null;
         string? cgroup = null;
         string? stagedOutput = null;
         try
@@ -214,7 +215,10 @@ internal static class CliIsolation
                 await completed.ConfigureAwait(false);
             }
             childDrained = true;
-            parentGuardTriggered = System.Text.Encoding.UTF8.GetString(stderr.Result).Contains("EINVOICE_PARENT_GONE", StringComparison.Ordinal);
+            var stderrText = System.Text.Encoding.UTF8.GetString(stderr.Result);
+            parentGuardTriggered = stderrText.Contains("EINVOICE_PARENT_GONE", StringComparison.Ordinal);
+            if (process.ExitCode is not (0 or 2 or 3 or 64) && Environment.GetEnvironmentVariable("EINVOICE_CLI_DEBUG_DIAGNOSTICS") == "1")
+                debugDiagnostic = stderrText.Length <= 2000 ? stderrText : stderrText[..2000];
             if (process.ExitCode is not (0 or 2 or 3 or 64)) throw new InvalidOperationException("The isolated CLI worker failed.");
             if (stagedOutput is not null)
             {
@@ -240,7 +244,7 @@ internal static class CliIsolation
                 try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
                 catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             }
-            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "cli-isolation", message = "The bounded CLI operation could not complete.", failureType = ex.GetType().Name, parentGuardTriggered, workerExitCode = process is not null && started && process.HasExited ? (int?)process.ExitCode : null }));
+            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "cli-isolation", message = "The bounded CLI operation could not complete.", failureType = ex.GetType().Name, parentGuardTriggered, debugDiagnostic, workerExitCode = process is not null && started && process.HasExited ? (int?)process.ExitCode : null }));
             return 3;
         }
         finally

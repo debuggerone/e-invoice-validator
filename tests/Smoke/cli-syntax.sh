@@ -244,7 +244,7 @@ fi
 
 # Declarant evidence is shared by payment and transaction flows and cannot contain duplicates.
 for report_kind in TransactionsReport PaymentsReport; do
-    printf '<Report><ReportDocument><Issuer><Id schemeId="0002">123456789</Id></Issuer></ReportDocument><%s /></Report>' "$report_kind" "$report_kind" > var/ci/cli-context/declarant-report.xml
+    printf '<Report><ReportDocument><Issuer><Id schemeId="0002">123456789</Id></Issuer></ReportDocument><%s /></Report>' "$report_kind" > var/ci/cli-context/declarant-report.xml
     declarant_hash=$(sha256sum var/ci/cli-context/declarant-report.xml | cut -d ' ' -f 1)
     printf '{"inputSha256":"%s","siren":"123456789","knownToInsee":false}' "$declarant_hash" > var/ci/cli-context/declarant-context.json
     if [ "$report_kind" = TransactionsReport ]; then
@@ -312,7 +312,7 @@ if [ "$status" -ne 3 ]; then echo "Expected duplicate numbering fact to fail, go
 
 # Time-basis evidence is report-bound for both transaction and payment composites.
 for report_kind in TransactionsReport PaymentsReport; do
-    printf '<Report><ReportDocument><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime></ReportDocument><%s /></Report>' "$report_kind" "$report_kind" > var/ci/cli-context/timestamp-report.xml
+    printf '<Report><ReportDocument><IssueDateTime><DateTimeString>20261210120000</DateTimeString></IssueDateTime></ReportDocument><%s /></Report>' "$report_kind" > var/ci/cli-context/timestamp-report.xml
     timestamp_hash=$(sha256sum var/ci/cli-context/timestamp-report.xml | cut -d ' ' -f 1)
     printf '{"inputSha256":"%s","localTimestamp":"20261210120000","usesParisTime":false}' "$timestamp_hash" > var/ci/cli-context/timestamp-context.json
     if [ "$report_kind" = TransactionsReport ]; then
