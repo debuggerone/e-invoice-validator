@@ -28,7 +28,14 @@ def main():
     parser.add_argument('variant', choices=sorted(VARIANTS))
     parser.add_argument('archive', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--document-identifier', action='append', metavar='ID',
+                        help='Exact independently approved invoice profile identifier; repeat for each binding')
     args = parser.parse_args()
+    identifiers = args.document_identifier
+    if identifiers is not None and (args.variant == 'ereporting' or len(identifiers) > 100 or
+            any(not value.strip() or len(value) > 1024 or value != value.strip() for value in identifiers) or
+            len(set(identifiers)) != len(identifiers)):
+        parser.error('Invalid invoice profile bindings')
     var = (ROOT / 'var').resolve()
     output = args.output.resolve()
     if not output.is_relative_to(var) or output == var or output.exists():
@@ -83,6 +90,8 @@ def main():
                       'Entry': entry, 'RootName': root_name, 'RootNamespace': root_namespace,
                       'PreloadedSchemas': [signature] if ubl else [],
                       'TrustedInternalDtdSchemas': [signature] if ubl else [], 'SchemaAliases': aliases}
+        if identifiers is not None:
+            descriptor['DocumentIdentifiers'] = identifiers
         raw = (json.dumps(descriptor, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
         (bundle / 'schema-definition.json').write_bytes(raw)
         bundle.rename(output)

@@ -18,6 +18,19 @@ For historical `france-invoice` 1.4.0.04 profiles, the two stylesheet layers mus
 
 The historical invoice preparer identifies the FNFE archive by commit `97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d` and archive SHA-256 `8728ce11486d4aa6db24c6fd653ba0c655f0fc47f8d6f69b065f2922cc595467`. The [license at that commit](https://github.com/fnfempe/France_RFE/blob/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d/LICENSE) is Apache-2.0; this repository-level notice does not resolve any separate upstream terms embedded in individual schemas or stylesheets. The preparer records individual hashes and source links in its generated private manifest, which must be independently approved before use. This evidence does not establish the legal applicability of the historical package to the current edition.
 
+The DGFiP v3.2 preparer's invoice schema selections map to these entry files within `3- XSD_v3.2/2 - E-invoicing/` in the pinned archive:
+
+| Selection | Syntax | Schema entry |
+| --- | --- | --- |
+| `base-cii` | CII | `F1_BASE_CII_D22B/uncefact/data/standard/F1BASE_CrossIndustryInvoice_100pD22B.xsd` |
+| `full-cii` | CII | `F1_FULL_CII_D22B/uncefact/data/standard/F1FULL_CrossIndustryInvoice_100pD22B.xsd` |
+| `base-invoice` | UBL Invoice | `F1_BASE_UBL_2.1/F1BASE_UBL-invoice-2.1.xsd` |
+| `base-creditnote` | UBL CreditNote | `F1_BASE_UBL_2.1/F1BASE_UBL-CreditNote-2.1.xsd` |
+| `full-invoice` | UBL Invoice | `F1_FULL_UBL_2.1/F1FULL_UBL_invoice-2.1.xsd` |
+| `full-creditnote` | UBL CreditNote | `F1_FULL_UBL_2.1/F1FULL_UBL_CreditNote-2.1.xsd` |
+
+These are archive entry and syntax bindings, not verified claims that a particular guideline identifier or legal effective date belongs to a schema. For an invoice selection, repeat `--document-identifier ID` only for exact profile identifiers independently approved for that schema and edition. The generated descriptor records those values and its printed hash must be independently authenticated. Without this option it remains usable for generic schema-only checks but is unbound for typed invoice checks. This option does not apply to the reporting schema. License terms for the DGFiP assets remain unresolved; the public archive URL and digest alone do not establish redistribution permission.
+
 The selected code-list checker leaves VAT category, exemption and CII due-date list checks incomplete when the relevant tax type is duplicated or structurally ambiguous; independently identifiable violations remain visible. An absent type retains the existing unqualified VAT interpretation. Schema validation and remaining list coverage are separate.
 
 Coordinator integration: invoke `SmokeCases.France.FrenchPackageEvidenceCases.Run(CheckFrench);` in `tests/Smoke/Program.cs` next to the other French smoke cases. Integrate the behavior and inventory above into `docs/france-e-invoicing.md` as appropriate. Review callers that construct reporting schemas in memory: use an authenticated descriptor through `Load` for `CheckReporting`, composites and builders, or use generic `Check` for schema-only work. Re-prepare and independently approve DGFiP descriptors if archive identity is needed; existing trusted descriptor hashes do not change until regenerated. No shared composite, test runner, or grouped invoice mapping file was edited here.
