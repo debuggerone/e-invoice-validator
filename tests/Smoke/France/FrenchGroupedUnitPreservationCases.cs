@@ -106,6 +106,21 @@ internal static class FrenchGroupedUnitPreservationCases
         { AdditionalUblPartyFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }, new Dictionary<string, string> { ["1"] = "100" }).Single();
         check(!XDocument.Parse(Encoding.UTF8.GetString(omittedParty.Xml)).Descendants(cac + "BuyerCustomerParty").Any(),
             "Grouped UBL party allocation can exclude the fields");
+        var lineFieldsSource = new XDocument(source);
+        var lineFieldsDetail = lineFieldsSource.Descendants(cac + "InvoiceLine").Single(item => (string?)item.Element(cbc + "ID") == "2");
+        lineFieldsDetail.Element(cbc + "ID")!.AddAfterSelf(new XElement(cbc + "UUID", "LINE-UUID"));
+        lineFieldsDetail.Element(cac + "Item")!.AddBeforeSelf(
+            new XElement(cac + "PricingReference", new XElement(cac + "AlternativeConditionPrice", new XElement(cbc + "PriceAmount", new XAttribute("currencyID", "EUR"), "100"))),
+            new XElement(cac + "OriginatorParty", new XElement(cac + "PartyName", new XElement(cbc + "Name", "Originator"))),
+            new XElement(cac + "PaymentTerms", new XElement(cbc + "Note", "Terms")));
+        lineFieldsDetail.Element(cac + "Price")!.AddAfterSelf(new XElement(cac + "DeliveryTerms", new XElement(cbc + "ID", "DAP")));
+        var lineFieldsBytes = Encoding.UTF8.GetBytes(lineFieldsSource.ToString(SaveOptions.DisableFormatting));
+        var lineFieldsUnit = FrenchGroupedUnitInvoiceBuilder15.Create(lineFieldsBytes, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var lineFieldsOutput = XDocument.Parse(Encoding.UTF8.GetString(lineFieldsUnit.Xml)).Descendants(cac + "InvoiceLine").Single();
+        var lineFieldNames = new[] { cbc + "UUID", cac + "PricingReference", cac + "OriginatorParty", cac + "PaymentTerms", cac + "DeliveryTerms" };
+        check(lineFieldNames.All(name => XNode.DeepEquals(lineFieldsDetail.Element(name), lineFieldsOutput.Element(name))) &&
+            lineFieldsOutput.Elements().Where(e => lineFieldNames.Contains(e.Name)).Select(e => e.Name).SequenceEqual(lineFieldNames),
+            "Grouped UBL detail retains additional line fields in schema order");
         var result = XDocument.Parse(Encoding.UTF8.GetString(units.Single().Xml));
         check((string?)result.Root?.Element(cbc + "IssueTime") == "10:15:30" &&
             result.Root?.Element(cbc + "IssueDate")?.ElementsAfterSelf().FirstOrDefault()?.Name == cbc + "IssueTime",
