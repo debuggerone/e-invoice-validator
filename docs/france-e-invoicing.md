@@ -794,3 +794,5 @@ Grouped reporting requires `HeaderDeliveryByInvoice` when a source-bound view co
 Grouped reporting also requires `HeaderBillingPeriodByInvoice` when source-bound views contain a header period. Every derived invoice needs an authenticated applicability decision; excluded periods are not projected. The source hash binds these facts, while callers of `CreateFromViews` authenticate the supplied views themselves.
 
 Grouped reporting requires `HeaderNoteOccurrencesByInvoice` when source-bound views contain header notes. Each group needs an authenticated applicability decision for every zero-based note occurrence; selected notes retain their order and the reporting mapping's text rules. The source hash binds these facts. `CreateFromViews` callers must authenticate their own view contents and occurrence order.
+
+Grouped reporting requires `HeaderDueDateByInvoice` for a captured payment due date. Each group must have a source-hash-bound applicability decision; excluded due dates do not appear in its report. Missing or inconsistent decisions leave conversion incomplete, and `CreateFromViews` callers authenticate their view contents.

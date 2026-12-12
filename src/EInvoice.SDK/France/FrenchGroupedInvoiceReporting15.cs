@@ -32,6 +32,8 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     public IReadOnlyDictionary<string, bool>? HeaderBillingPeriodByInvoice { get; init; }
     /// <summary>Per-occurrence applicability of captured header notes for each group, bound to the source hash.</summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>>? HeaderNoteOccurrencesByInvoice { get; init; }
+    /// <summary>Authenticated applicability of a captured header payment due date to each group, bound to the source hash.</summary>
+    public IReadOnlyDictionary<string, bool>? HeaderDueDateByInvoice { get; init; }
     /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -458,6 +460,13 @@ public static class FrenchGroupedInvoiceReporting15
             return Incomplete("Source-bound header billing period applicability is required for every invoice group.");
         if (!hasPeriod && periodFacts is not null)
             return Incomplete("Header billing period allocation was supplied without a period.");
+        var hasDueDate = views.Any(view => view.DueDate is not null);
+        var dueDateFacts = context.HeaderDueDateByInvoice is null ? null : new Dictionary<string, bool>(context.HeaderDueDateByInvoice, StringComparer.Ordinal);
+        if (hasDueDate && (dueDateFacts is null || dueDateFacts.Count != views.Count ||
+            views.Any(view => !dueDateFacts.ContainsKey(view.InvoiceId) || (dueDateFacts[view.InvoiceId] && view.DueDate is null))))
+            return Incomplete("Source-bound payment due-date applicability is required for every invoice group.");
+        if (!hasDueDate && dueDateFacts is not null)
+            return Incomplete("Payment due-date allocation was supplied without a due date.");
         if (views.Any(view => view.Notes is null || view.Notes.Count > 10000))
             return Incomplete("The source-bound header notes are missing or exceed the limit.");
         var noteFacts = new Dictionary<string, IReadOnlyDictionary<int, bool>>(StringComparer.Ordinal);
@@ -526,6 +535,7 @@ public static class FrenchGroupedInvoiceReporting15
                 Delivery = deliveryFacts is not null && deliveryFacts[view.InvoiceId] ? view.Delivery : null,
                 BillingPeriodStart = periodFacts is not null && periodFacts[view.InvoiceId] ? view.BillingPeriodStart : null,
                 BillingPeriodEnd = periodFacts is not null && periodFacts[view.InvoiceId] ? view.BillingPeriodEnd : null,
+                DueDate = dueDateFacts is not null && dueDateFacts[view.InvoiceId] ? view.DueDate : null,
                 Notes = suppliedNotes is null ? [] : Array.AsReadOnly(view.Notes.Where((note, index) => noteFacts[view.InvoiceId][index]).ToArray()),
                 SellerTaxRepresentative = allocation?.SellerTaxRepresentative ?? view.SellerTaxRepresentative,
                 VatExemptionDescriptions = context.VatExemptionDescriptions
