@@ -43,7 +43,7 @@ public static class FrenchInvoice15DirectorySupplement
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             XElement? seller, buyer;
-            bool ciiDocument, b2bNote, sellerAmbiguous, buyerAmbiguous;
+            bool ciiDocument, sellerAmbiguous, buyerAmbiguous;
             static (XElement? Element, bool Ambiguous) Unique(IEnumerable<XElement> candidates)
             {
                 var values = candidates.Take(2).ToArray();
@@ -58,8 +58,6 @@ public static class FrenchInvoice15DirectorySupplement
                 (buyer, buyerAmbiguous) = Unique(agreement?.Elements(ram + "BuyerTradeParty") ?? []);
                 sellerAmbiguous |= multipleTransactions || multipleAgreements;
                 buyerAmbiguous |= multipleTransactions || multipleAgreements;
-                b2bNote = (root.Element(cii + "ExchangedDocument")?.Elements(ram + "IncludedNote") ?? [])
-                    .Any(n => (string?)n.Element(ram + "SubjectCode") == "BAR" && (string?)n.Element(ram + "Content") == "B2B");
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
@@ -70,9 +68,9 @@ public static class FrenchInvoice15DirectorySupplement
                 (buyer, buyerAmbiguous) = Unique(customer?.Elements(cac + "Party") ?? []);
                 sellerAmbiguous |= multipleSuppliers;
                 buyerAmbiguous |= multipleCustomers;
-                b2bNote = root.Elements(cbc + "Note").Any(n => n.Value == "#BAR#B2B");
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
+            var b2b = FrenchInvoice15B2bContext.Resolve(root, processedAsB2B);
             var issues = new List<Issue>();
             var complete = true;
             void CheckParty(XElement? party, bool? registered, string rule, string? classifiedSiren)
@@ -116,12 +114,12 @@ public static class FrenchInvoice15DirectorySupplement
             }
             if (checkBuyer)
             {
-                if (b2bNote || processedAsB2B == true)
+                if (b2b == true)
                 {
                     if (buyerAmbiguous) { complete = false; issues.Add(new Issue("france-invoice-1.5", "information", "Buyer party is ambiguous.", "BR-FR-11")); }
                     else CheckParty(buyer, buyerRegistered, "BR-FR-11", buyerSiren);
                 }
-                else if (processedAsB2B is null) complete = false;
+                else if (b2b is null) complete = false;
             }
             return new(complete, issues.AsReadOnly());
         }
