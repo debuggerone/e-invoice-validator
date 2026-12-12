@@ -42,6 +42,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice offline <installed-assets> <profile-relative-path> <work-directory> <command> [arguments...]");
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
+    output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
     output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml>");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
@@ -51,7 +52,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-reporting-1.4-transmission-check <report.xml>");
-    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH]");
+    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
@@ -1967,21 +1968,27 @@ try
             document.SelectedSchemaChecked, document.SchemaDescriptorSha256, document.FullCoverageEstablished }));
         return 0;
     }
-    if (args.Length is >= 3 and <= 5 && args[0] == "france-reporting-1.4-package")
+    if (args.Length is >= 3 and <= 7 && args[0] == "france-reporting-1.4-package")
     {
-        string? currencyPath = null, taxCurrencyPath = null;
+        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null;
         foreach (var option in args.Skip(3))
         {
             if (option.StartsWith("--payment-currencies=", StringComparison.Ordinal) && currencyPath is null && option.Length > "--payment-currencies=".Length)
                 currencyPath = option["--payment-currencies=".Length..];
             else if (option.StartsWith("--tax-currencies=", StringComparison.Ordinal) && taxCurrencyPath is null && option.Length > "--tax-currencies=".Length)
                 taxCurrencyPath = option["--tax-currencies=".Length..];
+            else if (option.StartsWith("--invoice-context=", StringComparison.Ordinal) && invoiceContextPath is null && option.Length > "--invoice-context=".Length)
+                invoiceContextPath = option["--invoice-context=".Length..];
+            else if (option.StartsWith("--vat-options=", StringComparison.Ordinal) && vatOptionPath is null && option.Length > "--vat-options=".Length)
+                vatOptionPath = option["--vat-options=".Length..];
             else return Usage();
         }
         var package = FrenchReporting14Package.Load(args[1]);
         var currency = currencyPath is null ? null : ReadTaxCurrencies(currencyPath);
         var taxCurrency = taxCurrencyPath is null ? null : ReadTaxCurrencies(taxCurrencyPath);
-        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency);
+        var invoiceContext = invoiceContextPath is null ? null : ReadReportingInvoiceContext(invoiceContextPath);
+        var vatOptions = vatOptionPath is null ? null : ReadVatOptions(vatOptionPath);
+        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
@@ -2191,6 +2198,23 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-codelists-only", result.Complete, result.DescriptorSha256, result.Issues }));
         return !result.Complete ? 3 : result.Issues.Count > 0 ? 2 : 0;
     }
+    if (args.Length >= 3 && args[0] == "france-1.4-invoice")
+    {
+        string? manifestHash = null, publicKeyPath = null, signaturePath = null;
+        foreach (var option in args.Skip(3))
+        {
+            if (option.StartsWith("--manifest-sha256=", StringComparison.Ordinal) && manifestHash is null) manifestHash = option["--manifest-sha256=".Length..];
+            else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
+            else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
+            else return Usage();
+        }
+        if ((manifestHash is null && (publicKeyPath is null || signaturePath is null)) ||
+            (manifestHash is not null && (publicKeyPath is not null || signaturePath is not null))) return Usage();
+        var check = new FrenchInvoice14Validator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash)).Check(ReadInput(args[2]));
+        Console.WriteLine(JsonSerializer.Serialize(check, new JsonSerializerOptions { WriteIndented = true }));
+        return check.Outcome switch { "valid" => 0, "rejected" => 2, _ => 3 };
+    }
+
     if (args.Length >= 4 && args[0] == "france-1.5-invoice" &&
         (args[3] is "--b2c-international" or "--other-processing"))
     {
