@@ -1174,6 +1174,20 @@ public static class FrenchCdar14Validator
                             Timestamp(reference.Elements(Ram + "ReceiptDateTime"), "FR-PPF-G7-06");
                             foreach (var detail in details)
                                 Timestamp(detail.Elements(Ram + "ReferenceDateTime"), "FR-PPF-G7-06");
+                            if (messageSenders.Length == 1)
+                            {
+                                var sender = messageSenders[0];
+                                var senderRoles = sender.Elements(Ram + "RoleCode").Take(2).ToArray();
+                                if (senderRoles.Length <= 1 && !senderRoles.Any(role => role.HasElements) &&
+                                    (senderRoles.Length == 0 || senderRoles[0].Value is not ("WK" or "DFH")) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform lifecycle sender role must be WK or DFH.", "FR-PPF-G7-47"));
+                                var senderPlatformIds = sender.Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
+                                // A mixed identifier is left to schema validation;
+                                // it cannot prove the required matricule absent.
+                                if ((!senderPlatformIds.Any(id => id.HasElements || (id.Value.Length == 4 && id.Value.All(char.IsAsciiDigit))) ||
+                                    senderPlatformIds.Any(id => !id.HasElements && (id.Value.Length != 4 || !id.Value.All(char.IsAsciiDigit)))) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform sender identifier must use scheme 0238 and four digits.", "FR-PPF-G7-54"));
+                            }
                         }
                         if (publicContext && businessSubject && statuses.Length == 1 && !statuses[0].HasElements &&
                             !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501")
