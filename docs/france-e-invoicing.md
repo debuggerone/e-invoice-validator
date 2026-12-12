@@ -835,3 +835,5 @@ Grouped reporting requires `HeaderDueDateByInvoice` for a captured payment due d
 Conflicting or nested CDAR sender identifiers do not establish B2G identity for refusal-list selection; independently authenticated context remains necessary.
 
 Selected CII reporting accepts explicit unit-price currencies when they match the uniquely identified invoice currency; ambiguous or conflicting currencies remain incomplete.
+
+Selected ordinary reporting combines representable line price adjustments as allowances minus charges; incompatible metadata, price bases and precision loss remain incomplete.

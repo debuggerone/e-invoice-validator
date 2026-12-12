@@ -529,10 +529,29 @@ public static class FrenchOrdinaryInvoiceReporting15
                     currency.Remove();
                 }
             }
-            PriceAdjustments(line, cii, root);
-            var adjustments = cii
+            var (charges, allowances) = PriceAdjustments(line, cii, root);
+            var adjustments = (cii
                 ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice").Elements(Ram + "AppliedTradeAllowanceCharge")
-                : line.Elements(Cac + "Price").Elements(Cac + "AllowanceCharge");
+                : line.Elements(Cac + "Price").Elements(Cac + "AllowanceCharge")).ToArray();
+            if (adjustments.Length > 1)
+            {
+                if (adjustments.Any(adjustment => adjustment.Parent != adjustments[0].Parent))
+                    throw new InvalidDataException("Price adjustments from different price groups cannot be combined.");
+                var combined = new XElement(adjustments[0]);
+                var indicator = cii ? combined.Element(Ram + "ChargeIndicator")!.Element(Udt + "Indicator")! : combined.Element(Cbc + "ChargeIndicator")!;
+                indicator.Value = "false";
+                var amount = cii ? combined.Element(Ram + "ActualAmount")! : combined.Element(Cbc + "Amount")!;
+                amount.Value = FrenchReporting15Mapping.MapItemPriceAdjustment(allowances, charges).ToString(CultureInfo.InvariantCulture);
+                if (!cii)
+                {
+                    combined.Elements(Cbc + "BaseAmount").Remove();
+                    var firstBase = adjustments.SelectMany(adjustment => adjustment.Elements(Cbc + "BaseAmount")).FirstOrDefault();
+                    if (firstBase is not null) amount.AddAfterSelf(new XElement(firstBase));
+                }
+                adjustments[0].ReplaceWith(combined);
+                foreach (var adjustment in adjustments.Skip(1)) adjustment.Remove();
+                adjustments = [combined];
+            }
             foreach (var adjustment in adjustments)
             {
                 var flag = cii ? adjustment.Element(Ram + "ChargeIndicator")?.Element(Udt + "Indicator") : adjustment.Element(Cbc + "ChargeIndicator");
@@ -548,10 +567,11 @@ public static class FrenchOrdinaryInvoiceReporting15
     {
         var charges = new List<decimal>(); var allowances = new List<decimal>();
         var adjustments = cii
-            ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice").Elements(Ram + "AppliedTradeAllowanceCharge").Take(2).ToArray()
-            : line.Elements(Cac + "Price").Elements(Cac + "AllowanceCharge").Take(2).ToArray();
-        if (adjustments.Length > 1)
-            throw new InvalidDataException("Multiple price adjustments cannot be retained in the reporting price group.");
+            ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice").Elements(Ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray()
+            : line.Elements(Cac + "Price").Elements(Cac + "AllowanceCharge").Take(10001).ToArray();
+        if (adjustments.Length > 10000)
+            throw new InvalidDataException("Too many price adjustments.");
+        decimal? grossBasis = null;
         foreach (var adjustment in adjustments)
         {
             var flagName = cii ? Ram + "ChargeIndicator" : Cbc + "ChargeIndicator";
@@ -576,6 +596,22 @@ public static class FrenchOrdinaryInvoiceReporting15
                 : root.Elements(Cbc + "DocumentCurrencyCode")).Take(2).ToArray();
             if (currency is not null && (string.IsNullOrWhiteSpace(currency) || documentCurrencies.Length != 1 || documentCurrencies[0].HasElements || documentCurrencies[0].Value.Trim() != currency))
                 throw new InvalidDataException("A price adjustment currency does not match the invoice currency.");
+            if (!cii)
+            {
+                var bases = adjustment.Elements(Cbc + "BaseAmount").Take(2).ToArray();
+                if (bases.Length > 1) throw new InvalidDataException("A UBL gross price basis is ambiguous.");
+                if (bases.Length == 1)
+                {
+                    var basis = bases[0];
+                    if (basis.HasElements || basis.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
+                        !decimal.TryParse(basis.Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var basisValue) ||
+                        (string?)basis.Attribute("currencyID") is not string basisCurrency || documentCurrencies.Length != 1 ||
+                        documentCurrencies[0].HasElements || basisCurrency != documentCurrencies[0].Value.Trim() ||
+                        (grossBasis is not null && grossBasis != basisValue))
+                        throw new InvalidDataException("A UBL gross price basis is ambiguous or has another currency.");
+                    grossBasis = basisValue;
+                }
+            }
             (indicator is "true" or "1" ? charges : allowances).Add(value);
         }
         return (charges.AsReadOnly(), allowances.AsReadOnly());
