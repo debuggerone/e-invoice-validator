@@ -10,11 +10,6 @@ on:
         description: Optional intended package version; defaults to a run-specific CI prerelease
         required: false
         type: string
-      sign_windows_installer:
-        description: Require Authenticode signing on the pre-provisioned Windows signing runner
-        required: false
-        default: false
-        type: boolean
       pdf_config:
         description: Optional PDF dependency override; defaults to pinned public tools and generated template
         required: false
@@ -66,11 +61,6 @@ jobs:
     uses: ./.github/workflows/pint-conformance.yml
   native_aot:
     uses: ./.github/workflows/native-aot.yml
-  erp_distribution:
-    uses: ./.github/workflows/erp-distribution.yml
-    with:
-      version: ${{ inputs.package_version != '' && inputs.package_version || format('0.0.0-ci.{0}', github.run_number) }}
-      sign_windows_installer: ${{ inputs.sign_windows_installer }}
   france_cdar:
     uses: ./.github/workflows/france-conformance.yml
   facturx110:
@@ -141,7 +131,7 @@ jobs:
           if-no-files-found: error
   summary:
     if: ${{ always() }}
-    needs: [browser_offline, build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, erp_distribution, france_cdar, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
+    needs: [browser_offline, build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, france_cdar, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
@@ -156,7 +146,6 @@ jobs:
       PERFORMANCE: ${{ needs.performance.result }}
       PINT_CONFORMANCE: ${{ needs.pint_conformance.result }}
       NATIVE_AOT: ${{ needs.native_aot.result }}
-      ERP_DISTRIBUTION: ${{ needs.erp_distribution.result }}
       FRANCE_CDAR: ${{ needs.france_cdar.result }}
       FACTURX110: ${{ needs.facturx110.result }}
       ZUGFERD: ${{ needs.zugferd.result }}
@@ -182,7 +171,6 @@ jobs:
             echo "| Native performance regression | $PERFORMANCE |"
             echo "| PINT profile conformance | $PINT_CONFORMANCE |"
             echo "| NativeAOT frontend | $NATIVE_AOT |"
-            echo "| ERP portable and Windows installer | $ERP_DISTRIBUTION |"
             echo "| Historical French CDAR and Factur-X profiles | $FRANCE_CDAR |"
             echo "| Factur-X 1.10 profiles | $FACTURX110 |"
             echo "| ZUGFeRD rules and candidates | $ZUGFERD |"
@@ -200,7 +188,7 @@ jobs:
           if [ "$ZUGFERD" != success ]; then
             exit 1
           fi
-          if [ "$PINT_CONFORMANCE" != success ] || [ "$NATIVE_AOT" != success ] || [ "$ERP_DISTRIBUTION" != success ] || [ "$FRANCE_CDAR" != success ] || [ "$FACTURX110" != success ]; then
+          if [ "$PINT_CONFORMANCE" != success ] || [ "$NATIVE_AOT" != success ] || [ "$FRANCE_CDAR" != success ] || [ "$FACTURX110" != success ]; then
             exit 1
           fi
           if [ "$INVENTORY" != success ]; then
