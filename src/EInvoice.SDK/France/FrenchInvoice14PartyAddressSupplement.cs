@@ -4,7 +4,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks mandatory seller and buyer postal address groups in the published 1.4 invoice profiles.</summary>
+/// <summary>Checks mandatory seller and buyer names and postal address groups in the published 1.4 invoice profiles.</summary>
 public static class FrenchInvoice14PartyAddressSupplement
 {
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
@@ -45,17 +45,32 @@ public static class FrenchInvoice14PartyAddressSupplement
             }
             var issues = new List<Issue>();
             var complete = true;
-            void RequireAddress(XElement[] parties, string rule, string message)
+            void RequireAddress(XElement[] parties, string rule, string countryRule, string message)
             {
                 if (parties.Length > 1) { complete = false; return; }
                 var addresses = parties.Elements(isCii ? ram + "PostalTradeAddress" : cac + "PostalAddress").Take(2).ToArray();
                 if (addresses.Length > 1) { complete = false; return; }
                 if (addresses.Length == 0) issues.Add(new Issue("france-invoice-1.4", "error", message, rule));
+                var parents = isCii ? addresses : addresses.Elements(cac + "Country").Take(2).ToArray();
+                var countries = parents.Elements(isCii ? ram + "CountryID" : cbc + "IdentificationCode").Take(2).ToArray();
+                if (parents.Length > 1 || countries.Length > 1 || countries.Any(country => country.HasElements)) { complete = false; return; }
+                if (countries.Length == 0 || string.IsNullOrWhiteSpace(countries[0].Value))
+                    issues.Add(new Issue("france-invoice-1.4", "error", "A postal country code is required.", countryRule));
             }
-            RequireAddress(sellers, "BR-08", "A seller postal address is required.");
+            void RequireName(XElement[] parties, string rule, string message)
+            {
+                if (parties.Length > 1) { complete = false; return; }
+                var parents = isCii ? parties : parties.Elements(cac + "PartyLegalEntity").Take(2).ToArray();
+                var names = parents.Elements(isCii ? ram + "Name" : cbc + "RegistrationName").Take(2).ToArray();
+                if (parents.Length > 1 || names.Length > 1 || names.Any(name => name.HasElements)) { complete = false; return; }
+                if (names.Length == 0 || string.IsNullOrWhiteSpace(names[0].Value)) issues.Add(new Issue("france-invoice-1.4", "error", message, rule));
+            }
+            RequireName(sellers, "BR-06", "A seller name is required.");
+            RequireName(buyers, "BR-07", "A buyer name is required.");
+            RequireAddress(sellers, "BR-08", "BR-09", "A seller postal address is required.");
             // BASIC-WL does not require the buyer address under the 1.4 annex.
-            if (profile != basicWl) RequireAddress(buyers, "BR-10", "A buyer postal address is required.");
-            if (!complete) issues.Add(new Issue("france-invoice-1.4", "information", "A postal address group is ambiguous."));
+            if (profile != basicWl) RequireAddress(buyers, "BR-10", "BR-11", "A buyer postal address is required.");
+            if (!complete) issues.Add(new Issue("france-invoice-1.4", "information", "A party name or postal address group is ambiguous."));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
