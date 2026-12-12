@@ -46,13 +46,39 @@ public static class FrenchCdar14Validator
                         issues.Add(new Issue("france-cdar-1.4", "error", message, rule));
                 }
                 foreach (var context in root.Elements(Rsm + "ExchangedDocumentContext"))
+                {
                     Required(context, Ram + "GuidelineSpecifiedDocumentContextParameter", "BR-FR-CDV-01", "A lifecycle guideline group is required.");
+                    foreach (var guideline in context.Elements(Ram + "GuidelineSpecifiedDocumentContextParameter"))
+                        Required(guideline, Ram + "ID", "BR-FR-CDV-01", "A lifecycle guideline identifier is required.");
+                }
+                var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
+                var types = acknowledgements.SelectMany(a => a.Elements(Ram + "TypeCode")).Take(2).ToArray();
+                var messageType = acknowledgements.Length == 1 && types.Length == 1 && !types[0].HasElements ? types[0].Value : null;
                 foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
                 {
                     Required(document, Ram + "IssueDateTime", "BR-FR-CDV-04", "A lifecycle issue timestamp group is required.");
                     Required(document, Ram + "SenderTradeParty", "BR-FR-CDV-05", "A lifecycle sender is required.");
                     foreach (var sender in document.Elements(Ram + "SenderTradeParty"))
                         Required(sender, Ram + "RoleCode", "BR-FR-CDV-06", "A lifecycle sender role is required.");
+                    var issuers = document.Elements(Ram + "IssuerTradeParty").ToArray();
+                    if (messageType == "23" && !issuers.SelectMany(i => i.Elements(Ram + "GlobalID")).Any() && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", "A processing lifecycle message requires an issuer identifier.", "BR-FR-CDV-07"));
+                    var recipients = document.Elements(Ram + "RecipientTradeParty").ToArray();
+                    foreach (var recipient in recipients)
+                    {
+                        var roles = recipient.Elements(Ram + "RoleCode").Take(2).ToArray();
+                        if (roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) && roles[0].Value is not ("WK" or "DFH") &&
+                            !recipient.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID").Any() && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "A non-platform lifecycle recipient requires an electronic address.", "BR-FR-CDV-08"));
+                    }
+                    // The exclusion applies only when every recipient role is
+                    // known and none identifies the public platform.
+                    if (messageType == "305" && recipients.Length > 0 && recipients.All(r =>
+                        {
+                            var roles = r.Elements(Ram + "RoleCode").Take(2).ToArray();
+                            return roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) && roles[0].Value != "DFH";
+                        }) && issuers.SelectMany(i => i.Elements(Ram + "GlobalID")).Any() && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", "A transmission lifecycle message without a public-platform recipient excludes issuer identifiers.", "BR-FR-CDV-07"));
                 }
                 foreach (var acknowledgement in root.Elements(Rsm + "AcknowledgementDocument"))
                 {
