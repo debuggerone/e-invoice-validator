@@ -159,11 +159,16 @@ public static class FrenchCdar14Validator
                             foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
                             {
                                 Timestamp(detail.Elements(Ram + "ReferenceDateTime"));
+                                var hasNegativeCollection = false;
                                 foreach (var characteristic in detail.Elements(Ram + "SpecifiedDocumentCharacteristic"))
                                 {
                                     var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
                                     var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
                                     var amountTypes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
+                                    if (collectedStatus && amountTypes.Length == 1 && !amountTypes[0].HasElements && amountTypes[0].Value == "MEN" &&
+                                        amounts.Length == 1 && !amounts[0].HasElements && decimal.TryParse(amounts[0].Value,
+                                            NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var paid) && paid < 0)
+                                        hasNegativeCollection = true;
                                     if (collectedStatus && amountTypes.Length == 1 && !amountTypes[0].HasElements && amountTypes[0].Value == "MEN" &&
                                         amounts.Length == 1 && !amounts[0].HasElements && !string.IsNullOrWhiteSpace(amounts[0].Value) &&
                                         string.IsNullOrWhiteSpace((string?)amounts[0].Attribute("currencyID")) && issues.Count < 999)
@@ -173,6 +178,8 @@ public static class FrenchCdar14Validator
                                         (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform amount requires an applicable VAT rate.", "FR-PPF-P1-18"));
                                 }
+                                if (hasNegativeCollection)
+                                    RequiredValue(detail.Elements(Ram + "IncludedNote").Elements(Ram + "Content"), "FR-PPF-P1-17", "A negative collected amount requires a cancellation comment.");
                             }
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
