@@ -44,7 +44,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
-    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml>");
+    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH]");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-create <10.1|10.2|10.3|10.4> <request.json> <report.xml> [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
@@ -1933,10 +1933,20 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-french-extensions-only", extensions }));
         return 0;
     }
-    if (args.Length == 3 && args[0] == "france-cdar-1.4")
+    if (args.Length is 3 or 4 && args[0] == "france-cdar-1.4")
     {
+        FrenchCdar14InvoiceEvidence? evidence = null;
+        if (args.Length == 4)
+        {
+            if (!args[3].StartsWith("--invoice-evidence=", StringComparison.Ordinal) || args[3].Length == "--invoice-evidence=".Length) return Usage();
+            evidence = JsonSerializer.Deserialize<FrenchCdar14InvoiceEvidence>(ReadCdarContextJson(args[3]["--invoice-evidence=".Length..]), CdarContextOptions())
+                ?? throw new InvalidDataException("Missing 1.4 invoice evidence.");
+            if (evidence.InputSha256 is not { Length: 64 } || !evidence.InputSha256.All(char.IsAsciiHexDigit) ||
+                evidence.References is null || evidence.References.Count > 10000)
+                throw new InvalidDataException("Invalid 1.4 invoice evidence.");
+        }
         var package = PortableRulePackage.LoadWithTrustedManifestHash(args[1], FrenchCdar14Validator.ManifestSha256);
-        var result = FrenchCdar14Validator.Check(ReadInput(args[2]), package, new Validator(new SaxonSchematron()));
+        var result = FrenchCdar14Validator.Check(ReadInput(args[2]), package, new Validator(new SaxonSchematron()), evidence);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

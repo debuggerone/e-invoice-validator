@@ -10,6 +10,12 @@ namespace EInvoice.SDK.France;
 /// <summary>Partial validation against the authenticated FNFE 1.4.0.04 CDAR package and selected 1.4 requirements.</summary>
 public sealed record FrenchCdar14Result(string Outcome, string BaselineManifestSha256, string InputSha256, IReadOnlyList<Issue> Issues);
 
+/// <summary>Caller-authenticated invoice facts for one one-based reference position.</summary>
+public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? IssueDate, string? SellerSiren);
+
+/// <summary>Invoice facts bound to the exact CDAR input bytes.</summary>
+public sealed record FrenchCdar14InvoiceEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14InvoiceFact> References);
+
 /// <summary>Checks selected 1.4 requirements whose historical stylesheet uses absent child elements as rule contexts.</summary>
 public static class FrenchCdar14Validator
 {
@@ -70,7 +76,10 @@ public static class FrenchCdar14Validator
     }
 
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
-    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator) => Check(xml, package, validator, null);
+
+    /// <summary>Also compares selected fields with caller-authenticated invoice evidence bound to this message.</summary>
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(package);
@@ -85,8 +94,14 @@ public static class FrenchCdar14Validator
                 [new Issue("france-cdar-1.4", "information", "The CDAR input exceeds the byte limit.")]);
         var snapshot = (byte[])xml.Clone();
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
+        var boundFacts = invoiceEvidence is not null && string.Equals(invoiceEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) &&
+            invoiceEvidence.References is not null && invoiceEvidence.References.Count <= 10000 &&
+            invoiceEvidence.References.All(p => p.Key > 0 && p.Value is not null)
+            ? invoiceEvidence.References.ToDictionary(p => p.Key, p => p.Value) : null;
         var baseline = package.Registry.Validate(snapshot, package.Version, validator);
         var issues = new List<Issue>();
+        if (invoiceEvidence is not null && boundFacts is null)
+            issues.Add(new Issue("france-cdar-1.4", "information", "The invoice evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-23"));
         var optionalPeerProcessAbsent = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
         try
@@ -202,8 +217,12 @@ public static class FrenchCdar14Validator
                         issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not accept lifecycle attachments.", "FR-PPF-G7-49"));
                     if (publicProfile && acknowledgement.Elements(Ram + "ReferenceReferencedDocument").Take(2).Count() > 1 && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform lifecycle message permits one reference.", "AFNOR-1.4-CARDINALITY-MDG-32"));
-                    foreach (var reference in acknowledgement.Elements(Ram + "ReferenceReferencedDocument"))
+                    var references = acknowledgement.Elements(Ram + "ReferenceReferencedDocument").ToArray();
+                    if (boundFacts is not null && boundFacts.Keys.Any(k => k > references.Length) && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "information", "An invoice evidence position does not match a CDAR reference.", "FR-PPF-G7-23"));
+                    for (var referenceIndex = 0; referenceIndex < references.Length; referenceIndex++)
                     {
+                        var reference = references[referenceIndex];
                         RequiredValue(reference.Elements(Ram + "IssuerAssignedID"), "BR-FR-CDV-10", "A referenced invoice or unreadable-file identifier is required.");
                         // MDT-91 is required in the 1.4 invoice mapping. The
                         // historical BR-FR-04 assertion only runs if it exists.
@@ -271,6 +290,17 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                FrenchCdar14InvoiceFact? fact = null;
+                                if (boundFacts is not null && acknowledgements.Length == 1 && boundFacts.Keys.All(k => k <= references.Length))
+                                    boundFacts.TryGetValue(referenceIndex + 1, out fact);
+                                var invoiceIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                                var identifiable = !string.IsNullOrWhiteSpace(fact?.Identifier) && invoiceIds.Length == 1 && !invoiceIds[0].HasElements &&
+                                    !string.IsNullOrWhiteSpace(invoiceIds[0].Value);
+                                if (identifiable && invoiceIds[0].Value != fact!.Identifier && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The reference identifier differs from the authenticated invoice.", "FR-PPF-G7-23"));
+                                // Other invoice facts are usable only when the
+                                // evidence identifies this exact reference.
+                                if (!identifiable || invoiceIds[0].Value != fact!.Identifier) fact = null;
                                 var messageDocuments = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
                                 if (messageDocuments.Length == 1)
                                     foreach (var recipient in messageDocuments[0].Elements(Ram + "RecipientTradeParty"))
@@ -288,6 +318,9 @@ public static class FrenchCdar14Validator
                                 if ((sirens.Length != 1 || (!sirens[0].HasElements &&
                                     (sirens[0].Value.Length != 9 || !sirens[0].Value.All(char.IsAsciiDigit)))) && issues.Count < 999)
                                     issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform invoice reference requires one nine-digit seller SIREN under scheme 0002.", "FR-PPF-G7-17"));
+                                if (fact?.SellerSiren is { Length: 9 } expectedSiren && expectedSiren.All(char.IsAsciiDigit) && sirens.Length == 1 && !sirens[0].HasElements &&
+                                    !string.IsNullOrWhiteSpace(sirens[0].Value) && sirens[0].Value != fact.SellerSiren && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The referenced seller SIREN differs from the authenticated invoice.", "BR-FR-CDV-13"));
                                 // The 1.4 annex excludes MDT-2 from the four
                                 // mandatory statuses sent to the public platform;
                                 // the historical stylesheet merely limits length.
@@ -312,6 +345,14 @@ public static class FrenchCdar14Validator
                                         });
                                         if (!valid && issues.Count < 999)
                                             issues.Add(new Issue("france-cdar-1.4", "error", "The invoice reference date requires a valid value and matching 102 or 204 format.", "FR-PPF-G7-31"));
+                                        else if (valid && fact?.IssueDate is DateOnly expectedDate)
+                                        {
+                                            var actualDate = (string?)dates[0].Attribute("format") == "102"
+                                                ? DateOnly.ParseExact(dates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture)
+                                                : DateOnly.FromDateTime(DateTime.ParseExact(dates[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture));
+                                            if (actualDate != expectedDate && issues.Count < 999)
+                                                issues.Add(new Issue("france-cdar-1.4", "error", "The reference date differs from the authenticated invoice.", "FR-PPF-G7-31"));
+                                        }
                                     }
                                 }
                                 if (statuses[0].Value is "210" or "208")
@@ -342,7 +383,7 @@ public static class FrenchCdar14Validator
         var historical = baseline.Issues.Select(i => optionalPeerProcessAbsent && i.Rule == "BR-FR-CDV-CL-01_MDT-2"
             ? i with { Severity = "information", Message = "The 1.4 mapping permits the absent business-process group; the historical stylesheet requires it." }
             : i).ToArray();
-        var decisive = issues.Count > 0 || baseline.RejectedDuringSchema ||
+        var decisive = issues.Any(i => i.Severity is not ("warning" or "information")) || baseline.RejectedDuringSchema ||
             (baseline.Complete && historical.Any(i => i.Severity is not ("warning" or "information")));
         var combined = issues.Concat(historical).Take(1000).ToArray();
         return new(decisive ? "rejected" : "incomplete", package.ManifestSha256, hash, Array.AsReadOnly(combined));

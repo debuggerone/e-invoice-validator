@@ -260,7 +260,7 @@ For that profile, a supplied scalar VAT rate is also checked against the 1.4 G1.
 
 For canonical scalar amounts in that profile, 1.4 G7.07 enforces at most 19 positions including a minus sign and at most six fractional digits; the decimal point is not counted. Noncanonical lexical forms are left to the schema rather than interpreted as exceeding these limits.
 
-For a recognized public-platform invoice object with a non-501 status, the 1.4 G7.31 check validates a supplied reference date and its `102` or `204` format code. It does not compare the date with the original invoice; that requires independently authenticated invoice evidence.
+For a recognized public-platform invoice object with a non-501 status, the 1.4 G7.31 check validates a supplied reference date and its `102` or `204` format code. Comparison with the original invoice requires independently authenticated invoice evidence.
 
 For the four mandatory invoice statuses sent to the public platform, the 1.4 CDV-CL-01 supplement reports a populated business-process identifier, which the 1.4 rule says is not transmitted in that context. The historical stylesheet merely limits its length for public-platform messages.
 
@@ -269,6 +269,8 @@ For a recognized public-platform invoice object with a non-501 status, 1.4 G7.17
 For the 1.4 public-platform profile, G1.73 also checks supplied issuer and recipient GlobalID schemes and lengths on the message and referenced object. The check does not establish identifier ownership, directory registration or B2G applicability.
 
 For a recognized public-platform invoice object with a non-501 status, 1.4 G7.32 requires each message recipient to have a role and a qualified identifier. The check applies to each recipient separately; it does not authenticate the identifier.
+
+The 1.4 entry point accepts optional invoice facts bound to the CDAR SHA-256 and one-based reference positions. SDK callers pass `FrenchCdar14InvoiceEvidence`; the CLI uses `--invoice-evidence=PATH`, for example `{"inputSha256":"<message-sha256>","references":{"1":{"identifier":"invoice-1","issueDate":"2026-01-15","sellerSiren":"123456789"}}}`. The caller must authenticate these facts against the original invoice. For recognized public-platform invoice references other than status 501, the validator compares the invoice ID (G7.23), issue date (G7.31) and seller SIREN (CDV-13); date and seller comparisons require the supplied invoice ID to match. Missing, stale or mismatched context cannot establish conformance.
 
 For the 1.4 peer invoice profile, the mapping marks the business-process group optional, while the pinned stylesheet rejects its absence under CDV-CL-01. When that group is absent and the profile is unambiguous, the entry point retains the historical diagnostic as information rather than treating it as a decisive rejection. A supplied process value is still checked by the stylesheet.
 
