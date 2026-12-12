@@ -9,6 +9,26 @@ public static class FrenchCdarPublicStatuses
 {
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+
+    /// <summary>Checks the public-platform restriction on CDAR attachments independently of the object profile.</summary>
+    public static FrenchCdar15SupplementResult CheckAttachments(byte[] xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        try
+        {
+            var root = FrenchBoundedXml.Load(xml);
+            var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
+            if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse" || acknowledgements.Length != 1)
+                return new(false, [new Issue("france-cdar-1.5", "information", "The CDAR acknowledgement is missing or ambiguous.", "FR-PPF-G7-49")]);
+            return acknowledgements[0].Descendants(Ram + "AttachmentBinaryObject").Any()
+                ? new(true, [new Issue("france-cdar-1.5", "error", "The public platform does not accept attachments in a lifecycle message.", "FR-PPF-G7-49")])
+                : new(true, []);
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-cdar-1.5", "information", "The CDAR attachments could not be checked.", "FR-PPF-G7-49")]);
+        }
+    }
     private static readonly HashSet<string> UnacceptableFlowReasons = new(StringComparer.Ordinal)
     {
         "IRR_TAILLE", "IRR_UNICITE", "IRR_VIDE", "IRR_FORM", "IRR_TYPE", "IRR_ANTIVIRUS", "IRR_CODE_INTER", "IRR_EXTRAC", "IRR_CODE_APP",
