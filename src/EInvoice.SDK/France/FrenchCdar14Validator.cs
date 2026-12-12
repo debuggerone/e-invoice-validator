@@ -200,6 +200,9 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                if (statuses[0].Value is "210" or "208")
+                                    RequiredValue(details.SelectMany(d => d.Elements(Ram + "IncludedNote")).Elements(Ram + "Content"),
+                                        "FR-PPF-G7-25", "A refused or suspended invoice requires an explanatory comment.");
                                 if (InvoiceStatuses.Contains(statuses[0].Value) && statuses[0].Value is not ("200" or "210" or "212" or "213") && issues.Count < 999)
                                     issues.Add(new Issue("france-cdar-1.4", "error", "The invoice status is not transmitted to the public platform.", "FR-PPF-G7-44"));
                                 var referenceProfiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
