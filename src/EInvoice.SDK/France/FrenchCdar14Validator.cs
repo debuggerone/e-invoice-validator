@@ -155,7 +155,18 @@ public static class FrenchCdar14Validator
                             RequiredValue(reference.Elements(Ram + "ReferenceTypeCode"), "AFNOR-1.4-CARDINALITY-MDT-97", "A public-platform reference profile is required.");
                             Timestamp(reference.Elements(Ram + "ReceiptDateTime"));
                             foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
+                            {
                                 Timestamp(detail.Elements(Ram + "ReferenceDateTime"));
+                                foreach (var characteristic in detail.Elements(Ram + "SpecifiedDocumentCharacteristic"))
+                                {
+                                    var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
+                                    var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
+                                    if (amounts.Length == 1 && !amounts[0].HasElements && !string.IsNullOrWhiteSpace(amounts[0].Value) &&
+                                        rates.Length <= 1 && !rates.Any(r => r.HasElements) &&
+                                        (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform amount requires an applicable VAT rate.", "FR-PPF-P1-18"));
+                                }
+                            }
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
