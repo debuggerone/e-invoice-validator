@@ -87,6 +87,18 @@ public static class FrenchReporting14VatConstruction
             var sellerCountry = parsed.Document.Seller?.CountryCode;
             if (sellerNodes.Length != 1 || string.IsNullOrWhiteSpace(sellerCountry))
                 return Incomplete("The source seller country or template seller is missing or ambiguous.");
+            // BT-30/BT-30-1 map to TT-33/TT-33-1. Only the direct legal-ID
+            // schemes are projected; foreign derived identifiers need facts
+            // and transformations that this selected-field path does not infer.
+            var sellerCompany = parsed.Document.Seller?.CompanyId;
+            var sellerScheme = parsed.Document.Seller?.CompanyScheme;
+            if (string.IsNullOrWhiteSpace(sellerCompany) || sellerScheme is not ("0002" or "0228" or "0229"))
+                return Incomplete("The source seller legal identifier or its supported scheme is missing or ambiguous.");
+            var sellerCompanyIds = sellerNodes[0].Elements("CompanyId").Take(2).ToArray();
+            var mappedSellerCompany = new XElement("CompanyId", new XAttribute("schemeId", sellerScheme), sellerCompany);
+            if (sellerCompanyIds.Length > 1 || (sellerCompanyIds.Length == 1 && !XNode.DeepEquals(sellerCompanyIds[0], mappedSellerCompany)))
+                return Incomplete("The template seller company identifier conflicts with the source or contains unsupported data.");
+            if (sellerCompanyIds.Length == 0) sellerNodes[0].AddFirst(mappedSellerCompany);
             // BT-31 maps to TT-34 with the 1.4 VAT qualifier. The source
             // value is not a substitute for the separately required CompanyId.
             var sellerVat = parsed.Document.Seller?.VatId;
