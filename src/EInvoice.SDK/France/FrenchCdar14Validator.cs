@@ -265,6 +265,18 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                var messageDocuments = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
+                                if (messageDocuments.Length == 1)
+                                    foreach (var recipient in messageDocuments[0].Elements(Ram + "RecipientTradeParty"))
+                                    {
+                                        RequiredValue(recipient.Elements(Ram + "RoleCode"), "FR-PPF-G7-32", "Each public-platform business-object recipient requires a role.");
+                                        var ids = recipient.Elements(Ram + "GlobalID");
+                                        // A mixed identifier is left to the XSD;
+                                        // do not infer whether it can identify a party.
+                                        if (!ids.Any(id => id.HasElements || (!string.IsNullOrWhiteSpace(id.Value) &&
+                                            !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID")))) && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "error", "Each public-platform business-object recipient requires a qualified identifier.", "FR-PPF-G7-32"));
+                                    }
                                 var sirens = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID")
                                     .Where(id => (string?)id.Attribute("schemeID") == "0002").Take(2).ToArray();
                                 if ((sirens.Length != 1 || (!sirens[0].HasElements &&
