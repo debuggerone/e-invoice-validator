@@ -121,6 +121,24 @@ internal static class FrenchGroupedUnitPreservationCases
         check(lineFieldNames.All(name => XNode.DeepEquals(lineFieldsDetail.Element(name), lineFieldsOutput.Element(name))) &&
             lineFieldsOutput.Elements().Where(e => lineFieldNames.Contains(e.Name)).Select(e => e.Name).SequenceEqual(lineFieldNames),
             "Grouped UBL detail retains additional line fields in schema order");
+        var periodSource = new XDocument(source);
+        var periodRoot = periodSource.Root!;
+        periodRoot.Elements(cac + "InvoicePeriod").Remove();
+        periodRoot.Elements().First(element => element.Name.Namespace == cac).AddBeforeSelf(new XElement(cac + "InvoicePeriod",
+            new XElement(cbc + "StartDate", "2026-01-01"), new XElement(cbc + "EndDate", "2026-01-31"),
+            new XElement(cbc + "Description", "January services")));
+        var periodBytes = Encoding.UTF8.GetBytes(periodSource.ToString(SaveOptions.DisableFormatting));
+        var periodContext = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(periodBytes)), new Dictionary<string, bool>())
+        { UblInvoicePeriodsByInvoice = new Dictionary<string, bool> { ["INV-1"] = true } };
+        var periodUnit = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(periodBytes, periodContext, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var periodOutput = XDocument.Parse(Encoding.UTF8.GetString(periodUnit.Xml)).Root!;
+        check(XNode.DeepEquals(periodRoot.Element(cac + "InvoicePeriod"), periodOutput.Element(cac + "InvoicePeriod")),
+            "Grouped UBL unit preserves the allocated complete header period");
+        var excludedPeriod = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(periodBytes, periodContext with
+        { UblInvoicePeriodsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        check(!XDocument.Parse(Encoding.UTF8.GetString(excludedPeriod.Xml)).Root!.Elements(cac + "InvoicePeriod").Any() &&
+            !FrenchGroupedMappingResultBuilder15.CreateUnits(periodBytes, ublGroupGrossAmounts: new Dictionary<string, string> { ["1"] = "100" }).Complete,
+            "Grouped UBL periods require explicit allocation and can be excluded");
         var result = XDocument.Parse(Encoding.UTF8.GetString(units.Single().Xml));
         check((string?)result.Root?.Element(cbc + "IssueTime") == "10:15:30" &&
             result.Root?.Element(cbc + "IssueDate")?.ElementsAfterSelf().FirstOrDefault()?.Name == cbc + "IssueTime",
