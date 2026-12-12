@@ -26,7 +26,8 @@ public static class FrenchInvoice14PartyAddressSupplement
             const string basicWl = "urn:factur-x.eu:1p0:basicwl";
             if (profile is not ("urn:cen.eu:en16931:2017" or "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr") &&
                 !(isCii && profile is (basicWl or "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic" or "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"))) return Incomplete();
-            XElement[] sellers, buyers, representatives;
+            XElement[]? sellers, buyers;
+            XElement[] representatives;
             if (isCii)
             {
                 var tx = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
@@ -40,16 +41,15 @@ public static class FrenchInvoice14PartyAddressSupplement
             {
                 var supplier = root.Elements(cac + "AccountingSupplierParty").Take(2).ToArray();
                 var customer = root.Elements(cac + "AccountingCustomerParty").Take(2).ToArray();
-                if (supplier.Length > 1 || customer.Length > 1) return Incomplete();
-                sellers = supplier.Elements(cac + "Party").Take(2).ToArray();
-                buyers = customer.Elements(cac + "Party").Take(2).ToArray();
+                sellers = supplier.Length > 1 ? null : supplier.Elements(cac + "Party").Take(2).ToArray();
+                buyers = customer.Length > 1 ? null : customer.Elements(cac + "Party").Take(2).ToArray();
                 representatives = root.Elements(cac + "TaxRepresentativeParty").Take(2).ToArray();
             }
             var issues = new List<Issue>();
             var complete = true;
-            void RequireAddress(XElement[] parties, string rule, string countryRule, string message)
+            void RequireAddress(XElement[]? parties, string rule, string countryRule, string message)
             {
-                if (parties.Length > 1) { complete = false; return; }
+                if (parties is null || parties.Length > 1) { complete = false; return; }
                 var addresses = parties.Elements(isCii ? ram + "PostalTradeAddress" : cac + "PostalAddress").Take(2).ToArray();
                 if (addresses.Length > 1) { complete = false; return; }
                 if (addresses.Length == 0) issues.Add(new Issue("france-invoice-1.4", "error", message, rule));
@@ -58,10 +58,13 @@ public static class FrenchInvoice14PartyAddressSupplement
                 if (parents.Length > 1 || countries.Length > 1 || countries.Any(country => country.HasElements)) { complete = false; return; }
                 if (countries.Length == 0 || string.IsNullOrWhiteSpace(countries[0].Value))
                     issues.Add(new Issue("france-invoice-1.4", "error", "A postal country code is required.", countryRule));
+                else if ((!isCii || profile.EndsWith("extended-ctc-fr", StringComparison.Ordinal)) &&
+                    !FrenchInvoice14Country.Contains(countries[0].Value.Trim(' ', '\t', '\n', '\r'), isCii))
+                    issues.Add(new Issue("france-invoice-1.4", "error", "The postal country code is outside the profile list.", "BR-CL-14"));
             }
-            void RequireName(XElement[] parties, string rule, string message)
+            void RequireName(XElement[]? parties, string rule, string message)
             {
-                if (parties.Length > 1) { complete = false; return; }
+                if (parties is null || parties.Length > 1) { complete = false; return; }
                 var parents = isCii ? parties : parties.Elements(cac + "PartyLegalEntity").Take(2).ToArray();
                 var names = parents.Elements(isCii ? ram + "Name" : cbc + "RegistrationName").Take(2).ToArray();
                 if (parents.Length > 1 || names.Length > 1 || names.Any(name => name.HasElements)) { complete = false; return; }
@@ -97,7 +100,8 @@ public static class FrenchInvoice14PartyAddressSupplement
                         var schemeIds = schemes.Elements(cbc + "ID").Take(2).ToArray();
                         var scheme = isCii ? (string?)ids[0].Attribute("schemeID") : schemeIds.Length == 1 && !schemeIds[0].HasElements ? schemeIds[0].Value : null;
                         if (string.IsNullOrWhiteSpace(scheme) || schemes.Length > 1) { unknown = true; continue; }
-                        if (isCii ? scheme == "VA" : string.Equals(scheme.Trim(), "VAT", StringComparison.OrdinalIgnoreCase)) found = true;
+                        if (isCii ? scheme == "VA" : string.Equals(scheme.Trim(), "VAT", StringComparison.OrdinalIgnoreCase))
+                            found = true;
                     }
                     if (!found && unknown) complete = false;
                     else if (!found) issues.Add(new Issue("france-invoice-1.4", "error", "A seller tax representative requires a VAT identifier.", "BR-56"));

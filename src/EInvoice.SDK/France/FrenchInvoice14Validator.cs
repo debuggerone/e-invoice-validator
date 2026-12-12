@@ -197,7 +197,7 @@ public sealed class FrenchInvoice14Validator
         var external = externalEvidence is null ? null : baseline.Profile is null
             ? FrenchInvoice14ExternalContext.Check(snapshot, null)
             : FrenchInvoice14ExternalContext.Check(snapshot, externalEvidence);
-        var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" && i.Severity == "error") ||
+        var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" or "BR-CL-14" && i.Severity == "error") ||
             priorReferences.Issues.Any(i => i.Rule == "BR-55" && i.Severity == "error") ||
             delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error") ||
             attributes.Issues.Any(i => i.Rule is "BR-54" or "BR-FR-27" or "BR-FR-28" && i.Severity == "error") ||
@@ -225,9 +225,9 @@ public sealed class FrenchInvoice14Validator
             euroAccounting.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error") ||
             paidProcess.Issues.Any(i => i.Rule == "BR-FR-CO-09" && i.Severity == "error") ||
             dueDate.Issues.Any(i => i.Rule == "BR-FR-CO-07" && i.Severity == "error") ||
-            partyIdentifiers.Issues.Any(i => i.Rule is "BR-FR-32" or "BR-FR-CO-11" && i.Severity == "error") ||
+            partyIdentifiers.Issues.Any(i => i.Rule is "BR-CL-11" or "BR-CO-09" or "BR-FR-09" or "BR-FR-23" or "BR-FR-24" or "BR-FR-25" or "BR-FR-32" or "BR-FR-CO-10" or "BR-FR-CO-11" && i.Severity == "error") ||
             (external is not null && external.Rules.Values.SelectMany(result => result.Issues).Any(i => i.Severity == "error" &&
-                i.Rule is "BR-FR-07" or "BR-FR-14" or "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-13" or "BR-FR-CO-16" or "BR-FR-CO-17"));
+                i.Rule is "BR-FR-07" or "BR-FR-10" or "BR-FR-11" or "BR-FR-12" or "BR-FR-13" or "BR-FR-21" or "BR-FR-22" or "BR-FR-14" or "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-13" or "BR-FR-CO-16" or "BR-FR-CO-17"));
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
             baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && totals.Complete && vatBreakdowns.Complete && payment.Complete && sellerIdentifier.Complete && lineAdjustments.Complete && documentAdjustments.Complete && accountingVat.Complete && process.Complete && linePeriods.Complete && payableTerms.Complete && cards.Complete && notes.Complete && schemes.Complete && objects.Complete && rebate.Complete && correction.Complete && credit.Complete && euroAccounting.Complete && paidProcess.Complete && dueDate.Complete && partyIdentifiers.Complete && (external?.Complete ?? true) ? "valid" : "incomplete";
         return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, TotalsCheck = totals, VatBreakdownCheck = vatBreakdowns, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments, AccountingVatCheck = accountingVat, ProcessCheck = process, LinePeriodCheck = linePeriods, PayableTermsCheck = payableTerms, CardCheck = cards, NoteSubjectCheck = notes, IdentifierSchemeCheck = schemes, ObjectReferenceCheck = objects, RebateReferenceCheck = rebate, CorrectionReferenceCheck = correction, CreditReferenceCheck = credit, EuroAccountingCheck = euroAccounting, PaidProcessCheck = paidProcess, DueDateCheck = dueDate, PartyIdentifierCheck = partyIdentifiers, ExternalContextCheck = external };

@@ -75,10 +75,9 @@ public static class FrenchInvoice15DirectorySupplement
             var complete = true;
             void CheckParty(XElement? party, bool? registered, string rule, string? classifiedSiren)
             {
-                var ids = (ciiDocument
-                    ? party?.Elements(ram + "SpecifiedLegalOrganization").SelectMany(x => x.Elements(ram + "ID")) ?? []
-                    : party?.Elements(cac + "PartyLegalEntity").SelectMany(x => x.Elements(cbc + "CompanyID")) ?? []).Take(2).ToArray();
-                if (ids.Length > 1 || ids.Any(x => x.HasElements)) { complete = false; return; }
+                var groups = party?.Elements(ciiDocument ? ram + "SpecifiedLegalOrganization" : cac + "PartyLegalEntity").Take(2).ToArray() ?? [];
+                var ids = groups.Elements(ciiDocument ? ram + "ID" : cbc + "CompanyID").Take(2).ToArray();
+                if (groups.Length > 1 || ids.Length > 1 || ids.Any(x => x.HasElements)) { complete = false; return; }
                 if (classifiedSiren is not null && (classifiedSiren.Length != 9 || classifiedSiren.Any(c => c is < '0' or > '9') ||
                     ids.Length != 1 || ids[0].Value != classifiedSiren ||
                     (ids[0].Attribute("schemeID") is not null && (string?)ids[0].Attribute("schemeID") != "0002")))
