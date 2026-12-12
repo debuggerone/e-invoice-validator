@@ -26,13 +26,14 @@ public static class FrenchInvoice15LineDetailsSupplement
             XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            XElement[] profiles, periods, standardIds, classificationIds, attributes;
+            XElement[] profiles, periods, standardIds, classificationIds, attributes, invoiceLines;
             bool isCii;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 isCii = true;
                 profiles = root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray();
-                var lines = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "IncludedSupplyChainTradeLineItem");
+                invoiceLines = root.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "IncludedSupplyChainTradeLineItem").Take(10001).ToArray();
+                var lines = invoiceLines;
                 periods = lines.Elements(ram + "SpecifiedLineTradeSettlement").Elements(ram + "BillingSpecifiedPeriod").Take(10001).ToArray();
                 var products = lines.Elements(ram + "SpecifiedTradeProduct");
                 standardIds = products.Elements(ram + "GlobalID").Take(10001).ToArray();
@@ -44,7 +45,8 @@ public static class FrenchInvoice15LineDetailsSupplement
             {
                 isCii = false;
                 profiles = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
-                var lines = root.Elements(cac + (root.Name.LocalName == "Invoice" ? "InvoiceLine" : "CreditNoteLine"));
+                invoiceLines = root.Elements(cac + (root.Name.LocalName == "Invoice" ? "InvoiceLine" : "CreditNoteLine")).Take(10001).ToArray();
+                var lines = invoiceLines;
                 periods = lines.Elements(cac + "InvoicePeriod").Take(10001).ToArray();
                 var products = lines.Elements(cac + "Item");
                 standardIds = products.Elements(cac + "StandardItemIdentification").Elements(cbc + "ID").Take(10001).ToArray();
@@ -54,7 +56,7 @@ public static class FrenchInvoice15LineDetailsSupplement
             else return Incomplete();
             if (profiles.Length != 1 || profiles[0].HasElements ||
                 (isCii ? profiles[0].Value is not (En or Basic or Ctc or Fx) : profiles[0].Value is not (En or Ctc)) ||
-                periods.Length > 10000 || standardIds.Length > 10000 || classificationIds.Length > 10000 || attributes.Length > 10000)
+                periods.Length > 10000 || standardIds.Length > 10000 || classificationIds.Length > 10000 || attributes.Length > 10000 || invoiceLines.Length > 10000)
                 return Incomplete();
 
             var complete = true;
@@ -84,6 +86,24 @@ public static class FrenchInvoice15LineDetailsSupplement
                     {
                         if (issues.Count >= 1000) { complete = false; break; }
                         Add(attribute, "BR-54", "An item attribute requires both a name and a text value.");
+                    }
+                }
+            }
+            // The core profiles prohibit a negative item net price (BT-146).
+            if (profiles[0].Value is En or Basic)
+            {
+                foreach (var line in invoiceLines)
+                {
+                    var agreements = isCii ? line.Elements(ram + "SpecifiedLineTradeAgreement").Take(2).ToArray() : [line];
+                    var prices = agreements.Elements(isCii ? ram + "NetPriceProductTradePrice" : cac + "Price").Take(2).ToArray();
+                    var amounts = prices.Elements(isCii ? ram + "ChargeAmount" : cbc + "PriceAmount").Take(2).ToArray();
+                    if (agreements.Length > 1 || prices.Length > 1 || amounts.Length > 1 || amounts.Any(a => a.HasElements)) { complete = false; continue; }
+                    if (amounts.Length == 0) continue; // Presence is checked separately.
+                    if (!decimal.TryParse(amounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var amount)) { complete = false; continue; }
+                    if (amount < 0)
+                    {
+                        if (issues.Count >= 1000) { complete = false; break; }
+                        Add(amounts[0], "BR-27", "The item net price must not be negative.");
                     }
                 }
             }
