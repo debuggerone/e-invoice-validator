@@ -43,6 +43,14 @@ public static class FrenchCdarPublicStatuses
                 var codes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
                 if (amounts.Length > 1 || amounts.Any(a => a.HasElements))
                 { complete = false; continue; }
+                // G7.07 permits six fractional digits, while the MDT-215
+                // mapping states 19.2. Do not resolve that disagreement here.
+                if (!FrenchCdar15Supplement.ValidAmount(amounts[0].Value, maximumFractionDigits: 6))
+                {
+                    if (issues.Count >= 999) { complete = false; break; }
+                    issues.Add(new Issue("france-cdar-1.5", "error", "The public-platform amount exceeds the G7.07 format limits.", "FR-PPF-G7-07"));
+                }
+                else if (!FrenchCdar15Supplement.ValidAmount(amounts[0].Value)) complete = false;
                 if (rates.Length > 1 || rates.Any(r => r.HasElements)) complete = false;
                 else if (!string.IsNullOrWhiteSpace(amounts[0].Value) &&
                     (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)))

@@ -248,6 +248,8 @@ The invoice CDAR supplement also checks the public-platform 150-character limits
 
 For the supplied AFNOR 1.5 material, the CDAR composite checks G7.12's public-platform amount-code list when a characteristic contains a nonblank amount and an unambiguous code, including in the non-invoice path. The same field can describe non-amount characteristics, so this check does not apply the amount list to those characteristics. Ambiguous amount or code content leaves the check incomplete.
 
+For non-invoice CDAR amounts sent to the public platform, the composite checks the supplied 1.5 material's G7.07 numeric format and 19-position limit. G7.07 permits six fractional digits while the MDT-215 mapping states 19.2; amounts with three through six fractional digits remain incomplete pending resolution of that difference.
+
 For public-platform invoice CDAR refusal events, the supplied 1.5 material's G7.39 restricts reasons for S6 invoices. The caller can provide `invoiceBillingFramework` in each hash-bound reason event; the supplement checks the three permitted S6 reasons and retains an established violation in the composite outcome. Missing, unbound or unrecognized framework evidence leaves this check incomplete. The caller must authenticate the framework against the referenced invoice.
 
 For public-platform CDAR exchanges, the composite checks a characteristic's supplied measurement unit against the `unit` list in the caller's trusted code-list descriptor (G7.30 in the supplied 1.5 material). A missing unit or list, or mixed-content measurement, leaves that check incomplete; this does not establish schema validity or complete lifecycle conformance.
