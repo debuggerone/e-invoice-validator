@@ -47,8 +47,6 @@ public static class FrenchInvoice14CreditReferenceSupplement
             var lines = cii ? (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? []).ToArray() :
                 root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine").ToArray();
             if (lines.Length > 10000) return Incomplete();
-            int relevant = 0;
-            var unknownSubtype = false;
             var ambiguous = false;
             foreach (var line in lines)
             {
@@ -69,26 +67,27 @@ public static class FrenchInvoice14CreditReferenceSupplement
                         foreach (var b in billing)
                         {
                             var reference = One(b, Cac + "InvoiceDocumentReference");
-                            var hasMetadata = reference?.Element(Cbc + "DocumentStatusCode") is not null || b.Element(Cac + "BillingReferenceLine") is not null;
-                            if (hasMetadata)
-                            {
-                                if (documentId is null || Value(One(reference, Cbc + "ID")) != documentId) throw new InvalidDataException("Ambiguous line group reference.");
-                                grouped.Add(reference!);
-                            }
-                            else if (reference is not null) other.Add(reference);
+                            if (reference is null) continue;
+                            if (documentId is null) throw new InvalidDataException("Ambiguous line group reference.");
+                            var referenceId = Value(One(reference, Cbc + "ID"));
+                            // The published UBL selector identifies a group by its
+                            // invoice ID, even when no grouping metadata is present.
+                            if (referenceId == documentId) grouped.Add(reference);
+                            else if (referenceId is not null) other.Add(reference);
                         }
                         if (grouped.Count > 1) throw new InvalidDataException("Ambiguous line group reference.");
                         subtype = Value(One(grouped.SingleOrDefault(), Cbc + "DocumentStatusCode"));
+                        // A self-reference without DETAIL is excluded by BR-FR-CO-05.
+                        if (grouped.Count == 1 && subtype != "DETAIL") continue;
                         prior = other.ToArray();
                     }
                 }
                 catch (InvalidDataException) { ambiguous = true; continue; }
-                if (subtype is "GROUP" or "INFORMATION") continue;
-                if (subtype is not (null or "DETAIL")) { unknownSubtype = true; continue; }
-                relevant++;
+                // CII selects only absent or DETAIL subtype lines.
+                if (cii && subtype is not (null or "DETAIL")) continue;
                 if (!prior.Any(HasReference)) return Failure("BR-FR-CO-05", "A credit document needs a dated preceding invoice at header level or on each relevant detail line.");
             }
-            return relevant == 0 || unknownSubtype || ambiguous ? Incomplete() : new(true, []);
+            return ambiguous ? Incomplete() : new(true, []);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
