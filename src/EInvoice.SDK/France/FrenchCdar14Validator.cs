@@ -52,6 +52,11 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
 {
     /// <summary>Whether this event is a functional directory-data anomaly in flow 13.</summary>
     public bool? IsFunctionalDirectoryAnomaly { get; init; }
+    /// <summary>Exact note values and caller-authenticated semantic facts for a flow-13 anomaly.</summary>
+    public string? DirectoryNoteSubject { get; init; }
+    public string? DirectoryNoteContent { get; init; }
+    public bool? DirectorySubjectIdentifiesAffectedIteration { get; init; }
+    public bool? DirectoryContentIdentifiesInvalidFieldAndRule { get; init; }
     /// <summary>Reason code to which the caller-authenticated facts apply.</summary>
     public string? ReasonCode { get; init; }
     /// <summary>Caller-authenticated source flow and status for this exact public-platform rejection event.</summary>
@@ -693,9 +698,28 @@ public static class FrenchCdar14Validator
                                         issues.Add(new Issue("france-cdar-1.4", "information", "The directory anomaly context is unavailable or conflicting.", "FR-PPF-G7-29"));
                                     continue;
                                 }
-                                var directoryNotes = details[directoryDetailIndex].Elements(Ram + "IncludedNote");
+                                var directoryNotes = details[directoryDetailIndex].Elements(Ram + "IncludedNote").ToArray();
                                 RequiredValue(directoryNotes.Elements(Ram + "SubjectCode"), "FR-PPF-G7-29", "A directory anomaly requires the affected directory line or routing-code iteration.");
                                 RequiredValue(directoryNotes.Elements(Ram + "Content"), "FR-PPF-G7-29", "A directory anomaly requires the invalid field and rule in the note content.");
+                                if (directoryFact.DirectorySubjectIdentifiesAffectedIteration is not null ||
+                                    directoryFact.DirectoryContentIdentifiesInvalidFieldAndRule is not null)
+                                {
+                                    var subjects = directoryNotes.Elements(Ram + "SubjectCode").Take(2).ToArray();
+                                    var contents = directoryNotes.Elements(Ram + "Content").Take(2).ToArray();
+                                    // Semantic evidence describes exact values of one note,
+                                    // not another historical note in the same detail.
+                                    if (directoryNotes.Length != 1 || subjects.Length != 1 || contents.Length != 1 ||
+                                        subjects[0].HasElements || contents[0].HasElements ||
+                                        string.IsNullOrWhiteSpace(directoryFact.DirectoryNoteSubject) || string.IsNullOrWhiteSpace(directoryFact.DirectoryNoteContent) ||
+                                        subjects[0].Value != directoryFact.DirectoryNoteSubject || contents[0].Value != directoryFact.DirectoryNoteContent)
+                                    {
+                                        if (unavailableLists.Add("directory-anomaly-note-binding") && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "information", "Directory anomaly semantic evidence does not bind to one exact note.", "FR-PPF-G7-29"));
+                                    }
+                                    else if ((directoryFact.DirectorySubjectIdentifiesAffectedIteration == false ||
+                                        directoryFact.DirectoryContentIdentifiesInvalidFieldAndRule == false) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The authenticated directory anomaly facts contradict the note subject or content.", "FR-PPF-G7-29"));
+                                }
                             }
                         bool ConflictingPublicObjectType(FrenchCdar14AnomalyFact evidence)
                         {
