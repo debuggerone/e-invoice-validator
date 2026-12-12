@@ -334,6 +334,8 @@ For 1.4 G7.32, an identified public-platform message about an F1, F10, lifecycle
 
 For an identified public-platform CDAR with one compatible non-invoice business-object or transport-flow reference, G7.06 also checks the message, status, receipt and detail timestamps when their groups are present. It requires a valid `yyyyMMddHHmmss` value with format `204`; the referenced F10 transmission timestamp is governed separately by G7.31. Ambiguous subjects or timestamp groups remain incomplete.
 
+For those non-invoice and flow contexts, G7.01 also checks supplied roles on message sender, issuer and recipient parties and referenced issuer and recipient parties. Some 1.4 field descriptions list `BE` for payee while G7.01 lists `PE`; that source conflict remains informational, and independent official findings are retained. Missing, duplicate or mixed-content roles remain incomplete for this list check.
+
 For the same identified non-invoice and flow contexts, G7.46 requires names for non-platform message senders, issuers and recipients when their roles are unambiguous. Roles `WK` and `DFH` are exempt; missing or ambiguous roles do not establish which requirement applies.
 
 For the same identified contexts, the 1.4 mapping's 150-character maximum applies to message, acknowledgement, referenced-object and message-party names (MDT-5, MDT-20, MDT-39, MDT-58, MDT-76 and MDT-94). The check counts Unicode scalar values; mixed-content values remain incomplete.
