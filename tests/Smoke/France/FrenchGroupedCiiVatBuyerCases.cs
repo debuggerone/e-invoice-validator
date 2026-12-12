@@ -49,6 +49,31 @@ internal static class FrenchGroupedCiiVatBuyerCases
         var noScheme = FrenchGroupedInvoiceReporting15.Create(bytes, context with { PartySchemesByInvoice = null });
         var unit = FrenchGroupedUnitInvoiceBuilder15.Create(bytes).Single();
         var unitBuyer = XDocument.Parse(Encoding.UTF8.GetString(unit.Xml)).Descendants(ram + "BuyerTradeParty").Single();
+        var extended = new XDocument(source);
+        var extendedAgreement = extended.Descendants(ram + "ApplicableHeaderTradeAgreement").Single();
+        var extendedBuyer = extendedAgreement.Element(ram + "BuyerTradeParty")!;
+        extendedBuyer.AddAfterSelf(new XElement(ram + "SalesAgentTradeParty", new XElement(ram + "Name", "Agent")),
+            new XElement(ram + "BuyerTaxRepresentativeTradeParty", new XElement(ram + "Name", "Representative")),
+            new XElement(ram + "ProductEndUserTradeParty", new XElement(ram + "Name", "End user")),
+            new XElement(ram + "ApplicableTradeDeliveryTerms", new XElement(ram + "DeliveryTypeCode", "DAP")),
+            new XElement(ram + "QuotationReferencedDocument", new XElement(ram + "IssuerAssignedID", "Q1")),
+            new XElement(ram + "BuyerAgentTradeParty", new XElement(ram + "Name", "Buyer agent")),
+            new XElement(ram + "UltimateCustomerOrderReferencedDocument", new XElement(ram + "IssuerAssignedID", "U1")));
+        var extendedBytes = Encoding.UTF8.GetBytes(extended.ToString(SaveOptions.DisableFormatting));
+        var extendedContext = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(SHA256.HashData(extendedBytes)), new Dictionary<string, bool>())
+        { AdditionalCiiAgreementFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = true } };
+        var extendedUnit = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(extendedBytes, extendedContext).Single();
+        var extendedOutput = XDocument.Parse(Encoding.UTF8.GetString(extendedUnit.Xml)).Descendants(ram + "ApplicableHeaderTradeAgreement").Single();
+        var extendedNames = new[] { "SalesAgentTradeParty", "BuyerTaxRepresentativeTradeParty", "ProductEndUserTradeParty", "ApplicableTradeDeliveryTerms", "QuotationReferencedDocument", "BuyerAgentTradeParty", "UltimateCustomerOrderReferencedDocument" };
+        check(extendedNames.All(name => XNode.DeepEquals(extendedAgreement.Element(ram + name), extendedOutput.Element(ram + name))) &&
+            extendedOutput.Elements().Where(e => extendedNames.Contains(e.Name.LocalName)).Select(e => e.Name.LocalName).SequenceEqual(extendedNames),
+            "Grouped CII unit retains allocated extended agreement fields in schema order");
+        var rejectedExtended = FrenchGroupedMappingResultBuilder15.CreateUnits(extendedBytes);
+        check(!rejectedExtended.Complete && rejectedExtended.Documents.Count == 0, "Grouped CII agreement fields require allocation");
+        var omittedExtended = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(extendedBytes, extendedContext with
+        { AdditionalCiiAgreementFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }).Single();
+        check(!XDocument.Parse(Encoding.UTF8.GetString(omittedExtended.Xml)).Descendants(ram + "SalesAgentTradeParty").Any(),
+            "Grouped CII agreement allocation can exclude the fields");
         var duplicate = new XDocument(source);
         var buyerVat = duplicate.Descendants(ram + "BuyerTradeParty").Single().Element(ram + "SpecifiedTaxRegistration")!;
         buyerVat.AddAfterSelf(new XElement(buyerVat));

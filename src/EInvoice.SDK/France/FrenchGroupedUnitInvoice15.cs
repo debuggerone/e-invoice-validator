@@ -27,6 +27,8 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, bool>? InversePaymentFieldsByInvoice { get; init; }
     /// <summary>Per-occurrence inverse decisions keyed by invoice; cannot be combined with coarse inverse decisions for that invoice.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>? InverseFieldFactsByInvoice { get; init; }
+    /// <summary>For multi-seller units, source-bound applicability of the additional CII header agreement fields as a group.</summary>
+    public IReadOnlyDictionary<string, bool>? AdditionalCiiAgreementFieldsByInvoice { get; init; }
     /// <summary>Per-occurrence applicability of source header prior-invoice references, keyed by invoice and zero-based source position.</summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>>? HeaderReferenceOccurrencesByInvoice { get; init; }
 }
@@ -123,6 +125,18 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 fineFacts.Add(entry.Key, entry.Value.ToArray());
             }
         }
+        var extraCiiFields = new HashSet<XName> { ram + "SalesAgentTradeParty", ram + "BuyerTaxRepresentativeTradeParty",
+            ram + "ProductEndUserTradeParty", ram + "ApplicableTradeDeliveryTerms", ram + "QuotationReferencedDocument",
+            ram + "BuyerAgentTradeParty", ram + "UltimateCustomerOrderReferencedDocument" };
+        var extraSourceFields = cii && root.Elements(ciiNs + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement")
+            .Elements().Any(element => extraCiiFields.Contains(element.Name));
+        var extraFacts = referenceContext?.AdditionalCiiAgreementFieldsByInvoice is { } suppliedExtra
+            ? new Dictionary<string, bool>(suppliedExtra, StringComparer.Ordinal) : null;
+        if (extraFacts is not null && (!cii || !multi || extraFacts.Count != viewIds.Count ||
+            extraFacts.Keys.Any(key => !viewIds.Contains(key)) || !extraSourceFields))
+            throw new InvalidDataException("Additional CII agreement allocations do not match the captured multi-seller invoice.");
+        if (multi && extraSourceFields && extraFacts is null)
+            throw new InvalidDataException("Additional CII agreement fields require source-bound allocation for every group.");
         var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
@@ -190,6 +204,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreInvariantHeaderFields(xml, snapshot, cii, limits);
             xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
             xml = RestoreSharedHeaderReferences(xml, sharedSource, view, multi, cii, limits, headerFact);
+            if (cii && (!multi || extraFacts?.GetValueOrDefault(view.InvoiceId) == true))
+                xml = RestoreAdditionalCiiAgreementFields(xml, sharedSource, view, multi, headerFact, limits);
             if (referenceAllocation.SelectedByInvoice.TryGetValue(view.InvoiceId, out var selectedReferences) && selectedReferences.Count != 0)
                 xml = RestoreApplicableHeaderReference(xml, snapshot, cii, limits, selectedReferences);
             xml = RestoreSelectedLineFields(xml, lineSource, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits, lineFacts);
@@ -325,7 +341,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             {
                 var transaction = original.Elements(rsm + "SupplyChainTradeTransaction").Single();
                 var agreement = transaction.Elements(ram + "ApplicableHeaderTradeAgreement").Single();
-                var names = new HashSet<XName> { ram + "BuyerReference", ram + "SellerOrderReferencedDocument", ram + "BuyerOrderReferencedDocument", ram + "ContractReferencedDocument", ram + "AdditionalReferencedDocument", ram + "SpecifiedProcuringProject" };
+                var names = new HashSet<XName> { ram + "BuyerReference", ram + "SellerOrderReferencedDocument", ram + "BuyerOrderReferencedDocument", ram + "ContractReferencedDocument", ram + "AdditionalReferencedDocument", ram + "SpecifiedProcuringProject", ram + "SalesAgentTradeParty", ram + "BuyerTaxRepresentativeTradeParty", ram + "ProductEndUserTradeParty", ram + "ApplicableTradeDeliveryTerms", ram + "QuotationReferencedDocument", ram + "BuyerAgentTradeParty", ram + "UltimateCustomerOrderReferencedDocument" };
                 var document = original.Elements(rsm + "ExchangedDocument").Single();
                 hasFields = document.Elements().Any(element => element.Name == ram + "IncludedNote" || element.Name == ram + "CopyIndicator") ||
                     agreement.Elements().Any(element => names.Contains(element.Name)) ||
@@ -455,6 +471,37 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
 
+    // These optional EXTENDED agreement fields are copied only for an allocated group.
+    private static byte[] RestoreAdditionalCiiAgreementFields(byte[] generated, byte[] source, FrenchReportingView15 view,
+        bool multi, bool? inverseApply, XmlInputLimits limits)
+    {
+        XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+        var original = FrenchBoundedXml.Load(source);
+        var target = FrenchBoundedXml.Load(generated);
+        var inverse = !multi && SourceInvoiceId(original, true) != view.InvoiceId;
+        if (inverse && inverseApply != true) return generated;
+        var from = original.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
+        var to = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
+        var order = new[] { "BuyerReference", "SellerTradeParty", "BuyerTradeParty", "SalesAgentTradeParty", "BuyerTaxRepresentativeTradeParty",
+            "SellerTaxRepresentativeTradeParty", "ProductEndUserTradeParty", "ApplicableTradeDeliveryTerms", "SellerOrderReferencedDocument",
+            "BuyerOrderReferencedDocument", "QuotationReferencedDocument", "ContractReferencedDocument", "AdditionalReferencedDocument",
+            "BuyerAgentTradeParty", "SpecifiedProcuringProject", "UltimateCustomerOrderReferencedDocument" };
+        var names = new HashSet<XName> { ram + "SalesAgentTradeParty", ram + "BuyerTaxRepresentativeTradeParty", ram + "ProductEndUserTradeParty",
+            ram + "ApplicableTradeDeliveryTerms", ram + "QuotationReferencedDocument", ram + "BuyerAgentTradeParty", ram + "UltimateCustomerOrderReferencedDocument" };
+        foreach (var name in names)
+        {
+            var fields = from.Elements(name).ToArray();
+            if (name != ram + "UltimateCustomerOrderReferencedDocument" && fields.Length > 1)
+                throw new InvalidDataException("An additional CII agreement field is ambiguous.");
+            to.Elements(name).Remove();
+            var index = Array.IndexOf(order, name.LocalName);
+            var before = to.Elements().FirstOrDefault(element => element.Name.Namespace == ram && Array.IndexOf(order, element.Name.LocalName) > index);
+            foreach (var field in fields) if (before is null) to.Add(new XElement(field)); else before.AddBeforeSelf(new XElement(field));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
     // Preserve source party data rather than rebuilding the selected identity subset.
     private static byte[] RestoreGroupParties(byte[] generated, byte[] source, FrenchReportingView15 view, bool multi, bool cii, XmlInputLimits limits)
     {
@@ -576,7 +623,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         {
             var targetAgreement = target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeAgreement").Single();
             var buyer = targetAgreement.Elements(ram + "BuyerTradeParty").Single();
-            buyer.AddAfterSelf(new XElement(representatives[0]));
+            var preceding = targetAgreement.Elements().LastOrDefault(element => element.Name == ram + "SalesAgentTradeParty" || element.Name == ram + "BuyerTaxRepresentativeTradeParty") ?? buyer;
+            preceding.AddAfterSelf(new XElement(representatives[0]));
         }
         else
         {
