@@ -290,6 +290,8 @@ For those references, the 1.4 G1.05 check also limits the invoice identifier to 
 
 For public-platform status 501, 1.4 G7.22 requires the unreadable flow's file name in the acknowledgement name (MDT-76). This presence check does not authenticate the name against the received file.
 
+Optional `FrenchCdar14FlowEvidence` binds caller-authenticated transport file names to the message hash and one-based reference positions. The CLI accepts `--transport-evidence=PATH`, for example `{"inputSha256":"<message-sha256>","references":{"1":{"unreadableFileName":"invoice.xml","flowFileName":"flow.zip"}}}`. On status 501, the validator compares the separately supplied unreadable-file name with MDT-87 (CDV-10), and for the public-platform profile the flow-file name with MDT-76 (G7.22). The caller must authenticate and distinguish those names; stale, unbound or absent facts cannot establish conformance.
+
 The 1.4 supplement independently checks the required reference status (CDV-12), each detail's sequence value (CDV-16), and the presence of a `MEN` characteristic with amount and VAT rate for status 212 (CDV-14). These checks retain established omissions even if the historical stylesheet cannot complete; ambiguous characteristic types are not treated as proof that `MEN` is absent.
 
 It also independently checks message type 23 or 305 (CDV-09), and the corresponding sender and issuer role lists (CDV-CL-02 and CDV-CL-03). Duplicate or mixed-content values remain for the schema check.

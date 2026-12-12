@@ -16,6 +16,12 @@ public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? Issue
 /// <summary>Invoice facts bound to the exact CDAR input bytes.</summary>
 public sealed record FrenchCdar14InvoiceEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14InvoiceFact> References);
 
+/// <summary>Caller-authenticated file names for one unreadable reference.</summary>
+public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? FlowFileName);
+
+/// <summary>Transport facts bound to the exact CDAR input bytes.</summary>
+public sealed record FrenchCdar14FlowEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14FlowFact> References);
+
 /// <summary>Checks selected 1.4 requirements whose historical stylesheet uses absent child elements as rule contexts.</summary>
 public static class FrenchCdar14Validator
 {
@@ -106,7 +112,11 @@ public static class FrenchCdar14Validator
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator) => Check(xml, package, validator, null);
 
     /// <summary>Also compares selected fields with caller-authenticated invoice evidence bound to this message.</summary>
-    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence)
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence) =>
+        Check(xml, package, validator, invoiceEvidence, null);
+
+    /// <summary>Also compares unreadable-flow names with separately authenticated transport evidence.</summary>
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator, FrenchCdar14InvoiceEvidence? invoiceEvidence, FrenchCdar14FlowEvidence? flowEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(package);
@@ -125,10 +135,16 @@ public static class FrenchCdar14Validator
             invoiceEvidence.References is not null && invoiceEvidence.References.Count <= 10000 &&
             invoiceEvidence.References.All(p => p.Key > 0 && p.Value is not null)
             ? invoiceEvidence.References.ToDictionary(p => p.Key, p => p.Value) : null;
+        var boundFlows = flowEvidence is not null && string.Equals(flowEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) &&
+            flowEvidence.References is not null && flowEvidence.References.Count <= 10000 &&
+            flowEvidence.References.All(p => p.Key > 0 && p.Value is not null)
+            ? flowEvidence.References.ToDictionary(p => p.Key, p => p.Value) : null;
         var baseline = package.Registry.Validate(snapshot, package.Version, validator);
         var issues = new List<Issue>();
         if (invoiceEvidence is not null && boundFacts is null)
             issues.Add(new Issue("france-cdar-1.4", "information", "The invoice evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-23"));
+        if (flowEvidence is not null && boundFlows is null)
+            issues.Add(new Issue("france-cdar-1.4", "information", "The transport evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-22"));
         var optionalPeerProcessAbsent = false;
         var ambiguousContactRefusal = false;
         var recognizedInvoiceProfile = false;
@@ -288,6 +304,8 @@ public static class FrenchCdar14Validator
                     var references = acknowledgement.Elements(Ram + "ReferenceReferencedDocument").ToArray();
                     if (boundFacts is not null && boundFacts.Keys.Any(k => k > references.Length) && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "information", "An invoice evidence position does not match a CDAR reference.", "FR-PPF-G7-23"));
+                    if (boundFlows is not null && boundFlows.Keys.Any(k => k > references.Length) && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "information", "A transport evidence position does not match a CDAR reference.", "FR-PPF-G7-22"));
                     for (var referenceIndex = 0; referenceIndex < references.Length; referenceIndex++)
                     {
                         var reference = references[referenceIndex];
@@ -347,6 +365,19 @@ public static class FrenchCdar14Validator
                             }
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501" &&
+                            acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
+                            boundFlows.TryGetValue(referenceIndex + 1, out var flow))
+                        {
+                            var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            if (!string.IsNullOrWhiteSpace(flow.UnreadableFileName) && ids.Length == 1 && !ids[0].HasElements &&
+                                !string.IsNullOrWhiteSpace(ids[0].Value) && ids[0].Value != flow.UnreadableFileName && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The reference identifier differs from the authenticated unreadable file name.", "BR-FR-CDV-10"));
+                            var names = acknowledgement.Elements(Ram + "Name").Take(2).ToArray();
+                            if (publicProfile && !string.IsNullOrWhiteSpace(flow.FlowFileName) && names.Length == 1 && !names[0].HasElements &&
+                                !string.IsNullOrWhiteSpace(names[0].Value) && names[0].Value != flow.FlowFileName && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The acknowledgement name differs from the authenticated flow file name.", "FR-PPF-G7-22"));
+                        }
                         if (invoiceProfile && (messageType is "23" or "305"))
                         {
                             var standardCodes = reference.Elements(Ram + "StatusCode").Take(2).ToArray();
