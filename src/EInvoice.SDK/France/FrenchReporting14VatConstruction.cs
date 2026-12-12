@@ -510,7 +510,7 @@ public static class FrenchReporting14VatConstruction
                 }
             }
             // BT-127 maps to line note TT-61-1. Only a single unqualified
-            // UBL note is mapped here; qualified/CII notes need separate binding.
+            // UBL or CII note is mapped; qualified notes need separate binding.
             var lineNoteRoot = FrenchBoundedXml.Load(invoice);
             XNamespace noteCac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace noteCbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
@@ -525,16 +525,27 @@ public static class FrenchReporting14VatConstruction
                 var rawNotes = ublNotes ? rawNoteLines[index].Elements(noteCbc + "Note").Take(2).ToArray() :
                     rawNoteLines[index].Elements(noteRam + "AssociatedDocumentLineDocument").Elements(noteRam + "IncludedNote").Take(2).ToArray();
                 var templateLineNotes = templateLines[index].Elements("Note").Take(2).ToArray();
-                if (rawNotes.Length > 1 || templateLineNotes.Length > 1 || (!ublNotes && rawNotes.Length != 0) ||
+                if (rawNotes.Length > 1 || templateLineNotes.Length > 1 ||
                     (rawNotes.Length == 0 && templateLineNotes.Length != 0))
                     return Incomplete("A line note needs unsupported occurrence or subject binding.");
                 if (rawNotes.Length == 0) continue;
                 var rawNote = rawNotes[0];
-                if (rawNote.HasElements || rawNote.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
-                    string.IsNullOrWhiteSpace(rawNote.Value) ||
-                    (rawNote.Value.Length >= 5 && rawNote.Value[0] == '#' && rawNote.Value[4] == '#'))
+                XElement content;
+                if (ublNotes) content = rawNote;
+                else
+                {
+                    var contents = rawNote.Elements(noteRam + "Content").Take(2).ToArray();
+                    if (rawNote.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                        rawNote.Elements().Any(field => field.Name != noteRam + "Content") ||
+                        rawNote.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)) || contents.Length != 1)
+                        return Incomplete("A CII line note has unsupported or ambiguous subject metadata.");
+                    content = contents[0];
+                }
+                if (content.HasElements || content.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                    string.IsNullOrWhiteSpace(content.Value) ||
+                    (ublNotes && content.Value.Length >= 5 && content.Value[0] == '#' && content.Value[4] == '#'))
                     return Incomplete("A source line note has unsupported or ambiguous subject metadata.");
-                var mappedLineNote = new XElement("Note", new XElement("Comment", rawNote.Value));
+                var mappedLineNote = new XElement("Note", new XElement("Comment", content.Value));
                 if (templateLineNotes.Length == 1 && !XNode.DeepEquals(templateLineNotes[0], mappedLineNote))
                     return Incomplete("A template line note conflicts with the source or contains unsupported data.");
                 if (templateLineNotes.Length == 0) templateLines[index].AddFirst(mappedLineNote);
