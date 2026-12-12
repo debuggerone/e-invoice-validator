@@ -18,6 +18,11 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
     public XmlInputLimits InputLimits { get; init; } = new();
     /// <summary>Precompile verified rules in each worker before its validation.</summary>
     public bool PrewarmRules { get; init; }
+    /// <summary>Host-provisioned French artifact paths relative to the signed package root and their trusted descriptor hashes.</summary>
+    public FrenchWorkerArtifacts? FrenchArtifacts { get; init; }
+    public string? ExpectedFrenchAssemblyId { get; init; }
+    internal string? FrenchOperation { get; init; }
+    internal string? FrenchContext { get; init; }
 
     /// <summary>When set, the worker must validate with this exact SHA-256 manifest identity.</summary>
     public string? ExpectedManifestSha256 { get; init; }
@@ -70,11 +75,18 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
     }
 }
 
+/// <summary>Host-provisioned artifact descriptors and trusted SHA-256 identities.</summary>
+public sealed record FrenchWorkerArtifacts(string? CdarSchemaDirectory, string? CdarSchemaSha256, string? ReportingSchemaDirectory, string? ReportingSchemaSha256, string? CodeListPath, string? CodeListSha256);
+
 /// <summary>Worker protocol metadata; the XML bytes follow as a separate framed payload.</summary>
 public sealed record ValidationWorkerRequest(string PackageRoot, string Version, int XmlLength)
 {
     /// <summary>Optional worker input limits; omitted requests use the historical defaults.</summary>
     public XmlInputLimits? InputLimits { get; init; }
+    public string? FrenchOperation { get; init; }
+    public string? FrenchContext { get; init; }
+    public FrenchWorkerArtifacts? FrenchArtifacts { get; init; }
+    public string? ExpectedFrenchAssemblyId { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? ExpectedManifestSha256 { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -166,6 +178,14 @@ public sealed class IsolatedValidator
     public Task<Result> ValidateAsync(byte[] xml, string packageRoot, string version, CancellationToken cancellationToken = default) =>
      ValidateCoreAsync(xml, packageRoot, version, options, cancellationToken);
 
+    /// <summary>Runs a French composite in the same bounded worker supervisor. Context is bounded JSON; artifacts come only from host configuration.</summary>
+    public Task<Result> ValidateFrenchAsync(byte[] xml, string packageRoot, string version, string operation, string contextJson, CancellationToken cancellationToken = default)
+    {
+        if (operation is not ("cdar" or "transaction-reporting" or "payment-reporting") || contextJson is null || System.Text.Encoding.UTF8.GetByteCount(contextJson) > 8192)
+            throw new ArgumentException("Invalid French worker operation or context.");
+        return ValidateCoreAsync(xml, packageRoot, version, options with { FrenchOperation = operation, FrenchContext = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(contextJson)) }, cancellationToken);
+    }
+
     /// <summary>Runs within the same admission limits and requires the worker to confirm its rules and engine.</summary>
     public Task<Result> ValidateWithExpectedContextAsync(byte[] xml, string packageRoot, string version,
         string manifestSha256, string engineIdentity, CancellationToken cancellationToken = default)
@@ -256,7 +276,7 @@ public sealed class IsolatedValidator
         if (xml.Length > options.InputLimits.MaxBytes)
             return Failure("XML input exceeds byte limit");
         var metadata = JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot), version, xml.Length)
-        { InputLimits = options.InputLimits, ExpectedManifestSha256 = options.ExpectedManifestSha256, ExpectedEngineIdentity = options.ExpectedEngineIdentity });
+        { InputLimits = options.InputLimits, ExpectedManifestSha256 = options.ExpectedManifestSha256, ExpectedEngineIdentity = options.ExpectedEngineIdentity, FrenchOperation = options.FrenchOperation, FrenchContext = options.FrenchContext, FrenchArtifacts = options.FrenchArtifacts, ExpectedFrenchAssemblyId = options.ExpectedFrenchAssemblyId });
         if (metadata.Length > MaxMetadata)
             return Failure("Worker request metadata exceeds limit");
         var cgroup = options.LinuxCgroupRoot is null ? null : Path.Combine(options.LinuxCgroupRoot, "einvoice-" + Guid.NewGuid().ToString("N"));

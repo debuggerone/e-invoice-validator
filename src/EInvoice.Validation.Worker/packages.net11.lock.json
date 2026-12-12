@@ -237,6 +237,25 @@
         "resolved": "6.1.1",
         "contentHash": "LVm6vUUWhghUATpbB4iYKgepkV86fDF6V6qHQKG/rnrvsMX0aUMse97lvNmGDEtq9BSp710xtJ3lTaAV44moXg=="
       },
+      "einvoice.core": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.france": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Formats.Xml": "[1.0.0, )",
+          "EInvoice.Validation": "[1.0.0, )"
+        }
+      },
+      "einvoice.formats.xml": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Core": "[1.0.0, )"
+        }
+      },
       "einvoice.schematron": {
         "type": "Project",
         "dependencies": {

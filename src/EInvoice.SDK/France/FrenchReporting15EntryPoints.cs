@@ -4,7 +4,7 @@ using EInvoice.Validation;
 namespace EInvoice.SDK.France;
 
 /// <summary>Caller-supplied evidence and trusted artifacts for transaction reporting.</summary>
-public sealed class FrenchTransactionReporting15Context
+public sealed record FrenchTransactionReporting15Context
 {
     public bool? SellerDeclaration { get; init; }
     public IReadOnlyCollection<FrenchInvoiceIdentity>? PriorAccepted { get; init; }
@@ -27,7 +27,7 @@ public sealed class FrenchTransactionReporting15Context
 }
 
 /// <summary>Caller-supplied evidence and trusted artifacts for payment reporting.</summary>
-public sealed class FrenchPaymentReporting15Context
+public sealed record FrenchPaymentReporting15Context
 {
     public XmlInputLimits? InputLimits { get; init; }
     public French15CodeLists? CodeLists { get; init; }

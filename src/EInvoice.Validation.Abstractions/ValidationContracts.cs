@@ -30,6 +30,9 @@ public record Result(IReadOnlyList<Issue> Issues, bool Complete)
     public bool IsValid => Complete && !Issues.Any(x => x.Severity is not ("warning" or "information"));
     /// <summary>Set when XML or schema checks conclusively reject input before business rules run.</summary>
     public bool RejectedDuringSchema { get; init; }
+    /// <summary>Optional complete, operation-specific worker result.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public System.Text.Json.JsonElement? SupplementaryResult { get; init; }
     /// <summary>Declared profile selected by the registry, when profile detection succeeds.</summary>
     public ProfileIdentity? Profile { get; init; }
     /// <summary>Distinguishes a rejected document from an inconclusive technical failure.</summary>

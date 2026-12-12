@@ -2,7 +2,7 @@
 namespace EInvoice.SDK.France;
 
 /// <summary>Caller-authenticated CDAR context and independently trusted artifacts.</summary>
-public sealed class FrenchCdar15Context
+public sealed record FrenchCdar15Context
 {
     public bool AddressedToPublicPlatform { get; init; }
     public FrenchCdarReferenceEvidence15? Reference { get; init; }
