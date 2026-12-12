@@ -72,7 +72,7 @@ public static class FrenchChorusPro15Supplement
                 limitedFields.AddRange(values.Select(value => (rule, value.Value, maximum)));
             void LimitAttributes(string rule, IEnumerable<XAttribute> values, int maximum) =>
                 limitedFields.AddRange(values.Select(value => (rule, value.Value, maximum)));
-            bool sublines, ambiguousPaymentAccount, typeMissingOrAmbiguous, buyerIdentityAmbiguous;
+            bool sublines, ambiguousPaymentAccount, typeMissingOrAmbiguous, buyerIdentityAmbiguous, endpointAmbiguous;
             int lineCount;
             if (root.Name == Cii + "CrossIndustryInvoice")
             {
@@ -138,7 +138,10 @@ public static class FrenchChorusPro15Supplement
                 sellerLegalIdentifiers = (seller?.Elements(Ram + "SpecifiedLegalOrganization") ?? []).SelectMany(p => p.Elements(Ram + "ID"));
                 sellerVatIds = (seller?.Elements(Ram + "SpecifiedTaxRegistration") ?? []).SelectMany(t => t.Elements(Ram + "ID"))
                     .Where(id => (string?)id.Attribute("schemeID") == "VA");
-                endpoint = (string?)buyer?.Element(Ram + "URIUniversalCommunication")?.Element(Ram + "URIID");
+                var communications = buyer?.Elements(Ram + "URIUniversalCommunication").ToArray() ?? [];
+                var endpoints = communications.SelectMany(c => c.Elements(Ram + "URIID")).ToArray();
+                endpointAmbiguous = buyerIdentityAmbiguous || communications.Length > 1 || endpoints.Length > 1 || endpoints.Any(e => e.HasElements);
+                endpoint = endpointAmbiguous ? null : endpoints.FirstOrDefault()?.Value;
                 legalIdentifiers = (buyer?.Elements(Ram + "SpecifiedLegalOrganization") ?? []).SelectMany(p => p.Elements(Ram + "ID"));
                 identifiers = buyer?.Elements(Ram + "GlobalID") ?? [];
                 sublines = (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? [])
@@ -208,7 +211,9 @@ public static class FrenchChorusPro15Supplement
                 sellerVatIds = (seller?.Elements(Cac + "PartyTaxScheme") ?? [])
                     .Where(t => (string?)t.Element(Cac + "TaxScheme")?.Element(Cbc + "ID") == "VAT")
                     .SelectMany(t => t.Elements(Cbc + "CompanyID"));
-                endpoint = (string?)buyer?.Element(Cbc + "EndpointID");
+                var endpoints = buyer?.Elements(Cbc + "EndpointID").ToArray() ?? [];
+                endpointAmbiguous = buyerIdentityAmbiguous || endpoints.Length > 1 || endpoints.Any(e => e.HasElements);
+                endpoint = endpointAmbiguous ? null : endpoints.FirstOrDefault()?.Value;
                 legalIdentifiers = (buyer?.Elements(Cac + "PartyLegalEntity") ?? []).SelectMany(p => p.Elements(Cbc + "CompanyID"));
                 identifiers = (buyer?.Elements(Cac + "PartyIdentification") ?? []).SelectMany(p => p.Elements(Cbc + "ID"));
                 sublines = root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine")
@@ -226,7 +231,7 @@ public static class FrenchChorusPro15Supplement
                 ((string?)i.Attribute("schemeID") == "0002" || (buyerSiren is not null && suppliedSirenValid && i.Attribute("schemeID") is null && i.Value == buyerSiren)))
                 .Select(i => i.Value).ToArray();
             var sirenBound = sirens.Length == 1 && suppliedSirenValid && (buyerSiren is null || sirens[0] == buyerSiren);
-            var complete = routing.Length <= 1 && siret.Length <= 1 && sirenBound && !typeMissingOrAmbiguous;
+            var complete = routing.Length <= 1 && siret.Length <= 1 && sirenBound && !typeMissingOrAmbiguous && !buyerIdentityAmbiguous && !endpointAmbiguous;
             var issues = new List<Issue>();
             void Add(string rule, string message) => issues.Add(new Issue("france-chorus-pro-1.5", "error", message, rule));
             if (typeMissingOrAmbiguous)
@@ -427,7 +432,7 @@ public static class FrenchChorusPro15Supplement
             }
             else if (!buyerSiretPresent)
                 Add("BR-FR-CPRO-10", "A public buyer private identifier with SIRET scheme 0009 is required.");
-            if (directoryEvidence is null || directoryEvidence.AllowedServiceCodes is null || siret.Length != 1 ||
+            if (buyerIdentityAmbiguous || directoryEvidence is null || directoryEvidence.AllowedServiceCodes is null || siret.Length != 1 ||
                 siret[0] != directoryEvidence.BuyerSiret)
             {
                 complete = false;
@@ -451,7 +456,9 @@ public static class FrenchChorusPro15Supplement
             if (lineCount >= 1_000_000) Add("BR-FR-CPRO-19", "A Chorus Pro invoice must contain fewer than one million invoice lines.");
             if (type is not null && UnsupportedTypes.Contains(type)) Add("BR-FR-CPRO-51", "This self-billing invoice type is not accepted by Chorus Pro under the selected rule edition.");
             if (sublines) Add("BR-FR-CPRO-52", "Invoice sub-lines or line grouping are not accepted by Chorus Pro under the selected rule edition.");
-            if (string.IsNullOrWhiteSpace(endpoint) || endpointListedInDirectory == false) Add("BR-FR-CPRO-54", "A public buyer endpoint present in the platform directory is required.");
+            if (endpointAmbiguous)
+                issues.Add(new Issue("france-chorus-pro-1.5", "information", "The buyer endpoint is ambiguous; endpoint and directory checks remain incomplete.", "BR-FR-CPRO-54"));
+            else if (string.IsNullOrWhiteSpace(endpoint) || endpointListedInDirectory == false) Add("BR-FR-CPRO-54", "A public buyer endpoint present in the platform directory is required.");
             if (!string.IsNullOrWhiteSpace(endpoint))
             {
                 if (sirenBound && (endpoint.Length < 9 || endpoint[..9] != sirens[0])) Add("BR-FR-CPRO-55", "The endpoint must begin with the buyer SIREN.");

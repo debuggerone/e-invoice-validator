@@ -47,5 +47,21 @@ internal static class FrenchChorusScopeCases
                 !result.Issues.Any(i => i.Rule == "BR-FR-CPRO-10" && i.Severity == "error"),
                 "Ambiguous buyer or mixed private identifier does not produce a definite Chorus buyer-ID rejection");
         }
+        var duplicateUblEndpoint = ublBuyer.Replace("</Invoice>",
+            "<cac:AccountingCustomerParty><cac:Party><cbc:EndpointID>first</cbc:EndpointID><cbc:EndpointID>second</cbc:EndpointID></cac:Party></cac:AccountingCustomerParty></Invoice>");
+        var duplicateCiiEndpoint = cii.Replace("</r:CrossIndustryInvoice>",
+            "<r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeAgreement><a:BuyerTradeParty><a:URIUniversalCommunication><a:URIID>first</a:URIID><a:URIID>second</a:URIID></a:URIUniversalCommunication></a:BuyerTradeParty></a:ApplicableHeaderTradeAgreement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>");
+        foreach (var input in new[] { duplicateUblEndpoint, duplicateCiiEndpoint })
+        {
+            var result = FrenchChorusPro15Supplement.Check(Bytes(input), false);
+            check(!result.Complete && result.Issues.Any(i => i.Rule == "BR-FR-CPRO-54" && i.Severity == "information") &&
+                !result.Issues.Any(i => i.Rule == "BR-FR-CPRO-54" && i.Severity == "error"),
+                "Ambiguous endpoints cannot be associated with directory membership evidence");
+        }
+        var directory = new FrenchChorusDirectoryEvidence("12345678900001", true, false, false, new HashSet<string> { "SERVICE" });
+        var twoBuyers = ublBuyer.Replace("</Invoice>", buyerWithSiret + "<cac:AccountingCustomerParty><cac:Party/></cac:AccountingCustomerParty></Invoice>");
+        var ambiguousDirectory = FrenchChorusPro15Supplement.Check(Bytes(twoBuyers), true, null, directory);
+        check(!ambiguousDirectory.Complete && !ambiguousDirectory.Issues.Any(i => i.Rule == "BR-FR-CPRO-11" && i.Severity == "error"),
+            "Buyer-specific directory requirements cannot be bound to an ambiguous buyer");
     }
 }
