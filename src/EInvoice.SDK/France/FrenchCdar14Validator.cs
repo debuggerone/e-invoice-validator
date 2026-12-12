@@ -73,6 +73,10 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
 {
     /// <summary>Whether this event is a functional directory-data anomaly in flow 13.</summary>
     public bool? IsFunctionalDirectoryAnomaly { get; init; }
+    /// <summary>Caller-authenticated blocking identity anomaly and exact explanatory note for the current PPF event.</summary>
+    public bool? IsPublicPlatformBlockingIdentityAnomaly { get; init; }
+    public string? BlockingIdentityExplanation { get; init; }
+    public bool? BlockingIdentityExplanationMatchesOriginalValues { get; init; }
     /// <summary>Exact note values and caller-authenticated semantic facts for a flow-13 anomaly.</summary>
     public string? DirectoryNoteSubject { get; init; }
     public string? DirectoryNoteContent { get; init; }
@@ -1168,6 +1172,52 @@ public static class FrenchCdar14Validator
                         var flowSubject = businessProfiles.Length == 1 && !businessProfiles[0].HasElements &&
                             businessProfiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:flux" && businessTypes.Length == 1 &&
                             !businessTypes[0].HasElements && businessTypes[0].Value == "303";
+                        var blockingStatuses = details.Length == 1 ? details[0].Elements(Ram + "ProcessConditionCode").Take(2).ToArray() : Array.Empty<XElement>();
+                        if (acknowledgements.Length == 1 && references.Length == 1 && details.Length == 1 && messageSenders.Length == 1 &&
+                            IsIdentifiedPublicPlatform(messageSenders[0]) && statuses.Length == 1 && !statuses[0].HasElements &&
+                            !string.IsNullOrWhiteSpace(statuses[0].Value) && statuses[0].Value != "501" &&
+                            (blockingStatuses.Length == 0 || (blockingStatuses.Length == 1 && !blockingStatuses[0].HasElements && blockingStatuses[0].Value == statuses[0].Value)) && anomalyPositionsBound &&
+                            boundAnomalies!.TryGetValue((referenceIndex + 1, 1), out var blockingFact) &&
+                            blockingFact.IsPublicPlatformBlockingIdentityAnomaly == true && blockingFact.IsCurrentPublicPlatformEvent == true &&
+                            blockingFact.PublicPlatformEventStatus == statuses[0].Value)
+                        {
+                            // G1.114 applies only when the PPF has identified a
+                            // blocking anomaly in the referenced object's identity.
+                            var objectIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            var dateGroups = reference.Elements(Ram + "FormattedIssueDateTime").Take(2).ToArray();
+                            var dateValues = dateGroups.Elements(Qdt + "DateTimeString").Take(2).ToArray();
+                            var sellerIds = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID")
+                                .Where(id => (string?)id.Attribute("schemeID") == "0002").Take(2).ToArray();
+                            if (objectIds.Length > 1 || objectIds.Any(id => id.HasElements) || dateGroups.Length > 1 || dateValues.Length > 1 ||
+                                dateValues.Any(date => date.HasElements) || sellerIds.Length > 1 || sellerIds.Any(id => id.HasElements))
+                            {
+                                if (unavailableLists.Add("blocking-identity-defaults") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "Blocking-anomaly default values are ambiguous.", "FR-PPF-G1-114"));
+                            }
+                            else
+                            {
+                                if ((objectIds.Length != 1 || objectIds[0].Value != "XXXXXXXXXXXXXXXXXXXX") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The blocking-anomaly object identifier must use the 1.4 default.", "FR-PPF-G1-114"));
+                                if ((dateGroups.Length != 1 || dateValues.Length != 1 || dateValues[0].Value != "19000101000000" ||
+                                    (string?)dateValues[0].Attribute("format") != "204") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The blocking-anomaly object timestamp must use the 1.4 default.", "FR-PPF-G1-114"));
+                                if ((sellerIds.Length != 1 || sellerIds[0].Value != "000000000") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The blocking-anomaly seller SIREN must use the 1.4 default.", "FR-PPF-G1-114"));
+                            }
+                            var explanation = details[0].Elements(Ram + "IncludedNote").Elements(Ram + "Content").Take(2).ToArray();
+                            RequiredValue(explanation, "FR-PPF-G1-114", "A blocking identity anomaly requires an explanatory note.");
+                            if (blockingFact.BlockingIdentityExplanationMatchesOriginalValues is not null)
+                            {
+                                if (explanation.Length != 1 || explanation[0].HasElements || string.IsNullOrWhiteSpace(blockingFact.BlockingIdentityExplanation) ||
+                                    explanation[0].Value != blockingFact.BlockingIdentityExplanation)
+                                {
+                                    if (unavailableLists.Add("blocking-identity-note") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "Blocking-anomaly explanation evidence does not bind to one exact note.", "FR-PPF-G1-114"));
+                                }
+                                else if (blockingFact.BlockingIdentityExplanationMatchesOriginalValues == false && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The authenticated anomaly explanation does not identify the original invalid values.", "FR-PPF-G1-114"));
+                            }
+                        }
                         if (!invoiceProfile && publicContext && acknowledgements.Length == 1 && references.Length == 1 &&
                             statuses.Length == 1 && !statuses[0].HasElements && !string.IsNullOrWhiteSpace(statuses[0].Value) &&
                             (flowSubject || (businessSubject && statuses[0].Value != "501")))
