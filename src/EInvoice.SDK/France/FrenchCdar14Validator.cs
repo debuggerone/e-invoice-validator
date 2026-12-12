@@ -237,6 +237,16 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                // The 1.4 annex excludes MDT-2 from the four
+                                // mandatory statuses sent to the public platform;
+                                // the historical stylesheet merely limits length.
+                                if (statuses[0].Value is "200" or "210" or "212" or "213")
+                                {
+                                    var processes = root.Elements(Rsm + "ExchangedDocumentContext")
+                                        .Elements(Ram + "BusinessProcessSpecifiedDocumentContextParameter").Elements(Ram + "ID");
+                                    if (processes.Any(p => !p.HasElements && !string.IsNullOrWhiteSpace(p.Value)) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "Business process identifiers are not transmitted for mandatory public-platform invoice statuses.", "BR-FR-CDV-CL-01"));
+                                }
                                 var dateGroups = reference.Elements(Ram + "FormattedIssueDateTime").Take(2).ToArray();
                                 if (dateGroups.Length == 1)
                                 {
