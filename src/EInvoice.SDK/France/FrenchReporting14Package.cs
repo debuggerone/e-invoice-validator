@@ -313,6 +313,23 @@ public sealed class FrenchReporting14Package
                         message = "The original stylesheet rejects a signed payment amount, which the 1.4 annex permits under G7.07. " + message;
                     }
                 }
+                if (severity == "error" && message.StartsWith("[G1.55]", StringComparison.Ordinal))
+                {
+                    var allowed = false;
+                    try
+                    {
+                        using var reconciliationScope = FrenchBoundedXml.UseLimits(limits);
+                        taxRoot ??= FrenchBoundedXml.Load(snapshot);
+                        allowed = FrenchReporting14PriceRounding.AnnexAllows(taxRoot, item);
+                    }
+                    catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { }
+                    if (allowed)
+                    {
+                        severity = "information";
+                        rule = "FR-PPF-G1-55";
+                        message = "The original stylesheet reports a G1.55 failure, but exact decimal arithmetic is within the annex tolerance. " + message;
+                    }
+                }
                 issues.Add(new Issue("france-reporting-1.4", severity, message, rule)
                     { Location = (string?)item.Attribute("location"), Test = (string?)item.Attribute("test") });
             }
