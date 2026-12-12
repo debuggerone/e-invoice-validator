@@ -1,4 +1,4 @@
-// Checks selected line period and item identifier requirements.
+// Checks selected line period, item identifier and item attribute requirements.
 
 using System.Globalization;
 using System.Xml;
@@ -7,7 +7,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks line periods and the presence of item identifier schemes.</summary>
+/// <summary>Checks line periods, item identifier schemes and core-profile item attributes.</summary>
 public static class FrenchInvoice15LineDetailsSupplement
 {
     private const string En = "urn:cen.eu:en16931:2017";
@@ -26,7 +26,7 @@ public static class FrenchInvoice15LineDetailsSupplement
             XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
-            XElement[] profiles, periods, standardIds, classificationIds;
+            XElement[] profiles, periods, standardIds, classificationIds, attributes;
             bool isCii;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
@@ -37,6 +37,7 @@ public static class FrenchInvoice15LineDetailsSupplement
                 var products = lines.Elements(ram + "SpecifiedTradeProduct");
                 standardIds = products.Elements(ram + "GlobalID").Take(10001).ToArray();
                 classificationIds = products.Elements(ram + "DesignatedProductClassification").Elements(ram + "ClassCode").Take(10001).ToArray();
+                attributes = products.Elements(ram + "ApplicableProductCharacteristic").Take(10001).ToArray();
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
                      root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
@@ -48,11 +49,12 @@ public static class FrenchInvoice15LineDetailsSupplement
                 var products = lines.Elements(cac + "Item");
                 standardIds = products.Elements(cac + "StandardItemIdentification").Elements(cbc + "ID").Take(10001).ToArray();
                 classificationIds = products.Elements(cac + "CommodityClassification").Elements(cbc + "ItemClassificationCode").Take(10001).ToArray();
+                attributes = products.Elements(cac + "AdditionalItemProperty").Take(10001).ToArray();
             }
             else return Incomplete();
             if (profiles.Length != 1 || profiles[0].HasElements ||
                 (isCii ? profiles[0].Value is not (En or Basic or Ctc or Fx) : profiles[0].Value is not (En or Ctc)) ||
-                periods.Length > 10000 || standardIds.Length > 10000 || classificationIds.Length > 10000)
+                periods.Length > 10000 || standardIds.Length > 10000 || classificationIds.Length > 10000 || attributes.Length > 10000)
                 return Incomplete();
 
             var complete = true;
@@ -65,6 +67,25 @@ public static class FrenchInvoice15LineDetailsSupplement
                     Line = location.HasLineInfo() ? location.LineNumber : null,
                     Column = location.HasLineInfo() ? location.LinePosition : null
                 });
+            }
+            // BR-54 applies to the core and Factur-X BASIC profiles, not the extended profiles.
+            if (profiles[0].Value is En or Basic)
+            {
+                foreach (var attribute in attributes)
+                {
+                    var names = attribute.Elements(isCii ? ram + "Description" : cbc + "Name").Take(2).ToArray();
+                    var values = attribute.Elements(isCii ? ram + "Value" : cbc + "Value").Take(2).ToArray();
+                    if (names.Length > 1 || values.Length > 1 || names.Any(x => x.HasElements) || values.Any(x => x.HasElements))
+                    {
+                        complete = false;
+                        continue;
+                    }
+                    if (names.Length == 0 || values.Length == 0 || string.IsNullOrWhiteSpace(names[0].Value) || string.IsNullOrWhiteSpace(values[0].Value))
+                    {
+                        if (issues.Count >= 1000) { complete = false; break; }
+                        Add(attribute, "BR-54", "An item attribute requires both a name and a text value.");
+                    }
+                }
             }
             foreach (var period in periods)
             {
