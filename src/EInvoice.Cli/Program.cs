@@ -44,7 +44,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
-    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml>");
+    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH]");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-create <10.1|10.2|10.3|10.4> <request.json> <report.xml> [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
@@ -52,7 +52,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-reporting-1.4-transmission-check <report.xml>");
-    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH] [--control-date=YYYY-MM-DD] [--declarant-context=PATH] [--registration-context=PATH] [--invoice-history=PATH] [--transmission-history=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--eco-note-context=PATH] [--legal-fields-context=PATH] [--delivery-context=PATH] [--delivery-date-context=PATH] [--time-basis-context=PATH] [--creation-context=PATH]");
+    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH] [--control-date=YYYY-MM-DD] [--declarant-context=PATH] [--registration-context=PATH] [--invoice-history=PATH] [--transmission-history=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--eco-note-context=PATH] [--legal-fields-context=PATH] [--delivery-context=PATH] [--delivery-date-context=PATH] [--time-basis-context=PATH] [--creation-context=PATH] [--foreign-context=PATH]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
@@ -1933,10 +1933,20 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-french-extensions-only", extensions }));
         return 0;
     }
-    if (args.Length == 3 && args[0] == "france-cdar-1.4")
+    if (args.Length is 3 or 4 && args[0] == "france-cdar-1.4")
     {
+        FrenchCdar14InvoiceEvidence? evidence = null;
+        if (args.Length == 4)
+        {
+            if (!args[3].StartsWith("--invoice-evidence=", StringComparison.Ordinal) || args[3].Length == "--invoice-evidence=".Length) return Usage();
+            evidence = JsonSerializer.Deserialize<FrenchCdar14InvoiceEvidence>(ReadCdarContextJson(args[3]["--invoice-evidence=".Length..]), CdarContextOptions())
+                ?? throw new InvalidDataException("Missing 1.4 invoice evidence.");
+            if (evidence.InputSha256 is not { Length: 64 } || !evidence.InputSha256.All(char.IsAsciiHexDigit) ||
+                evidence.References is null || evidence.References.Count > 10000)
+                throw new InvalidDataException("Invalid 1.4 invoice evidence.");
+        }
         var package = PortableRulePackage.LoadWithTrustedManifestHash(args[1], FrenchCdar14Validator.ManifestSha256);
-        var result = FrenchCdar14Validator.Check(ReadInput(args[2]), package, new Validator(new SaxonSchematron()));
+        var result = FrenchCdar14Validator.Check(ReadInput(args[2]), package, new Validator(new SaxonSchematron()), evidence);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
@@ -1968,9 +1978,9 @@ try
             document.SelectedSchemaChecked, document.SchemaDescriptorSha256, document.FullCoverageEstablished }));
         return 0;
     }
-    if (args.Length is >= 3 and <= 20 && args[0] == "france-reporting-1.4-package")
+    if (args.Length is >= 3 and <= 21 && args[0] == "france-reporting-1.4-package")
     {
-        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null, declarantPath = null, registrationPath = null, invoiceHistoryPath = null, transmissionHistoryPath = null, codeListPath = null, codeListHash = null, ecoNotePath = null, legalFieldsPath = null, deliveryPath = null, deliveryTimingPath = null, timeBasisPath = null, creationPath = null;
+        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null, declarantPath = null, registrationPath = null, invoiceHistoryPath = null, transmissionHistoryPath = null, codeListPath = null, codeListHash = null, ecoNotePath = null, legalFieldsPath = null, deliveryPath = null, deliveryTimingPath = null, timeBasisPath = null, creationPath = null, foreignPath = null;
         DateOnly? controlDate = null;
         foreach (var option in args.Skip(3))
         {
@@ -2006,6 +2016,8 @@ try
                 timeBasisPath = option["--time-basis-context=".Length..];
             else if (option.StartsWith("--creation-context=", StringComparison.Ordinal) && creationPath is null && option.Length > "--creation-context=".Length)
                 creationPath = option["--creation-context=".Length..];
+            else if (option.StartsWith("--foreign-context=", StringComparison.Ordinal) && foreignPath is null && option.Length > "--foreign-context=".Length)
+                foreignPath = option["--foreign-context=".Length..];
             else if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
                 DateOnly.TryParseExact(option["--control-date=".Length..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) controlDate = date;
             else return Usage();
@@ -2027,7 +2039,8 @@ try
         var deliveryTiming = deliveryTimingPath is null ? null : ReadFrenchExternalEvidence<FrenchReporting14DeliveryTimingEvidence>(deliveryTimingPath);
         var timeBasis = timeBasisPath is null ? null : ReadFrenchExternalEvidence<FrenchReporting14TimeBasisEvidence>(timeBasisPath);
         var creation = creationPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingCreationEvidence>(creationPath);
-        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration, invoiceHistory, transmissionHistory, codeLists, ecoNotes, legalFields, delivery, deliveryTiming, timeBasis, creation);
+        var foreign = foreignPath is null ? null : ReadReportingForeign(foreignPath);
+        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration, invoiceHistory, transmissionHistory, codeLists, ecoNotes, legalFields, delivery, deliveryTiming, timeBasis, creation, foreign);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
