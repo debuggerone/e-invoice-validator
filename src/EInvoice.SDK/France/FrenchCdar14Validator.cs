@@ -171,6 +171,7 @@ public static class FrenchCdar14Validator
             issues.Add(new Issue("france-cdar-1.4", "information", "The anomaly evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-29"));
         var optionalPeerProcessAbsent = false;
         var ambiguousContactRefusal = false;
+        bool? contactInvoiceIsB2g = null;
         var recognizedInvoiceProfile = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
         try
@@ -244,6 +245,14 @@ public static class FrenchCdar14Validator
                         refStatuses.Length == 1 && !refStatuses[0].HasElements && refStatuses[0].Value == "210" && details.Length == 1 &&
                         (detailStatuses.Length == 0 || (detailStatuses.Length == 1 && !detailStatuses[0].HasElements && detailStatuses[0].Value == "210")) &&
                         reasons.Length == 1 && !reasons[0].HasElements && reasons[0].Value == "CONTACT_ACHTR";
+                    if (ambiguousContactRefusal && boundFacts is not null && boundFacts.Keys.All(k => k == 1) &&
+                        boundFacts.TryGetValue(1, out var contactFact))
+                    {
+                        var ids = references[0].Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                        if (ids.Length == 1 && !ids[0].HasElements && !string.IsNullOrWhiteSpace(ids[0].Value) &&
+                            !string.IsNullOrWhiteSpace(contactFact.Identifier) && ids[0].Value == contactFact.Identifier)
+                            contactInvoiceIsB2g = contactFact.IsB2g;
+                    }
                 }
                 foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
                 {
@@ -619,11 +628,18 @@ public static class FrenchCdar14Validator
             }
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { }
+        // Invoice classification belongs to the referenced invoice even when
+        // an explicitly coded detail may describe an earlier refusal event.
+        if (ambiguousContactRefusal && contactInvoiceIsB2g == false &&
+            !issues.Any(i => i.Rule == "BR-FR-CDV-CL-09" && i.Severity == "error") && issues.Count < 999)
+            issues.Add(new Issue("france-cdar-1.4", "error", "This refusal reason requires a B2G invoice.", "BR-FR-CDV-CL-09"));
         var historical = baseline.Issues.Select(i =>
             optionalPeerProcessAbsent && i.Rule == "BR-FR-CDV-CL-01_MDT-2"
                 ? i with { Severity = "information", Message = "The 1.4 mapping permits the absent business-process group; the historical stylesheet requires it." }
             : ambiguousContactRefusal && i.Rule == "BR-FR-CDV-CL-09_MDT-113_210B2G"
-                ? i with { Severity = "information", Message = "The 1.4 reason table and stylesheet differ for CONTACT_ACHTR; B2G context requires independent confirmation." }
+                ? i with { Severity = "information", Message = contactInvoiceIsB2g is null
+                    ? "The 1.4 reason table and stylesheet differ for CONTACT_ACHTR; B2G context requires independent confirmation."
+                    : "The 1.4 reason table and stylesheet differ for CONTACT_ACHTR; invoice classification is assessed separately." }
             : recognizedInvoiceProfile && i.Rule == "BR-FR-CDV-CL-11_MDT-207"
                 ? i with { Severity = "information", Message = "The 1.4 characteristic-code list is marked as incomplete; this unlisted value needs further assessment." }
             : i).ToArray();

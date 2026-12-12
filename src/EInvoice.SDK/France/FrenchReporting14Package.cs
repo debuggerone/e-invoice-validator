@@ -224,6 +224,7 @@ public sealed class FrenchReporting14Package
         var controlDates = FrenchReporting14ControlDates.Check(snapshot, digest, limits, controlDate, timeBasisEvidence);
         var calendarDates = FrenchReporting14CalendarDates.Check(snapshot, limits);
         var transmissionNames = FrenchReporting14TransmissionNames.Check(snapshot, limits);
+        var semanticText = FrenchReporting14SemanticText.Check(snapshot, limits);
         var ratePositions = FrenchReporting14RatePositions.Check(snapshot, limits);
         var taxCoherence = FrenchReporting14TaxCoherence.Check(snapshot, limits);
         var exemptions = FrenchReporting14Exemptions.Check(snapshot, limits);
@@ -253,7 +254,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
             XElement? taxRoot = null;
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
@@ -341,8 +342,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. foreign.Issues, .. margin.Issues, .. invoiceDuplicates.Issues, .. numbering.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. codeMembership.Issues, .. legalFields.Issues, .. mandatoryFields.Issues, .. controlDates.Issues, .. calendarDates.Issues, .. transmissionNames.Issues, .. ratePositions.Issues, .. taxCoherence.Issues, .. exemptions.Issues, .. references.Issues, .. creation.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. foreign.Issues, .. margin.Issues, .. invoiceDuplicates.Issues, .. numbering.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. codeMembership.Issues, .. legalFields.Issues, .. mandatoryFields.Issues, .. controlDates.Issues, .. calendarDates.Issues, .. transmissionNames.Issues, .. semanticText.Issues, .. ratePositions.Issues, .. taxCoherence.Issues, .. exemptions.Issues, .. references.Issues, .. creation.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -798,8 +799,8 @@ public sealed class FrenchReporting14Package
         }
     }
 
-    // The XSD makes the reference ID optional and the pinned header assertion
-    // checks the group and date, not the required reference ID itself.
+    // The header reference ID is required by the XSD; the line reference ID
+    // is optional there. This also checks meaningful values and ambiguity.
     private static FrenchReporting15Result CheckInvoiceReferences(byte[] xml, XmlInputLimits limits)
     {
         try
