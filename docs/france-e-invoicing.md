@@ -238,6 +238,10 @@ For either recognized 1.4 invoice lifecycle profile, the supplement requires the
 
 When a single scalar referenced type is supplied, the 1.4 entry point also checks the edition's BR-FR-04 invoice-type list independently of stylesheet completion. Duplicate or mixed-content types remain for the schema check.
 
+For single scalar reference and detail status codes, the entry point independently checks the complete list embedded in the pinned 1.4 stylesheet (CDV-CL-06). That list includes codes for objects other than invoices; this check does not claim that it is an exhaustive or invoice-specific status catalog.
+
+The 1.4 entry point independently checks populated message-recipient roles (CDV-CL-04) and, for an unambiguous non-501 invoice reference, populated referenced issuer and recipient roles (CDV-CL-07 and CDV-CL-08). The 1.4 CDV-CL-04 text omits DFH while the pinned stylesheet and public-platform profile use it; this supplement does not reject DFH under that conflicting rule.
+
 For the 1.4 public-platform invoice profile, the supplement also applies the mapped requirements for a message name (MDT-5), sender identifier (MDT-19), a single reference (MDG-32), its receipt timestamp group (MDG-34) and its reference profile (MDT-97). These are selected field checks, not a complete platform validation.
 
 When a 1.4 public-platform invoice reference has an unambiguous listed invoice type and a status other than 501, the supplement checks that MDT-97 identifies the invoice profile (G7.14) and the multiple-reference indicator is false (P1.14). Unreadable flows and conflicting or ambiguous object context do not establish those checks.
@@ -973,3 +977,5 @@ G1.42 of the 1.4 annex also requires mandated numbering to carry an agent-specif
 G1.24 in the 1.4 annex limits a reported VAT rate to five positions excluding the decimal separator. The original Flux 10 XSLT compares numeric values and can accept an equivalent value with too many positions. The 1.4 package supplement checks the position limit in invoice adjustments and VAT breakdowns, aggregate transactions, and invoice or aggregate payments; the original stylesheet continues checking membership in the allowed rate set.
 
 G1.10 and G2.01 in the 1.4 annex require membership in ISO 4217 and ISO 3166 alpha-2 respectively. The original Flux 10 XSLT checks code shapes only. The 1.4 package uses the caller's independently authenticated `currency` and `country` lists in the descriptor supplied through `--codelists` and `--codelists-sha256` to assess present reporting codes. Missing applicable lists leave those checks incomplete; the package does not choose a code-list edition or authenticate its provenance for the caller.
+
+For G1.53, the supplied 1.4 annex requires net total and taxable-base coherence for all invoice and transaction currencies; it restricts only the TVA-total comparison to EUR. The pinned Flux 10 XSLT performs both comparisons only for EUR. The 1.4 package therefore also checks non-EUR net totals with the annex's one-cent tolerance. For EUR, the annex specifies one cent overall while the pinned stylesheet allows one cent per breakdown amount. Where those tolerances give different results, the supplement reports the source conflict as incomplete; it still executes and retains the original stylesheet's findings.

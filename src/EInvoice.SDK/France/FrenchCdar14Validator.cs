@@ -30,6 +30,10 @@ public static class FrenchCdar14Validator
         { "380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503" };
     private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
+    // The pinned stylesheet includes these additional object statuses. Keep
+    // its full accepted set here; it does not establish an exhaustive invoice list.
+    private static readonly HashSet<string> OtherPackageStatuses = new(StringComparer.Ordinal)
+        { "250", "251", "300", "301", "400", "401", "500", "501", "601" };
     private static readonly HashSet<string> PublicAmountTypes = new(StringComparer.Ordinal) { "RAP", "ESC", "RAB", "REM", "MPA", "MEN" };
     private static readonly HashSet<string> ProcessingSenderRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "WK", "PE", "PR", "II", "IV" };
     private static readonly HashSet<string> ProcessingIssuerRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "PE", "PR", "II", "IV" };
@@ -223,6 +227,9 @@ public static class FrenchCdar14Validator
                     foreach (var recipient in recipients)
                     {
                         var roles = recipient.Elements(Ram + "RoleCode").Take(2).ToArray();
+                        if (invoiceProfile && roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) &&
+                            roles[0].Value != "DFH" && !ProcessingSenderRoles.Contains(roles[0].Value) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle recipient role is not in the 1.4 role list.", "BR-FR-CDV-CL-04"));
                         if (roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) && roles[0].Value is not ("WK" or "DFH"))
                             RequiredValue(recipient.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "BR-FR-CDV-08", "A non-platform lifecycle recipient requires an electronic address.");
                     }
@@ -312,6 +319,18 @@ public static class FrenchCdar14Validator
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        if (invoiceProfile)
+                        {
+                            void CheckStatus(IEnumerable<XElement> candidates)
+                            {
+                                var values = candidates.Take(2).ToArray();
+                                if (values.Length == 1 && !values[0].HasElements &&
+                                    !InvoiceStatuses.Contains(values[0].Value) && !OtherPackageStatuses.Contains(values[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle status is not in the pinned 1.4 package list.", "BR-FR-CDV-CL-06"));
+                            }
+                            CheckStatus(statuses);
+                            foreach (var detail in details) CheckStatus(detail.Elements(Ram + "ProcessConditionCode"));
+                        }
                         foreach (var detail in details)
                             RequiredValue(detail.Elements(Ram + "SequenceNumeric"), "BR-FR-CDV-16", "Each status detail requires a sequence number.");
                         if (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "212")
@@ -340,6 +359,23 @@ public static class FrenchCdar14Validator
                         if (referenceRequiresReason || detailRequiresReason)
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
+                        var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (invoiceProfile && referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value))
+                        {
+                            foreach (var issuer in reference.Elements(Ram + "IssuerTradeParty"))
+                            {
+                                var roles = issuer.Elements(Ram + "RoleCode").Take(2).ToArray();
+                                if (roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) && roles[0].Value != "SE" && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The referenced invoice issuer role must be SE.", "BR-FR-CDV-CL-07"));
+                            }
+                            foreach (var recipient in reference.Elements(Ram + "RecipientTradeParty"))
+                            {
+                                var roles = recipient.Elements(Ram + "RoleCode").Take(2).ToArray();
+                                if (roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) &&
+                                    roles[0].Value != "DFH" && !ProcessingSenderRoles.Contains(roles[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The referenced invoice recipient role is not in the 1.4 role list.", "BR-FR-CDV-CL-08"));
+                            }
+                        }
                         if (publicProfile)
                         {
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
