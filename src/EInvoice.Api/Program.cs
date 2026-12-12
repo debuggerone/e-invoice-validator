@@ -588,6 +588,24 @@ invoices.MapPost("/issue-xml", async (HttpRequest request, CancellationToken can
     }, cancellationToken, CaptureSharedContext);
 });
 
+invoicesV2.MapPost("/validate", async (HttpRequest request, string format, bool? calculate, CancellationToken cancellationToken) =>
+{
+    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
+        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an application/json invoice input.");
+    var input = await ReadBoundedAsync(request, cancellationToken);
+    if (input.Error is not null) return ProblemFor(input.Error);
+    byte[] xml;
+    try { xml = InvoiceJson.PrepareXml(InvoiceJsonV2.SelectFormat(InvoiceJsonV2.Read(input.Bytes!), format, calculate ?? false)); }
+    catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
+    { return Results.Problem(statusCode: 400, title: "Invoice input could not be prepared."); }
+    Result result;
+    try { result = await ValidateIssuanceAsync(xml, request, cancellationToken); }
+    catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
+    { return Results.Problem(statusCode: 503, title: "Invoice validation is unavailable."); }
+    return Results.Json(new { valid = result.IsValid, outcome = result.Outcome, result.Complete, result.Issues },
+        statusCode: result.IsValid ? 200 : result.Outcome == "rejected" ? 422 : 503);
+});
+
 invoicesV2.MapPost("/", async (HttpRequest request, string format, bool? calculate, CancellationToken cancellationToken) =>
 {
     if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
