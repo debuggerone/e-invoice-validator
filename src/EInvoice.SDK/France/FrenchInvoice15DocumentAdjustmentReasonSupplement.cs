@@ -4,7 +4,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks document allowance and charge reason presence (BR-33 and BR-38).</summary>
+/// <summary>Checks document allowance and charge amount and reason presence (BR-31, BR-33, BR-36 and BR-38).</summary>
 public static class FrenchInvoice15DocumentAdjustmentReasonSupplement
 {
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
@@ -48,6 +48,18 @@ public static class FrenchInvoice15DocumentAdjustmentReasonSupplement
                 var values = flags.Elements(isCii ? udt + "Indicator" : cbc + "ChargeIndicator").Take(2).ToArray();
                 if (flags.Length != 1 || values.Length != 1 || values[0].HasElements || values[0].Value.Trim() is not ("true" or "false" or "1" or "0")) { complete = false; continue; }
                 var charge = values[0].Value.Trim() is "true" or "1";
+                var amounts = adjustment.Elements(isCii ? ram + "ActualAmount" : cbc + "Amount").Take(2).ToArray();
+                if (amounts.Length > 1 || amounts.Any(x => x.HasElements)) complete = false;
+                else if (amounts.Length == 0 || string.IsNullOrWhiteSpace(amounts[0].Value))
+                {
+                    if (issues.Count >= 1000) { complete = false; break; }
+                    var amountLocation = (IXmlLineInfo)adjustment;
+                    issues.Add(new Issue("france-invoice-1.5", "error", charge ? "A document charge requires an amount." : "A document allowance requires an amount.", charge ? "BR-36" : "BR-31")
+                    {
+                        Line = amountLocation.HasLineInfo() ? amountLocation.LineNumber : null,
+                        Column = amountLocation.HasLineInfo() ? amountLocation.LinePosition : null
+                    });
+                }
                 if (charge && profile is ctc or fx) continue;
                 var texts = adjustment.Elements(isCii ? ram + "Reason" : cbc + "AllowanceChargeReason").Take(2).ToArray();
                 var codes = adjustment.Elements(isCii ? ram + "ReasonCode" : cbc + "AllowanceChargeReasonCode").Take(2).ToArray();
