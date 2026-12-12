@@ -68,6 +68,7 @@ public sealed class FrenchExchangeSchemaValidator
         if (definition.SourceArchiveSha256 is { } archiveHash &&
             (archiveHash.Length != 64 || !archiveHash.All(char.IsAsciiHexDigit)))
             throw new InvalidDataException("Invalid schema source archive identity.");
+        CheckDgfip32ReportingInventory(definition);
         return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases)
         {
             DescriptorSha256 = Convert.ToHexString(SHA256.HashData(descriptor)).ToLowerInvariant(),
@@ -77,6 +78,27 @@ public sealed class FrenchExchangeSchemaValidator
             validFrom = definition.ValidFrom,
             validThrough = definition.ValidThrough
         };
+    }
+
+    private static void CheckDgfip32ReportingInventory(FrenchSchemaPackageDefinition definition)
+    {
+        if (definition.Manifest.Version != "DGFiP-3.2-ereporting") return;
+        var expected = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["ereporting.xsd"] = "b6e355094f08e9d90dd6bfaed42319ef490f4dc1a11b1b6b7473b9c35b27d546",
+            ["parametre.xsd"] = "5971f3f2080e7057a4034121703ebdf403dda0d8f0e41e33987dc432c8671bad",
+            ["payment.xsd"] = "bf41d73aad46efdf8a26699f6dc7777f54051d8795f85faf1272cd2095b9a048",
+            ["report.xsd"] = "059cea2615bca67b07df167d3e5b65d8658477f8a12a8723d3fc227f35cb8403",
+            ["transaction.xsd"] = "ab5139608ec5754227c37b471cdec3b7434dcb21340d9b8c8d98bfc60e6ec841"
+        };
+        var assets = definition.Manifest.Assets;
+        if (!string.Equals(definition.SourceArchiveSha256, "cd8f6e817e37f329e6f62a35aa131b78a51379bec953445b774fa8adbaaa3862", StringComparison.OrdinalIgnoreCase) ||
+            definition.Entry != "ereporting.xsd" || definition.RootName != "Report" || definition.RootNamespace != "" ||
+            definition.PreloadedSchemas.Count != 0 || definition.TrustedInternalDtdSchemas.Count != 0 ||
+            definition.SchemaAliases is { Count: > 0 } || assets is null || assets.Count != expected.Count ||
+            assets.Any(a => a is null || string.IsNullOrEmpty(a.Path) || !expected.TryGetValue(a.Path, out var hash) || !string.Equals(a.Sha256, hash, StringComparison.OrdinalIgnoreCase)) ||
+            assets.Select(a => a.Path).Distinct(StringComparer.Ordinal).Count() != expected.Count)
+            throw new InvalidDataException("DGFiP 3.2 reporting schema inventory does not match the pinned archive.");
     }
 
     private static void RejectDuplicateProperties(JsonElement element)
