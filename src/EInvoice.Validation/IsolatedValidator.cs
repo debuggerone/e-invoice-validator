@@ -437,7 +437,14 @@ public sealed class IsolatedValidator
             if (Volatile.Read(ref memoryExceeded) != 0)
                 return Failure("Validation worker exceeded memory limit");
             if (process.ExitCode != 0)
+            {
+                if (Environment.GetEnvironmentVariable("EINVOICE_HYBRID_DEBUG_DIAGNOSTICS") == "1")
+                {
+                    var detail = await stderr;
+                    Console.Error.WriteLine($"Validation worker exit {process.ExitCode}: {System.Text.Encoding.UTF8.GetString(detail.AsSpan(0, Math.Min(detail.Length, 2000)))}");
+                }
                 return Failure("Validation worker failed");
+            }
             var reply = JsonSerializer.Deserialize<ValidationWorkerResponse>(await stdout);
             if (reply?.Result is null || reply.Error is not null)
                 return Failure("Validation worker returned an incomplete response");

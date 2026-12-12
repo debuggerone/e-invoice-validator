@@ -13,6 +13,7 @@ api_pid=
 cleanup() {
   status=$?
   if [ "$status" -ne 0 ]; then
+    [ ! -f "$scratch/api.log" ] || tail -80 "$scratch/api.log" >&2
     for diagnostic in "$scratch"/*diagnostics.json; do
       [ ! -f "$diagnostic" ] || { printf 'Diagnostic from %s:\n' "$(basename "$diagnostic")" >&2; cat "$diagnostic" >&2; }
     done
@@ -75,6 +76,7 @@ PY
   [ "$status" = 503 ]
   python3 -c 'import json,sys; result=json.load(open(sys.argv[1])); assert result["outcome"] == "incomplete" and result["complete"] is False and result["issues"]' "$scratch/unsupported.json"
   grep -qi '^Cache-Control: no-store' "$scratch/unsupported-headers"
+  echo "Runner-user threads before shared CLI: $(ps -u "$(id -u)" -T --no-headers | wc -l)"
   EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_IDEMPOTENCY_KEY=template-cli EINVOICE_IDEMPOTENCY_MODE=shared-v1 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" embed-pdf "$rules" "$version" "$scratch/shared-invoice.json" "$source" "$scratch/shared-template.pdf" "$profile" "$qpdf" "$vera" "$scratch/work"
   status=$(curl -sS -D "$scratch/template-headers" -o "$scratch/shared-template-http.pdf" -w '%{http_code}' -H 'Authorization: Bearer synthetic-test' -H 'Content-Type: application/json' -H 'Idempotency-Key: template-cli' -H 'Idempotency-Mode: shared-v1' --data-binary "@$scratch/request.json" "http://127.0.0.1:$port/v1/invoices/issue-existing-pdf?profile=$profile_query&convert=false")
   [ "$status" = 200 ]
