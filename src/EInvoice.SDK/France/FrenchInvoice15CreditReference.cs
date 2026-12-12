@@ -37,16 +37,46 @@ public static class FrenchInvoice15CreditReference
             if (type == "262")
             {
                 var agreement = cii ? One(transaction, Ram + "ApplicableHeaderTradeAgreement") : null;
-                var contract = cii
-                    ? Value(One(One(agreement, Ram + "ContractReferencedDocument"), Ram + "IssuerAssignedID")) is not null
-                    : root.Elements(Cac + "ContractDocumentReference").Any(r => Value(One(r, Cbc + "ID")) is not null);
-                var period = cii
-                    ? (settlement?.Elements(Ram + "BillingSpecifiedPeriod") ?? []).Any(p =>
-                        p.Elements().Where(e => e.Name == Ram + "StartDateTime" || e.Name == Ram + "EndDateTime")
-                            .Any(e => Value(One(e, Udt + "DateTimeString")) is not null))
-                    : root.Elements(Cac + "InvoicePeriod").Any(p => p.Elements().Any(e =>
-                        (e.Name == Cbc + "StartDate" || e.Name == Cbc + "EndDate") && Value(e) is not null));
-                return contract && period ? new(true, []) : Failure("BR-FR-CO-03", "A global rebate credit requires a contract reference and billing period.");
+
+                bool contractMissing;
+                bool contractAmbiguous;
+                try
+                {
+                    var hasContract = cii
+                        ? Value(One(One(agreement, Ram + "ContractReferencedDocument"), Ram + "IssuerAssignedID")) is not null
+                        : root.Elements(Cac + "ContractDocumentReference").Any(r => Value(One(r, Cbc + "ID")) is not null);
+                    contractMissing = !hasContract;
+                    contractAmbiguous = false;
+                }
+                catch (InvalidDataException)
+                {
+                    contractMissing = false;
+                    contractAmbiguous = true;
+                }
+
+                bool periodMissing;
+                bool periodAmbiguous;
+                try
+                {
+                    var hasPeriod = cii
+                        ? (settlement?.Elements(Ram + "BillingSpecifiedPeriod") ?? []).Any(p =>
+                            p.Elements().Where(e => e.Name == Ram + "StartDateTime" || e.Name == Ram + "EndDateTime")
+                                .Any(e => Value(One(e, Udt + "DateTimeString")) is not null))
+                        : root.Elements(Cac + "InvoicePeriod").Any(p => p.Elements().Any(e =>
+                            (e.Name == Cbc + "StartDate" || e.Name == Cbc + "EndDate") && Value(e) is not null));
+                    periodMissing = !hasPeriod;
+                    periodAmbiguous = false;
+                }
+                catch (InvalidDataException)
+                {
+                    periodMissing = false;
+                    periodAmbiguous = true;
+                }
+
+                if (contractMissing || periodMissing)
+                    return Failure("BR-FR-CO-03", "A global rebate credit requires a contract reference and billing period.");
+                if (contractAmbiguous || periodAmbiguous) return Incomplete();
+                return new(true, []);
             }
 
             bool HasReference(XElement reference) => cii
