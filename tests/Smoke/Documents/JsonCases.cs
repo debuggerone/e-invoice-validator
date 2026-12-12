@@ -91,17 +91,6 @@ internal static class JsonCases
         check(ublTarget.Document.Id == "INV-1" && ublTarget.Document.Lines.Single().UnitPrice == 90m &&
             ublTarget.Calculate && ciiTarget.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice && !ciiTarget.Calculate,
             "JSON v2 maps business data to explicit targets and leaves calculation opt-in");
-        var namedUbl = InvoiceJsonV2.SelectFormat(v2, "xrechnung-ubl");
-        var namedCii = InvoiceJsonV2.SelectFormat(v2, "zugferd-en16931");
-        var unknownFormatRejected = false;
-        try { _ = InvoiceJsonV2.SelectFormat(v2, "unknown"); }
-        catch (ArgumentException) { unknownFormatRejected = true; }
-        check(namedUbl.Document.Syntax == InvoiceSyntax.UblInvoice &&
-            namedUbl.Document.CustomizationId == "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0" &&
-            namedUbl.Document.ProcessId == "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0" &&
-            namedCii.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice &&
-            namedCii.Document.CustomizationId == "urn:cen.eu:en16931:2017" && unknownFormatRejected,
-            "JSON v2 resolves named profiles without accepting unknown formats");
         var booked = InvoiceJsonV2.Read(Bytes("""{"version":"2","invoice":{"invoiceNumber":"INV-2","invoiceTypeCode":"380","payment":{"meansCode":"30","accountIdentifier":"DE123"},"vatBreakdown":[{"categoryCode":"S","rate":19,"taxableAmount":180,"taxAmount":34.2}],"totals":{"netAmount":180,"vatAmount":34.2,"grossAmount":214.2,"payableAmount":214.2},"invoiceLines":[{"id":"1","quantity":2,"netUnitPrice":90,"netAmount":180,"vatCategoryCode":"S","vatRate":19}]}}"""));
         var bookedTarget = InvoiceJsonV2.SelectTarget(booked, InvoiceSyntax.UblInvoice);
         check(bookedTarget.Document.Totals?.PayableAmount == 214.2m && bookedTarget.Document.TaxSubtotals.Single().TaxAmount == 34.2m &&
@@ -128,6 +117,6 @@ internal static class JsonCases
         try { _ = ExistingPdfJson.Read(Bytes(envelope.Replace("\"pdf\":\"JVBERg==\"", "\"pdf\":\"JVBERg==\",\"pdf\":\"JVBERg==\"", StringComparison.Ordinal))); }
         catch (JsonException) { duplicateEnvelope = true; }
         check(duplicateEnvelope, "Existing PDF envelope rejects duplicate PDF properties");
-        return 20;
+        return 19;
     }
 }

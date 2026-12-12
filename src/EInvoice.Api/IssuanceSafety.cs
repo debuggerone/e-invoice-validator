@@ -8,7 +8,7 @@ internal static class IssuanceSafety
     {
         if (path is null) return false;
         var normalized = path.TrimEnd('/');
-        return new[] { "/v1/invoices/issue-xml", "/v1/invoices/issue-pdf", "/v1/invoices/issue-existing-pdf", "/v1/invoices/issue-xml-batch", "/v2/invoices" }
+        return new[] { "/v1/invoices/issue-xml", "/v1/invoices/issue-pdf", "/v1/invoices/issue-existing-pdf", "/v1/invoices/issue-xml-batch" }
             .Contains(normalized, StringComparer.OrdinalIgnoreCase);
     }
 

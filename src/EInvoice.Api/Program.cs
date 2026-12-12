@@ -467,7 +467,7 @@ app.MapGet("/readyz", async () =>
     }, statusCode: 503);
 });
 
-async ValueTask<object?> AuthorizeInvoices(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
+var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(async (context, next) =>
 {
     var authorization = context.HttpContext.Request.Headers.Authorization.ToString();
     const string prefix = "Bearer ";
@@ -481,10 +481,7 @@ async ValueTask<object?> AuthorizeInvoices(EndpointFilterInvocationContext conte
         (!context.HttpContext.Request.Headers.TryGetValue("Idempotency-Mode", out var modes) || modes.Count != 1 || modes[0] != "shared-v1"))
         return Results.Problem(statusCode: 400, title: "Activated issuance with an idempotency key requires shared-v1 mode.");
     return await next(context);
-}
-
-var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(AuthorizeInvoices);
-var invoicesV2 = app.MapGroup("/v2/invoices").AddEndpointFilter(AuthorizeInvoices);
+});
 
 SharedIssuanceContext CaptureSharedContext()
 {
@@ -547,33 +544,6 @@ invoices.MapPost("/issue-xml", async (HttpRequest request, CancellationToken can
         {
             result = await ValidateIssuanceAsync(xml, request, cancellationToken);
         }
-        catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
-        { return (null, Results.Problem(statusCode: 503, title: "Invoice validation is unavailable.")); }
-        if (!result.IsValid)
-            return (null, Results.Json(new { outcome = result.Outcome, result.Complete, result.Issues },
-                statusCode: result.Outcome == "rejected" ? 422 : 503));
-        request.HttpContext.Items["shared-issuance-diagnostic"] = JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues });
-        return (xml, null);
-    }, cancellationToken, CaptureSharedContext);
-});
-
-invoicesV2.MapPost("/", async (HttpRequest request, string format, bool? calculate, CancellationToken cancellationToken) =>
-{
-    if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
-        return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an application/json invoice input.");
-    if (format is not ("xrechnung-ubl" or "xrechnung-ubl-creditnote" or "xrechnung-cii" or "zugferd-en16931"))
-        return Results.Problem(statusCode: 400, title: "Unsupported invoice format.");
-    var input = await ReadBoundedAsync(request, cancellationToken);
-    if (input.Error is not null) return ProblemFor(input.Error);
-    var operation = "issue-v2/" + format + "/" + ((calculate ?? false) ? "calculate" : "preserve");
-    return await ExecuteIssuanceAsync(request, input.Bytes!, operation, "application/xml", "invoice.xml", idempotency, async () =>
-    {
-        byte[] xml;
-        try { xml = InvoiceJson.PrepareXml(InvoiceJsonV2.SelectFormat(InvoiceJsonV2.Read(input.Bytes!), format, calculate ?? false)); }
-        catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
-        { return (null, Results.Problem(statusCode: 400, title: "Invoice input could not be prepared.")); }
-        Result result;
-        try { result = await ValidateIssuanceAsync(xml, request, cancellationToken); }
         catch (Exception ex) when (ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
         { return (null, Results.Problem(statusCode: 503, title: "Invoice validation is unavailable.")); }
         if (!result.IsValid)
