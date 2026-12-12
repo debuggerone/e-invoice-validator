@@ -38,6 +38,15 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> ProcessingSenderRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "WK", "PE", "PR", "II", "IV" };
     private static readonly HashSet<string> ProcessingIssuerRoles = new(StringComparer.Ordinal) { "BY", "DL", "SE", "AB", "SR", "PE", "PR", "II", "IV" };
     private static readonly HashSet<string> RequestedActions = new(StringComparer.Ordinal) { "NOA", "PIN", "NIN", "CNF", "CNP", "CNA", "OTH" };
+    private static readonly HashSet<string> TransmissionStatusCodes = new(StringComparer.Ordinal) { "10", "51", "43", "8", "48" };
+    private static readonly HashSet<string> ProcessingStatusCodes = new(StringComparer.Ordinal) { "45", "39", "37", "50", "49", "47", "46", "1", "5" };
+    private static readonly IReadOnlyDictionary<(string Type, string Status), string> KnownStandardStatuses =
+        new Dictionary<(string, string), string>
+        {
+            [("305", "200")] = "10", [("305", "202")] = "43", [("305", "203")] = "48", [("305", "213")] = "8",
+            [("23", "204")] = "45", [("23", "205")] = "1", [("23", "206")] = "49", [("23", "207")] = "46",
+            [("23", "208")] = "39", [("23", "210")] = "50", [("23", "211")] = "47", [("23", "212")] = "47"
+        };
     private static readonly HashSet<decimal> VatRates = [0m, 10m, 13m, 20m, 8.5m, 19.6m, 2.1m, 5.5m, 7m, 20.6m, 1.05m, 0.9m, 1.75m, 9.2m, 9.6m];
 
     private static bool ValidPublicVatRate(string value)
@@ -316,6 +325,20 @@ public static class FrenchCdar14Validator
                             }
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        if (invoiceProfile && (messageType is "23" or "305"))
+                        {
+                            var standardCodes = reference.Elements(Ram + "StatusCode").Take(2).ToArray();
+                            if (standardCodes.Length == 1 && !standardCodes[0].HasElements)
+                            {
+                                var allowed = messageType == "305" ? TransmissionStatusCodes : ProcessingStatusCodes;
+                                if (!allowed.Contains(standardCodes[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The standard status code is not permitted for this message type.", "BR-FR-CDV-CL-05"));
+                                else if (statuses.Length == 1 && !statuses[0].HasElements &&
+                                    KnownStandardStatuses.TryGetValue((messageType, statuses[0].Value), out var expectedStatus) &&
+                                    standardCodes[0].Value != expectedStatus && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The standard status code does not match the lifecycle status.", "BR-FR-CDV-CL-05"));
+                            }
+                        }
                         RequiredValue(statuses, "BR-FR-CDV-12", "A lifecycle reference status is required.");
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");

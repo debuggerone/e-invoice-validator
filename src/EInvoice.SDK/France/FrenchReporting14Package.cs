@@ -296,6 +296,23 @@ public sealed class FrenchReporting14Package
                         message = "The original stylesheet rejects an equal invoice-period boundary, which the 1.4 annex permits under G6.20. " + message;
                     }
                 }
+                if (severity == "error" && message.StartsWith("[G1.16]", StringComparison.Ordinal))
+                {
+                    var allowed = false;
+                    try
+                    {
+                        using var reconciliationScope = FrenchBoundedXml.UseLimits(limits);
+                        taxRoot ??= FrenchBoundedXml.Load(snapshot);
+                        allowed = FrenchReporting14PaymentSignConflict.AnnexAllows(taxRoot, item);
+                    }
+                    catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { }
+                    if (allowed)
+                    {
+                        severity = "information";
+                        rule = "FR-PPF-G7-07";
+                        message = "The original stylesheet rejects a signed payment amount, which the 1.4 annex permits under G7.07. " + message;
+                    }
+                }
                 issues.Add(new Issue("france-reporting-1.4", severity, message, rule)
                     { Location = (string?)item.Attribute("location"), Test = (string?)item.Attribute("test") });
             }
