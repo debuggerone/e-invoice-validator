@@ -69,7 +69,7 @@ public static class FrenchInvoice14SellerIdentifierSupplement
                     var schemeIds = schemes.Elements(cbc + "ID").Take(2).ToArray();
                     var scheme = isCii ? (string?)ids[0].Attribute("schemeID") : schemeIds.Length == 1 && !schemeIds[0].HasElements ? schemeIds[0].Value : null;
                     if (string.IsNullOrWhiteSpace(scheme) || schemes.Length > 1) { unknown = true; continue; }
-                    if (scheme == (isCii ? "VA" : "VAT")) found = true;
+                    if (isCii ? scheme == "VA" : string.Equals(scheme.Trim(), "VAT", StringComparison.OrdinalIgnoreCase)) found = true;
                 }
             }
             if (found) return new(true, []);

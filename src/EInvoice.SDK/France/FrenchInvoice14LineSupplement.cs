@@ -62,6 +62,28 @@ public static class FrenchInvoice14LineSupplement
                 // depend on whether a line participates in calculations.
                 if (profile == "urn:cen.eu:en16931:2017")
                 {
+                    var taxParents = isCii ? line.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray() : products;
+                    if (taxParents.Length > 1) complete = false;
+                    else
+                    {
+                        var taxes = taxParents.Elements(isCii ? ram + "ApplicableTradeTax" : cac + "ClassifiedTaxCategory").Take(10001).ToArray();
+                        var foundCategory = false;
+                        var unknownTax = taxes.Length > 10000;
+                        foreach (var tax in taxes.Take(10000))
+                        {
+                            if (!FrenchInvoice14VatScheme.TryClassify(tax, isCii, out var isVat)) { unknownTax = true; continue; }
+                            if (!isVat) continue;
+                            var codes = tax.Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
+                            if (codes.Length > 1 || codes.Any(code => code.HasElements)) { unknownTax = true; continue; }
+                            if (codes.Length == 1 && !string.IsNullOrWhiteSpace(codes[0].Value)) foundCategory = true;
+                        }
+                        if (!foundCategory && unknownTax) complete = false;
+                        else if (!foundCategory)
+                        {
+                            if (issues.Count >= 1000) complete = false;
+                            else issues.Add(new Issue("france-invoice-1.4", "error", "An invoice line requires an item VAT category code.", "BR-CO-04"));
+                        }
+                    }
                     var deliveries = isCii ? line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray() : [line];
                     var quantityName = isCii ? ram + "BilledQuantity" : cbc + (root.Name.LocalName == "Invoice" ? "InvoicedQuantity" : "CreditedQuantity");
                     Require(deliveries, quantityName, "BR-22", "An invoice line requires an invoiced quantity.");
