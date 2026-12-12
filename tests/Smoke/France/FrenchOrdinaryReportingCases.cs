@@ -25,6 +25,7 @@ internal static class FrenchOrdinaryReportingCases
             };
             var bytes = InvoiceXml.Write(invoice);
             FrenchFlow1PriceAdjustmentCases.Run(check, invoice);
+            FrenchOrdinaryPriceAdjustmentCases.Run(check, invoice, context);
             if (syntax == InvoiceSyntax.UblInvoice) FrenchGroupedUnitPreservationCases.Run(check, invoice, envelope);
             var output = FrenchOrdinaryInvoiceReporting15.Create(bytes, context);
             var report = output.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(output.Document.Xml));
