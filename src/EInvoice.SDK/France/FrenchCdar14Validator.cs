@@ -1174,6 +1174,20 @@ public static class FrenchCdar14Validator
                             Timestamp(reference.Elements(Ram + "ReceiptDateTime"), "FR-PPF-G7-06");
                             foreach (var detail in details)
                                 Timestamp(detail.Elements(Ram + "ReferenceDateTime"), "FR-PPF-G7-06");
+                            void CheckMappedNameLength(IEnumerable<XElement> names, string field)
+                            {
+                                foreach (var name in names)
+                                    if (!name.HasElements && name.Value.EnumerateRunes().Count() > 150 && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The mapped name exceeds 150 characters.", "AFNOR-1.4-MAXLEN-" + field));
+                            }
+                            // The 1.4 mapping specifies the same maximum for
+                            // these message, acknowledgement and party names.
+                            CheckMappedNameLength(messageDocuments[0].Elements(Ram + "Name"), "MDT-5");
+                            CheckMappedNameLength(messageDocuments[0].Elements(Ram + "SenderTradeParty").Elements(Ram + "Name"), "MDT-20");
+                            CheckMappedNameLength(messageDocuments[0].Elements(Ram + "IssuerTradeParty").Elements(Ram + "Name"), "MDT-39");
+                            CheckMappedNameLength(messageDocuments[0].Elements(Ram + "RecipientTradeParty").Elements(Ram + "Name"), "MDT-58");
+                            CheckMappedNameLength(acknowledgement.Elements(Ram + "Name"), "MDT-76");
+                            CheckMappedNameLength(reference.Elements(Ram + "Name"), "MDT-94");
                             if (messageSenders.Length == 1)
                             {
                                 var sender = messageSenders[0];

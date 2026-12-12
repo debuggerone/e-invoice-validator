@@ -336,6 +336,8 @@ For an identified public-platform CDAR with one compatible non-invoice business-
 
 For the same identified non-invoice and flow contexts, G7.46 requires names for non-platform message senders, issuers and recipients when their roles are unambiguous. Roles `WK` and `DFH` are exempt; missing or ambiguous roles do not establish which requirement applies.
 
+For the same identified contexts, the 1.4 mapping's 150-character maximum applies to message, acknowledgement, referenced-object and message-party names (MDT-5, MDT-20, MDT-39, MDT-58, MDT-76 and MDT-94). The check counts Unicode scalar values; mixed-content values remain incomplete.
+
 For these non-invoice business objects, the 1.4 G1.73 check also applies the published identifier scheme and length restrictions to supplied message issuer and recipient identifiers and referenced issuer and recipient identifiers. It requires one unambiguous reference; mixed-content identifiers remain incomplete. The check does not authenticate identifier ownership.
 
 For the same identified non-invoice and flow contexts, G7.47 checks a single message sender's role against `WK` and `DFH`, and G7.54 requires its four-digit `0238` platform identifier. Duplicate or mixed-content sender roles and mixed-content identifiers remain for schema or further assessment; the checks do not authenticate the matricule's ownership.
