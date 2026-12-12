@@ -130,6 +130,7 @@ public static class FrenchCdar14Validator
         if (invoiceEvidence is not null && boundFacts is null)
             issues.Add(new Issue("france-cdar-1.4", "information", "The invoice evidence is invalid or does not match the CDAR input.", "FR-PPF-G7-23"));
         var optionalPeerProcessAbsent = false;
+        var ambiguousContactRefusal = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
         try
         {
@@ -183,6 +184,25 @@ public static class FrenchCdar14Validator
                     !contexts[0].Elements(Ram + "BusinessProcessSpecifiedDocumentContextParameter").Any();
                 var types = acknowledgements.SelectMany(a => a.Elements(Ram + "TypeCode")).Take(2).ToArray();
                 var messageType = acknowledgements.Length == 1 && types.Length == 1 && !types[0].HasElements ? types[0].Value : null;
+                if (invoiceProfile && acknowledgements.Length == 1)
+                {
+                    var senders = root.Elements(Rsm + "ExchangedDocument").Elements(Ram + "SenderTradeParty").Take(2).ToArray();
+                    var senderIds = senders.Elements(Ram + "GlobalID").Where(id => (string?)id.Attribute("schemeID") == "0238").Take(2).ToArray();
+                    var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").Take(2).ToArray();
+                    var refTypes = references.Elements(Ram + "TypeCode").Take(2).ToArray();
+                    var refStatuses = references.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    var details = references.Elements(Ram + "SpecifiedDocumentStatus").Take(2).ToArray();
+                    var detailStatuses = details.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                    var reasons = details.Elements(Ram + "ReasonCode").Take(2).ToArray();
+                    // The annex marks CONTACT_ACHTR for B2G refusal, but the
+                    // pinned status-specific stylesheet list omits it. The ID
+                    // alone does not authenticate the invoice's B2G context.
+                    ambiguousContactRefusal = senders.Length == 1 && senderIds.Length == 1 && !senderIds[0].HasElements && senderIds[0].Value == "9999" &&
+                        references.Length == 1 && refTypes.Length == 1 && !refTypes[0].HasElements && InvoiceTypes.Contains(refTypes[0].Value) &&
+                        refStatuses.Length == 1 && !refStatuses[0].HasElements && refStatuses[0].Value == "210" && details.Length == 1 &&
+                        (detailStatuses.Length == 0 || (detailStatuses.Length == 1 && !detailStatuses[0].HasElements && detailStatuses[0].Value == "210")) &&
+                        reasons.Length == 1 && !reasons[0].HasElements && reasons[0].Value == "CONTACT_ACHTR";
+                }
                 foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
                 {
                     RequiredValue(document.Elements(Ram + "ID"), "BR-FR-CDV-03", "A lifecycle message identifier is required.");
@@ -503,8 +523,11 @@ public static class FrenchCdar14Validator
             }
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { }
-        var historical = baseline.Issues.Select(i => optionalPeerProcessAbsent && i.Rule == "BR-FR-CDV-CL-01_MDT-2"
-            ? i with { Severity = "information", Message = "The 1.4 mapping permits the absent business-process group; the historical stylesheet requires it." }
+        var historical = baseline.Issues.Select(i =>
+            optionalPeerProcessAbsent && i.Rule == "BR-FR-CDV-CL-01_MDT-2"
+                ? i with { Severity = "information", Message = "The 1.4 mapping permits the absent business-process group; the historical stylesheet requires it." }
+            : ambiguousContactRefusal && i.Rule == "BR-FR-CDV-CL-09_MDT-113_210B2G"
+                ? i with { Severity = "information", Message = "The 1.4 reason table and stylesheet differ for CONTACT_ACHTR; B2G context requires independent confirmation." }
             : i).ToArray();
         var decisive = issues.Any(i => i.Severity is not ("warning" or "information")) || baseline.RejectedDuringSchema ||
             (baseline.Complete && historical.Any(i => i.Severity is not ("warning" or "information")));
