@@ -47,6 +47,15 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
 {
     /// <summary>Reason code to which the caller-authenticated facts apply.</summary>
     public string? ReasonCode { get; init; }
+    /// <summary>Status of the exact event to which the external reason policy applies.</summary>
+    public string? PolicyEventStatus { get; init; }
+    /// <summary>Caller-authenticated policy identity and event sender and recipient identities.</summary>
+    public string? ReasonPolicyId { get; init; }
+    public string? PolicySenderId { get; init; }
+    public string? PolicyRecipientId { get; init; }
+    /// <summary>Whether the caller has authenticated the list as complete for this exact event context.</summary>
+    public bool? ReasonPolicyComplete { get; init; }
+    public IReadOnlyList<string>? PolicyAllowedReasonCodes { get; init; }
     public bool? OrderProvidedBeforeInvoicing { get; init; }
     public bool? ReferenceIdentified { get; init; }
     public bool? ReferenceContractuallyRequiredAndAbsent { get; init; }
@@ -616,6 +625,32 @@ public static class FrenchCdar14Validator
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        // External policies are specific to an authenticated event;
+                        // a message sender cannot stand in for a historical sender.
+                        for (var policyDetailIndex = 0; policyDetailIndex < details.Length; policyDetailIndex++)
+                        {
+                            var policyDetail = details[policyDetailIndex];
+                            var policyReasons = policyDetail.Elements(Ram + "ReasonCode").Take(2).ToArray();
+                            if (policyReasons.Length != 1 || policyReasons[0].HasElements || string.IsNullOrWhiteSpace(policyReasons[0].Value)) continue;
+                            var policyStatuses = policyDetail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                            var policyStatus = policyStatuses.Length == 1 && !policyStatuses[0].HasElements ? policyStatuses[0].Value :
+                                policyStatuses.Length == 0 && statuses.Length == 1 && !statuses[0].HasElements ? statuses[0].Value : null;
+                            FrenchCdar14AnomalyFact? policy = null;
+                            if (anomalyPositionsBound) boundAnomalies!.TryGetValue((referenceIndex + 1, policyDetailIndex + 1), out policy);
+                            var allowed = policy?.PolicyAllowedReasonCodes is { Count: <= 10000 } codes ? codes.ToArray() : null;
+                            if (string.IsNullOrWhiteSpace(policyStatus) || policy is null || policy.PolicyEventStatus != policyStatus || policy.ReasonCode != policyReasons[0].Value ||
+                                policy.ReasonPolicyComplete != true || string.IsNullOrWhiteSpace(policy.ReasonPolicyId) || policy.ReasonPolicyId.Length > 256 ||
+                                string.IsNullOrWhiteSpace(policy.PolicySenderId) || policy.PolicySenderId.Length > 256 ||
+                                string.IsNullOrWhiteSpace(policy.PolicyRecipientId) || policy.PolicyRecipientId.Length > 256 ||
+                                allowed is null || allowed.Length > 10000 || allowed.Any(c => string.IsNullOrWhiteSpace(c) || c.Length > 128) ||
+                                allowed.Distinct(StringComparer.Ordinal).Count() != allowed.Length)
+                            {
+                                if (unavailableLists.Add("external-reason-policy") && issues.Count < 999)
+                                    issues.Add(new Issue("cdar-sender-policy", "information", "A complete authenticated event-specific reason policy is unavailable.", "CDAR-SENDER-REASON-POLICY"));
+                            }
+                            else if (!allowed.Contains(policyReasons[0].Value, StringComparer.Ordinal) && issues.Count < 999)
+                                issues.Add(new Issue("cdar-sender-policy", "error", "The reason is excluded by the caller-authenticated event policy: " + policy.ReasonPolicyId, "CDAR-SENDER-REASON-POLICY"));
+                        }
                         if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                         {
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
