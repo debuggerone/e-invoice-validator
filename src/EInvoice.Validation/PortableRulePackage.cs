@@ -166,6 +166,28 @@ public static class PortableRulePackage
                 foreach (var dependency in step.Dependencies ?? [])
                     Resolve(dependency);
             }
+            if (manifest.Standard == "france-cdar" && manifest.Version == "1.4.0.04")
+            {
+                var ids = new HashSet<string>(StringComparer.Ordinal) { "urn.cpro.gouv.fr:1p0:CDV:invoice", "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2" };
+                var expectedDependencies = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    "18267230b49b9dd8e29a31209a85d06f9180859c3ac2b81d900a00a3f7272656", "7bb5eb6768f89625c72a6c71fcca33d2083aecc4f16ad45d3b34919b822a01c1",
+                    "e93ee4bbb3ee68c9bd7fe11ca4c109b66ea28a555c4b3f0ffc8bf6988b530418", "7534c7f4e6c51959f7cb75d53391d9f47d8787f25ca7656702d3fb79c5618202",
+                    "99ecdaf8a07492dc1f77c7a485a066310f2b2dea3c161aa72e1113bba2db3ae2", "8fefe501824aaa9098169dbf530b75037a428ba338129c9ed5d03a109f79bc8d",
+                    "1b33f192fd1575223c5829be8e8c9930f1fef560aec5de193219ad0ad90a34e4", "1c90c2de5327eb50c5f28a0b84339a057590dd650ab49094167f6ab9d8178d0c",
+                    "35fb52e4ce999bebe065291a000456bd1e916994639e8ddddfda20790e3ba3c1", "055355fac00e61a9475a154c8f1361bee517049aaff6adecdcc966d0baaf33f4",
+                    "1953681991569751c95fbc34a39c8aea5a5a0e9c82234185ad30df902958b4c9", "72d714dd50415d7fccd8f9e2ab143c108e3a0c87a7a03bc1a0095fa3ed4d9cda",
+                    "23eb942f0b02dae57330512c362efcc63f925ec1cf832745e2b59241a12c3c34"
+                };
+                var historicalDependencies = steps[0].Dependencies ?? [];
+                if (profile.DocumentIdentifiers.Any(id => !ids.Contains(id)) || profile.DocumentIdentifiers.Distinct(StringComparer.Ordinal).Count() != profile.DocumentIdentifiers.Length ||
+                    !string.Equals(manifest.Artifacts[steps[0].Artifact].Sha256, "cacdfe3cfe0e105f9f53d8392ccc36d0a322dd2eed270a569b725f23b16b85a1", StringComparison.OrdinalIgnoreCase) ||
+                    !string.Equals(manifest.Artifacts[steps[1].Artifact].Sha256, "9dc332d7375583043a525961471b3df33e1dc074ed467b6bb9d4edaabc59ecdd", StringComparison.OrdinalIgnoreCase) ||
+                    historicalDependencies.Length != expectedDependencies.Count || !expectedDependencies.SetEquals(historicalDependencies.Select(key => manifest.Artifacts[key].Sha256)) ||
+                    (steps[1].Dependencies?.Length ?? 0) != 0 || steps[1].XsltVersion is not null || (steps[0].PreloadedSchemas?.Length ?? 0) != 0 || (steps[0].TrustedInternalDtdSchemas?.Length ?? 0) != 0 ||
+                    profile.SeverityOverrides is { Count: > 0 })
+                    throw new InvalidDataException("Historical French CDAR profile or asset identities do not match the pinned FNFE package");
+            }
             // Different manifest keys can name the same captured bytes.  Such aliases
             // do not supply the two independent historical invoice rule layers.
             if (manifest.Version == "1.4.0.04" && manifest.Standard == "france-invoice" &&
