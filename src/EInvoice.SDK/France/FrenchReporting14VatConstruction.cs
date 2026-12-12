@@ -141,6 +141,31 @@ public static class FrenchReporting14VatConstruction
                 if (sellers.Length != 1) return Incomplete("The previous-invoice reference insertion point is ambiguous.");
                 sellers[0].AddBeforeSelf(mappedReferences);
             }
+            // BT-55 maps to TT-39 when a buyer is present. The caller must
+            // supply the buyer group so other identity fields are not invented.
+            var buyers = target.Elements("Buyer").Take(2).ToArray();
+            if (buyers.Length > 1 || (buyers.Length == 0 && parsed.Document.Buyer is not null))
+                return Incomplete("The source buyer has no unambiguous template buyer group.");
+            if (buyers.Length == 1)
+            {
+                var buyerCountry = parsed.Document.Buyer?.CountryCode;
+                if (string.IsNullOrWhiteSpace(buyerCountry)) return Incomplete("The source buyer country is missing.");
+                var buyerAddresses = buyers[0].Elements("PostalAddress").Take(2).ToArray();
+                if (buyerAddresses.Length > 1 || buyerAddresses.Any(address => address.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                    address.Elements().Any(field => field.Name != XName.Get("CountryId")) ||
+                    address.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))))
+                    return Incomplete("The template buyer address contains ambiguous or unsupported data.");
+                if (buyerAddresses.Length == 0)
+                    buyers[0].Add(new XElement("PostalAddress", new XElement("CountryId", buyerCountry)));
+                else
+                {
+                    var buyerCountries = buyerAddresses[0].Elements("CountryId").Take(2).ToArray();
+                    if (buyerCountries.Length > 1 || buyerCountries.Any(country => country.HasElements ||
+                        country.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || country.Value != buyerCountry))
+                        return Incomplete("The template buyer country conflicts with the source or is ambiguous.");
+                    if (buyerCountries.Length == 0) buyerAddresses[0].Add(new XElement("CountryId", buyerCountry));
+                }
+            }
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
                 return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
