@@ -63,6 +63,22 @@ internal static class FrenchChorusScopeCases
                 "Ambiguous endpoints cannot be associated with directory membership evidence");
         }
         var directory = new FrenchChorusDirectoryEvidence("12345678900001", true, false, false, new HashSet<string> { "SERVICE" });
+        string ChorusBuyer(string service, string endpoint) => ublBuyer.Replace("</Invoice>",
+            "<cac:AccountingCustomerParty><cac:Party><cbc:EndpointID>" + endpoint + "</cbc:EndpointID>" +
+            "<cac:PartyIdentification><cbc:ID schemeID=\"0009\">12345678900001</cbc:ID></cac:PartyIdentification>" +
+            (service.Length == 0 ? "" : "<cac:PartyIdentification><cbc:ID schemeID=\"0224\">" + service + "</cbc:ID></cac:PartyIdentification>") +
+            "<cac:PartyLegalEntity><cbc:CompanyID schemeID=\"0002\">123456789</cbc:CompanyID></cac:PartyLegalEntity>" +
+            "</cac:Party></cac:AccountingCustomerParty></Invoice>");
+        const string endpoint = "123456789_12345678900001_SERVICE";
+        var correctRouting = FrenchChorusPro15Supplement.Check(Bytes(ChorusBuyer("SERVICE", endpoint)), true, null, directory);
+        var wrongService = FrenchChorusPro15Supplement.Check(Bytes(ChorusBuyer("UNKNOWN", endpoint)), true, null, directory);
+        var wrongEndpoint = FrenchChorusPro15Supplement.Check(Bytes(ChorusBuyer("SERVICE", "123456789_12345678900001_OTHER")), true, null, directory);
+        var needsOrder = FrenchChorusPro15Supplement.Check(Bytes(ChorusBuyer("SERVICE", endpoint)), true, null, directory with { RequiresPurchaseOrder = true });
+        check(!correctRouting.Issues.Any(i => i.Rule is "BR-FR-CPRO-11" or "BR-FR-CPRO-53" or "BR-FR-CPRO-55" or "BR-FR-CPRO-56" or "BR-FR-CPRO-57") &&
+            wrongService.Issues.Any(i => i.Rule == "BR-FR-CPRO-11" && i.Severity == "error") &&
+            wrongEndpoint.Issues.Any(i => i.Rule == "BR-FR-CPRO-53" && i.Severity == "error") &&
+            needsOrder.Issues.Any(i => i.Rule == "BR-FR-CPRO-12" && i.Severity == "error"),
+            "Chorus Pro binds buyer service, endpoint and purchase-order requirements to the buyer");
         var buyerWithEndpoint = buyerWithSiret.Replace("<cac:Party>", "<cac:Party><cbc:EndpointID>123456789_12345678900001_SERVICE</cbc:EndpointID>");
         var wrongEndpointEvidence = directory with { BuyerEndpointMembership = new Dictionary<string, bool> { ["other"] = true } };
         var wrongEndpointResult = FrenchChorusPro15Supplement.Check(Bytes(ublBuyer.Replace("</Invoice>", buyerWithEndpoint + "</Invoice>")), true, null, wrongEndpointEvidence);
