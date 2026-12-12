@@ -114,8 +114,13 @@ public static class FrenchCdarPartyPolicyChecks
                         (historicalRoles is not null && historicalRoles.Any(string.IsNullOrWhiteSpace)) ||
                         (historicalRoles is not null && matches[0].RecipientRole is not null))
                     { Unknown(); continue; }
-                    IEnumerable<string?> historicalRecipients = historicalRoles is null
-                        ? new string?[] { matches[0].RecipientRole } : historicalRoles.Count == 0 ? new string?[] { null } : historicalRoles;
+                    IEnumerable<string?> historicalRecipients;
+                    if (historicalRoles is null)
+                        historicalRecipients = new string?[] { matches[0].RecipientRole };
+                    else if (historicalRoles.Count == 0)
+                        historicalRecipients = new string?[] { null };
+                    else
+                        historicalRecipients = historicalRoles;
                     if (historicalRecipients.Any(role => !allowed.Contains((matches[0].Status, matches[0].SenderRole, role))))
                     {
                         if (findings.Count < 999) findings.Add(new Issue("france-cdar-party-policy", "error",

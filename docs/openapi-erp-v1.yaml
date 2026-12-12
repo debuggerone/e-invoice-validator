@@ -278,6 +278,103 @@ paths:
         '415': { $ref: '#/components/responses/Problem' }
         '422': { $ref: '#/components/responses/HybridFailure' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/invoices/france/{operation}:
+    post:
+      operationId: validateFrance
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [invoice, cdar, transaction-reporting, payment-reporting] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [xml, context]
+              properties:
+                xml: { type: string, contentEncoding: base64 }
+                context: { type: object }
+                controlDate: { type: string, format: date }
+                schemaDate: { type: string, format: date }
+      responses:
+        '200': { description: French validation outcome and diagnostics }
+        '400': { description: Invalid request or context }
+        '503': { description: French isolated validation is unavailable }
+  /v1/invoices/edifact/profiles:
+    get:
+      operationId: edifactProfiles
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Supported EDIFACT profiles }
+  /v1/invoices/edifact/directory-check:
+    post:
+      operationId: edifactDirectoryCheck
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: directory, in: query, required: true, schema: { type: string, enum: [D96A, D22A, D01B] } }
+      requestBody:
+        required: true
+        content:
+          application/edifact: { schema: { type: string, format: binary } }
+          application/octet-stream: { schema: { type: string, format: binary } }
+      responses:
+        '200': { description: Directory validation result }
+        '422': { description: Directory validation rejected the interchange }
+        '503': { description: Directory assets unavailable }
+  /v1/invoices/edifact/{kind}/read:
+    post:
+      operationId: readEdifact
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [invoice, order, raw] } }
+      requestBody:
+        required: true
+        content:
+          application/edifact: { schema: { type: string, format: binary } }
+          application/octet-stream: { schema: { type: string, format: binary } }
+      responses:
+        '200': { description: Parsed EDIFACT interchange }
+        '422': { description: Interchange could not be parsed }
+  /v1/invoices/edifact/{kind}/write:
+    post:
+      operationId: writeEdifact
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [invoice, order, raw] } }
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object } }
+      responses:
+        '200': { description: Generated EDIFACT interchange and diagnostics }
+        '400': { description: Invalid request }
+        '422': { description: Interchange could not be generated }
+  /v1/invoices/edifact/from-xml:
+    post:
+      operationId: edifactFromXml
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { type: object, required: [xml, envelope], properties: { xml: { type: string, contentEncoding: base64 }, envelope: { type: object }, allowLossy: { type: boolean } } } }
+      responses:
+        '200': { description: Converted EDIFACT interchange and losses }
+        '422': { description: Conversion could not be completed }
+  /v1/invoices/edifact/to-xml:
+    post:
+      operationId: edifactToXml
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: target, in: query, required: true, schema: { type: string, enum: [UblInvoice, UblCreditNote, CrossIndustryInvoice] } }
+        - { name: allowLossy, in: query, schema: { type: boolean, default: false } }
+      requestBody:
+        required: true
+        content:
+          application/edifact: { schema: { type: string, format: binary } }
+          application/octet-stream: { schema: { type: string, format: binary } }
+      responses:
+        '200': { description: Converted invoice and losses }
+        '422': { description: Conversion could not be completed }
 components:
   securitySchemes:
     bearerAuth: { type: http, scheme: bearer }
