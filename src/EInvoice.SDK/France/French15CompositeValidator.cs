@@ -179,7 +179,7 @@ public sealed class French15CompositeValidator
         var requiredNoteReview = requiredNoteContent is null ? null : FrenchInvoice15NotesSupplement.CheckRequiredContent(xml, requiredNoteContent);
         var identity = FrenchInvoice15IdentitySupplement.Check(xml);
         var parties = FrenchInvoice15PartyRequirements.Check(xml);
-        var dates = FrenchInvoice15DateSupplement.Check(xml, includeIssueDate: false);
+        var dates = FrenchInvoice15DateSupplement.CheckWithEvidence(xml, context, includeIssueDate: false);
         var routing = FrenchInvoice15RoutingSupplement.CheckWithSirenClassification(xml, processedAsB2B, sellerLegalSiren, buyerLegalSiren);
         var lifecycleAddresses = FrenchInvoice15RoutingSupplement.CheckLifecycleAddresses(xml, expectsLifecycleStatuses);
         var sellerDirectory = FrenchInvoice15DirectorySupplement.CheckWithSirenClassification(xml, sellerDirectoryActive, buyerDirectoryActive, processedAsB2B,

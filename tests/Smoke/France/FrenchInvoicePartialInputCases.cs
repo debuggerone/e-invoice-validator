@@ -64,6 +64,19 @@ internal static class FrenchInvoicePartialInputCases
             .Replace("<a:InvoiceCurrencyCode>USD</a:InvoiceCurrencyCode>", "<a:InvoiceCurrencyCode>USD</a:InvoiceCurrencyCode><a:InvoiceCurrencyCode>EUR</a:InvoiceCurrencyCode>"));
         check(Error(FrenchInvoice15IdentitySupplement.Check(ciiIdentity), "BR-FR-03"),
             "An independently invalid CII issue year survives unrelated duplicate identity fields");
+        var ciiCard = Bytes(cii.Replace("</a:ApplicableHeaderTradeSettlement>",
+            "<a:SpecifiedTradeSettlementFinancialCard><a:ValidFromDateTime>31121999</a:ValidFromDateTime></a:SpecifiedTradeSettlementFinancialCard></a:ApplicableHeaderTradeSettlement>"));
+        var cardFacts = new FrenchInvoiceContext15Evidence(null, null, null)
+        {
+            CardDateInputSha256 = Convert.ToHexString(SHA256.HashData(ciiCard)),
+            CardDateFormats = new Dictionary<int, string> { [0] = "4" }
+        };
+        var cardComposite = new French15CompositeValidator(package).CheckInvoice(ciiCard, false, null, context: cardFacts);
+        var staleCardComposite = new French15CompositeValidator(package).CheckInvoice(ciiCard, false, null,
+            context: cardFacts with { CardDateInputSha256 = new string('0', 64) });
+        check(cardComposite.Issues.Any(i => i.Rule == "BR-FR-03" && i.Severity == "error") &&
+            !staleCardComposite.Issues.Any(i => i.Rule == "BR-FR-03" && i.Severity == "error"),
+            "The invoice composite uses only source-bound card-date evidence");
         check(FrenchInvoiceIntakePolicy.Assess(long.MaxValue, long.MaxValue, 100_000_000) == FrenchInvoiceIntakeOutcome.AboveFrenchThreshold &&
             FrenchInvoiceIntakePolicy.Assess(99_999_999, 1, 100_000_000) == FrenchInvoiceIntakeOutcome.WithinCapacity,
             "Intake size assessment handles large disjoint sizes without overflow and preserves the boundary");
