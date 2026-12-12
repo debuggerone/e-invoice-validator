@@ -54,26 +54,33 @@ public static class FrenchInvoice15DocumentTypeRules
                 Assess(root.Elements(cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode")), true);
                 var invoiceIds = root.Elements(cbc + "ID").Take(2).ToArray();
                 var invoiceId = invoiceIds.Length == 1 && !invoiceIds[0].HasElements && !string.IsNullOrWhiteSpace(invoiceIds[0].Value) ? invoiceIds[0].Value : null;
+                var exceeded = false;
                 foreach (var parent in new[] { root }.Concat(root.Elements(root.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine")))
-                foreach (var billing in parent.Elements(cac + "BillingReference"))
-                foreach (var reference in billing.Elements(cac + "InvoiceDocumentReference"))
                 {
-                    if (parent != root)
+                    foreach (var billing in parent.Elements(cac + "BillingReference"))
                     {
-                        var status = reference.Elements(cbc + "DocumentStatusCode").Take(2).ToArray();
-                        var groupLines = billing.Elements(cac + "BillingReferenceLine").Take(2).ToArray();
-                        if (status.Length > 1 || status.Any(element => element.HasElements) || groupLines.Length > 1)
-                        { complete = false; continue; }
-                        if (status.Length != 0 || groupLines.Length != 0)
+                        foreach (var reference in billing.Elements(cac + "InvoiceDocumentReference"))
                         {
-                            var referenceIds = reference.Elements(cbc + "ID").Take(2).ToArray();
-                            if (invoiceId is null || referenceIds.Length != 1 || referenceIds[0].HasElements || string.IsNullOrWhiteSpace(referenceIds[0].Value))
-                            { complete = false; continue; }
-                            if (referenceIds[0].Value == invoiceId) continue;
+                            if (parent != root)
+                            {
+                                var status = reference.Elements(cbc + "DocumentStatusCode").Take(2).ToArray();
+                                var groupLines = billing.Elements(cac + "BillingReferenceLine").Take(2).ToArray();
+                                if (status.Length > 1 || status.Any(element => element.HasElements) || groupLines.Length > 1)
+                                { complete = false; continue; }
+                                if (status.Length != 0 || groupLines.Length != 0)
+                                {
+                                    var referenceIds = reference.Elements(cbc + "ID").Take(2).ToArray();
+                                    if (invoiceId is null || referenceIds.Length != 1 || referenceIds[0].HasElements || string.IsNullOrWhiteSpace(referenceIds[0].Value))
+                                    { complete = false; continue; }
+                                    if (referenceIds[0].Value == invoiceId) continue;
+                                }
+                            }
+                            Reference(reference, cbc + "DocumentTypeCode");
+                            if (count > 10000) { exceeded = true; break; }
                         }
+                        if (exceeded) break;
                     }
-                    Reference(reference, cbc + "DocumentTypeCode");
-                    if (count > 10000) break;
+                    if (exceeded) break;
                 }
             }
             else return Incomplete();
