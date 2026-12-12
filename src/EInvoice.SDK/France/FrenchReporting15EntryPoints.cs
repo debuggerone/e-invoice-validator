@@ -38,9 +38,30 @@ public sealed record FrenchPaymentReporting15Context
     public FrenchReportingExternalEvidence? External { get; init; }
 }
 
-/// <summary>Named-context entry points return the composite's complete diagnostic result unchanged.</summary>
+/// <summary>Builds selected reporting fields or checks existing documents using named contexts.</summary>
 public static class FrenchReporting15EntryPoints
 {
+    /// <summary>Builds flow 10.1 from individual invoice views.</summary>
+    public static FrenchReporting15Document CreateInvoiceTransactions(FrenchReporting15Envelope envelope,
+        IReadOnlyList<FrenchReportingView15> invoices, XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null) =>
+        FrenchReporting15DocumentBuilder.Create(envelope, invoices, inputLimits ?? new XmlInputLimits(), schema);
+
+    /// <summary>Builds flow 10.3 from caller-aggregated transaction groups.</summary>
+    public static FrenchReporting15Document CreateAggregatedTransactions(FrenchReporting15Envelope envelope,
+        IReadOnlyList<FrenchAggregateTransaction15> transactions, XmlInputLimits? inputLimits = null,
+        FrenchExchangeSchemaValidator? schema = null, French15CodeLists? codeLists = null, FrenchReportingVatOptionEvidence? vatOptionEvidence = null) =>
+        FrenchAggregateTransaction15DocumentBuilder.Create(envelope, transactions, inputLimits, schema, codeLists, vatOptionEvidence);
+
+    /// <summary>Builds flow 10.2 with invoice payments only.</summary>
+    public static FrenchReporting15Document CreateInvoicePayments(FrenchReporting15Envelope envelope,
+        IReadOnlyList<FrenchInvoicePayment15> payments, XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null) =>
+        FrenchPaymentReporting15DocumentBuilder.Create(envelope, payments, [], inputLimits, schema);
+
+    /// <summary>Builds flow 10.4 with caller-aggregated payments only.</summary>
+    public static FrenchReporting15Document CreateAggregatedPayments(FrenchReporting15Envelope envelope,
+        IReadOnlyList<FrenchTransactionPayment15> payments, XmlInputLimits? inputLimits = null, FrenchExchangeSchemaValidator? schema = null) =>
+        FrenchPaymentReporting15DocumentBuilder.Create(envelope, [], payments, inputLimits, schema);
+
     public static FrenchTransactionReporting15CompositeResult CheckTransaction(byte[] xml, DateOnly controlDate, FrenchTransactionReporting15Context context)
     {
         ArgumentNullException.ThrowIfNull(context);
