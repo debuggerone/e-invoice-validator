@@ -43,6 +43,14 @@ internal static class FrenchOrdinaryPriceAdjustmentCases
         check(!repeated.Complete && repeated.Document is null, "Repeated price adjustments are not silently collapsed in ordinary reporting");
         adjustment.ElementsAfterSelf(adjustment.Name).Single().Remove();
         var amount = adjustment.Element(cii ? ram + "ActualAmount" : cbc + "Amount")!;
+        amount.Value = " 1 ";
+        flag.Value = "1";
+        var spaced = Map();
+        var spacedPrice = spaced.Document is null ? null : XDocument.Parse(Encoding.UTF8.GetString(spaced.Document.Xml)).Descendants("Price").SingleOrDefault();
+        check(spaced.Complete && (string?)spacedPrice?.Element("AllowanceChargeAmount") == "-1",
+            "Price adjustment XML whitespace and boolean 1 retain the signed charge");
+        amount.Value = "1";
+        flag.Value = "true";
         amount.SetAttributeValue("currencyID", "EUR");
         var matchingCurrency = Map();
         check(matchingCurrency.Complete, "An explicit adjustment currency matching the invoice is represented");

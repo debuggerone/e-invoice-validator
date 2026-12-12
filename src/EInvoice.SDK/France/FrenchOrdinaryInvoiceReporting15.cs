@@ -715,9 +715,9 @@ public static class FrenchOrdinaryInvoiceReporting15
                 (cii && (flags[0].Elements().Count() != 1 || flags[0].Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)))) ||
                 indicators[0].HasElements || indicators[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
                 amounts.Length != 1 || amounts[0].HasElements || amounts[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
-                !decimal.TryParse(amounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out _))
+                !decimal.TryParse(amounts[0].Value.Trim(' ', '\t', '\r', '\n'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out _))
                 throw new InvalidDataException("A price adjustment is missing or invalid.");
-            var value = FrenchReportingExactDecimal.Parse(amounts[0].Value);
+            var value = FrenchReportingExactDecimal.Parse(amounts[0].Value.Trim(' ', '\t', '\r', '\n'));
             var indicator = indicators[0].Value.Trim();
             if (indicator is not ("true" or "false" or "1" or "0")) throw new InvalidDataException("A price adjustment indicator is invalid.");
             var currency = (string?)amounts[0].Attribute("currencyID");
@@ -734,12 +734,12 @@ public static class FrenchOrdinaryInvoiceReporting15
                 {
                     var basis = bases[0];
                     if (basis.HasElements || basis.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
-                        !decimal.TryParse(basis.Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var basisValue) ||
+                        !decimal.TryParse(basis.Value.Trim(' ', '\t', '\r', '\n'), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var basisValue) ||
                         (string?)basis.Attribute("currencyID") is not string basisCurrency || documentCurrencies.Length != 1 ||
                         documentCurrencies[0].HasElements || basisCurrency != documentCurrencies[0].Value.Trim() ||
                         (grossBasis is not null && grossBasis != basisValue))
                         throw new InvalidDataException("A UBL gross price basis is ambiguous or has another currency.");
-                    grossBasis = FrenchReportingExactDecimal.Parse(basis.Value);
+                    grossBasis = FrenchReportingExactDecimal.Parse(basis.Value.Trim(' ', '\t', '\r', '\n'));
                 }
             }
             (indicator is "true" or "1" ? charges : allowances).Add(value);
