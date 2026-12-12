@@ -6,6 +6,8 @@ namespace EInvoice.SDK.France;
 /// <summary>Selected 1.4 checks and the exact authenticated official baseline used.</summary>
 public sealed record FrenchInvoice14Result(string Outcome, string BaselineManifestSha256, string? InputSha256, Result Baseline, FrenchInvoice15BusinessResult AddressCheck)
 {
+    /// <summary>The selected party name and address checks; AddressCheck remains available for compatibility.</summary>
+    public FrenchInvoice15BusinessResult PartyCheck => AddressCheck;
     /// <summary>The selected checks do not establish complete French 1.4 conformance.</summary>
     public bool Full14CoverageEstablished => false;
 }
@@ -39,12 +41,12 @@ public sealed class FrenchInvoice14Validator
         var baseline = package.Registry.Validate(snapshot, package.Version, validator);
         // A missing registered identity means this package did not select a rule set
         // for the input; never turn that mismatch into a supplemental rejection.
-        var address = baseline.Profile is null
-            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Address checks require a matching baseline profile.")])
+        var party = baseline.Profile is null
+            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Party checks require a matching baseline profile.")])
             : FrenchInvoice14PartyAddressSupplement.Check(snapshot);
-        var independentFailure = address.Issues.Any(i => i.Rule is "BR-08" or "BR-10" && i.Severity == "error");
+        var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" && i.Severity == "error");
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
-            baseline.Outcome == "valid" && address.Complete ? "valid" : "incomplete";
-        return new(outcome, package.ManifestSha256, hash, baseline, address);
+            baseline.Outcome == "valid" && party.Complete ? "valid" : "incomplete";
+        return new(outcome, package.ManifestSha256, hash, baseline, party);
     }
 }

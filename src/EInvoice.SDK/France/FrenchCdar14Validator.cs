@@ -15,7 +15,10 @@ public static class FrenchCdar14Validator
     public const string ManifestSha256 = "6cddca1367d1d5b276f41c3d3ff0d292f53d50a62644ccae565f2ba4c366be69";
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly XNamespace Udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
     private static readonly HashSet<string> ReasonRequiredStatuses = new(StringComparer.Ordinal) { "213", "210", "207", "206", "208", "501" };
+    private static readonly HashSet<string> InvoiceTypes = new(StringComparer.Ordinal)
+        { "380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503" };
 
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
@@ -129,6 +132,20 @@ public static class FrenchCdar14Validator
                         if (referenceRequiresReason || detailRequiresReason)
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
+                        if (publicProfile)
+                        {
+                            var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                            if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
+                            {
+                                var referenceProfiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
+                                if (referenceProfiles.Length == 1 && !referenceProfiles[0].HasElements &&
+                                    !string.IsNullOrWhiteSpace(referenceProfiles[0].Value) && referenceProfiles[0].Value != profiles[0].Value && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The reference profile does not identify an invoice lifecycle message.", "FR-PPF-G7-14"));
+                                var indicators = acknowledgement.Elements(Ram + "MultipleReferencesIndicator").Elements(Udt + "Indicator").Take(2).ToArray();
+                                if (indicators.Length == 1 && !indicators[0].HasElements && (indicators[0].Value is "true" or "1") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform invoice lifecycle message must have a false multiple-reference indicator.", "FR-PPF-P1-14"));
+                            }
+                        }
                         // The historical stylesheet tests status 501 across all
                         // references; the 1.4 exception belongs to this reference.
                         Required(reference, Ram + "FormattedIssueDateTime", "BR-FR-CDV-11", "The referenced invoice date group is required.");
