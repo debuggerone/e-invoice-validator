@@ -618,8 +618,8 @@ public static class FrenchReporting14VatConstruction
                     following.AddBeforeSelf(mappedLineAdjustments);
                 }
             }
-            // BT-146/147/148 map to 1.4 TT-69/70/71. This path accepts
-            // only per-unit source prices; it never rounds or invents a base.
+            // BT-146/147/148 map to the 1.4 per-unit fields TT-69/70/71.
+            // Convert an explicit price basis only when the result is exact.
             var priceLines = parsed.Document.Lines;
             var priceTemplates = target.Elements("Line").Take(10001).ToArray();
             if (priceLines.Count > 10000 || priceTemplates.Length != priceLines.Count ||
@@ -636,15 +636,27 @@ public static class FrenchReporting14VatConstruction
                 if (products.Length != 1 || names.Length != 1 || names[0].HasElements ||
                     names[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || names[0].Value != line.Description ||
                     prices.Length > 1 || line.UnitPrice is null || line.SuppressNetPriceBase ||
-                    line.PriceBaseQuantity is not (null or 1m) || line.GrossPriceBaseQuantity is not (null or 1m) ||
+                    (!line.HasSeparateGrossPriceBase && (line.GrossPriceBaseQuantity is not null || line.GrossPriceBaseUnitCode is not null)) ||
                     (line.PriceBaseUnitCode is not null && line.PriceBaseUnitCode != line.UnitCode) ||
                     (line.GrossPriceBaseUnitCode is not null && line.GrossPriceBaseUnitCode != line.UnitCode))
                     return Incomplete("A source price, price basis or template line binding is unsupported or ambiguous.");
-                var mappedPrice = new XElement("Price", new XElement("PriceAmount", line.UnitPrice.Value.ToString("0.############################", CultureInfo.InvariantCulture)));
+                var netBasis = line.PriceBaseQuantity ?? 1m;
+                var grossBasis = line.HasSeparateGrossPriceBase ? line.GrossPriceBaseQuantity ?? 1m : netBasis;
+                if (!TryExactUnitPrice(line.UnitPrice.Value, netBasis, out var netUnit))
+                    return Incomplete("The source net price cannot be represented exactly per unit in 1.4.");
+                var mappedPrice = new XElement("Price", new XElement("PriceAmount", netUnit.ToString("0.############################", CultureInfo.InvariantCulture)));
                 if (line.PriceDiscountAmount is decimal discount)
-                    mappedPrice.Add(new XElement("AllowanceChargeAmount", discount.ToString("0.############################", CultureInfo.InvariantCulture)));
+                {
+                    if (!TryExactUnitPrice(discount, grossBasis, out var discountUnit))
+                        return Incomplete("The source price discount cannot be represented exactly per unit in 1.4.");
+                    mappedPrice.Add(new XElement("AllowanceChargeAmount", discountUnit.ToString("0.############################", CultureInfo.InvariantCulture)));
+                }
                 if (line.GrossUnitPrice is decimal gross)
-                    mappedPrice.Add(new XElement("AllowanceChargeBaseAmount", gross.ToString("0.############################", CultureInfo.InvariantCulture)));
+                {
+                    if (!TryExactUnitPrice(gross, grossBasis, out var grossUnit))
+                        return Incomplete("The source gross price cannot be represented exactly per unit in 1.4.");
+                    mappedPrice.Add(new XElement("AllowanceChargeBaseAmount", grossUnit.ToString("0.############################", CultureInfo.InvariantCulture)));
+                }
                 if (prices.Length == 1 && !XNode.DeepEquals(prices[0], mappedPrice))
                     return Incomplete("A template line price conflicts with the source or contains unsupported data.");
                 if (prices.Length == 0) products[0].AddBeforeSelf(mappedPrice);
@@ -661,6 +673,20 @@ public static class FrenchReporting14VatConstruction
         {
             return Incomplete("The source-bound report could not be constructed without ambiguity.");
         }
+    }
+
+    private static bool TryExactUnitPrice(decimal amount, decimal basis, out decimal unitPrice)
+    {
+        unitPrice = 0m;
+        if (basis <= 0m || amount < 0m) return false;
+        try
+        {
+            unitPrice = amount / basis;
+            // G1.16 permits at most six fractional positions. Multiplication
+            // detects inexact decimal division without selecting a rounding rule.
+            return decimal.Round(unitPrice, 6) == unitPrice && checked(unitPrice * basis) == amount;
+        }
+        catch (OverflowException) { return false; }
     }
 
     private static bool MatchesOutsideEuIdentifier(string identifier, string? country, string? legalName)
