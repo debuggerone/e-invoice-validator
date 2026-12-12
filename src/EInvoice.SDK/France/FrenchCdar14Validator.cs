@@ -237,6 +237,11 @@ public static class FrenchCdar14Validator
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
                             {
+                                var sirens = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID")
+                                    .Where(id => (string?)id.Attribute("schemeID") == "0002").Take(2).ToArray();
+                                if ((sirens.Length != 1 || (!sirens[0].HasElements &&
+                                    (sirens[0].Value.Length != 9 || !sirens[0].Value.All(char.IsAsciiDigit)))) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform invoice reference requires one nine-digit seller SIREN under scheme 0002.", "FR-PPF-G7-17"));
                                 // The 1.4 annex excludes MDT-2 from the four
                                 // mandatory statuses sent to the public platform;
                                 // the historical stylesheet merely limits length.

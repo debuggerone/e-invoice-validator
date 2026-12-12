@@ -147,7 +147,7 @@ public sealed class FrenchReporting14Package
         if (!xsd.SchemaConformant) return new("rejected", digest, true, false, xsd.Issues);
         var currency = CheckPaymentCurrencies(snapshot, digest, limits, paymentCurrencyEvidence);
         var taxCurrency = CheckTransactionTaxCurrencies(snapshot, digest, limits, taxCurrencyEvidence);
-        var context = CheckConditionalVat(snapshot, digest, limits, invoiceEvidence, vatOptionEvidence);
+        var context = CheckConditionalVat(snapshot, digest, limits, controlDate, invoiceEvidence, vatOptionEvidence);
         var registration = CheckInvoiceRegistrations(snapshot, digest, limits, registrationEvidence);
         var invoiceDuplicates = CheckInvoiceHistory(snapshot, digest, limits, invoiceHistory);
         var transmissionDuplicates = FrenchReporting14TransmissionHistoryCheck.Check(snapshot, digest, limits, transmissionHistory);
@@ -289,7 +289,7 @@ public sealed class FrenchReporting14Package
     }
 
     // These rules explicitly depend on business facts that cannot be read from XML.
-    private static FrenchReporting15Result CheckConditionalVat(byte[] xml, string hash, XmlInputLimits limits,
+    private static FrenchReporting15Result CheckConditionalVat(byte[] xml, string hash, XmlInputLimits limits, DateOnly? controlDate,
         FrenchReportingInvoiceContextEvidence? invoiceEvidence, FrenchReportingVatOptionEvidence? optionEvidence)
     {
         var issues = new List<Issue>();
@@ -338,6 +338,14 @@ public sealed class FrenchReporting14Package
                         else if (service && fact?.SellerOptedForDebits is null) complete = false;
                         else if (service && fact?.SellerOptedForDebits == true && (codes.Length == 0 || codes[0].Value is not ("5" or "3")))
                             issues.Add(new Issue("france-reporting-1.4", "error", "The declared VAT-on-debits option requires the applicable due-date code.", "FR-PPF-G1-44"));
+                        // G6.11 is a separate dated legal obligation, independent of G1.44's supply type.
+                        if (controlDate is null) complete = false;
+                        else if (controlDate >= new DateOnly(2026, 9, 1))
+                        {
+                            if (codes.Length > 1 || codes.Any(c => c.HasElements) || fact?.VatDueDateLegallyRequired is null) complete = false;
+                            else if (fact.VatDueDateLegallyRequired == true && (codes.Length == 0 || string.IsNullOrWhiteSpace(codes[0].Value)))
+                                issues.Add(new Issue("france-reporting-1.4", "error", "The legally required VAT due-date code is missing.", "FR-PPF-G6-11"));
+                        }
                     }
                     else
                     {
