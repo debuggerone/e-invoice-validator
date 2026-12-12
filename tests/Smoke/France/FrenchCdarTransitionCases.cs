@@ -37,6 +37,11 @@ internal static class FrenchCdarTransitionCases
         var flowResult = FrenchCdar15Transitions.Check(unreadableFlow, evidence with { InputSha256 = Convert.ToHexString(SHA256.HashData(unreadableFlow)) }, policy);
         check(!flowResult.Complete && flowResult.Issues.Count(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error") == 1,
             "Unreadable-flow status 501 is not treated as an invoice state, and independent transition findings remain");
+        var priorFlow = FrenchCdar15Transitions.Check(xml, evidence with { PriorByReference = new Dictionary<int, FrenchCdarPriorStatus15>
+        { [1] = new("INV-1", "501"), [2] = new("INV-2", "200") } }, policy with { AllowedSuccessors = new Dictionary<string, IReadOnlySet<string>>
+        { ["501"] = new HashSet<string>(), ["200"] = new HashSet<string>() } });
+        check(!priorFlow.Complete && priorFlow.Issues.Count(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error") == 1,
+            "A policy entry for prior flow status 501 cannot establish an invoice violation or suppress a later violation");
         var unknown = FrenchCdar15Transitions.Check(xml, evidence with { PriorByReference = new Dictionary<int, FrenchCdarPriorStatus15>
         { [1] = new("INV-1", "200"), [2] = new("INV-2", "unknown") } }, policy);
         check(!unknown.Complete && unknown.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error"),
