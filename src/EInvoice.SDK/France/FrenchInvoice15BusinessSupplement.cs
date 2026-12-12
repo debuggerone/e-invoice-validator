@@ -169,7 +169,9 @@ public static class FrenchInvoice15BusinessSupplement
                 franchise = true;
                 if (!breakdown) continue;
                 if (!FrenchInvoice15VatExemptionMapping.TryCode(tax, categoryName, out var category)) ambiguousBreakdown = true;
-                else if (category?.Value == "E") franchiseBreakdown = true;
+                // UBL category checks normalize XML whitespace; CII uses the
+                // category text as supplied in the corresponding source rules.
+                else if ((ciiDocument ? category?.Value : category?.Value.Trim(' ', '\t', '\r', '\n')) == "E") franchiseBreakdown = true;
             }
             var missingDeliverySiren = false;
             var missingPartySirenClassification = false;
