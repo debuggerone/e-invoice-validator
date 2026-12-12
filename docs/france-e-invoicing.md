@@ -364,6 +364,8 @@ For those non-invoice business-object references, G7.30 also checks supplied cha
 
 For a single reference identified as a transport flow by profile `urn.cpro.gouv.fr:1p0:CDV:flux` and object type `303`, G7.32 also checks that a message emitted by the identified public platform does not populate recipient roles or identifiers. Ambiguous sender, subject or mixed-content recipient fields remain incomplete.
 
+For an identified PPF transport-flow reference with status `501`, G7.22 requires the acknowledgement name to contain the flow file name. A hash- and reference-position-bound `flowFileName` fact enables comparison with the actual flow file; an individual unreadable member name does not substitute for that fact. Missing or contradictory transport context remains incomplete.
+
 For 1.4 G7.14, identified public-platform references with object types 303, 305 or 306 use their mapped flow, lifecycle-message or directory profiles. Type 304 can mean F1 or reporting flows 8, 9 and 10; selecting F1 or F10 requires hash- and object-identifier-bound subject facts, and F10 additionally requires `reportingFlowNumber: 10`. Unsupported or ambiguous type-304 subjects remain incomplete. Unreadable status 501 is checked only as an explicitly typed flow, not inferred to be an ordinary business object.
 
 For identified public-platform references outside the invoice profile, the 1.4 mapping and G7.15 also require an object type from the union of the four non-invoice types and the invoice type lists. The G1.01 and BR-FR-04 lists differ on invoice type `262`; that type remains informational rather than being rejected by this selected check. Duplicate or mixed-content types remain incomplete.
