@@ -62,6 +62,7 @@ public static class FrenchPaymentReporting15Composite
         using var limitScope = FrenchBoundedXml.UseLimits(limits);
         var transmission = FrenchReporting15Supplement.CheckXml(snapshot);
         var transmissionIds = FrenchReporting15Supplement.CheckTransmissionIdentifiers(snapshot);
+        var transmissionHistory = FrenchReporting15TransmissionUniqueness.Check(snapshot, externalEvidence?.TransmissionHistory);
         var declarant = FrenchReporting15Declarant.Check(snapshot, controlDate, declarantEvidence);
         var timestamp = FrenchReporting15Timestamp.Check(snapshot, timestampEvidence);
         var creation = FrenchReporting15Creation.Check(snapshot, externalEvidence?.Creation);
@@ -72,6 +73,7 @@ public static class FrenchPaymentReporting15Composite
         // Payment checks preserve individually established rule violations when another field is incomplete.
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
         decisive ??= transmissionIds.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= transmissionHistory.Issues.FirstOrDefault(IsRuleError);
         decisive ??= declarant.Issues.FirstOrDefault(IsRuleError);
         decisive ??= timestamp.Issues.FirstOrDefault(IsRuleError);
         decisive ??= creation.Issues.FirstOrDefault(IsRuleError);
@@ -81,7 +83,7 @@ public static class FrenchPaymentReporting15Composite
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
         var unusedMargin = externalEvidence?.Margin is null ? Array.Empty<Issue>() : [new Issue("france-reporting-1.5", "information", "Margin evidence cannot be applied to payment reporting.", "FR-PPF-G1-57")];
-        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(declarant.Issues).Concat(timestamp.Issues).Concat(creation.Issues).Concat(unusedMargin).Concat(timing.Issues).Concat(payment.Issues).Concat(currencies.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
+        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(transmissionHistory.Issues).Concat(declarant.Issues).Concat(timestamp.Issues).Concat(creation.Issues).Concat(unusedMargin).Concat(timing.Issues).Concat(payment.Issues).Concat(currencies.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];
         if (issues.Length > 1000)
         {
