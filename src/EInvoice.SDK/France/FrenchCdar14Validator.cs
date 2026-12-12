@@ -17,6 +17,8 @@ public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? Issue
     public bool? IsB2g { get; init; }
     /// <summary>The independently authenticated billing framework of the referenced invoice.</summary>
     public string? BillingFramework { get; init; }
+    /// <summary>Whether the current rejection occurred at emission rather than reception.</summary>
+    public bool? RejectedAtEmission { get; init; }
 }
 
 /// <summary>Invoice facts bound to the exact CDAR input bytes.</summary>
@@ -483,6 +485,23 @@ public static class FrenchCdar14Validator
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
                         var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (invoiceProfile && statuses[0].Value == "213" && acknowledgements.Length == 1 &&
+                            referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value) &&
+                            boundFacts is not null && boundFacts.Keys.All(k => k <= references.Length) &&
+                            boundFacts.TryGetValue(referenceIndex + 1, out var rejectionFact) && rejectionFact.RejectedAtEmission == false)
+                        {
+                            var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            if (ids.Length == 1 && !ids[0].HasElements && !string.IsNullOrWhiteSpace(ids[0].Value) &&
+                                !string.IsNullOrWhiteSpace(rejectionFact.Identifier) && ids[0].Value == rejectionFact.Identifier)
+                                foreach (var detail in details)
+                                {
+                                    // An explicit detail status may describe an earlier rejection.
+                                    if (detail.Elements(Ram + "ProcessConditionCode").Any()) continue;
+                                    foreach (var reason in detail.Elements(Ram + "ReasonCode"))
+                                        if (!reason.HasElements && reason.Value == "DEST_INC" && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "error", "This rejection reason is listed for emission, not reception.", "BR-FR-CDV-CL-09"));
+                                }
+                        }
                         if (invoiceProfile && !publicProfile && statuses[0].Value == "210" && acknowledgements.Length == 1 &&
                             referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value) &&
                             boundFacts is not null && boundFacts.Keys.All(k => k <= references.Length) &&
