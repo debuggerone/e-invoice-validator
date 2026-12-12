@@ -547,6 +547,15 @@ public static class FrenchOrdinaryInvoiceReporting15
             // additional classifications when projecting to a reporting subtotal.
             if (subtotal.Elements(Cac + "TaxCategory").Skip(1).Any())
                 throw new InvalidDataException("A UBL VAT breakdown repeats its category and cannot be projected losslessly.");
+            foreach (var category in subtotal.Elements(Cac + "TaxCategory"))
+            {
+                // The reader also selects one value within the category.
+                var scalarNames = new[] { Cbc + "ID", Cbc + "Percent", Cbc + "TaxExemptionReasonCode", Cbc + "TaxExemptionReason", Cac + "TaxScheme" };
+                if (scalarNames.Any(name => category.Elements(name).Skip(1).Any()))
+                    throw new InvalidDataException("A UBL VAT category repeats a field and cannot be projected losslessly.");
+                if (category.Elements(Cac + "TaxScheme").Any(scheme => scheme.Elements(Cbc + "ID").Skip(1).Any()))
+                    throw new InvalidDataException("A UBL VAT tax scheme repeats its identifier and cannot be projected losslessly.");
+            }
         }
     }
 
