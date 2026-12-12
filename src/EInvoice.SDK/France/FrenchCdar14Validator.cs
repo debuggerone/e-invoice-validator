@@ -66,6 +66,8 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     public bool? SubjectIdentifiesInvalidData { get; init; }
     public bool? ErrorMessageMatchesSubject { get; init; }
     public bool? SubjectIdentifiesInvalidFile { get; init; }
+    /// <summary>Whether this status-501 reason concerns a file rather than the enclosing flow.</summary>
+    public bool? IsFileLevelUnreceivable { get; init; }
     public bool? RecipientEntityIncorrect { get; init; }
     public bool? InvoiceDoesNotMatchDelivery { get; init; }
     public bool? IssuerUnknownToRecipient { get; init; }
@@ -101,6 +103,10 @@ public static class FrenchCdar14Validator
         { "380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503" };
     private static readonly HashSet<string> BillingFrameworks = new(StringComparer.Ordinal)
         { "B1", "S1", "M1", "B2", "S2", "M2", "B4", "S4", "M4", "S5", "S6", "B7", "S7" };
+    private static readonly HashSet<string> PublicEnvelopeReasons = new(StringComparer.Ordinal)
+        { "IRR_TAILLE", "IRR_UNICITE", "IRR_VIDE", "IRR_FORM", "IRR_TYPE", "IRR_CODE_INTER", "IRR_EXTRAC", "IRR_CODE_APP" };
+    private static readonly HashSet<string> PublicFlowReasons = new(PublicEnvelopeReasons, StringComparer.Ordinal)
+        { "IRR_ANTIVIRUS", "IRR_VIDE_F", "IRR_TYPE_F", "IRR_SYNTAX", "IRR_TAILLE_PJ", "IRR_NOM_PJ", "IRR_VID_PJ", "IRR_EXT_DOC", "IRR_TAILLE_F", "IRR_NOM_F" };
     private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
     // The pinned stylesheet includes these additional object statuses. Keep
@@ -241,6 +247,7 @@ public static class FrenchCdar14Validator
         var ambiguousContactRefusal = false;
         var ambiguousS6Routing = false;
         var ambiguousHistoricalB2gSender = false;
+        var ambiguousPublicFlowReason = false;
         bool? contactInvoiceIsB2g = null;
         var recognizedInvoiceProfile = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
@@ -362,6 +369,12 @@ public static class FrenchCdar14Validator
                         refStatuses.Length == 1 && !refStatuses[0].HasElements && InvoiceStatuses.Contains(refStatuses[0].Value) &&
                         details.Length == 1 && detailStatuses.Length == 1 && !detailStatuses[0].HasElements && detailStatuses[0].Value == "210" &&
                         reasons.Length == 1 && !reasons[0].HasElements && B2gOnlyRefusalReasons.Contains(reasons[0].Value);
+                    // The 1.4 platform flow list includes envelope reasons that
+                    // the file-oriented stylesheet list does not contain.
+                    ambiguousPublicFlowReason = publicProfile && references.Length == 1 && refTypes.Length == 1 && !refTypes[0].HasElements &&
+                        InvoiceTypes.Contains(refTypes[0].Value) && refStatuses.Length == 1 && !refStatuses[0].HasElements && refStatuses[0].Value == "501" &&
+                        details.Length == 1 && (detailStatuses.Length == 0 || (detailStatuses.Length == 1 && !detailStatuses[0].HasElements && detailStatuses[0].Value == "501")) &&
+                        reasons.Length == 1 && !reasons[0].HasElements && PublicEnvelopeReasons.Contains(reasons[0].Value);
                     if (ambiguousContactRefusal && boundFacts is not null && boundFacts.Keys.All(k => k == 1) &&
                         boundFacts.TryGetValue(1, out var contactFact))
                     {
@@ -572,9 +585,6 @@ public static class FrenchCdar14Validator
                                 Timestamp(detail.Elements(Ram + "ReferenceDateTime"), publicProfile ? "FR-PPF-G7-06" : "AFNOR-1.4-TIMESTAMP-MDT-110");
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
-                        if (reasonLists is not null && invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501" &&
-                            reference.Elements(Ram + "SpecifiedDocumentStatus").Elements(Ram + "ReasonCode").Any() && unavailableLists.Add("reason:501") && issues.Count < 999)
-                            issues.Add(new Issue("france-cdar-1.4", "information", "Status 501 reason selection requires independently established file or envelope context.", "BR-FR-CDV-CL-09"));
                         if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501" &&
                             acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
                             boundFlows.TryGetValue(referenceIndex + 1, out var flow))
@@ -606,6 +616,26 @@ public static class FrenchCdar14Validator
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
+                        {
+                            var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                            if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
+                                for (var detailIndex = 0; detailIndex < details.Length; detailIndex++)
+                                {
+                                    var eventStatuses = details[detailIndex].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                    var reasons = details[detailIndex].Elements(Ram + "ReasonCode").Take(2).ToArray();
+                                    if (reasons.Length != 1 || reasons[0].HasElements || eventStatuses.Length > 1 ||
+                                        eventStatuses.Any(s => s.HasElements) || (eventStatuses.Length == 1 && eventStatuses[0].Value != "501")) continue;
+                                    var reason = reasons[0].Value;
+                                    if (publicProfile && !string.IsNullOrWhiteSpace(reason) && !PublicFlowReasons.Contains(reason) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not list this unreadable-flow reason.", "FR-PPF-G7-18"));
+                                    if (anomalyPositionsBound && boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var flowFact) &&
+                                        flowFact.ReasonCode == reason && flowFact.IsFileLevelUnreceivable == true)
+                                        ReasonValue("status501", reason);
+                                    else if (reasonLists is not null && unavailableLists.Add("reason:501") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "Status 501 file-reason selection requires authenticated file-level context.", "BR-FR-CDV-CL-09"));
+                                }
+                        }
                         if (invoiceProfile && details.SelectMany(d => d.Elements(Ram + "ReasonCode"))
                             .Any(r => !r.HasElements && ReasonsRequiringNotes.Contains(r.Value)))
                         {
@@ -1074,6 +1104,8 @@ public static class FrenchCdar14Validator
                 ? i with { Severity = "information", Message = "The 1.4 S6 rule and historical status-specific reason lists differ for this routing reason." }
             : ambiguousHistoricalB2gSender && i.Rule == "BR-FR-CDV-CL-09_MDT-113_210"
                 ? i with { Severity = "information", Message = "The historical refusal sender cannot be inferred from the current message sender." }
+            : ambiguousPublicFlowReason && (i.Rule is "BR-FR-CDV-CL-09_MDT-113" or "BR-FR-CDV-CL-09_MDT-113_501")
+                ? i with { Severity = "information", Message = "The 1.4 public-platform flow reasons include this envelope reason, which the pinned file-oriented lists omit." }
             : recognizedInvoiceProfile && i.Rule == "BR-FR-CDV-CL-11_MDT-207"
                 ? i with { Severity = "information", Message = "The 1.4 characteristic-code list is marked as incomplete; this unlisted value needs further assessment." }
             : i).ToArray();
