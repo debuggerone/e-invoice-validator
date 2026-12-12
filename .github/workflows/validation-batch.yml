@@ -37,7 +37,6 @@ jobs:
       - name: Verify offline browser validation
         run: |
           python3 scripts/check-website-links.py
-          python3 tests/Smoke/browser-invoice-inspect.py
           python3 tests/Smoke/browser-offline.py
           python3 tests/Smoke/browser-schema.py
           python3 tests/Smoke/browser-business-rules.py

@@ -193,10 +193,6 @@ with open(sys.argv[2], encoding='utf-8') as f: api = json.load(f)
 if cli != api or [item['outcome'] for item in api['documents']] != ['valid', 'rejected']:
     raise SystemExit('CLI and API batch outcomes or document bytes differ')
 PY
-status=$(curl -sS -D "$scratch/ui-headers" -o "$scratch/ui.html" -w '%{http_code}' "http://127.0.0.1:$port/")
-[ "$status" = 200 ]
-grep -qi '^Content-Security-Policy:.*default-src' "$scratch/ui-headers"
-grep -q 'id="inspect"' "$scratch/ui.html"
 status=$(curl -sS -D "$scratch/issuance-headers" -o "$scratch/api.xml" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:$port/v1/invoices/issue-xml")
 [ "$status" = 200 ]
 cmp "$scratch/cli.xml" "$scratch/api.xml"

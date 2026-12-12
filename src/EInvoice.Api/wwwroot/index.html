@@ -1,6 +1,0 @@
-<!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EInvoice</title><link rel="stylesheet" href="./app.css"><script src="./app.js" defer></script></head>
-<body><main><header><strong>EInvoice</strong><label><span data-i18n="language">Sprache</span> <select id="language"><option value="de">Deutsch</option><option value="en">English</option></select></label></header>
-<h1 data-i18n="heading">E-Rechnung auslesen</h1><p data-i18n="description">XML oder Hybrid-PDF auswählen und die Rechnungsdaten als JSON anzeigen.</p>
-<form id="inspect"><label><span data-i18n="token">API-Zugriffsschlüssel</span><input id="token" type="password" autocomplete="off" required></label><label><span data-i18n="file">Rechnungsdatei</span><input id="file" type="file" accept=".xml,.pdf,application/xml,application/pdf" required></label><button data-i18n="read">Auslesen</button></form>
-<section aria-live="polite"><p id="status"></p><h2 data-i18n="result">Ergebnis</h2><pre id="result"></pre><a id="download" hidden data-i18n="download">JSON herunterladen</a></section></main></body></html>
