@@ -198,7 +198,8 @@ public static partial class FrenchTransactionReporting15Validator
             var parties = invoice.Elements(name).Take(2).ToArray();
             if (parties.Length != 1) { complete = false; continue; }
             var identifiers = parties[0].Elements("CompanyId").Take(2).ToArray();
-            if (identifiers.Length != 1 || identifiers[0].HasElements || string.IsNullOrWhiteSpace(identifiers[0].Value))
+            if (identifiers.Length != 1 || identifiers[0].HasElements || string.IsNullOrWhiteSpace(identifiers[0].Value) ||
+                identifiers[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != XName.Get("schemeId")))
             {
                 complete = false;
                 continue;
@@ -210,7 +211,9 @@ public static partial class FrenchTransactionReporting15Validator
             if (scheme is "0002" or "0223")
             {
                 var registrations = parties[0].Elements("TaxRegistrationId").Take(2).ToArray();
-                if (registrations.Length > 1 || registrations.Any(r => r.HasElements)) { complete = false; continue; }
+                if (registrations.Length > 1 || registrations.Any(r => r.HasElements ||
+                    r.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != XName.Get("qualifyingId"))))
+                { complete = false; continue; }
                 if (registrations.Length == 0 || string.IsNullOrWhiteSpace(registrations[0].Value) ||
                     (string?)registrations[0].Attribute("qualifyingId") != "VAT")
                     issues.Add(new Issue("france-reporting-1.5", "error", $"The {name.ToLowerInvariant()} requires a VAT-qualified tax identifier.", "FR-PPF-G2-33"));
