@@ -76,11 +76,6 @@ finally:
 stream_input = subprocess.run(args + ['-', '-'], input=Path(invoice).read_bytes(), stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=90)
 if stream_input.returncode != 0 or stream_input.stdout != file_input.stdout or json.loads(stream_input.stderr)['outcome'] != 'valid':
     raise SystemExit('stdin and file issuance differ or lack JSON diagnostics')
-v2_bad_format = subprocess.run(['dotnet', cli, 'issue-xml-v2', package, version, '-', '-', 'unsupported'],
-                               input=b'{"version":"2","invoice":{}}', stdout=subprocess.PIPE,
-                               stderr=subprocess.PIPE, env=env, timeout=90)
-if v2_bad_format.returncode == 0 or v2_bad_format.stdout or json.loads(v2_bad_format.stderr).get('outcome') != 'incomplete':
-    raise SystemExit('Version 2 issuance accepted an unknown format or produced output')
 bad_usage = subprocess.run(['dotnet', cli, 'issue-xml'], stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=30)
 if bad_usage.returncode != 64 or bad_usage.stdout or json.loads(bad_usage.stderr).get('error') != 'usage':
     raise SystemExit('Invalid issuance arguments did not produce JSON usage diagnostics')

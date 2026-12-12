@@ -17,7 +17,6 @@ internal static class CliOffline
         {
             "doctor" => extra.Length == 0,
             "issue-xml" => extra.Length == 2,
-            "issue-xml-v2" => extra.Length == 3 || extra.Length == 4 && extra[3] == "--calculate",
             "issue-xml-batch" => extra.Length == 2 || (extra.Length == 3 && extra[2] == "--large-input"),
             "issue-pdf" => extra.Length is >= 3 and <= 5,
             "issue-existing-pdf" or "embed-pdf" => extra.Length == 4,
@@ -41,7 +40,6 @@ internal static class CliOffline
         {
             "doctor" when extra.Length == 0 => [command, paths.RulePackage],
             "issue-xml" when extra.Length == 2 => [command, paths.RulePackage, paths.RuleVersion, .. extra],
-            "issue-xml-v2" when extra.Length == 3 || extra.Length == 4 && extra[3] == "--calculate" => [command, paths.RulePackage, paths.RuleVersion, .. extra],
             "issue-xml-batch" when extra.Length == 2 || (extra.Length == 3 && extra[2] == "--large-input") => [command, paths.RulePackage, paths.RuleVersion, .. extra],
             "issue-pdf" when extra.Length is >= 3 and <= 5 => [command, paths.RulePackage, paths.RuleVersion,
                 extra[0], extra[1], extra[2], Required(paths.Icc), Required(paths.Font), Required(paths.Qpdf), Required(paths.VeraPdf), work, .. extra[3..]],

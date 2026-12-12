@@ -189,12 +189,6 @@
         },
         "totals": {
           "$ref": "#/$defs/totals"
-        },
-        "adjustments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/adjustment"
-          }
         }
       }
     },
@@ -212,34 +206,6 @@
         },
         "address": {
           "$ref": "#/$defs/address"
-        },
-        "electronicAddress": {
-          "type": "string",
-          "title": "Electronic address"
-        },
-        "electronicAddressScheme": {
-          "type": "string",
-          "title": "Electronic address scheme identifier"
-        },
-        "legalRegistrationIdentifier": {
-          "type": "string",
-          "title": "Legal registration identifier"
-        },
-        "legalRegistrationScheme": {
-          "type": "string",
-          "title": "Legal registration scheme identifier"
-        },
-        "contactName": {
-          "type": "string",
-          "title": "Contact name"
-        },
-        "contactTelephone": {
-          "type": "string",
-          "title": "Contact telephone"
-        },
-        "contactEmail": {
-          "type": "string",
-          "title": "Contact email"
         }
       }
     },
@@ -347,28 +313,6 @@
           "x-en16931": {
             "id": "BT-154",
             "cardinality": "0..1"
-          }
-        },
-        "grossUnitPrice": {
-          "type": "number",
-          "title": "Item gross price",
-          "x-en16931": {
-            "id": "BT-148",
-            "cardinality": "0..1"
-          }
-        },
-        "priceDiscountAmount": {
-          "type": "number",
-          "title": "Item price discount",
-          "x-en16931": {
-            "id": "BT-147",
-            "cardinality": "0..1"
-          }
-        },
-        "adjustments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/adjustment"
           }
         }
       }
@@ -532,44 +476,6 @@
             "id": "BT-115",
             "cardinality": "1..1"
           }
-        }
-      }
-    },
-    "adjustment": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "isCharge": {
-          "type": "boolean",
-          "title": "Charge indicator"
-        },
-        "amount": {
-          "type": "number",
-          "title": "Amount"
-        },
-        "baseAmount": {
-          "type": "number",
-          "title": "Base amount"
-        },
-        "percentage": {
-          "type": "number",
-          "title": "Percentage"
-        },
-        "reasonCode": {
-          "type": "string",
-          "title": "Reason code"
-        },
-        "reason": {
-          "type": "string",
-          "title": "Reason"
-        },
-        "vatCategoryCode": {
-          "type": "string",
-          "title": "VAT category code"
-        },
-        "vatRate": {
-          "type": "number",
-          "title": "VAT rate"
         }
       }
     }
