@@ -50,7 +50,9 @@ public static class FrenchVatCategory15Supplement
                 if (transactions.Length > 10000) throw new InvalidDataException();
                 var settlements = transactions.Elements(ram + "ApplicableHeaderTradeSettlement").Take(10001).ToArray();
                 if (settlements.Length > 10000) throw new InvalidDataException();
-                structureAmbiguous = transactions.Length > 1 || transactions.Any(t => t.Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).Count() > 1);
+                structureAmbiguous = transactions.Length > 1 ||
+                    transactions.Any(t => t.Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).Count() > 1 ||
+                        t.Elements(ram + "IncludedSupplyChainTradeLineItem").Any(l => l.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).Count() > 1));
                 var header = settlements.Elements(ram + "ApplicableTradeTax")
                     .Concat(settlements.Elements(ram + "SpecifiedTradeAllowanceCharge").SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
                 var lineSettlements = transactions.Elements(ram + "IncludedSupplyChainTradeLineItem")
@@ -101,7 +103,10 @@ public static class FrenchVatCategory15Supplement
                 if (schemes.Length > 10000) { complete = false; continue; }
                 var unknownScheme = (!isCii && tax.Elements(cac + "TaxScheme").Take(2).Count() != 1) ||
                     schemes.Length != 1 || schemes[0].HasElements || string.IsNullOrWhiteSpace(schemes[0].Value);
-                if (unknownScheme && extendedProfile && !structureAmbiguous && classifications is not null && classifications.TryGetValue(i, out var isVat) &&
+                // The index addresses a concrete element even when another container is
+                // duplicated. Keep that independently established finding while the
+                // structural ambiguity still makes the overall result incomplete.
+                if (unknownScheme && extendedProfile && classifications is not null && classifications.TryGetValue(i, out var isVat) &&
                     !schemes.Any(s => !s.HasElements && !string.IsNullOrWhiteSpace(s.Value) && (s.Value == "VAT") != isVat))
                 {
                     used.Add(i);
