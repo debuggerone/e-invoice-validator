@@ -7,6 +7,10 @@ namespace EInvoice.SDK.France;
 /// <summary>Published 1.4 line-price allowance format and applicable UBL cardinality.</summary>
 public static class FrenchInvoice14PriceAllowance
 {
+    private static readonly HashSet<string> AllowanceReasons = new(StringComparer.Ordinal)
+        { "41", "42", "60", "62", "63", "64", "65", "66", "67", "68", "70", "71", "88", "95", "100", "102", "103", "104", "105" };
+    private static readonly HashSet<string> FacturXTaxReasons = new(StringComparer.Ordinal)
+        { "AAA", "AAB", "AAC", "AAD", "AAE", "AAF", "AAG", "AAH", "AAI", "AAJ", "AAK", "AAL", "AAM", "AAO", "AAP", "ADD", "BOL", "CAP", "CAR", "COC", "CST", "CUD", "CVD", "ENV", "EXC", "EXP", "FET", "FRE", "GCN", "GST", "ILL", "IMP", "IND", "LAC", "LCN", "LDP", "LOC", "LST", "MCA", "MCD", "OTH", "PDB", "PDC", "PRF", "SCN", "SSS", "STT", "SUP", "SUR", "SWT", "TAC", "TOT", "TOX", "TTA", "VAD", "VAT" };
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
@@ -15,6 +19,7 @@ public static class FrenchInvoice14PriceAllowance
             var root = FrenchBoundedXml.Load(xml);
             XNamespace cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
             XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+            XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             var isCii = root.Name == cii + "CrossIndustryInvoice";
@@ -49,6 +54,45 @@ public static class FrenchInvoice14PriceAllowance
                     var amounts = adjustment.Elements(isCii ? ram + "ActualAmount" : cbc + "Amount").Take(10001).ToArray();
                     if (amounts.Length > 10000) { complete = false; continue; }
                     amountCount += amounts.Length;
+                    var flags = adjustment.Elements(isCii ? ram + "ChargeIndicator" : cbc + "ChargeIndicator").Take(10001).ToArray();
+                    if (flags.Length > 10000) { complete = false; continue; }
+                    var indicators = isCii ? flags.Elements(udt + "Indicator").Take(10001).ToArray() : flags;
+                    if (indicators.Length > 10000 || indicators.Any(i => i.HasElements)) complete = false;
+                    var hasFalse = indicators.Any(i => !i.HasElements && i.Value == "false");
+                    var hasTrue = indicators.Any(i => !i.HasElements && i.Value == "true");
+                    if (isCii && profiles[0].Value == extended)
+                    {
+                        // These source assertions are selected only by the exact
+                        // indicator literals; absent or ambiguous types stay unknown.
+                        if (hasFalse)
+                        {
+                            if (flags.Length != 1) Add("FX-SCH-A-000530", "A typed price allowance requires one charge indicator.");
+                            if (amounts.Length != 1) Add("FX-SCH-A-000531", "A typed price allowance requires one actual amount.");
+                        }
+                        if (hasTrue)
+                        {
+                            if (flags.Length != 1) Add("FX-SCH-A-001034", "A typed price charge requires one charge indicator.");
+                            if (amounts.Length != 1) Add("FX-SCH-A-001035", "A typed price charge requires one actual amount.");
+                        }
+                        if (!hasFalse && !hasTrue) complete = false;
+                    }
+                    var isAllowance = indicators.Any(i => !i.HasElements && i.Value.Trim(' ', '\t', '\r', '\n') is "false" or "0");
+                    var reasons = adjustment.Elements(isCii ? ram + "ReasonCode" : cbc + "AllowanceChargeReasonCode").Take(10001).ToArray();
+                    if (reasons.Length > 10000) complete = false;
+                    foreach (var reason in reasons.Take(10000))
+                    {
+                        if (reason.HasElements) { complete = false; continue; }
+                        var text = reason.Value;
+                        if (isCii && profiles[0].Value == extended && hasFalse && text.Length != 0 && !AllowanceReasons.Contains(text))
+                            Add("FX-SCH-A-001033", "The typed price allowance reason is outside the Factur-X code list.");
+                        if (isCii && profiles[0].Value == extended && hasTrue && (string?)reason.Attribute("listID") == "5153" && text.Length != 0 && !FacturXTaxReasons.Contains(text))
+                            Add("FX-SCH-A-001036", "The typed price charge tax reason is outside the Factur-X code list.");
+                        if (isAllowance && (isCii ? profiles[0].Value == ctc : profiles[0].Value is en or ctc))
+                        {
+                            var code = text.Trim(' ', '\t', '\r', '\n');
+                            if (!AllowanceReasons.Contains(code)) Add(isCii ? "BR-FREXT-CL-19-GP" : "BR-CL-19", "The price allowance reason is outside the published code list.");
+                        }
+                    }
                     if (isCii && amounts.Length > 1) complete = false;
                     foreach (var amount in amounts.Take(10000))
                     {

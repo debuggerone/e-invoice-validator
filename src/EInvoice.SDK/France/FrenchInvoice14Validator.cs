@@ -219,7 +219,7 @@ public sealed class FrenchInvoice14Validator
             supporting.Issues.Any(i => i.Rule == "BR-52" && i.Severity == "error") ||
             period.Issues.Any(i => i.Rule is "BR-29" or "BR-CO-19" && i.Severity == "error") ||
             header.Issues.Any(i => i.Rule is "BR-02" or "BR-03" or "BR-04" or "BR-05" && i.Severity == "error") ||
-            priceAllowance.Issues.Any(i => i.Severity == "error" && i.Rule is "BR-FR-DEC-03_BT-147" or "UBL-SR-37") ||
+            priceAllowance.Issues.Any(i => i.Severity == "error" && i.Rule is "BR-FR-DEC-03_BT-147" or "UBL-SR-37" or "BR-FREXT-CL-19-GP" or "BR-CL-19" or "FX-SCH-A-000530" or "FX-SCH-A-000531" or "FX-SCH-A-001033" or "FX-SCH-A-001034" or "FX-SCH-A-001035" or "FX-SCH-A-001036") ||
             grossPrice.Issues.Any(i => i.Severity == "error" && i.Rule is "BR-28" or "BR-FR-DEC-03_BT-148") ||
             lineVatRates.Issues.Any(i => i.Severity == "error" && i.Rule is "BR-FR-DEC-04_BT-152" or "BR-S-05" or "BR-Z-05" or "BR-E-05" or "BR-AE-05" or "BR-IC-05" or "BR-G-05" or "BR-O-05" or "BR-AF-05" or "BR-AG-05") ||
             lines.Issues.Any(i => i.Rule is "BR-16" or "BR-21" or "BR-22" or "BR-23" or "BR-24" or "BR-25" or "BR-26" or "BR-CO-04" or "BR-FREXT-CO-04" or "BR-FXEXT-CO-04" or "BR-CL-18" or "FX-SCH-A-001128" or "BR-FREXT-BR-22" or "BR-FREXT-BR-23" or "BR-FREXT-BR-24" or "BR-FREXT-BR-26" or "BR-FREXT-22" or "BR-FREXT-23" or "BR-FREXT-24" or "BR-FREXT-26" && i.Severity == "error") ||
