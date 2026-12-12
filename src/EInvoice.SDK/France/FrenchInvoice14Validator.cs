@@ -22,6 +22,8 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? HeaderCheck { get; init; }
     /// <summary>Selected checks of mandatory invoice line fields.</summary>
     public FrenchInvoice15BusinessResult? LineCheck { get; init; }
+    /// <summary>Published category-specific invoice-line VAT rate checks.</summary>
+    public FrenchInvoice15BusinessResult? LineVatRateCheck { get; init; }
     /// <summary>Selected checks of mandatory invoice totals.</summary>
     public FrenchInvoice15BusinessResult? TotalsCheck { get; init; }
     /// <summary>Selected checks of mandatory VAT breakdown fields.</summary>
@@ -131,6 +133,9 @@ public sealed class FrenchInvoice14Validator
         var lines = baseline.Profile is null
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Line checks require a matching baseline profile.")])
             : FrenchInvoice14LineSupplement.Check(snapshot);
+        var lineVatRates = baseline.Profile is null
+            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Line VAT rate checks require a matching baseline profile.")])
+            : FrenchInvoice14LineVatRates.Check(snapshot);
         var totals = baseline.Profile is null
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Totals checks require a matching baseline profile.")])
             : FrenchInvoice14TotalsPresenceSupplement.Check(snapshot);
@@ -204,6 +209,7 @@ public sealed class FrenchInvoice14Validator
             supporting.Issues.Any(i => i.Rule == "BR-52" && i.Severity == "error") ||
             period.Issues.Any(i => i.Rule is "BR-29" or "BR-CO-19" && i.Severity == "error") ||
             header.Issues.Any(i => i.Rule is "BR-02" or "BR-03" or "BR-04" or "BR-05" && i.Severity == "error") ||
+            lineVatRates.Issues.Any(i => i.Severity == "error" && i.Rule is "BR-S-05" or "BR-Z-05" or "BR-E-05" or "BR-AE-05" or "BR-IC-05" or "BR-G-05" or "BR-O-05" or "BR-AF-05" or "BR-AG-05") ||
             lines.Issues.Any(i => i.Rule is "BR-16" or "BR-21" or "BR-22" or "BR-23" or "BR-24" or "BR-25" or "BR-26" or "BR-CO-04" or "BR-FREXT-CO-04" or "BR-FREXT-BR-22" or "BR-FREXT-BR-23" or "BR-FREXT-BR-24" or "BR-FREXT-BR-26" or "BR-FREXT-22" or "BR-FREXT-23" or "BR-FREXT-24" or "BR-FREXT-26" && i.Severity == "error") ||
             totals.Issues.Any(i => i.Rule is "BR-12" or "BR-13" or "BR-14" or "BR-15" && i.Severity == "error") ||
             vatBreakdowns.Issues.Any(i => i.Rule is "BR-45" or "BR-46" or "BR-47" or "BR-48" or "BR-CO-18" or "BR-E-10" or "BR-AE-10" or "BR-O-10" or "BR-G-10" or "BR-IC-10" && i.Severity == "error") ||
@@ -229,7 +235,7 @@ public sealed class FrenchInvoice14Validator
             (external is not null && external.Rules.Values.SelectMany(result => result.Issues).Any(i => i.Severity == "error" &&
                 i.Rule is "BR-FR-07" or "BR-FR-10" or "BR-FR-11" or "BR-FR-12" or "BR-FR-13" or "BR-FR-21" or "BR-FR-22" or "BR-FR-14" or "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-13" or "BR-FR-CO-16" or "BR-FR-CO-17"));
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
-            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && totals.Complete && vatBreakdowns.Complete && payment.Complete && sellerIdentifier.Complete && lineAdjustments.Complete && documentAdjustments.Complete && accountingVat.Complete && process.Complete && linePeriods.Complete && payableTerms.Complete && cards.Complete && notes.Complete && schemes.Complete && objects.Complete && rebate.Complete && correction.Complete && credit.Complete && euroAccounting.Complete && paidProcess.Complete && dueDate.Complete && partyIdentifiers.Complete && (external?.Complete ?? true) ? "valid" : "incomplete";
-        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, TotalsCheck = totals, VatBreakdownCheck = vatBreakdowns, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments, AccountingVatCheck = accountingVat, ProcessCheck = process, LinePeriodCheck = linePeriods, PayableTermsCheck = payableTerms, CardCheck = cards, NoteSubjectCheck = notes, IdentifierSchemeCheck = schemes, ObjectReferenceCheck = objects, RebateReferenceCheck = rebate, CorrectionReferenceCheck = correction, CreditReferenceCheck = credit, EuroAccountingCheck = euroAccounting, PaidProcessCheck = paidProcess, DueDateCheck = dueDate, PartyIdentifierCheck = partyIdentifiers, ExternalContextCheck = external };
+            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && lineVatRates.Complete && totals.Complete && vatBreakdowns.Complete && payment.Complete && sellerIdentifier.Complete && lineAdjustments.Complete && documentAdjustments.Complete && accountingVat.Complete && process.Complete && linePeriods.Complete && payableTerms.Complete && cards.Complete && notes.Complete && schemes.Complete && objects.Complete && rebate.Complete && correction.Complete && credit.Complete && euroAccounting.Complete && paidProcess.Complete && dueDate.Complete && partyIdentifiers.Complete && (external?.Complete ?? true) ? "valid" : "incomplete";
+        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, LineVatRateCheck = lineVatRates, TotalsCheck = totals, VatBreakdownCheck = vatBreakdowns, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments, AccountingVatCheck = accountingVat, ProcessCheck = process, LinePeriodCheck = linePeriods, PayableTermsCheck = payableTerms, CardCheck = cards, NoteSubjectCheck = notes, IdentifierSchemeCheck = schemes, ObjectReferenceCheck = objects, RebateReferenceCheck = rebate, CorrectionReferenceCheck = correction, CreditReferenceCheck = credit, EuroAccountingCheck = euroAccounting, PaidProcessCheck = paidProcess, DueDateCheck = dueDate, PartyIdentifierCheck = partyIdentifiers, ExternalContextCheck = external };
     }
 }
