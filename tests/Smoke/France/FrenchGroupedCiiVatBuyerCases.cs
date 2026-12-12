@@ -231,6 +231,26 @@ internal static class FrenchGroupedCiiVatBuyerCases
         check(missingRejected && (string?)line4.Descendants(ram + "BuyerOrderReferencedDocument").Single().Element(ram + "IssuerAssignedID") == "ORDER-4" &&
             (string?)line4.Descendants(ram + "ReceivableSpecifiedTradeAccountingAccount").Single().Element(ram + "ID") == "ACCOUNT-4",
             "CII inverse unit allocations retain source line order and accounting references");
+        var deliverySource = new XDocument(source);
+        var deliveryLine = deliverySource.Descendants(ram + "IncludedSupplyChainTradeLineItem")
+            .Single(item => (string?)item.Element(ram + "AssociatedDocumentLineDocument")?.Element(ram + "LineID") == "4");
+        var lineDelivery = deliveryLine.Element(ram + "SpecifiedLineTradeDelivery")!;
+        lineDelivery.Add(new XElement(ram + "ShipToTradeParty", new XElement(ram + "Name", "Recipient")),
+            new XElement(ram + "UltimateShipToTradeParty", new XElement(ram + "Name", "Final recipient")),
+            new XElement(ram + "DespatchAdviceReferencedDocument", new XElement(ram + "IssuerAssignedID", "DESPATCH-4")),
+            new XElement(ram + "ReceivingAdviceReferencedDocument", new XElement(ram + "IssuerAssignedID", "RECEIPT-4")),
+            new XElement(ram + "DeliveryNoteReferencedDocument", new XElement(ram + "IssuerAssignedID", "DELIVERY-4")));
+        var deliveryBytes = Encoding.UTF8.GetBytes(deliverySource.ToString(SaveOptions.DisableFormatting));
+        var deliveryContext = context with { InputSha256 = Convert.ToHexString(SHA256.HashData(deliveryBytes)) };
+        var includedDelivery = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(deliveryBytes, deliveryContext).Single(unit => unit.InvoiceId == "INV-2");
+        var excludedDelivery = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(deliveryBytes, deliveryContext with
+        { InverseLineFieldsByInvoice = new Dictionary<string, IReadOnlyDictionary<string, bool>> { ["INV-2"] = new Dictionary<string, bool> { ["4"] = false } } }).Single(unit => unit.InvoiceId == "INV-2");
+        var includedDeliveryXml = XDocument.Parse(Encoding.UTF8.GetString(includedDelivery.Xml)).Descendants(ram + "SpecifiedLineTradeDelivery").Single();
+        var excludedDeliveryXml = XDocument.Parse(Encoding.UTF8.GetString(excludedDelivery.Xml)).Descendants(ram + "SpecifiedLineTradeDelivery").Single();
+        check(XNode.DeepEquals(lineDelivery, includedDeliveryXml) && !excludedDeliveryXml.Elements(ram + "ShipToTradeParty").Any() &&
+            !excludedDeliveryXml.Elements(ram + "DeliveryNoteReferencedDocument").Any() &&
+            XNode.DeepEquals(lineDelivery.Element(ram + "BilledQuantity"), excludedDeliveryXml.Element(ram + "BilledQuantity")),
+            "CII inverse delivery allocation preserves or excludes party fields without changing quantity");
         var withPayment = new XDocument(source);
         var invoiceTransaction = withPayment.Root!.Element(rsm + "SupplyChainTradeTransaction")!;
         invoiceTransaction.Element(ram + "ApplicableHeaderTradeAgreement")!.AddFirst(new XElement(ram + "BuyerReference", "BUYER-REF"));

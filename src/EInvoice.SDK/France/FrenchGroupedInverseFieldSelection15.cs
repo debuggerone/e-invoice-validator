@@ -110,6 +110,9 @@ internal static class FrenchGroupedInverseFieldSelection15
                 RequireSupportedLine(line, true);
                 var lineAgreement = line.Elements(Ram + "SpecifiedLineTradeAgreement").Single();
                 Filter(lineAgreement, "line", ids[0].Value, CiiAgreementFields);
+                var lineDelivery = line.Elements(Ram + "SpecifiedLineTradeDelivery").SingleOrDefault();
+                if (lineDelivery is not null)
+                    Filter(lineDelivery, "line", ids[0].Value, [Ram + "ShipToTradeParty", Ram + "UltimateShipToTradeParty", Ram + "DespatchAdviceReferencedDocument", Ram + "ReceivingAdviceReferencedDocument", Ram + "DeliveryNoteReferencedDocument"]);
                 var lineSettlement = line.Elements(Ram + "SpecifiedLineTradeSettlement").Single();
                 Filter(lineSettlement, "line", ids[0].Value, CiiAccountFields);
             }
@@ -125,7 +128,7 @@ internal static class FrenchGroupedInverseFieldSelection15
                 if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !lineDecisions.TryAdd(ids[0].Value, true))
                     throw new InvalidDataException("A selected inverse line is ambiguous.");
                 RequireSupportedLine(line, false);
-                var names = new HashSet<XName> { Cbc + "UUID", Cac + "PricingReference", Cac + "OriginatorParty", Cac + "PaymentTerms", Cac + "DeliveryTerms", Cac + "ItemPriceExtension", Cbc + "AccountingCostCode", Cbc + "AccountingCost", Cbc + "PaymentPurposeCode", Cac + "OrderLineReference", Cac + "DespatchLineReference", Cac + "ReceiptLineReference" };
+                var names = new HashSet<XName> { Cbc + "UUID", Cac + "PricingReference", Cac + "OriginatorParty", Cac + "PaymentTerms", Cac + "DeliveryTerms", Cac + "ItemPriceExtension", Cac + "Delivery", Cbc + "AccountingCostCode", Cbc + "AccountingCost", Cbc + "PaymentPurposeCode", Cac + "OrderLineReference", Cac + "DespatchLineReference", Cac + "ReceiptLineReference" };
                 if (lineName == Cac + "CreditNoteLine") names.Add(Cac + "DiscrepancyResponse");
                 Filter(line, "line", ids[0].Value, names);
             }
