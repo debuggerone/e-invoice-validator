@@ -8,6 +8,9 @@ namespace EInvoice.SDK.France;
 /// <summary>Authenticated period boundaries for one identified invoice line.</summary>
 public sealed record FrenchInvoice14LinePeriodEvidence(string LineId, DateOnly Start, DateOnly End);
 
+/// <summary>Authenticated association of a header-level delivery date to an invoice line.</summary>
+public sealed record FrenchInvoice14HeaderDeliveryAssignment(DateOnly Date, string LineId);
+
 internal static class FrenchInvoice14PeriodicDelivery
 {
     internal static FrenchBusinessContext15Result? Check(byte[] xml, FrenchBusinessContext15Evidence context, FrenchInvoice14DeliveryEvidence facts)
@@ -40,13 +43,60 @@ internal static class FrenchInvoice14PeriodicDelivery
             var fields = (isCii ? lines[index].Elements(ram + "AssociatedDocumentLineDocument").Elements(ram + "LineID") : lines[index].Elements(cbc + "ID")).Take(2).ToArray();
             if (fields.Length != 1 || fields[0].HasElements || string.IsNullOrWhiteSpace(fields[0].Value) || !ids.TryAdd(fields[0].Value, index)) return null;
         }
+        var assignments = new Dictionary<DateOnly, string>();
+        if (facts.HeaderDeliveryAssignments is { } suppliedAssignments)
+        {
+            if (suppliedAssignments.Count > 10000) return null;
+            foreach (var assignment in suppliedAssignments)
+                if (assignment is null || string.IsNullOrWhiteSpace(assignment.LineId) || !ids.ContainsKey(assignment.LineId) ||
+                    !assignments.TryAdd(assignment.Date, assignment.LineId)) return null;
+        }
         var groupedFacts = new Dictionary<string, List<FrenchActualDelivery15>>(StringComparer.Ordinal);
+        var usedAssignments = new HashSet<DateOnly>();
         foreach (var delivery in evidence.Deliveries)
         {
-            if (delivery is null || delivery.LineId is null || !ids.ContainsKey(delivery.LineId)) return null;
-            if (!groupedFacts.TryGetValue(delivery.LineId, out var group)) groupedFacts.Add(delivery.LineId, group = []);
-            group.Add(delivery);
+            if (delivery is null) return null;
+            var lineId = delivery.LineId;
+            if (lineId is null)
+            {
+                if (!assignments.TryGetValue(delivery.Date, out lineId) || !usedAssignments.Add(delivery.Date)) return null;
+            }
+            if (!ids.ContainsKey(lineId)) return null;
+            if (!groupedFacts.TryGetValue(lineId, out var group)) groupedFacts.Add(lineId, group = []);
+            group.Add(delivery with { LineId = lineId });
         }
+        if (usedAssignments.Count != assignments.Count) return null;
+        // Header dates must be established by the original evidence before the
+        // projection can omit dates belonging to other lines.
+        var suppliedDates = evidence.Deliveries.Select(d => d.Date).ToHashSet();
+        bool FilterHeaderDates(XElement document, HashSet<DateOnly>? keep)
+        {
+            if (isCii)
+            {
+                XNamespace udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+                var events = document.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeDelivery").Elements(ram + "ActualDeliverySupplyChainEvent");
+                if (events.Any(e => e.Elements(ram + "OccurrenceDateTime").Take(2).Count() > 1)) return false;
+                var containers = document.Elements(cii + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeDelivery")
+                    .Elements(ram + "ActualDeliverySupplyChainEvent").Elements(ram + "OccurrenceDateTime").ToArray();
+                foreach (var container in containers)
+                {
+                    var fields = container.Elements().Where(e => e.Name == udt + "DateTimeString" || e.Name == udt + "DateTime").Take(2).ToArray();
+                    if (fields.Length != 1 || !FrenchInvoice15DateSupplement.TryReadCiiDateTime(fields[0], out var date) || !suppliedDates.Contains(date)) return false;
+                    if (keep is not null && !keep.Contains(date)) container.Remove();
+                }
+            }
+            else
+            {
+                if (document.Elements(cac + "Delivery").Any(d => d.Elements(cbc + "ActualDeliveryDate").Take(2).Count() > 1)) return false;
+                foreach (var field in document.Elements(cac + "Delivery").Elements(cbc + "ActualDeliveryDate").ToArray())
+                {
+                    if (!FrenchInvoice15DateSupplement.TryReadUblDate(field, out var date) || !suppliedDates.Contains(date)) return false;
+                    if (keep is not null && !keep.Contains(date)) field.Remove();
+                }
+            }
+            return true;
+        }
+        if (!FilterHeaderDates(root, null)) return null;
         var periods = new Dictionary<string, FrenchInvoice14LinePeriodEvidence>(StringComparer.Ordinal);
         if (facts.LinePeriods is { } linePeriods)
         {
@@ -63,6 +113,7 @@ internal static class FrenchInvoice14PeriodicDelivery
             var projectedRoot = new XElement(root);
             var projectedLines = Lines(projectedRoot);
             for (var index = 0; index < projectedLines.Length; index++) if (index != ids[pair.Key]) projectedLines[index].Remove();
+            if (!FilterHeaderDates(projectedRoot, pair.Value.Select(d => d.Date).ToHashSet())) return null;
             var projected = Encoding.UTF8.GetBytes(projectedRoot.ToString(SaveOptions.DisableFormatting));
             var lineEvidence = evidence with
             {

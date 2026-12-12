@@ -15,6 +15,8 @@ public sealed record FrenchInvoice14DeliveryEvidence
     public FrenchDeliveryDates15Evidence? Dates { get; init; }
     /// <summary>Independently authenticated period boundaries for individual invoice lines.</summary>
     public IReadOnlyList<FrenchInvoice14LinePeriodEvidence>? LinePeriods { get; init; }
+    /// <summary>Authenticated line assignments for deliveries given at header level.</summary>
+    public IReadOnlyList<FrenchInvoice14HeaderDeliveryAssignment>? HeaderDeliveryAssignments { get; init; }
 }
 
 /// <summary>An authenticated UBL note section starting at a UTF-16 character offset.</summary>
