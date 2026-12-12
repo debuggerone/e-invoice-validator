@@ -60,7 +60,13 @@ public static class FrenchOrdinaryInvoiceReporting15
             ValidateCiiVatDueCodes(root);
             NormalizeUblDatesForReporting(root);
             NormalizeCiiDatesForReporting(root);
-            var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(root, new XmlInputLimits());
+            // The general reader models only price allowances. Validate the
+            // reporting-specific representation first, then adapt charge
+            // indicators in a private reader copy; the original remains the
+            // source of the signed reporting amount.
+            var readerRoot = new XElement(root);
+            PreparePriceAdjustmentsForReader(readerRoot);
+            var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(readerRoot, new XmlInputLimits());
             var parsed = InvoiceXml.Read(selectedInput);
             if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Any(path => !IsUblMappedLinePath(path, root)) || parsed.Document.Extensions.Any(extension => !IsMappedLineExtension(extension)))
                 return Incomplete("Invoice fields could not be read without ambiguity or unsupported source content.");
@@ -96,7 +102,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                 var line = invoice.Lines[index];
                 if (line.UnitPrice is null || line.NetAmount is null || line.Id is null)
                     return Incomplete("A line price, amount or price base is missing or ambiguous.");
-                var (charges, allowances) = PriceAdjustments(rawLines[index], root.Name == Cii + "CrossIndustryInvoice");
+                var (charges, allowances) = PriceAdjustments(rawLines[index], root.Name == Cii + "CrossIndustryInvoice", root);
                 var lineCharges = new List<decimal>(); var lineAllowances = new List<decimal>();
                 foreach (var adjustment in line.Adjustments ?? [])
                 {
@@ -433,18 +439,61 @@ public static class FrenchOrdinaryInvoiceReporting15
         return new(identifier, party.Name) { IdScheme = scheme, Country = party.CountryCode, PostCode = party.PostalCode, VatId = party.VatId };
     }
 
-    private static (IReadOnlyList<decimal> Charges, IReadOnlyList<decimal> Allowances) PriceAdjustments(XElement line, bool cii)
+    private static void PreparePriceAdjustmentsForReader(XElement root)
+    {
+        var cii = root.Name == Cii + "CrossIndustryInvoice";
+        var lines = cii
+            ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem")
+            : root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine");
+        foreach (var line in lines)
+        {
+            PriceAdjustments(line, cii, root);
+            var adjustments = cii
+                ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice").Elements(Ram + "AppliedTradeAllowanceCharge")
+                : line.Elements(Cac + "Price").Elements(Cac + "AllowanceCharge");
+            foreach (var adjustment in adjustments)
+            {
+                var flag = cii ? adjustment.Element(Ram + "ChargeIndicator")?.Element(Udt + "Indicator") : adjustment.Element(Cbc + "ChargeIndicator");
+                if (flag?.Value.Trim() is "true" or "1") flag.Value = "false";
+                // The reader does not model CII amount currencies. The raw
+                // value was checked against the reporting invoice currency.
+                if (cii) adjustment.Element(Ram + "ActualAmount")?.Attribute("currencyID")?.Remove();
+            }
+        }
+    }
+
+    private static (IReadOnlyList<decimal> Charges, IReadOnlyList<decimal> Allowances) PriceAdjustments(XElement line, bool cii, XElement root)
     {
         var charges = new List<decimal>(); var allowances = new List<decimal>();
         var adjustments = cii
-            ? line.Element(Ram + "SpecifiedLineTradeAgreement")?.Element(Ram + "GrossPriceProductTradePrice")?.Elements(Ram + "AppliedTradeAllowanceCharge") ?? []
-            : line.Element(Cac + "Price")?.Elements(Cac + "AllowanceCharge") ?? [];
+            ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice").Elements(Ram + "AppliedTradeAllowanceCharge").Take(2).ToArray()
+            : line.Elements(Cac + "Price").Elements(Cac + "AllowanceCharge").Take(2).ToArray();
+        if (adjustments.Length > 1)
+            throw new InvalidDataException("Multiple price adjustments cannot be retained in the reporting price group.");
         foreach (var adjustment in adjustments)
         {
-            var indicator = cii ? (string?)adjustment.Element(Ram + "ChargeIndicator")?.Element(Udt + "Indicator") : (string?)adjustment.Element(Cbc + "ChargeIndicator");
-            var amount = cii ? (string?)adjustment.Element(Ram + "ActualAmount") : (string?)adjustment.Element(Cbc + "Amount");
-            if (indicator is not ("true" or "false" or "1" or "0") || !decimal.TryParse(amount, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
+            var flagName = cii ? Ram + "ChargeIndicator" : Cbc + "ChargeIndicator";
+            var amountName = cii ? Ram + "ActualAmount" : Cbc + "Amount";
+            var flags = adjustment.Elements(flagName).Take(2).ToArray();
+            var amounts = adjustment.Elements(amountName).Take(2).ToArray();
+            var indicators = cii && flags.Length == 1 ? flags[0].Elements(Udt + "Indicator").Take(2).ToArray() : flags;
+            var allowed = cii ? new[] { flagName, amountName } : new[] { flagName, amountName, Cbc + "BaseAmount" };
+            if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)) ||
+                adjustment.Elements().Any(e => !allowed.Contains(e.Name)) || flags.Length != 1 || indicators.Length != 1 ||
+                flags[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
+                (cii && (flags[0].Elements().Count() != 1 || flags[0].Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)))) ||
+                indicators[0].HasElements || indicators[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
+                amounts.Length != 1 || amounts[0].HasElements || amounts[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
+                !decimal.TryParse(amounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
                 throw new InvalidDataException("A price adjustment is missing or invalid.");
+            var indicator = indicators[0].Value.Trim();
+            if (indicator is not ("true" or "false" or "1" or "0")) throw new InvalidDataException("A price adjustment indicator is invalid.");
+            var currency = (string?)amounts[0].Attribute("currencyID");
+            var documentCurrencies = (cii
+                ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "InvoiceCurrencyCode")
+                : root.Elements(Cbc + "DocumentCurrencyCode")).Take(2).ToArray();
+            if (currency is not null && (string.IsNullOrWhiteSpace(currency) || documentCurrencies.Length != 1 || documentCurrencies[0].HasElements || documentCurrencies[0].Value.Trim() != currency))
+                throw new InvalidDataException("A price adjustment currency does not match the invoice currency.");
             (indicator is "true" or "1" ? charges : allowances).Add(value);
         }
         return (charges.AsReadOnly(), allowances.AsReadOnly());

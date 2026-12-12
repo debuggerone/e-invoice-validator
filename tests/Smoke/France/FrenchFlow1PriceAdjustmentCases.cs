@@ -44,6 +44,57 @@ internal static class FrenchFlow1PriceAdjustmentCases
             (string?)mapped.Element(percentName) == "-10" && (string?)mapped.Element(basisName) == "10" &&
             (string?)mapped.Element(reasonName) == "Price charge",
             "A single price charge maps to a negative allowance while retaining its basis, rate and reason");
+
+        var allowance = new XElement(adjustment);
+        var allowanceFlag = cii ? allowance.Element(ram + "ChargeIndicator")!.Element(udt + "Indicator")! : allowance.Element(cbc + "ChargeIndicator")!;
+        allowanceFlag.Value = "false";
+        allowance.Element(amount.Name)!.Value = "2";
+        allowance.Element(percentName)!.Value = "20";
+        adjustment.AddBeforeSelf(allowance);
+        var distinctRates = false;
+        try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" }); }
+        catch (InvalidDataException) { distinctRates = true; }
+        check(distinctRates, "Separate price adjustment rates are not discarded when adjustments are combined");
+        allowance.Element(percentName)!.Remove();
+        adjustment.Element(percentName)!.Remove();
+        var combinedOutput = FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" });
+        var combinedXml = XDocument.Parse(Encoding.UTF8.GetString(combinedOutput.Xml));
+        var combined = combinedXml.Descendants(adjustment.Name).Single(e => cii ? e.Parent?.Name == ram + "GrossPriceProductTradePrice" : e.Parent?.Name == cac + "Price");
+        check((string?)combined.Element(amount.Name) == "1" && combined.Element(percentName) is null &&
+            (string?)combined.Element(basisName) == "10" && (string?)combined.Element(reasonName) == "Price charge",
+            "Common-basis price adjustments retain their basis and reason");
+        adjustment.Element(basisName)!.Value = "11";
+        var conflictingBasis = false;
+        try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" }); }
+        catch (InvalidDataException) { conflictingBasis = true; }
+        check(conflictingBasis, "Distinct price adjustment bases cannot be collapsed");
+        adjustment.Element(basisName)!.Value = "10";
+        var removedBasis = adjustment.Element(basisName)!;
+        removedBasis.Remove();
+        var missingBasis = false;
+        try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" }); }
+        catch (InvalidDataException) { missingBasis = true; }
+        check(missingBasis, "A basis cannot be attributed to an adjustment that did not supply it");
+        if (cii) adjustment.Element(amount.Name)!.AddBeforeSelf(removedBasis);
+        else adjustment.Add(removedBasis);
+        amount.SetAttributeValue("currencyID", "USD");
+        var conflictingCurrency = false;
+        try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" }); }
+        catch (InvalidDataException) { conflictingCurrency = true; }
+        check(conflictingCurrency, "A combined adjustment cannot mix currencies");
+        if (cii) amount.Attribute("currencyID")!.Remove();
+        else amount.SetAttributeValue("currencyID", "EUR");
+        allowance.Remove();
+        if (cii)
+        {
+            var grossAmount = adjustment.Parent!.Element(ram + "ChargeAmount")!;
+            grossAmount.Remove();
+            var missingGross = false;
+            try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" }); }
+            catch (InvalidDataException) { missingGross = true; }
+            check(missingGross, "A missing CII gross price with a nonzero adjustment is not filled inconsistently");
+            adjustment.Parent!.AddFirst(grossAmount);
+        }
         adjustment.Add(new XElement(cii ? ram + "ID" : cbc + "ID", "unmapped"));
         var rejected = false;
         try { FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" }); }

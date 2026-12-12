@@ -321,6 +321,18 @@ public static class FrenchInvoice15Flow1Builder
             var grossCharges = gross.Length == 0 ? [] : gross[0].Elements(Ram + "ChargeAmount").Take(2).ToArray();
             if (grossCharges.Length > 1 || grossCharges.Any(x => x.HasElements)) throw new InvalidDataException("The gross price is ambiguous.");
             if (grossCharges.Length == 1) continue;
+            if (gross.Length == 1)
+            {
+                var adjustments = gross[0].Elements(Ram + "AppliedTradeAllowanceCharge").Take(10001).ToArray();
+                if (adjustments.Length > 10000 || adjustments.Any(a =>
+                {
+                    var amounts = a.Elements(Ram + "ActualAmount").Take(2).ToArray();
+                    return amounts.Length != 1 || amounts[0].HasElements ||
+                        !decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                            System.Globalization.CultureInfo.InvariantCulture, out var amount) || amount != 0m;
+                }))
+                    throw new InvalidDataException("A missing CII gross price conflicts with an existing price adjustment.");
+            }
             var charges = net[0].Elements(Ram + "ChargeAmount").Take(2).ToArray();
             var bases = net[0].Elements(Ram + "BasisQuantity").Take(2).ToArray();
             if (charges.Length != 1 || bases.Length > 1 || charges.Any(x => x.HasElements) || bases.Any(x => x.HasElements))
@@ -373,28 +385,37 @@ public static class FrenchInvoice15Flow1Builder
             }
             if (adjustments.Length > 10000) throw new InvalidDataException("Too many price adjustments.");
             var reasons = CommonAdjustmentReasons(adjustments, Ram + "ReasonCode", Ram + "Reason");
+            var basis = CommonPriceBasis(adjustments, Ram + "BasisAmount");
             decimal total = 0;
             string? currency = null;
+            var missingCurrency = false;
             foreach (var adjustment in adjustments)
             {
-                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Ram + "ChargeIndicator" && e.Name != Ram + "ActualAmount" && e.Name != Ram + "ReasonCode" && e.Name != Ram + "Reason"))
+                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)) ||
+                    adjustment.Elements().Any(e => e.Name != Ram + "ChargeIndicator" && e.Name != Ram + "ActualAmount" && e.Name != Ram + "BasisAmount" && e.Name != Ram + "ReasonCode" && e.Name != Ram + "Reason"))
                     throw new InvalidDataException("A price adjustment contains fields that cannot be combined without loss.");
                 var flags = adjustment.Elements(Ram + "ChargeIndicator").Take(2).ToArray();
                 var indicators = flags.Length == 1 ? flags[0].Elements(udt + "Indicator").Take(2).ToArray() : [];
                 var amounts = adjustment.Elements(Ram + "ActualAmount").Take(2).ToArray();
-                if (indicators.Length != 1 || indicators[0].HasElements || indicators[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
+                if (indicators.Length != 1 || flags[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
+                    flags[0].Elements().Count() != 1 || flags[0].Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)) ||
+                    indicators[0].HasElements || indicators[0].Attributes().Any(a => !a.IsNamespaceDeclaration) || indicators[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
                     amounts.Length != 1 || amounts[0].HasElements || amounts[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
                     !decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
                         System.Globalization.CultureInfo.InvariantCulture, out var amount))
                     throw new InvalidDataException("A unit-price adjustment is ambiguous.");
                 var declared = (string?)amounts[0].Attribute("currencyID");
                 if (currency is not null && declared is not null && currency != declared) throw new InvalidDataException("Price adjustment currencies differ.");
+                if (declared is null) missingCurrency = true;
                 currency ??= declared;
                 total = indicators[0].Value.Trim() is "true" or "1" ? checked(total - amount) : checked(total + amount);
             }
+            ValidateCombinedCurrency(root, true, currency, missingCurrency);
             var combinedAmount = new XElement(Ram + "ActualAmount", total.ToString(System.Globalization.CultureInfo.InvariantCulture));
             if (currency is not null) combinedAmount.SetAttributeValue("currencyID", currency);
-            var combined = new XElement(Ram + "AppliedTradeAllowanceCharge", new XElement(Ram + "ChargeIndicator", new XElement(udt + "Indicator", "false")), combinedAmount);
+            var combined = new XElement(Ram + "AppliedTradeAllowanceCharge", new XElement(Ram + "ChargeIndicator", new XElement(udt + "Indicator", "false")));
+            if (basis is not null) combined.Add(basis);
+            combined.Add(combinedAmount);
             foreach (var reason in reasons) combined.Add(new XElement(reason));
             adjustments[0].AddBeforeSelf(combined);
             foreach (var adjustment in adjustments) adjustment.Remove();
@@ -418,6 +439,45 @@ public static class FrenchInvoice15Flow1Builder
             common ??= current;
         }
         return common ?? [];
+    }
+
+    // A shared basis can be retained verbatim. Different component rates have
+    // no separate slots after aggregation, so the caller rejects them.
+    private static XElement? CommonPriceBasis(XElement[] adjustments, XName basisName)
+    {
+        XElement? basis = null;
+        bool? hasBasis = null;
+        foreach (var adjustment in adjustments)
+        {
+            var bases = adjustment.Elements(basisName).Take(2).ToArray();
+            if (bases.Length > 1 || (hasBasis is not null && hasBasis != (bases.Length == 1)))
+                throw new InvalidDataException("Price adjustment bases cannot be combined without loss.");
+            hasBasis = bases.Length == 1;
+            if (bases.Length == 1)
+            {
+                var current = bases[0];
+                if (current.HasElements || current.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
+                    (current.Attribute("currencyID") is { } currency && string.IsNullOrWhiteSpace(currency.Value)) ||
+                    !decimal.TryParse(current.Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                        System.Globalization.CultureInfo.InvariantCulture, out _) ||
+                    (basis is not null && !XNode.DeepEquals(basis, current)))
+                    throw new InvalidDataException("Price adjustment bases cannot be combined without loss.");
+                basis ??= current;
+            }
+        }
+        return basis is null ? null : new XElement(basis);
+    }
+
+    private static void ValidateCombinedCurrency(XElement root, bool cii, string? currency, bool missingCurrency)
+    {
+        if (currency is not null && string.IsNullOrWhiteSpace(currency))
+            throw new InvalidDataException("A price adjustment currency is empty.");
+        if (currency is null || !missingCurrency) return;
+        var invoiceCurrencies = (cii
+            ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "InvoiceCurrencyCode")
+            : root.Elements(Cbc + "DocumentCurrencyCode")).Take(2).ToArray();
+        if (invoiceCurrencies.Length != 1 || invoiceCurrencies[0].HasElements || invoiceCurrencies[0].Value.Trim() != currency)
+            throw new InvalidDataException("Price adjustment currencies cannot be combined unambiguously.");
     }
 
     // UBL represents the gross price as the price allowance's BaseAmount.
@@ -481,16 +541,19 @@ public static class FrenchInvoice15Flow1Builder
             }
             if (adjustments.Length > 10000) throw new InvalidDataException("Too many unit-price adjustments.");
             var reasons = CommonAdjustmentReasons(adjustments, Cbc + "AllowanceChargeReasonCode", Cbc + "AllowanceChargeReason");
+            var basis = CommonPriceBasis(adjustments, Cbc + "BaseAmount");
             decimal total = 0;
-            string? currency = null, baseValue = null, baseCurrency = null;
+            string? currency = null;
+            var missingCurrency = false;
             foreach (var adjustment in adjustments)
             {
-                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Elements().Any(e => e.Name != Cbc + "ChargeIndicator" && e.Name != Cbc + "Amount" && e.Name != Cbc + "BaseAmount" && e.Name != Cbc + "AllowanceChargeReasonCode" && e.Name != Cbc + "AllowanceChargeReason"))
+                if (adjustment.Attributes().Any(a => !a.IsNamespaceDeclaration) || adjustment.Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)) ||
+                    adjustment.Elements().Any(e => e.Name != Cbc + "ChargeIndicator" && e.Name != Cbc + "Amount" && e.Name != Cbc + "BaseAmount" && e.Name != Cbc + "AllowanceChargeReasonCode" && e.Name != Cbc + "AllowanceChargeReason"))
                     throw new InvalidDataException("A price adjustment contains fields that cannot be combined without loss.");
                 var flags = adjustment.Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
                 var amounts = adjustment.Elements(Cbc + "Amount").Take(2).ToArray();
                 var bases = adjustment.Elements(Cbc + "BaseAmount").Take(2).ToArray();
-                if (flags.Length != 1 || flags[0].HasElements || flags[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
+                if (flags.Length != 1 || flags[0].HasElements || flags[0].Attributes().Any(a => !a.IsNamespaceDeclaration) || flags[0].Value.Trim() is not ("true" or "false" or "1" or "0") ||
                     amounts.Length != 1 || amounts[0].HasElements || amounts[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
                     bases.Length > 1 || bases.Any(x => x.HasElements || x.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID")) ||
                     !decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
@@ -498,33 +561,17 @@ public static class FrenchInvoice15Flow1Builder
                     throw new InvalidDataException("A UBL unit-price adjustment is ambiguous.");
                 var declared = (string?)amounts[0].Attribute("currencyID");
                 if (currency is not null && declared is not null && currency != declared) throw new InvalidDataException("Price adjustment currencies differ.");
+                if (declared is null) missingCurrency = true;
                 currency ??= declared;
-                if (bases.Length == 1)
-                {
-                    var declaredBaseCurrency = (string?)bases[0].Attribute("currencyID");
-                    if (!decimal.TryParse(bases[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
-                        System.Globalization.CultureInfo.InvariantCulture, out var parsedBase))
-                        throw new InvalidDataException("A unit-price adjustment base is invalid.");
-                    if (baseValue is not null && (decimal.Parse(baseValue, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
-                            System.Globalization.CultureInfo.InvariantCulture) != parsedBase ||
-                        (baseCurrency is not null && declaredBaseCurrency is not null && baseCurrency != declaredBaseCurrency)))
-                        throw new InvalidDataException("Unit-price adjustment bases conflict.");
-                    baseValue ??= bases[0].Value;
-                    baseCurrency ??= declaredBaseCurrency;
-                }
                 total = flags[0].Value.Trim() is "true" or "1" ? checked(total - amount) : checked(total + amount);
             }
+            ValidateCombinedCurrency(root, false, currency, missingCurrency);
             var combinedAmount = new XElement(Cbc + "Amount", total.ToString(System.Globalization.CultureInfo.InvariantCulture));
             if (currency is not null) combinedAmount.SetAttributeValue("currencyID", currency);
             var combined = new XElement(Cac + "AllowanceCharge", new XElement(Cbc + "ChargeIndicator", "false"));
             foreach (var reason in reasons) combined.Add(new XElement(reason));
             combined.Add(combinedAmount);
-            if (baseValue is not null)
-            {
-                var basis = new XElement(Cbc + "BaseAmount", baseValue);
-                if (baseCurrency is not null) basis.SetAttributeValue("currencyID", baseCurrency);
-                combined.Add(basis);
-            }
+            if (basis is not null) combined.Add(basis);
             adjustments[0].AddBeforeSelf(combined);
             foreach (var adjustment in adjustments) adjustment.Remove();
         }
