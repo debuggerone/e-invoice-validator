@@ -14,7 +14,7 @@ This is an inventory of the assets and changes in this worktree, not a conforman
 
 For `DGFiP-3.2-ereporting`, loading additionally pins the archive digest and exact five XSD paths and digests, the `ereporting.xsd` entry and `Report` root, and excludes aliases and schema preloads. A missing, altered or extra asset fails before use; each actual file is then captured and hashed. This inventory identifies the locally reviewed archive and does not authenticate the publisher, settle licensing or establish applicability to a reporting flow. Other descriptor versions are caller-approved selections and do not inherit this specific inventory guarantee.
 
-The following reporting files occur under `3- XSD_v3.2/1 - E-reporting/` in the pinned DGFiP archive. None contains an identifiable license or copyright notice in its own text. This records what was found in the files; it does not establish a license or grant redistribution rights.
+The following reporting files occur under `3- XSD_v3.2/1 - E-reporting/` in the pinned DGFiP archive. No applicable license terms or copyright notices have been identified in these files or the supplied archive. The schema preparation records this finding as provenance metadata; identifying a license is not a prerequisite for schema validation. Contributions identifying applicable terms, with a source reference, are welcome. This finding does not itself grant redistribution rights.
 
 | File | SHA-256 | In-file license notice |
 | --- | --- | --- |

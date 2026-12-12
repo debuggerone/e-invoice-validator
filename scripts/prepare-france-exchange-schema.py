@@ -85,7 +85,7 @@ def main():
         if ubl and (canonical_basic.casefold() not in seen or 'common/ubl-commonbasiccomponents-2.1.xsd' in seen):
             raise ValueError('Unexpected UBL common basic schema inventory')
         descriptor = {'Manifest': {'Version': 'DGFiP-3.2-' + args.variant, 'Source': URL,
-                      'License': 'French public-platform release; see upstream terms', 'Assets': assets},
+                      'License': 'License terms not identified in the supplied DGFiP v3.2 reporting or invoice archive', 'Assets': assets},
                       'SourceArchiveSha256': SHA256,
                       'Entry': entry, 'RootName': root_name, 'RootNamespace': root_namespace,
                       'PreloadedSchemas': [signature] if ubl else [],
