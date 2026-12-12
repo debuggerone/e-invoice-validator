@@ -831,3 +831,5 @@ Grouped reporting also requires `HeaderBillingPeriodByInvoice` when source-bound
 Grouped reporting requires `HeaderNoteOccurrencesByInvoice` when source-bound views contain header notes. Each group needs an authenticated applicability decision for every zero-based note occurrence; selected notes retain their order and the reporting mapping's text rules. The source hash binds these facts. `CreateFromViews` callers must authenticate their own view contents and occurrence order.
 
 Grouped reporting requires `HeaderDueDateByInvoice` for a captured payment due date. Each group must have a source-hash-bound applicability decision; excluded due dates do not appear in its report. Missing or inconsistent decisions leave conversion incomplete, and `CreateFromViews` callers authenticate their view contents.
+
+Conflicting or nested CDAR sender identifiers do not establish B2G identity for refusal-list selection; independently authenticated context remains necessary.

@@ -312,9 +312,10 @@ public static class French15CodeListChecks
                 var senders = exchangedDocuments.Length == 1 ? exchangedDocuments[0].Elements(Ram + "SenderTradeParty").Take(2).ToArray() : [];
                 var senderIds = (senders.Length == 1 ? senders[0].Elements(Ram + "GlobalID") : Enumerable.Empty<XElement>())
                     .Where(id => (string?)id.Attribute("schemeID") == "0238").ToArray();
-                var hasB2gSender = senderIds.Any(id => !id.HasElements && id.Value == "9999");
-                var senderAmbiguous = exchangedDocuments.Length > 1 || senders.Length > 1 || (!hasB2gSender && senderIds.Any(id => id.HasElements));
-                var senderCode = hasB2gSender ? "9999" : senderIds.FirstOrDefault(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value))?.Value;
+                var senderCodes = senderIds.Where(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value))
+                    .Select(id => id.Value).Distinct(StringComparer.Ordinal).Take(2).ToArray();
+                var senderAmbiguous = exchangedDocuments.Length > 1 || senders.Length > 1 || senderIds.Any(id => id.HasElements) || senderCodes.Length > 1;
+                var senderCode = senderAmbiguous ? null : senderCodes.SingleOrDefault();
                 foreach (var reference in references)
                 {
                     foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
