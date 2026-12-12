@@ -176,7 +176,14 @@ public sealed class French15CompositeValidator
         var adjustmentTotals = FrenchExtendedAdjustmentTotals15Supplement.Check(xml);
         var totals = FrenchInvoice15TotalsSupplement.Check(xml);
         var textLimits = FrenchInvoice15TextLimits.Check(xml);
-        var requiredNoteReview = requiredNoteContent is null ? null : FrenchInvoice15NotesSupplement.CheckRequiredContent(xml, requiredNoteContent);
+        FrenchInvoice15BusinessResult? requiredNoteReview;
+        if (context?.RequiredNoteContent is not null && requiredNoteContent is not null)
+        {
+            var independent = FrenchInvoice15NotesSupplement.CheckRequiredContent(xml, new Dictionary<string, bool>());
+            requiredNoteReview = new(false, independent.Issues.Concat([new Issue("france-invoice-1.5", "information", "Conflicting required-note reviews were supplied.", "BR-FR-05")]).ToArray());
+        }
+        else requiredNoteReview = context?.RequiredNoteContent is not null ? FrenchInvoice15NotesSupplement.CheckRequiredContentWithEvidence(xml, context.RequiredNoteContent)
+            : requiredNoteContent is null ? null : FrenchInvoice15NotesSupplement.CheckRequiredContent(xml, requiredNoteContent);
         var identity = FrenchInvoice15IdentitySupplement.Check(xml);
         var parties = FrenchInvoice15PartyRequirements.Check(xml);
         var dates = FrenchInvoice15DateSupplement.CheckWithEvidence(xml, context, includeIssueDate: false);

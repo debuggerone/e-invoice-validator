@@ -6,9 +6,27 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
+/// <summary>Caller-authenticated required-note content reviews bound to the exact invoice.</summary>
+public sealed record FrenchInvoice15NoteContentEvidence(string InputSha256, IReadOnlyDictionary<string, bool> BySubject);
+
 /// <summary>Checks note presence and uniqueness; does not interpret note content.</summary>
 public static class FrenchInvoice15NotesSupplement
 {
+    /// <summary>Checks reviewed note contents only when the evidence matches the captured source.</summary>
+    public static FrenchInvoice15BusinessResult CheckRequiredContentWithEvidence(byte[] xml, FrenchInvoice15NoteContentEvidence evidence)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(evidence);
+        var snapshot = (byte[])xml.Clone();
+        if (evidence.InputSha256 is null || evidence.InputSha256.Length != 64 || !evidence.InputSha256.All(char.IsAsciiHexDigit) ||
+            evidence.BySubject is null || !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+                System.Security.Cryptography.SHA256.HashData(snapshot), Convert.FromHexString(evidence.InputSha256)))
+        {
+            var independent = CheckRequiredContent(snapshot, new Dictionary<string, bool>());
+            return new(false, independent.Issues.Concat([new Issue("france-invoice-1.5", "information", "Required-note evidence does not match the captured invoice.", "BR-FR-05")]).ToArray());
+        }
+        return CheckRequiredContent(snapshot, evidence.BySubject);
+    }
     /// <summary>Checks caller-reviewed content of the three mandatory notes in the exact invoice.</summary>
     /// <remarks>The evidence maps PMT, PMD and AAB to whether the corresponding text meets its BR-FR-05 requirement. It must be independently reviewed and authenticated by the caller.</remarks>
     public static FrenchInvoice15BusinessResult CheckRequiredContent(byte[] xml, IReadOnlyDictionary<string, bool> evidence)

@@ -130,6 +130,7 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15LineDetailsSupplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15LineVatRateSupplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15NotesSupplement))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15NoteContentEvidence))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15OutsideScopeSupplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15PaidProcessSupplement))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15PartyRequirements))]
