@@ -50,6 +50,9 @@ public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? Fl
     public bool? IsInvoiceLifecycleMessage { get; init; }
     public string? SourceObjectIdentifier { get; init; }
     public string? ReferencedInvoiceSellerSiren { get; init; }
+    /// <summary>Authenticated F1 invoice date or F10/CDAR creation timestamp for this object.</summary>
+    public DateOnly? ReferencedInvoiceIssueDate { get; init; }
+    public string? ReferencedObjectTimestamp { get; init; }
 }
 
 /// <summary>Caller-authenticated flow-name components and their transport context.</summary>
@@ -577,6 +580,56 @@ public static class FrenchCdar14Validator
                     for (var referenceIndex = 0; referenceIndex < references.Length; referenceIndex++)
                     {
                         var reference = references[referenceIndex];
+                        if (acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
+                            boundFlows.TryGetValue(referenceIndex + 1, out var dateFact) &&
+                            (dateFact.IsMandatoryInvoiceData == true || dateFact.IsReportingTransmission == true || dateFact.IsInvoiceLifecycleMessage == true))
+                        {
+                            var objectIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            var statusCodes = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                            var contextCount = (dateFact.IsMandatoryInvoiceData == true ? 1 : 0) + (dateFact.IsReportingTransmission == true ? 1 : 0) +
+                                (dateFact.IsInvoiceLifecycleMessage == true ? 1 : 0);
+                            var expectedId = dateFact.IsReportingTransmission == true ? dateFact.ReportingTransmissionId : dateFact.SourceObjectIdentifier;
+                            if (invoiceProfile || dateFact.IsTransportFlow == true || contextCount != 1 || objectIds.Length != 1 || objectIds[0].HasElements ||
+                                string.IsNullOrWhiteSpace(objectIds[0].Value) || string.IsNullOrWhiteSpace(expectedId) || objectIds[0].Value != expectedId ||
+                                statusCodes.Length != 1 || statusCodes[0].HasElements || string.IsNullOrWhiteSpace(statusCodes[0].Value) || statusCodes[0].Value == "501")
+                            {
+                                if (unavailableLists.Add("business-object-date-context") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "The referenced business-object date context is unavailable or conflicting.", "FR-PPF-G7-31"));
+                            }
+                            else
+                            {
+                                var dateGroups = reference.Elements(Ram + "FormattedIssueDateTime").Take(2).ToArray();
+                                var dateValues = dateGroups.Elements(Qdt + "DateTimeString").Take(2).ToArray();
+                                if (dateGroups.Length > 1 || dateValues.Length > 1 || dateValues.Any(v => v.HasElements))
+                                {
+                                    if (unavailableLists.Add("business-object-date-ambiguous") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "The referenced business-object date is ambiguous.", "FR-PPF-G7-31"));
+                                }
+                                else
+                                {
+                                    var isInvoiceDate = dateFact.IsMandatoryInvoiceData == true;
+                                    var value = dateValues.Length == 1 ? dateValues[0].Value : null;
+                                    var format = dateValues.Length == 1 ? (string?)dateValues[0].Attribute("format") : null;
+                                    var parsedDate = default(DateOnly);
+                                    var valid = format == "102" && isInvoiceDate && DateOnly.TryParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate);
+                                    if (format == "204" && DateTime.TryParseExact(value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedTimestamp))
+                                    { parsedDate = DateOnly.FromDateTime(parsedTimestamp); valid = true; }
+                                    if (!valid && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The referenced business object requires a valid issue date or creation timestamp.", "FR-PPF-G7-31"));
+                                    else if (valid && isInvoiceDate && dateFact.ReferencedInvoiceIssueDate is DateOnly expectedDate && parsedDate != expectedDate && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The referenced issue date differs from the authenticated invoice.", "FR-PPF-G7-31"));
+                                    else if (valid && !isInvoiceDate && dateFact.ReferencedObjectTimestamp is string expectedTimestamp &&
+                                        DateTime.TryParseExact(expectedTimestamp, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) &&
+                                        value != expectedTimestamp && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The referenced timestamp differs from the authenticated object.", "FR-PPF-G7-31"));
+                                    else if (valid && ((isInvoiceDate && dateFact.ReferencedInvoiceIssueDate is null) ||
+                                        (!isInvoiceDate && (dateFact.ReferencedObjectTimestamp is null ||
+                                            !DateTime.TryParseExact(dateFact.ReferencedObjectTimestamp, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)))) &&
+                                        unavailableLists.Add("business-object-date-evidence") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "The referenced business-object date evidence is unavailable.", "FR-PPF-G7-31"));
+                                }
+                            }
+                        }
                         if (acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
                             boundFlows.TryGetValue(referenceIndex + 1, out var namingFact) && namingFact.IsTransportFlow == true)
                         {
