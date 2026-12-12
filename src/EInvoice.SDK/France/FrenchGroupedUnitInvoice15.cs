@@ -1183,19 +1183,13 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     var next = line.Elements().FirstOrDefault(element => following.Contains(element.Name) || element.Name.Namespace == cac);
                     if (next is null) line.Add(new XElement(fields[0])); else next.AddBeforeSelf(new XElement(fields[0]));
                 }
-                var periods = original.Elements(cac + "InvoicePeriod").Take(2).ToArray();
-                if (periods.Length > 1) throw new InvalidDataException("A selected line billing period is ambiguous.");
-                if (periods.Length == 1)
-                {
-                    var existing = line.Elements(cac + "InvoicePeriod").Take(2).ToArray();
-                    if (existing.Length == 1) existing[0].ReplaceWith(new XElement(periods[0]));
-                    else if (existing.Length == 0)
-                    {
-                        var periodAnchor = line.Elements().FirstOrDefault(e => e.Name == cac + "OrderLineReference" || e.Name == cac + "BillingReference" || e.Name == cac + "DocumentReference" || e.Name == cac + "Delivery" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "Item" || e.Name == cac + "Price");
-                        if (periodAnchor is null) line.Add(new XElement(periods[0])); else periodAnchor.AddBeforeSelf(new XElement(periods[0]));
-                    }
-                    else throw new InvalidDataException("The generated line billing period is ambiguous.");
-                }
+                // UBL allows repeated periods. Preserve each captured aggregate after the
+                // grouped reader has established that its modeled dates are unambiguous.
+                var periods = original.Elements(cac + "InvoicePeriod").ToArray();
+                line.Elements(cac + "InvoicePeriod").Remove();
+                var periodAnchor = line.Elements().FirstOrDefault(element => element.Name.Namespace == cac);
+                foreach (var period in periods)
+                    if (periodAnchor is null) line.Add(new XElement(period)); else periodAnchor.AddBeforeSelf(new XElement(period));
                 line.Elements(cbc + "Note").Remove();
                 var id = line.Elements(cbc + "ID").Single();
                 foreach (var note in original.Elements(cbc + "Note").Reverse()) id.AddAfterSelf(new XElement(note));

@@ -139,6 +139,18 @@ internal static class FrenchGroupedUnitPreservationCases
         check(!XDocument.Parse(Encoding.UTF8.GetString(excludedPeriod.Xml)).Root!.Elements(cac + "InvoicePeriod").Any() &&
             !FrenchGroupedMappingResultBuilder15.CreateUnits(periodBytes, ublGroupGrossAmounts: new Dictionary<string, string> { ["1"] = "100" }).Complete,
             "Grouped UBL periods require explicit allocation and can be excluded");
+        var linePeriodsSource = new XDocument(source);
+        var linePeriodsDetail = linePeriodsSource.Descendants(cac + "InvoiceLine").Single(item => (string?)item.Element(cbc + "ID") == "2");
+        linePeriodsDetail.Elements(cac + "InvoicePeriod").Remove();
+        linePeriodsDetail.Elements().First(element => element.Name.Namespace == cac).AddBeforeSelf(
+            new XElement(cac + "InvoicePeriod", new XElement(cbc + "Description", "First period")),
+            new XElement(cac + "InvoicePeriod", new XElement(cbc + "Description", "Second period")));
+        var linePeriodsBytes = Encoding.UTF8.GetBytes(linePeriodsSource.ToString(SaveOptions.DisableFormatting));
+        var linePeriodsUnit = FrenchGroupedUnitInvoiceBuilder15.Create(linePeriodsBytes, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var linePeriodsOutput = XDocument.Parse(Encoding.UTF8.GetString(linePeriodsUnit.Xml)).Descendants(cac + "InvoiceLine").Single();
+        check(linePeriodsOutput.Elements(cac + "InvoicePeriod").Count() == 2 &&
+            linePeriodsDetail.Elements(cac + "InvoicePeriod").Zip(linePeriodsOutput.Elements(cac + "InvoicePeriod"), XNode.DeepEquals).All(equal => equal),
+            "Grouped UBL detail retains repeated line periods in order");
         var result = XDocument.Parse(Encoding.UTF8.GetString(units.Single().Xml));
         check((string?)result.Root?.Element(cbc + "IssueTime") == "10:15:30" &&
             result.Root?.Element(cbc + "IssueDate")?.ElementsAfterSelf().FirstOrDefault()?.Name == cbc + "IssueTime",
