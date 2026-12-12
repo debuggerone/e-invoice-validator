@@ -1,0 +1,81 @@
+using System.Security.Cryptography;
+using System.Xml;
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Partial validation against the authenticated FNFE 1.4.0.04 CDAR package and selected 1.4 requirements.</summary>
+public sealed record FrenchCdar14Result(string Outcome, string BaselineManifestSha256, string InputSha256, IReadOnlyList<Issue> Issues);
+
+/// <summary>Checks selected 1.4 requirements whose historical stylesheet uses absent child elements as rule contexts.</summary>
+public static class FrenchCdar14Validator
+{
+    /// <summary>Manifest identity produced by the pinned FNFE CDAR 1.4.0.04 preparer.</summary>
+    public const string ManifestSha256 = "6cddca1367d1d5b276f41c3d3ff0d292f53d50a62644ccae565f2ba4c366be69";
+    private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+
+    /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
+    public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        ArgumentNullException.ThrowIfNull(package);
+        ArgumentNullException.ThrowIfNull(validator);
+        // A caller-authenticated arbitrary manifest is not proof of the pinned
+        // schema, stylesheet, profile registrations or their execution order.
+        if (package.Standard != "france-cdar" || package.Version != "1.4.0.04" || !package.IsAuthenticatedSnapshot ||
+            !string.Equals(package.ManifestSha256, ManifestSha256, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("The authenticated pinned FNFE 1.4.0.04 CDAR package is required.", nameof(package));
+        if (xml.Length > validator.InputLimits.MaxBytes)
+            return new("incomplete", package.ManifestSha256, Convert.ToHexString(SHA256.HashData(xml)).ToLowerInvariant(),
+                [new Issue("france-cdar-1.4", "information", "The CDAR input exceeds the byte limit.")]);
+        var snapshot = (byte[])xml.Clone();
+        var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
+        var baseline = package.Registry.Validate(snapshot, package.Version, validator);
+        var issues = new List<Issue>();
+        using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
+        try
+        {
+            var root = FrenchBoundedXml.Load(snapshot);
+            if (root.Name == Rsm + "CrossDomainAcknowledgementAndResponse")
+            {
+                void Required(XElement parent, XName name, string rule, string message)
+                {
+                    if (!parent.Elements(name).Any() && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", message, rule));
+                }
+                foreach (var context in root.Elements(Rsm + "ExchangedDocumentContext"))
+                    Required(context, Ram + "GuidelineSpecifiedDocumentContextParameter", "BR-FR-CDV-01", "A lifecycle guideline group is required.");
+                foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
+                {
+                    Required(document, Ram + "IssueDateTime", "BR-FR-CDV-04", "A lifecycle issue timestamp group is required.");
+                    Required(document, Ram + "SenderTradeParty", "BR-FR-CDV-05", "A lifecycle sender is required.");
+                    foreach (var sender in document.Elements(Ram + "SenderTradeParty"))
+                        Required(sender, Ram + "RoleCode", "BR-FR-CDV-06", "A lifecycle sender role is required.");
+                }
+                foreach (var acknowledgement in root.Elements(Rsm + "AcknowledgementDocument"))
+                {
+                    Required(acknowledgement, Ram + "TypeCode", "BR-FR-CDV-09", "A lifecycle message type is required.");
+                    foreach (var reference in acknowledgement.Elements(Ram + "ReferenceReferencedDocument"))
+                    {
+                        Required(reference, Ram + "IssuerAssignedID", "BR-FR-CDV-10", "A referenced invoice or unreadable-file identifier is required.");
+                        var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
+                        // The historical stylesheet tests status 501 across all
+                        // references; the 1.4 exception belongs to this reference.
+                        Required(reference, Ram + "FormattedIssueDateTime", "BR-FR-CDV-11", "The referenced invoice date group is required.");
+                        var identifiers = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID").ToArray();
+                        if (!identifiers.Any(i => i.HasElements || !string.IsNullOrWhiteSpace(i.Value)) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The referenced invoice seller identifier is required.", "BR-FR-CDV-13"));
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { }
+        var decisive = issues.Count > 0 || baseline.RejectedDuringSchema ||
+            (baseline.Complete && baseline.Issues.Any(i => i.Severity is not ("warning" or "information")));
+        var combined = issues.Concat(baseline.Issues).Take(1000).ToArray();
+        return new(decisive ? "rejected" : "incomplete", package.ManifestSha256, hash, Array.AsReadOnly(combined));
+    }
+}

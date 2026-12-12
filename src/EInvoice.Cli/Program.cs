@@ -43,6 +43,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
+    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml>");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-create <10.1|10.2|10.3|10.4> <request.json> <report.xml> [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
@@ -50,6 +51,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-reporting-1.4-transmission-check <report.xml>");
+    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml>");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
@@ -1930,6 +1932,13 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-french-extensions-only", extensions }));
         return 0;
     }
+    if (args.Length == 3 && args[0] == "france-cdar-1.4")
+    {
+        var package = PortableRulePackage.LoadWithTrustedManifestHash(args[1], FrenchCdar14Validator.ManifestSha256);
+        var result = FrenchCdar14Validator.Check(ReadInput(args[2]), package, new Validator(new SaxonSchematron()));
+        Console.WriteLine(JsonSerializer.Serialize(result));
+        return result.Outcome == "rejected" ? 2 : 3;
+    }
     if (args.Length == 3 && args[0] == "france-cdar-reporting-periods")
     {
         var result = FrenchCdar15Supplement.CheckReportingPeriods(ReadInput(args[1]), ReadReportingPeriods(args[2]));
@@ -1957,6 +1966,13 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = $"selected-flow-{args[1]}", document.OutputSha256,
             document.SelectedSchemaChecked, document.SchemaDescriptorSha256, document.FullCoverageEstablished }));
         return 0;
+    }
+    if (args.Length == 3 && args[0] == "france-reporting-1.4-package")
+    {
+        var package = FrenchReporting14Package.Load(args[1]);
+        var result = package.Check(ReadInput(args[2]));
+        Console.WriteLine(JsonSerializer.Serialize(result));
+        return result.Outcome == "rejected" ? 2 : 3;
     }
     if (args.Length == 2 && args[0] == "france-reporting-1.4-transmission-check")
     {
@@ -2848,7 +2864,7 @@ catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex
         Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name, message = ex.Message }));
         return 3;
     }
-    if (args.Length > 0 && (args[0] is "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-reporting-1.4-transmission-check" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-group-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-correction" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check" or "france-invoice-to-report-1.5" or "france-grouped-invoice-to-report-1.5"))
+    if (args.Length > 0 && (args[0] is "france-cdar-1.4" or "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-reporting-1.4-transmission-check" or "france-reporting-1.4-package" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-group-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-correction" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check" or "france-invoice-to-report-1.5" or "france-grouped-invoice-to-report-1.5"))
     {
         Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));
         Console.Error.WriteLine(ex.Message);
