@@ -104,6 +104,7 @@ public static class FrenchGroupedInvoiceReporting15
                     EnsureMappedLineNotes(rawLines[index], cii);
                     EnsureMappedProductFields(rawLines[index], cii);
                     EnsureMappedLinePeriods(rawLines[index], cii);
+                    EnsureMappedLineNumberMetadata(rawLines[index], cii);
                 }
             }
             IReadOnlyList<FrenchReportingView15> views = cii
@@ -121,6 +122,34 @@ public static class FrenchGroupedInvoiceReporting15
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
         }
+    }
+
+    private static void EnsureMappedLineNumberMetadata(XElement line, bool cii)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var root = line.Ancestors().Last();
+        var currencyFields = cii
+            ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "InvoiceCurrencyCode").Take(2).ToArray()
+            : root.Elements(Cbc + "DocumentCurrencyCode").Take(2).ToArray();
+        if (currencyFields.Length != 1 || currencyFields[0].HasElements || string.IsNullOrWhiteSpace(currencyFields[0].Value))
+            throw new InvalidDataException("The grouped invoice currency is ambiguous.");
+        var currency = currencyFields[0].Value;
+        var amounts = cii
+            ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements().Where(element => element.Name == Ram + "GrossPriceProductTradePrice" || element.Name == Ram + "NetPriceProductTradePrice").Elements(Ram + "ChargeAmount")
+                .Concat(line.Elements(Ram + "SpecifiedLineTradeSettlement").Elements(Ram + "SpecifiedTradeSettlementLineMonetarySummation").Elements(Ram + "LineTotalAmount"))
+            : line.Elements(Cbc + "LineExtensionAmount").Concat(line.Elements(cac + "Price").Elements(Cbc + "PriceAmount"));
+        foreach (var amount in amounts)
+            if (amount.HasElements || amount.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "currencyID") ||
+                (amount.Attribute("currencyID") is { } amountCurrency && amountCurrency.Value != currency))
+                throw new InvalidDataException("A selected grouped line amount has unsupported metadata or a conflicting currency.");
+        var quantities = cii
+            ? line.Elements(Ram + "SpecifiedLineTradeDelivery").Elements(Ram + "BilledQuantity")
+                .Concat(line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements().Where(element => element.Name == Ram + "GrossPriceProductTradePrice" || element.Name == Ram + "NetPriceProductTradePrice").Elements(Ram + "BasisQuantity"))
+            : line.Elements().Where(element => element.Name == Cbc + "InvoicedQuantity" || element.Name == Cbc + "CreditedQuantity")
+                .Concat(line.Elements(cac + "Price").Elements(Cbc + "BaseQuantity"));
+        foreach (var quantity in quantities)
+            if (quantity.HasElements || quantity.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "unitCode"))
+                throw new InvalidDataException("A selected grouped quantity or price basis has metadata that cannot be projected into the report.");
     }
 
     private static void EnsureMappedHeaderPeriods(XElement root, bool cii)
