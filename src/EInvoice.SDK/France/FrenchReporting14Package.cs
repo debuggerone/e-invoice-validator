@@ -130,7 +130,18 @@ public sealed class FrenchReporting14Package
         FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
         FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
         FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
-        FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence)
+        FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence) => Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence,
+            invoiceEvidence, vatOptionEvidence, controlDate, declarantEvidence, registrationEvidence, invoiceHistory, transmissionHistory, codeLists,
+            ecoNoteEvidence, legalFieldsEvidence, deliveryEvidence, deliveryTimingEvidence, null);
+
+    /// <summary>Also checks transmission timing using authenticated timestamp-basis evidence.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
+        FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
+        FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
+        FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
+        FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence, FrenchReporting14TimeBasisEvidence? timeBasisEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -154,7 +165,7 @@ public sealed class FrenchReporting14Package
         var noteSubjects = CheckInvoiceNotes(snapshot, limits, codeLists, ecoNoteEvidence);
         var legalFields = CheckLegalFields(snapshot, limits, controlDate, legalFieldsEvidence);
         var mandatoryFields = CheckMandatoryInvoiceFields(snapshot, limits, controlDate);
-        var controlDates = FrenchReporting14ControlDates.Check(snapshot, limits, controlDate);
+        var controlDates = FrenchReporting14ControlDates.Check(snapshot, digest, limits, controlDate, timeBasisEvidence);
         var delivery = CheckDeliveryAddress(snapshot, limits, controlDate, deliveryEvidence);
         var deliveryTiming = FrenchReporting14DeliveryTimingCheck.Check(snapshot, digest, limits, deliveryTimingEvidence);
         // The 1.4 annex gives G6.26 an explicit start date and requires INSEE evidence.
