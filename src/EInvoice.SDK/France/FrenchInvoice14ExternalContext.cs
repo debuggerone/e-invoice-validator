@@ -30,6 +30,10 @@ public sealed record FrenchInvoice14PartyEvidence(bool? ProcessedAsB2B, bool? Ex
 {
     public FrenchInvoice15DirectoryEvidence? SellerDirectory { get; init; }
     public FrenchInvoice15DirectoryEvidence? BuyerDirectory { get; init; }
+    /// <summary>Authenticated classification of an unmarked seller legal identifier as SIREN.</summary>
+    public string? SellerSiren { get; init; }
+    /// <summary>Authenticated classification of an unmarked buyer legal identifier as SIREN.</summary>
+    public string? BuyerSiren { get; init; }
 }
 
 /// <summary>Caller-authenticated external facts bound to the exact invoice bytes.</summary>
@@ -81,7 +85,7 @@ public static class FrenchInvoice14ExternalContext
                 var lifecycle = FrenchInvoice15RoutingSupplement.CheckLifecycleAddresses(xml, parties.ExpectsLifecycleStatuses);
                 foreach (var rule in new[] { "BR-FR-12", "BR-FR-13" })
                     rules[rule] = Convert(lifecycle.Complete, lifecycle.Issues, rule);
-                var routing = FrenchInvoice15RoutingSupplement.Check(xml, parties.ProcessedAsB2B);
+                var routing = FrenchInvoice15RoutingSupplement.CheckWithSirenClassification(xml, parties.ProcessedAsB2B, parties.SellerSiren, parties.BuyerSiren);
                 foreach (var rule in new[] { "BR-FR-21", "BR-FR-22" })
                     rules[rule] = Convert(routing.Complete, routing.Issues, rule);
             }
