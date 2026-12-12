@@ -34,6 +34,8 @@ public sealed record FrenchChorusDirectoryEvidence(string BuyerSiret, bool Requi
     public IReadOnlyDictionary<string, string>? SellerVatIdentifierSelection { get; init; }
     /// <summary>Authenticated registry matches keyed by scheme, colon, and exact seller identifier.</summary>
     public IReadOnlyDictionary<string, bool>? SellerIdentifierRegistryMatches { get; init; }
+    /// <summary>Caller-authenticated directory membership keyed by the exact buyer endpoint.</summary>
+    public IReadOnlyDictionary<string, bool>? BuyerEndpointMembership { get; init; }
 }
 
 /// <summary>
@@ -232,6 +234,11 @@ public static class FrenchChorusPro15Supplement
                         (r.Element(Cac + "BillingReferenceLine")?.Element(Cbc + "ID") is not null || r.Element(Cac + "InvoiceDocumentReference")?.Element(Cbc + "DocumentStatusCode") is not null));
             }
             else return Incomplete();
+            // A directory result for another endpoint cannot establish membership
+            // of the endpoint captured in this invoice.
+            if (directoryEvidence?.BuyerEndpointMembership is { } membership)
+                endpointListedInDirectory = !endpointAmbiguous && !string.IsNullOrWhiteSpace(endpoint) &&
+                    membership.TryGetValue(endpoint, out var listed) ? listed : null;
             var allIdentifiers = identifiers.ToArray();
             var routingAmbiguous = allIdentifiers.Any(i => (string?)i.Attribute("schemeID") == "0224" && i.HasElements);
             var siretAmbiguous = allIdentifiers.Any(i => (string?)i.Attribute("schemeID") == "0009" && i.HasElements);
