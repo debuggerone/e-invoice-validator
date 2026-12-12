@@ -173,9 +173,10 @@ public static class FrenchTransactionReporting15Composite
         var snapshot = (byte[])xml.Clone();
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         using var limitScope = FrenchBoundedXml.UseLimits(limits);
-        var transmission = FrenchReporting15Supplement.CheckXml(snapshot);
+        var transmission = FrenchReporting15Supplement.CheckXml(snapshot, externalEvidence?.PublicPlatform);
         var transmissionIds = FrenchReporting15Supplement.CheckTransmissionIdentifiers(snapshot);
         var transmissionHistory = FrenchReporting15TransmissionUniqueness.Check(snapshot, externalEvidence?.TransmissionHistory);
+        var publicPlatform = FrenchReporting15PublicPlatform.Check(snapshot, externalEvidence?.PublicPlatform);
         var declarant = FrenchReporting15Declarant.Check(snapshot, controlDate, declarantEvidence);
         var timestamp = FrenchReporting15Timestamp.Check(snapshot, timestampEvidence);
         var creation = FrenchReporting15Creation.Check(snapshot, externalEvidence?.Creation);
@@ -211,6 +212,7 @@ public static class FrenchTransactionReporting15Composite
         var decisive = transmission.Complete ? transmission.Issues.FirstOrDefault(IsRuleError) : null;
         decisive ??= transmissionIds.Issues.FirstOrDefault(IsRuleError);
         decisive ??= transmissionHistory.Issues.FirstOrDefault(IsRuleError);
+        decisive ??= publicPlatform.Issues.FirstOrDefault(IsRuleError);
         decisive ??= declarant.Issues.FirstOrDefault(IsRuleError);
         decisive ??= timestamp.Issues.FirstOrDefault(IsRuleError);
         decisive ??= creation.Issues.FirstOrDefault(IsRuleError);
@@ -241,7 +243,7 @@ public static class FrenchTransactionReporting15Composite
         decisive ??= structure.Issues.FirstOrDefault(IsRuleError);
         if (schemaResult is { Complete: true, SchemaConformant: false })
             decisive ??= schemaResult.Issues.FirstOrDefault(i => i.Severity == "error") ?? new Issue("xsd", "error", "The selected reporting schema rejected the input.");
-        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(transmissionHistory.Issues).Concat(declarant.Issues).Concat(timestamp.Issues).Concat(creation.Issues).Concat(margin.Issues).Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
+        var issues = transmission.Issues.Concat(transmissionIds.Issues).Concat(transmissionHistory.Issues).Concat(publicPlatform.Issues).Concat(declarant.Issues).Concat(timestamp.Issues).Concat(creation.Issues).Concat(margin.Issues).Concat(timing.Issues).Concat(transaction.Issues).Concat(dates.Issues)
             .Concat(numbers.Issues).Concat(references.Issues).Concat(duplicates.Issues).Concat(numbering.Issues).Concat(currencies.Issues).Concat(countries.Issues).Concat(foreignIdentifiers.Issues).Concat(taxCurrency.Issues)
             .Concat(noteSubjects.Issues).Concat(ecoNotes.Issues).Concat(vatOption.Issues).Concat(invoiceContext.Issues).Concat(delivery.Issues).Concat(deliveryDate.Issues).Concat(sourceProfiles.Issues).Concat(mandatory.Issues).Concat(legalFields.Issues).Concat(legalOccurrences.Issues).Concat(taxDetails.Issues).Concat(registration.Issues).Concat(structure.Issues).Concat(schemaResult?.Issues ?? []).Take(1001).ToArray();
         if (decisive is not null && issues.Length < 1000 && !issues.Contains(decisive)) issues = [.. issues, decisive];

@@ -47,9 +47,9 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-reporting-1.5-create <10.1|10.2|10.3|10.4> <request.json> <report.xml> [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
     output.WriteLine("  einvoice france-transaction-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
-    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
+    output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
-    output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
+    output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity-key <invoice.xml>");
@@ -1960,7 +1960,7 @@ try
     if (args.Length >= 3 && args[0] == "france-payment-reporting-1.5-composite")
     {
         DateOnly? controlDate = null, schemaDate = null;
-        string? taxCurrencyPath = null, schemaPath = null, schemaHash = null, codeListPath = null, codeListHash = null, declarantPath = null, timestampPath = null, creationPath = null, transmissionHistoryPath = null;
+        string? taxCurrencyPath = null, schemaPath = null, schemaHash = null, codeListPath = null, codeListHash = null, declarantPath = null, timestampPath = null, creationPath = null, transmissionHistoryPath = null, publicPlatformPath = null;
         foreach (var option in args.Skip(2))
         {
             if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
@@ -1970,6 +1970,7 @@ try
             else if (option.StartsWith("--timestamp-context=", StringComparison.Ordinal) && timestampPath is null && option.Length > 20) timestampPath = option[20..];
             else if (option.StartsWith("--creation-context=", StringComparison.Ordinal) && creationPath is null && option.Length > "--creation-context=".Length) creationPath = option["--creation-context=".Length..];
             else if (option.StartsWith("--transmission-history=", StringComparison.Ordinal) && transmissionHistoryPath is null && option.Length > "--transmission-history=".Length) transmissionHistoryPath = option["--transmission-history=".Length..];
+            else if (option.StartsWith("--public-platform-context=", StringComparison.Ordinal) && publicPlatformPath is null && option.Length > "--public-platform-context=".Length) publicPlatformPath = option["--public-platform-context=".Length..];
             else if (option.StartsWith("--codelists=", StringComparison.Ordinal) && codeListPath is null && option.Length > 12) codeListPath = option[12..];
             else if (option.StartsWith("--codelists-sha256=", StringComparison.Ordinal) && codeListHash is null && option.Length > 19) codeListHash = option[19..];
             else if (option.StartsWith("--schema=", StringComparison.Ordinal) && schemaPath is null && option.Length > 9) schemaPath = option[9..];
@@ -1987,7 +1988,8 @@ try
         var timestamp = timestampPath is null ? null : ReadReportingTimestamp(timestampPath);
         var creation = creationPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingCreationEvidence>(creationPath);
         var transmissionHistory = transmissionHistoryPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingTransmissionHistory>(transmissionHistoryPath);
-        var result = FrenchPaymentReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, null, taxCurrency, schema, codeLists, declarant, timestamp, new FrenchReportingExternalEvidence(creation) { TransmissionHistory = transmissionHistory });
+        var publicPlatform = publicPlatformPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingPublicPlatformEvidence>(publicPlatformPath);
+        var result = FrenchPaymentReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, null, taxCurrency, schema, codeLists, declarant, timestamp, new FrenchReportingExternalEvidence(creation) { TransmissionHistory = transmissionHistory, PublicPlatform = publicPlatform });
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
@@ -2004,7 +2006,7 @@ try
         DateOnly? controlDate = null, schemaDate = null;
         bool? sellerDeclaration = null;
         string? priorPath = null;
-        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null, profilePath = null, registrationPath = null, invoiceContextPath = null, foreignPath = null, declarantPath = null, ecoNotePath = null, numberingPath = null, timestampPath = null, legalFieldsPath = null, creationPath = null, marginPath = null, transmissionHistoryPath = null;
+        string? codeListPath = null, codeListHash = null, taxCurrencyPath = null, schemaPath = null, schemaHash = null, vatOptionPath = null, deliveryPath = null, profilePath = null, registrationPath = null, invoiceContextPath = null, foreignPath = null, declarantPath = null, ecoNotePath = null, numberingPath = null, timestampPath = null, legalFieldsPath = null, creationPath = null, marginPath = null, transmissionHistoryPath = null, publicPlatformPath = null;
         foreach (var option in args.Skip(2))
         {
             if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
@@ -2027,6 +2029,7 @@ try
             else if (option.StartsWith("--timestamp-context=", StringComparison.Ordinal) && timestampPath is null && option.Length > 20) timestampPath = option[20..];
             else if (option.StartsWith("--creation-context=", StringComparison.Ordinal) && creationPath is null && option.Length > "--creation-context=".Length) creationPath = option["--creation-context=".Length..];
             else if (option.StartsWith("--transmission-history=", StringComparison.Ordinal) && transmissionHistoryPath is null && option.Length > "--transmission-history=".Length) transmissionHistoryPath = option["--transmission-history=".Length..];
+            else if (option.StartsWith("--public-platform-context=", StringComparison.Ordinal) && publicPlatformPath is null && option.Length > "--public-platform-context=".Length) publicPlatformPath = option["--public-platform-context=".Length..];
             else if (option.StartsWith("--margin-context=", StringComparison.Ordinal) && marginPath is null && option.Length > "--margin-context=".Length) marginPath = option["--margin-context=".Length..];
             else if (option.StartsWith("--legal-fields-context=", StringComparison.Ordinal) && legalFieldsPath is null && option.Length > 23) legalFieldsPath = option[23..];
             else if (option.StartsWith("--schema=", StringComparison.Ordinal) && schemaPath is null && option.Length > 9) schemaPath = option[9..];
@@ -2054,8 +2057,9 @@ try
         var legalFields = legalFieldsPath is null ? null : ReadReportingLegalFields(legalFieldsPath);
         var creation = creationPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingCreationEvidence>(creationPath);
         var transmissionHistory = transmissionHistoryPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingTransmissionHistory>(transmissionHistoryPath);
+        var publicPlatform = publicPlatformPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingPublicPlatformEvidence>(publicPlatformPath);
         var margin = marginPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingMarginEvidence>(marginPath);
-        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery, profiles, registration, invoiceContext, foreign, declarant, ecoNotes, numbering, timestamp, legalFields, new FrenchReportingExternalEvidence(creation, margin) { TransmissionHistory = transmissionHistory });
+        var result = FrenchTransactionReporting15Composite.Check(ReadInput(args[1]), controlDate.Value, sellerDeclaration, prior, null, codeLists, taxCurrency, schema, vatOptions, delivery, profiles, registration, invoiceContext, foreign, declarant, ecoNotes, numbering, timestamp, legalFields, new FrenchReportingExternalEvidence(creation, margin) { TransmissionHistory = transmissionHistory, PublicPlatform = publicPlatform });
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
