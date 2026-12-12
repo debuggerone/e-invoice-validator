@@ -15,6 +15,7 @@ public static class FrenchCdar14Validator
     public const string ManifestSha256 = "6cddca1367d1d5b276f41c3d3ff0d292f53d50a62644ccae565f2ba4c366be69";
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly HashSet<string> ReasonRequiredStatuses = new(StringComparer.Ordinal) { "213", "210", "207", "206", "208", "501" };
 
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
@@ -94,6 +95,17 @@ public static class FrenchCdar14Validator
                     {
                         RequiredValue(reference.Elements(Ram + "IssuerAssignedID"), "BR-FR-CDV-10", "A referenced invoice or unreadable-file identifier is required.");
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        var referenceRequiresReason = statuses.Length == 1 && !statuses[0].HasElements && ReasonRequiredStatuses.Contains(statuses[0].Value);
+                        var detailRequiresReason = details.Any(d =>
+                        {
+                            var detailStatuses = d.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                            return detailStatuses.Length == 1 && !detailStatuses[0].HasElements && ReasonRequiredStatuses.Contains(detailStatuses[0].Value);
+                        });
+                        // A reason in another detail may describe the same event;
+                        // only report absence when no detail has a possible value.
+                        if (referenceRequiresReason || detailRequiresReason)
+                            RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
                         // The historical stylesheet tests status 501 across all
                         // references; the 1.4 exception belongs to this reference.
