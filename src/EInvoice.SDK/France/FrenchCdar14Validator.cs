@@ -60,6 +60,10 @@ public static class FrenchCdar14Validator
                         RequiredValue(guideline.Elements(Ram + "ID"), "BR-FR-CDV-01", "A lifecycle guideline identifier is required.");
                 }
                 var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
+                var profiles = root.Elements(Rsm + "ExchangedDocumentContext")
+                    .Elements(Ram + "GuidelineSpecifiedDocumentContextParameter").Elements(Ram + "ID").Take(2).ToArray();
+                var invoiceProfile = profiles.Length == 1 && !profiles[0].HasElements &&
+                    profiles[0].Value is "urn.cpro.gouv.fr:1p0:CDV:invoice" or "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2";
                 var types = acknowledgements.SelectMany(a => a.Elements(Ram + "TypeCode")).Take(2).ToArray();
                 var messageType = acknowledgements.Length == 1 && types.Length == 1 && !types[0].HasElements ? types[0].Value : null;
                 foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
@@ -94,6 +98,10 @@ public static class FrenchCdar14Validator
                     foreach (var reference in acknowledgement.Elements(Ram + "ReferenceReferencedDocument"))
                     {
                         RequiredValue(reference.Elements(Ram + "IssuerAssignedID"), "BR-FR-CDV-10", "A referenced invoice or unreadable-file identifier is required.");
+                        // MDT-91 is required in the 1.4 invoice mapping. The
+                        // historical BR-FR-04 assertion only runs if it exists.
+                        if (invoiceProfile)
+                            RequiredValue(reference.Elements(Ram + "TypeCode"), "AFNOR-1.4-CARDINALITY-MDT-91", "A referenced document type is required by the 1.4 invoice mapping.");
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
                         var referenceRequiresReason = statuses.Length == 1 && !statuses[0].HasElements && ReasonRequiredStatuses.Contains(statuses[0].Value);
