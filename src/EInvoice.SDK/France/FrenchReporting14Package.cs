@@ -799,8 +799,8 @@ public sealed class FrenchReporting14Package
         }
     }
 
-    // The XSD makes the reference ID optional and the pinned header assertion
-    // checks the group and date, not the required reference ID itself.
+    // The header reference ID is required by the XSD; the line reference ID
+    // is optional there. This also checks meaningful values and ambiguity.
     private static FrenchReporting15Result CheckInvoiceReferences(byte[] xml, XmlInputLimits limits)
     {
         try

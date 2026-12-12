@@ -1006,7 +1006,7 @@ G1.40 and G1.102 in the 1.4 annex require an exempt VAT breakdown to include an 
 
 G2.19 and G2.33 in the 1.4 annex require populated foreign identifiers and VAT identifiers for parties using scheme `0002` or `0223`. The pinned XSD permits empty strings and the original XSLT can accept an empty `0223` or `0227` identifier or a present but empty VAT identifier. The 1.4 package supplement reports those missing values independently for seller and buyer.
 
-G1.32 of the 1.4 annex requires a prior-invoice reference and date for corrective invoices and credit notes, at the header or, for credit notes, on every line. The pinned XSD makes the reference ID optional, and the original header assertions can accept a dated reference group without an ID. The 1.4 package supplement checks both ID and date while retaining incomplete outcomes for ambiguous references.
+G1.32 of the 1.4 annex requires a prior-invoice reference and date for corrective invoices and credit notes, at the header or, for credit notes, on every line. The pinned XSD requires the header reference ID but permits a missing line reference ID. The original stylesheet checks the applicable line references and header date; the supplement independently checks meaningful ID and date values while retaining incomplete outcomes for ambiguous references.
 
 The 1.4 XSD models reporting dates as strings and the original XSLT checks their digit shape and year but not calendar validity. The 1.4 package supplement checks actual calendar dates and timestamp values for the mapped transaction, invoice, reference, billing-period and payment fields, independently of the control date. For example, `20260230` is rejected as an invalid date rather than accepted solely because it has eight digits.
 
