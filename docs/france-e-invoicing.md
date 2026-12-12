@@ -839,3 +839,5 @@ Selected CII reporting accepts explicit unit-price currencies when they match th
 Selected ordinary reporting combines representable line price adjustments as allowances minus charges; incompatible metadata, price bases and precision loss remain incomplete.
 
 Selected CII VAT breakdown amounts may carry the invoice currency explicitly; empty or conflicting CII and UBL VAT currencies remain incomplete.
+
+Grouped UBL reporting marks unsupported detail fields and unusable document-reference contents incomplete; nested and CII fields still require further coverage.

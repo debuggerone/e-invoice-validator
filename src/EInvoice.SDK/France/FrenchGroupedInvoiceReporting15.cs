@@ -102,6 +102,7 @@ public static class FrenchGroupedInvoiceReporting15
                 for (var index = 0; index < rawLines.Length; index++)
                 {
                     if (extendedLines[index].LineSubtype != "DETAIL") continue;
+                    if (!cii) EnsureMappedUblDetailFields(rawLines[index]);
                     if (cii)
                     {
                         var deliveries = rawLines[index].Elements(Ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
@@ -132,6 +133,34 @@ public static class FrenchGroupedInvoiceReporting15
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
+        }
+    }
+
+    // Only fields consumed by the grouped reader or its source classification
+    // may pass into the narrower flow 10.1 projection.
+    private static void EnsureMappedUblDetailFields(XElement line)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var mapped = new HashSet<XName> { Cbc + "ID", Cbc + "Note", Cbc + "InvoicedQuantity", Cbc + "CreditedQuantity", Cbc + "LineExtensionAmount",
+            cac + "InvoicePeriod", cac + "BillingReference", cac + "DocumentReference", cac + "Delivery", cac + "AllowanceCharge", cac + "Item", cac + "Price" };
+        if (line.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+            line.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+            throw new InvalidDataException("A grouped UBL detail line contains unsupported attributes or mixed content.");
+        var unmapped = line.Elements().FirstOrDefault(field => !mapped.Contains(field.Name));
+        if (unmapped is not null)
+            throw new InvalidDataException("A grouped UBL detail field cannot be projected into the report: " + unmapped.Name.LocalName + ".");
+        foreach (var reference in line.Elements(cac + "DocumentReference"))
+        {
+            var ids = reference.Elements(Cbc + "ID").Take(2).ToArray();
+            var types = reference.Elements(Cbc + "DocumentTypeCode").Take(2).ToArray();
+            if (reference.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                reference.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)) ||
+                reference.Elements().Any(field => field.Name != Cbc + "ID" && field.Name != Cbc + "DocumentTypeCode") ||
+                ids.Length != 1 || ids[0].HasElements || (string?)ids[0].Attribute("schemeID") is not ("AFL" or "AVV") ||
+                ids[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "schemeID") ||
+                types.Length != 1 || types[0].HasElements || types[0].Value != "130" ||
+                types[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
+                throw new InvalidDataException("A grouped UBL detail document reference cannot be projected into the report.");
         }
     }
 
