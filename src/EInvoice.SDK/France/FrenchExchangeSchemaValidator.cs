@@ -68,6 +68,13 @@ public sealed class FrenchExchangeSchemaValidator
         if (definition.SourceArchiveSha256 is { } archiveHash &&
             (archiveHash.Length != 64 || !archiveHash.All(char.IsAsciiHexDigit)))
             throw new InvalidDataException("Invalid schema source archive identity.");
+        if (definition.Manifest.Version is string version && version.StartsWith("DGFiP-3.2-", StringComparison.Ordinal))
+        {
+            if (version is not ("DGFiP-3.2-base-cii" or "DGFiP-3.2-full-cii" or "DGFiP-3.2-base-invoice" or
+                "DGFiP-3.2-base-creditnote" or "DGFiP-3.2-full-invoice" or "DGFiP-3.2-full-creditnote" or "DGFiP-3.2-ereporting") ||
+                definition.Manifest.Source != "https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/specification_externes_b2b/specifications-externes-v3.2.zip")
+                throw new InvalidDataException("Unsupported DGFiP 3.2 schema identity or source.");
+        }
         if (definition.Manifest.Version == "FNFE-1.4.0.04-CDAR-D22B" &&
             !CryptographicOperations.FixedTimeEquals(SHA256.HashData(descriptor), Convert.FromHexString("7974a151b3af81b19e03b2a42ff9c2e136866f5ee866c021b260aa8e58225e53")))
             throw new InvalidDataException("Historical FNFE CDAR schema descriptor does not match the pinned package.");
