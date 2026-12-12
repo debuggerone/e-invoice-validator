@@ -64,15 +64,22 @@ public static class FrenchCdar14Validator
                     .Elements(Ram + "GuidelineSpecifiedDocumentContextParameter").Elements(Ram + "ID").Take(2).ToArray();
                 var invoiceProfile = profiles.Length == 1 && !profiles[0].HasElements &&
                     profiles[0].Value is "urn.cpro.gouv.fr:1p0:CDV:invoice" or "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2";
+                var publicProfile = invoiceProfile && profiles[0].Value == "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2";
                 var types = acknowledgements.SelectMany(a => a.Elements(Ram + "TypeCode")).Take(2).ToArray();
                 var messageType = acknowledgements.Length == 1 && types.Length == 1 && !types[0].HasElements ? types[0].Value : null;
                 foreach (var document in root.Elements(Rsm + "ExchangedDocument"))
                 {
                     RequiredValue(document.Elements(Ram + "ID"), "BR-FR-CDV-03", "A lifecycle message identifier is required.");
+                    if (publicProfile)
+                        RequiredValue(document.Elements(Ram + "Name"), "AFNOR-1.4-CARDINALITY-MDT-5", "A public-platform lifecycle message name is required.");
                     Required(document, Ram + "IssueDateTime", "BR-FR-CDV-04", "A lifecycle issue timestamp group is required.");
                     Required(document, Ram + "SenderTradeParty", "BR-FR-CDV-05", "A lifecycle sender is required.");
                     foreach (var sender in document.Elements(Ram + "SenderTradeParty"))
+                    {
                         RequiredValue(sender.Elements(Ram + "RoleCode"), "BR-FR-CDV-06", "A lifecycle sender role is required.");
+                        if (publicProfile)
+                            RequiredValue(sender.Elements(Ram + "GlobalID"), "AFNOR-1.4-CARDINALITY-MDT-19", "A public-platform lifecycle sender identifier is required.");
+                    }
                     var issuers = document.Elements(Ram + "IssuerTradeParty").ToArray();
                     if (messageType == "23")
                         RequiredValue(issuers.SelectMany(i => i.Elements(Ram + "GlobalID")), "BR-FR-CDV-07", "A processing lifecycle message requires an issuer identifier.");
@@ -95,6 +102,8 @@ public static class FrenchCdar14Validator
                 foreach (var acknowledgement in root.Elements(Rsm + "AcknowledgementDocument"))
                 {
                     Required(acknowledgement, Ram + "TypeCode", "BR-FR-CDV-09", "A lifecycle message type is required.");
+                    if (publicProfile && acknowledgement.Elements(Ram + "ReferenceReferencedDocument").Take(2).Count() > 1 && issues.Count < 999)
+                        issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform lifecycle message permits one reference.", "AFNOR-1.4-CARDINALITY-MDG-32"));
                     foreach (var reference in acknowledgement.Elements(Ram + "ReferenceReferencedDocument"))
                     {
                         RequiredValue(reference.Elements(Ram + "IssuerAssignedID"), "BR-FR-CDV-10", "A referenced invoice or unreadable-file identifier is required.");
@@ -102,6 +111,11 @@ public static class FrenchCdar14Validator
                         // historical BR-FR-04 assertion only runs if it exists.
                         if (invoiceProfile)
                             RequiredValue(reference.Elements(Ram + "TypeCode"), "AFNOR-1.4-CARDINALITY-MDT-91", "A referenced document type is required by the 1.4 invoice mapping.");
+                        if (publicProfile)
+                        {
+                            Required(reference, Ram + "ReceiptDateTime", "AFNOR-1.4-CARDINALITY-MDG-34", "A public-platform reference receipt timestamp is required.");
+                            RequiredValue(reference.Elements(Ram + "ReferenceTypeCode"), "AFNOR-1.4-CARDINALITY-MDT-97", "A public-platform reference profile is required.");
+                        }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
                         var referenceRequiresReason = statuses.Length == 1 && !statuses[0].HasElements && ReasonRequiredStatuses.Contains(statuses[0].Value);

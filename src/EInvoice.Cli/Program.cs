@@ -42,6 +42,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice offline <installed-assets> <profile-relative-path> <work-directory> <command> [arguments...]");
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
+    output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE>");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
     output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml>");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
@@ -2197,6 +2198,23 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-codelists-only", result.Complete, result.DescriptorSha256, result.Issues }));
         return !result.Complete ? 3 : result.Issues.Count > 0 ? 2 : 0;
     }
+    if (args.Length >= 3 && args[0] == "france-1.4-invoice")
+    {
+        string? manifestHash = null, publicKeyPath = null, signaturePath = null;
+        foreach (var option in args.Skip(3))
+        {
+            if (option.StartsWith("--manifest-sha256=", StringComparison.Ordinal) && manifestHash is null) manifestHash = option["--manifest-sha256=".Length..];
+            else if (option.StartsWith("--public-key=", StringComparison.Ordinal) && publicKeyPath is null) publicKeyPath = option["--public-key=".Length..];
+            else if (option.StartsWith("--signature=", StringComparison.Ordinal) && signaturePath is null) signaturePath = option["--signature=".Length..];
+            else return Usage();
+        }
+        if ((manifestHash is null && (publicKeyPath is null || signaturePath is null)) ||
+            (manifestHash is not null && (publicKeyPath is not null || signaturePath is not null))) return Usage();
+        var check = new FrenchInvoice14Validator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash)).Check(ReadInput(args[2]));
+        Console.WriteLine(JsonSerializer.Serialize(check, new JsonSerializerOptions { WriteIndented = true }));
+        return check.Outcome switch { "valid" => 0, "rejected" => 2, _ => 3 };
+    }
+
     if (args.Length >= 4 && args[0] == "france-1.5-invoice" &&
         (args[3] is "--b2c-international" or "--other-processing"))
     {
