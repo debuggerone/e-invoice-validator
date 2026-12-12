@@ -28,6 +28,11 @@ internal static class FrenchCdarTransitionCases
         check(integrated.Outcome == "rejected" && integrated.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error") &&
             wrongSubject.Outcome == "incomplete" && !wrongSubject.Issues.Any(i => i.Severity == "error"),
             "The composite retains transition violations and does not apply invoice history to a different subject");
+        var conflictingProfile = Encoding.UTF8.GetBytes(message.Replace("<r:AcknowledgementDocument>",
+            "<r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn.cpro.gouv.fr:1p0:CDV:ereportingF10</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext><r:AcknowledgementDocument>"));
+        var wrongProfile = FrenchCdar15Transitions.Check(conflictingProfile, evidence with { InputSha256 = Convert.ToHexString(SHA256.HashData(conflictingProfile)) }, policy);
+        check(!wrongProfile.Complete && !wrongProfile.Issues.Any(i => i.Severity == "error"),
+            "An explicit reporting profile conflicts with invoice transition evidence");
         var unknown = FrenchCdar15Transitions.Check(xml, evidence with { PriorByReference = new Dictionary<int, FrenchCdarPriorStatus15>
         { [1] = new("INV-1", "200"), [2] = new("INV-2", "unknown") } }, policy);
         check(!unknown.Complete && unknown.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error"),

@@ -22,6 +22,11 @@ public static class FrenchCdar15Transitions
 {
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly HashSet<string> OtherPublicProfiles = new(StringComparer.Ordinal)
+    {
+        "urn.cpro.gouv.fr:1p0:CDV:flux", "urn.cpro.gouv.fr:1p0:CDV:einvoicingF1",
+        "urn.cpro.gouv.fr:1p0:CDV:ereportingF10", "urn.cpro.gouv.fr:1p0:CDV:annuaire", "urn.cpro.gouv.fr:1p0:CDV:messageCDV"
+    };
 
     /// <summary>Adds selected transition findings to an existing composite result.</summary>
     public static French15CompositeResult Apply(French15CompositeResult result, byte[] xml, FrenchStatusSubject? subject,
@@ -56,6 +61,11 @@ public static class FrenchCdar15Transitions
             var snapshot = (byte[])xml.Clone();
             var root = FrenchBoundedXml.Load(snapshot);
             if (root.Name != Rsm + "CrossDomainAcknowledgementAndResponse") throw new InvalidDataException();
+            var contexts = root.Elements(Rsm + "ExchangedDocumentContext").Take(2).ToArray();
+            var profiles = contexts.SelectMany(c => c.Elements(Ram + "GuidelineSpecifiedDocumentContextParameter"))
+                .SelectMany(c => c.Elements(Ram + "ID")).Take(2).ToArray();
+            if (contexts.Length > 1 || profiles.Length > 1 || profiles.Any(p => p.HasElements || OtherPublicProfiles.Contains(p.Value)))
+                throw new InvalidDataException();
             var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
             if (acknowledgements.Length != 1) throw new InvalidDataException();
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").Take(10001).ToArray();
@@ -77,6 +87,9 @@ public static class FrenchCdar15Transitions
             if (evidence.PriorByReference.Keys.Any(i => i < 1 || i > references.Length)) complete = false;
             for (var index = 0; index < references.Length; index++)
             {
+                var referenceProfiles = references[index].Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
+                if (referenceProfiles.Length > 1 || referenceProfiles.Any(p => p.HasElements || OtherPublicProfiles.Contains(p.Value)))
+                { complete = false; continue; }
                 var ids = references[index].Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
                 var statuses = references[index].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                 if (ids.Length != 1 || statuses.Length != 1 || ids[0].HasElements || statuses[0].HasElements ||
