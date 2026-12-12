@@ -236,7 +236,7 @@ public static class FrenchInvoice15BusinessSupplement
                     issues.Add(new Issue("france-invoice-1.5", "error", "Multiple private identifiers require distinct scheme identifiers.", "BR-FR-CO-10"));
                 var isSeller = ciiDocument
                     ? party.Name == Ram + "SellerTradeParty" && party.Parent?.Name == Ram + "ApplicableHeaderTradeAgreement" && party.Parent?.Parent?.Name == Cii + "SupplyChainTradeTransaction"
-                    : party.Name == Cac + "Party" && party.Parent?.Name == Cac + "AccountingSupplierParty";
+                    : party.Name == Cac + "Party" && party.Parent?.Name == Cac + "AccountingSupplierParty" && party.Parent.Parent == root;
                 if (!isSeller && schemes.Any(s => s == "0231") && !issues.Any(i => i.Rule == "BR-FR-CO-11"))
                     issues.Add(new Issue("france-invoice-1.5", "error", "The single-taxable-entity identifier is restricted to the seller.", "BR-FR-CO-11"));
                 var siretIds = ids.Where(id => (string?)id.Attribute("schemeID") == "0009" && !id.HasElements).Select(id => id.Value).ToArray();
@@ -251,7 +251,7 @@ public static class FrenchInvoice15BusinessSupplement
                     id.Value.Length == 9 && id.Value.All(c => c is >= '0' and <= '9')).Select(id => id.Value).ToArray();
                 var isBuyer = ciiDocument
                     ? party.Name == Ram + "BuyerTradeParty" && party.Parent?.Name == Ram + "ApplicableHeaderTradeAgreement" && party.Parent?.Parent?.Name == Cii + "SupplyChainTradeTransaction"
-                    : party.Name == Cac + "Party" && party.Parent?.Name == Cac + "AccountingCustomerParty";
+                    : party.Name == Cac + "Party" && party.Parent?.Name == Cac + "AccountingCustomerParty" && party.Parent.Parent == root;
                 var classifiedSiren = isSeller ? sellerLegalSiren : isBuyer ? buyerLegalSiren : null;
                 if (legalIds.Length == 0 && classifiedSiren is not null && unmarkedLegalIds.Length == 1 && classifiedSiren == unmarkedLegalIds[0])
                     legalIds = [classifiedSiren];
