@@ -72,7 +72,18 @@ internal static class FrenchReportingExternalFactsCases
             !unattributedRegistry.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error"),
             "Contradictory absence evidence stays incomplete without hiding a separate invoice error");
 
+        var declarantXml = Encoding.UTF8.GetBytes(report.Replace("<ReportDocument>", "<ReportDocument><Issuer><Id schemeId=\"0002\" agency=\"unknown\">123456789</Id></Issuer>"));
+        var declarantEvidence = new FrenchReportingDeclarantEvidence(Convert.ToHexString(SHA256.HashData(declarantXml)), "123456789", false);
+        var uncertainDeclarant = FrenchReporting15Declarant.Check(declarantXml, new DateOnly(2026, 9, 1), declarantEvidence);
+        check(!uncertainDeclarant.Complete && !uncertainDeclarant.Issues.Any(i => i.Rule == "FR-PPF-G6-26" && i.Severity == "error"),
+            "Unknown declarant identifier attributes cannot bind an INSEE result");
+
         var creation = new FrenchReportingCreationEvidence(hash, "20261210123000", "0238", "1234", true, true);
+        var alteredSender = Encoding.UTF8.GetBytes(report.Replace("<Id schemeId=\"0238\">1234</Id>", "<Id schemeId=\"0238\" agency=\"unknown\">1234</Id>"));
+        var alteredSenderFacts = creation with { InputSha256 = Convert.ToHexString(SHA256.HashData(alteredSender)), GeneratedAtCreation = false };
+        var uncertainSender = FrenchReporting15Creation.Check(alteredSender, alteredSenderFacts);
+        check(!uncertainSender.Complete && !uncertainSender.Issues.Any(i => i.Rule == "FR-PPF-G7-40" && i.Severity == "error"),
+            "Unknown sender identifier attributes prevent binding creation facts");
         var creationGood = FrenchReporting15Creation.Check(xml, creation);
         var creationBad = FrenchReporting15Creation.Check(xml, creation with { GeneratedAtCreation = false });
         var creationKnownFailure = FrenchReporting15Creation.Check(xml, creation with { GeneratedByIssuingPlatform = false, GeneratedAtCreation = null });

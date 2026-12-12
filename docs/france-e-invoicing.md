@@ -718,3 +718,5 @@ Grouped UBL unit invoices retain complete header `InvoicePeriod` aggregates, inc
 CII inverse detail lines require source-bound line allocation for ship-to and ultimate ship-to parties and despatch, receipt and delivery-note references. Coarse line decisions include or exclude these fields together; per-occurrence line facts may decide them separately. Exclusion retains the captured delivery quantities and events, and applicable fields retain their original roles and nested content.
 
 UBL inverse detail `Delivery` aggregates likewise require the source-bound line decision, or a per-occurrence line fact; the aggregate is copied intact only when allocated.
+
+For reporting rules G7.40 and G6.26, unrecognized attributes on the sender or declarant identifier leave the evidence binding incomplete. G7.40 also leaves sender-role or creation-timestamp elements with unrecognized attributes incomplete; the validator does not infer their meaning. CDV-18 similarly leaves a status timestamp with unrecognized attributes incomplete.

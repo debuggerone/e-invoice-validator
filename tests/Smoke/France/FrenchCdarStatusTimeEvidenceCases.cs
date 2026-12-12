@@ -28,6 +28,11 @@ internal static class FrenchCdarStatusTimeEvidenceCases
         check(nonPlatformGood.Complete && nonPlatformBad.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error") &&
             !badTimestamp.Complete && !contradictory.Complete && !FrenchCdar15StatusTimeEvidence.Check(duplicate, facts with { InputSha256 = Convert.ToHexString(SHA256.HashData(duplicate)) }).Complete,
             "Non-platform status timestamps use CET evidence and reject ambiguous or mismatched bindings");
+        var extraAttribute = Encoding.UTF8.GetBytes(source.Replace("format=\"204\"", "format=\"204\" extra=\"unknown\""));
+        var ambiguousTime = FrenchCdar15StatusTimeEvidence.Check(extraAttribute, facts with
+        { InputSha256 = Convert.ToHexString(SHA256.HashData(extraAttribute)), UsesCet = false, UsesParisTime = false });
+        check(!ambiguousTime.Complete && !ambiguousTime.Issues.Any(i => i.Rule == "BR-FR-CDV-18" && i.Severity == "error"),
+            "Unrecognized timestamp attributes prevent binding CDAR time-basis evidence");
         var unknownExchangeBad = FrenchCdar15StatusTimeEvidence.Check(xml, facts with { IsPublicPlatformExchange = null, UsesCet = false, UsesParisTime = false });
         var unknownExchangeGood = FrenchCdar15StatusTimeEvidence.Check(xml, facts with { IsPublicPlatformExchange = null });
         var unknownExchangeSplit = FrenchCdar15StatusTimeEvidence.Check(xml, facts with { IsPublicPlatformExchange = null, UsesCet = false });
