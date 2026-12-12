@@ -131,29 +131,32 @@ public static class FrenchReporting15Supplement
     public static FrenchReporting15Result CheckTransmissionIdentifiers(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
+        var issues = new List<Issue>();
+        var complete = true;
         try
         {
             var root = FrenchBoundedXml.Load(xml);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException("Expected a reporting document.");
             var document = Child(root, "ReportDocument") ?? throw new InvalidDataException("Missing reporting document.");
-            var current = Child(document, "Id");
-            var reference = Child(Child(document, "References"), "ReportId");
-            var issues = new List<Issue>();
-            foreach (var value in new[] { current, reference })
+            void CheckIdentifier(Func<XElement?> find, bool required)
             {
-                if (value is null) continue;
-                var id = Text(value)!;
-                if (id.Length == 0 || id[0] == ' ' || id[^1] == ' ' || id.Contains("  ", StringComparison.Ordinal) ||
-                    id.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or ' ' or '-' or '+' or '_' or '/')))
-                    issues.Add(new Issue("france-reporting-1.5", "error", "The transmission identifier contains invalid characters or spacing.", "FR-PPF-G1-104"));
+                try
+                {
+                    var value = find();
+                    if (value is null) { if (required) complete = false; return; }
+                    var id = Text(value)!;
+                    if (id.Length == 0 || id[0] == ' ' || id[^1] == ' ' || id.Contains("  ", StringComparison.Ordinal) ||
+                        id.Any(c => !(c is >= 'A' and <= 'Z' or >= 'a' and <= 'z' or >= '0' and <= '9' or ' ' or '-' or '+' or '_' or '/')))
+                        issues.Add(new Issue("france-reporting-1.5", "error", "The transmission identifier contains invalid characters or spacing.", "FR-PPF-G1-104"));
+                }
+                catch (InvalidDataException) { complete = false; }
             }
-            if (current is null) return new(false, [.. issues, new Issue("france-reporting-1.5", "information", "The transmission identifier is unavailable.")]);
-            return new(true, issues.AsReadOnly());
+            CheckIdentifier(() => Child(document, "Id"), true);
+            CheckIdentifier(() => Child(Child(document, "References"), "ReportId"), false);
         }
-        catch (Exception ex) when (ex is XmlException or InvalidDataException)
-        {
-            return new(false, [new Issue("france-reporting-1.5", "information", "Transmission identifiers could not be checked unambiguously.")]);
-        }
+        catch (Exception ex) when (ex is XmlException or InvalidDataException) { complete = false; }
+        if (!complete) issues.Add(new Issue("france-reporting-1.5", "information", "Transmission identifiers could not be checked unambiguously."));
+        return new(complete, issues.AsReadOnly());
     }
 
     private static XElement? Child(XElement? parent, XName name)
