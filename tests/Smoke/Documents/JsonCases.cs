@@ -31,6 +31,32 @@ internal static class JsonCases
         var replay = InvoiceXml.Read(xml).Document;
         check(replay is { Lines: [{ NetAmount: 20.00m }], Totals.PayableAmount: 23.80m },
             "JSON issuance retains booked amounts");
+        var jsonBytes = Input(document);
+        var canonicalJson = InvoiceJson.Write(input);
+        var outputJson = InvoiceJson.Write(input, canonicalJson.Length);
+        var jsonOutputRejected = false;
+        try { _ = InvoiceJson.Write(input, canonicalJson.Length - 1); }
+        catch (JsonException) { jsonOutputRejected = true; }
+        var jsonLimitRejected = false;
+        try { _ = InvoiceJson.Read(jsonBytes, jsonBytes.Length - 1); }
+        catch (JsonException) { jsonLimitRejected = true; }
+        var boundedInput = InvoiceJson.Read(jsonBytes, jsonBytes.Length);
+        var boundedLimits = new InvoiceReadLimits(100_000, 100_000, 2, 2);
+        var withAttachment = boundedInput with { Document = boundedInput.Document with
+        { SupportingDocuments = [new("attachment", null, null, [1, 2], "application/octet-stream", "attachment.bin")] } };
+        var boundedXml = InvoiceJson.PrepareXml(withAttachment, boundedLimits);
+        var exactOutput = InvoiceXml.Write(withAttachment.Document, boundedLimits with { MaxBytes = boundedXml.Length });
+        var outputLimitRejected = false;
+        try { _ = InvoiceXml.Write(withAttachment.Document, boundedLimits with { MaxBytes = boundedXml.Length - 1 }); }
+        catch (InvalidDataException) { outputLimitRejected = true; }
+        var attachmentLimitRejected = false;
+        try { _ = InvoiceJson.PrepareXml(withAttachment, boundedLimits with { MaxSupportingDocumentBytes = 1 }); }
+        catch (ArgumentException) { attachmentLimitRejected = true; }
+        var sameSyntax = InvoiceConverter.Convert(boundedXml, InvoiceSyntax.UblInvoice, false, boundedLimits);
+        var smallerInput = InvoiceConverter.Convert(boundedXml, InvoiceSyntax.UblInvoice, false, boundedLimits with { MaxBytes = boundedXml.Length - 1 });
+        check(jsonLimitRejected && jsonOutputRejected && outputJson.AsSpan().SequenceEqual(canonicalJson) && outputLimitRejected && attachmentLimitRejected && exactOutput.Length == boundedXml.Length &&
+            sameSyntax.Succeeded && !smallerInput.Succeeded && InvoiceXml.Read(boundedXml, boundedLimits).Document?.SupportingDocuments.Single().Content?.Length == 2,
+            "Explicit JSON, XML and attachment budgets enforce exact boundaries through preparation and conversion");
         check(InvoiceJson.Read(Bytes("{\"version\":\"1\",\"document\":{\"syntax\":\"UblCreditNote\",\"typeCode\":\"381\"}}"))
             .Document.TypeCode == "381", "JSON contract accepts a credit note");
         var credit = document with { Syntax = InvoiceSyntax.UblCreditNote, TypeCode = "381" };
@@ -65,6 +91,6 @@ internal static class JsonCases
         try { _ = ExistingPdfJson.Read(Bytes(envelope.Replace("\"pdf\":\"JVBERg==\"", "\"pdf\":\"JVBERg==\",\"pdf\":\"JVBERg==\"", StringComparison.Ordinal))); }
         catch (JsonException) { duplicateEnvelope = true; }
         check(duplicateEnvelope, "Existing PDF envelope rejects duplicate PDF properties");
-        return 14;
+        return 15;
     }
 }

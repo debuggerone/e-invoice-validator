@@ -34,6 +34,35 @@ if (validationInputBytes > ApiLimits.MaxRequestBytes && string.IsNullOrWhiteSpac
 var validationInputLimits = validationInputBytes > ApiLimits.MaxRequestBytes
     ? new XmlInputLimits(validationInputBytes, validationInputBytes) { MaxNodes = XmlInputLimits.HardMaxNodes }
     : new XmlInputLimits(validationInputBytes, Math.Min(validationInputBytes, 20_000_000));
+static int ReadModelSize(string name, int fallback, bool hasWorker)
+{
+    var value = Environment.GetEnvironmentVariable(name);
+    if (value is null) return fallback;
+    if (!int.TryParse(value, out var limit) || limit is < 1 or > XmlInputLimits.HardMaxBytes)
+        throw new InvalidOperationException(name + " must be between 1 and 100000000.");
+    if (limit > ApiLimits.MaxRequestBytes && !hasWorker)
+        throw new InvalidOperationException(name + " above 40000000 requires an isolated validation worker.");
+    return limit;
+}
+var modelInputBytes = ReadModelSize("EINVOICE_MAX_MODEL_BYTES", ApiLimits.MaxRequestBytes, !string.IsNullOrWhiteSpace(workerPath));
+var explicitModelLimit = Environment.GetEnvironmentVariable("EINVOICE_MAX_MODEL_BYTES") is not null;
+var batchInputBytes = ReadModelSize("EINVOICE_MAX_BATCH_JSON_BYTES", ApiLimits.MaxRequestBytes, !string.IsNullOrWhiteSpace(workerPath));
+if ((modelInputBytes > ApiLimits.MaxRequestBytes || batchInputBytes > ApiLimits.MaxRequestBytes) && !ApiModelIsolation.HasBoundedLinuxMemory())
+    throw new InvalidOperationException("Large model processing requires a finite Linux cgroup v2 memory limit for the API process.");
+static InvoiceReadLimits ModelLimits(int maximum) => maximum > ApiLimits.MaxRequestBytes
+    ? new InvoiceReadLimits(maximum, maximum, maximum, maximum)
+    : new InvoiceReadLimits(maximum, Math.Min(maximum, 20_000_000), Math.Min(maximum, 5_000_000), Math.Min(maximum, 10_000_000));
+var modelLimits = ModelLimits(modelInputBytes);
+var batchXmlBytes = Math.Min(batchInputBytes, validationInputBytes);
+var batchLimits = new BatchValidationOptions
+{
+    MaximumDocumentBytes = validationInputBytes,
+    MaximumJsonDocumentBytes = batchInputBytes > ApiLimits.MaxRequestBytes ? batchInputBytes : Math.Min(batchInputBytes, InvoiceJson.MaximumBytes),
+    MaximumBatchJsonBytes = batchInputBytes,
+    MaximumBatchXmlBytes = batchXmlBytes,
+    InvoiceProcessingLimits = batchInputBytes > ApiLimits.MaxRequestBytes ? ModelLimits(batchXmlBytes) : null
+};
+var largeModelGate = new SemaphoreSlim(1, 1);
 var hybridSizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_HYBRID_BYTES");
 var hybridInputBytes = string.IsNullOrWhiteSpace(workerPath) ? ApiLimits.MaxRequestBytes : XmlInputLimits.HardMaxBytes;
 if (hybridSizeSetting is not null && (!int.TryParse(hybridSizeSetting, out hybridInputBytes) || hybridInputBytes is < 1 or > XmlInputLimits.HardMaxBytes))
@@ -203,7 +232,14 @@ if (pdfTextPath is not null && (qpdfPath is null || !Path.IsPathFullyQualified(p
     ghostscriptPath is not null && (hybridIcc is null || pdfTextPath is null || !Path.IsPathFullyQualified(ghostscriptPath)))
     throw new InvalidOperationException("PDF comparison requires an absolute pdftotext path and hybrid tools; conversion also requires an ICC profile and absolute Ghostscript path.");
 var idempotencyPath = Environment.GetEnvironmentVariable("EINVOICE_IDEMPOTENCY_PATH");
-var idempotency = idempotencyPath is null ? null : new FileIssuanceIdempotency(idempotencyPath);
+var idempotencySizeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_IDEMPOTENCY_CONTENT_BYTES");
+var idempotencyContentBytes = FileIssuanceIdempotency.DefaultMaximumContentBytes;
+if (idempotencySizeSetting is not null && (idempotencyPath is null || !int.TryParse(idempotencySizeSetting, out idempotencyContentBytes) ||
+    idempotencyContentBytes is < 1 or > FileIssuanceIdempotency.HardMaximumContentBytes ||
+    (idempotencyContentBytes > FileIssuanceIdempotency.DefaultMaximumContentBytes && batchInputBytes <= ApiLimits.MaxRequestBytes)))
+    throw new InvalidOperationException("Invalid idempotency content limit or large batch configuration.");
+var idempotency = idempotencyPath is null ? null : new FileIssuanceIdempotency(idempotencyPath,
+    Math.Max(ApiLimits.MaxRequestBytes, batchInputBytes), idempotencyContentBytes);
 var builder = WebApplication.CreateBuilder(args);
 if (updatePath is not null || updateRoot is not null)
 {
@@ -216,7 +252,7 @@ if (updatePath is not null || updateRoot is not null)
 builder.Services.AddSingleton(new ApiMetrics(ruleVersion, activationManager is null ? null : () => activationManager!.Capture().Authorization.Version));
 builder.Services.AddSingleton(RequestAdmission.FromSetting(Environment.GetEnvironmentVariable("EINVOICE_API_MAX_CONCURRENT_REQUESTS")));
 builder.Services.AddHostedService<RequestDrainService>();
-builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = Math.Max(ApiLimits.MaxRequestBytes, Math.Max(validationInputBytes, hybridInputBytes)));
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = Math.Max(Math.Max(modelInputBytes, batchInputBytes), Math.Max(ApiLimits.MaxRequestBytes, Math.Max(validationInputBytes, hybridInputBytes))));
 FileWebhookOutbox? webhookOutbox = null;
 var webhookUrl = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_URL");
 var webhookKey = Environment.GetEnvironmentVariable("EINVOICE_WEBHOOK_KEY_BASE64");
@@ -256,6 +292,22 @@ app.Use(async (HttpContext context, RequestDelegate next) =>
     await next(context);
 });
 app.UseMiddleware<RequestAdmissionMiddleware>();
+app.Use(async (HttpContext context, RequestDelegate next) =>
+{
+    var path = context.Request.Path.Value?.TrimEnd('/');
+    var largeModel = modelInputBytes > ApiLimits.MaxRequestBytes &&
+        (string.Equals(path, "/v1/invoices/inspect", StringComparison.OrdinalIgnoreCase) || string.Equals(path, "/v1/invoices/convert", StringComparison.OrdinalIgnoreCase));
+    var largeBatch = batchInputBytes > ApiLimits.MaxRequestBytes && string.Equals(path, "/v1/invoices/issue-xml-batch", StringComparison.OrdinalIgnoreCase);
+    if (!largeModel && !largeBatch) { await next(context); return; }
+    if (!largeModelGate.Wait(0))
+    {
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        context.Response.Headers["Retry-After"] = "1";
+        return;
+    }
+    try { await next(context); }
+    finally { largeModelGate.Release(); }
+});
 app.Use(async (HttpContext context, RequestDelegate next) =>
 {
     var operation = context.Request.Path.Value switch
@@ -468,14 +520,14 @@ invoices.MapPost("/issue-xml-batch", async (HttpRequest request, CancellationTok
 {
     if (!string.Equals(request.ContentType?.Split(';', 2)[0].Trim(), "application/json", StringComparison.OrdinalIgnoreCase))
         return Results.Problem(statusCode: 415, title: "Expected an application/json batch.");
-    var input = await ReadBoundedAsync(request, cancellationToken);
+    var input = await ReadBoundedAsync(request, cancellationToken, batchInputBytes);
     if (input.Error is not null) return ProblemFor(input.Error);
     return await ExecuteIssuanceAsync(request, input.Bytes!, "issue-xml-batch", "application/json", "batch.json", idempotency, async () =>
     {
         try
         {
             var results = await JsonInvoiceBatch.IssueAsync(input.Bytes!, (xml, token) => ValidateIssuanceAsync(xml, request, token),
-                cancellationToken: cancellationToken);
+                batchLimits, cancellationToken: cancellationToken);
             var outcome = results.Any(x => x.Outcome == "incomplete") ? "incomplete" : results.Any(x => x.Outcome == "rejected") ? "rejected" : "valid";
             request.HttpContext.Items["shared-issuance-diagnostic"] = JsonSerializer.Serialize(new { outcome, count = results.Count });
             request.HttpContext.Items["shared-issuance-exit"] = outcome == "valid" ? 0 : outcome == "rejected" ? 2 : 3;
@@ -483,7 +535,8 @@ invoices.MapPost("/issue-xml-batch", async (HttpRequest request, CancellationTok
         }
         catch (Exception ex) when (ex is JsonException or ArgumentException)
         { return (null, Results.Problem(statusCode: 400, title: "Invalid invoice batch.")); }
-    }, cancellationToken, CaptureSharedContext);
+    }, cancellationToken, CaptureSharedContext, context => SharedIssuanceIdempotency.Fingerprint(context, "issue-xml-batch",
+        batchInputBytes > ApiLimits.MaxRequestBytes ? [$"large-input:{batchInputBytes}:{batchXmlBytes}"] : [], input.Bytes!));
 });
 
 invoices.MapPost("/hybrid/compare", async (HttpRequest request, string? culture, string? level, string? jurisdiction, CancellationToken cancellationToken) =>
@@ -619,10 +672,10 @@ invoices.MapPost("/inspect", async (HttpRequest request, CancellationToken cance
 {
     if (!HasXmlContentType(request))
         return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
-    var input = await ReadBoundedAsync(request, cancellationToken);
+    var input = await ReadBoundedAsync(request, cancellationToken, modelInputBytes);
     if (input.Error is not null)
         return ProblemFor(input.Error);
-    var result = sdk.Read(input.Bytes!);
+    var result = explicitModelLimit ? sdk.Read(input.Bytes!, modelLimits) : sdk.Read(input.Bytes!);
     if (!result.Succeeded)
         return Results.UnprocessableEntity(new
         {
@@ -699,12 +752,13 @@ invoices.MapPost("/convert", async (HttpRequest request, string target, bool? al
     if (!Enum.GetNames<InvoiceSyntax>().Contains(target, StringComparer.OrdinalIgnoreCase) ||
         !Enum.TryParse<InvoiceSyntax>(target, ignoreCase: true, out var syntax))
         return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown target syntax.", detail: "Use UblInvoice, UblCreditNote, or CrossIndustryInvoice.");
-    var input = await ReadBoundedAsync(request, cancellationToken);
+    var input = await ReadBoundedAsync(request, cancellationToken, modelInputBytes);
     if (input.Error is not null)
         return ProblemFor(input.Error);
     if (format is not null && !format.Equals("xml", StringComparison.OrdinalIgnoreCase) && !format.Equals("json", StringComparison.OrdinalIgnoreCase))
         return Results.Problem(statusCode: StatusCodes.Status400BadRequest, title: "Unknown response format.", detail: "Use xml or json.");
-    var result = InvoiceConverter.Convert(input.Bytes!, syntax, allowLossy ?? false);
+    var result = explicitModelLimit ? InvoiceConverter.Convert(input.Bytes!, syntax, allowLossy ?? false, modelLimits)
+        : InvoiceConverter.Convert(input.Bytes!, syntax, allowLossy ?? false);
     if (!result.Succeeded)
         return Results.UnprocessableEntity(new
         {

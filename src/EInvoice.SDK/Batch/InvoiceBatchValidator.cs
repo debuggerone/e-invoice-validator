@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading.Channels;
 using EInvoice.Validation;
+using EInvoice.SDK.Invoices;
 
 namespace EInvoice.SDK.Batch;
 
@@ -30,9 +31,25 @@ public sealed record BatchValidationOptions
     public int MaximumWorkersPerTenant { get; init; } = 2;
     public int MaximumTenants { get; init; } = 64;
     public int MaximumDocumentBytes { get; init; } = 40_000_000;
+    /// <summary>Maximum JSON bytes per invoice in batch issuance.</summary>
+    public int MaximumJsonDocumentBytes { get; init; } = InvoiceJson.MaximumBytes;
+    /// <summary>Maximum combined JSON input bytes in batch issuance.</summary>
+    public int MaximumBatchJsonBytes { get; init; } = 40_000_000;
+    /// <summary>Maximum combined prepared XML bytes in batch issuance.</summary>
+    public int MaximumBatchXmlBytes { get; init; } = 40_000_000;
+    /// <summary>Optional explicit XML and embedded attachment limits for preparation and conversion.</summary>
+    public InvoiceReadLimits? InvoiceProcessingLimits { get; init; }
     public TimeSpan? DocumentTimeout
     {
         get; init;
+    }
+
+    internal void ValidateIssuanceLimits()
+    {
+        if (MaximumJsonDocumentBytes is < 1 or > XmlInputLimits.HardMaxBytes ||
+            MaximumBatchJsonBytes is < 1 or > XmlInputLimits.HardMaxBytes ||
+            MaximumBatchXmlBytes is < 1 or > XmlInputLimits.HardMaxBytes)
+            throw new ArgumentOutOfRangeException(nameof(BatchValidationOptions), "Invalid batch issuance limits.");
     }
 }
 

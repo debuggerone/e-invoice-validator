@@ -20,11 +20,7 @@ public static partial class InvoiceXml
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(limits);
-        if (limits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes ||
-            limits.MaxSupportingDocumentBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxSupportingDocumentTotalBytes is < 1 or > XmlInputLimits.HardMaxBytes ||
-            limits.MaxSupportingDocumentBytes > limits.MaxSupportingDocumentTotalBytes ||
-            limits.MaxNodes is < 1 or > XmlInputLimits.HardMaxNodes || limits.MaxDepth is < 1 or > XmlInputLimits.HardMaxDepth)
-            throw new ArgumentOutOfRangeException(nameof(limits));
+        ValidateLimits(limits);
         if (xml.Length > limits.MaxBytes)
             return Failure("Invoice XML exceeds the byte limit.");
 
@@ -87,6 +83,16 @@ public static partial class InvoiceXml
             return Failure("Invoice value exceeds the supported numeric range: " + ex.Message);
         }
         finally { CurrentReadBudget.Value = previousBudget; }
+    }
+
+    private static void ValidateLimits(InvoiceReadLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        if (limits.MaxBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxCharacters is < 1 or > XmlInputLimits.HardMaxBytes ||
+            limits.MaxSupportingDocumentBytes is < 1 or > XmlInputLimits.HardMaxBytes || limits.MaxSupportingDocumentTotalBytes is < 1 or > XmlInputLimits.HardMaxBytes ||
+            limits.MaxSupportingDocumentBytes > limits.MaxSupportingDocumentTotalBytes ||
+            limits.MaxNodes is < 1 or > XmlInputLimits.HardMaxNodes || limits.MaxDepth is < 1 or > XmlInputLimits.HardMaxDepth)
+            throw new ArgumentOutOfRangeException(nameof(limits));
     }
 
     private static byte[]? DecodeSupportingDocument(XElement? element)

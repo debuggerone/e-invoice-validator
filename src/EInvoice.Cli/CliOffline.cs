@@ -16,7 +16,8 @@ internal static class CliOffline
         var valid = command switch
         {
             "doctor" => extra.Length == 0,
-            "issue-xml" or "issue-xml-batch" => extra.Length == 2,
+            "issue-xml" => extra.Length == 2,
+            "issue-xml-batch" => extra.Length == 2 || (extra.Length == 3 && extra[2] == "--large-input"),
             "issue-pdf" => extra.Length is >= 3 and <= 5,
             "issue-existing-pdf" or "embed-pdf" => extra.Length == 4,
             "compare-pdf" or "extract-pdf" => extra.Length is >= 2 and <= 4,
@@ -38,7 +39,8 @@ internal static class CliOffline
         return command switch
         {
             "doctor" when extra.Length == 0 => [command, paths.RulePackage],
-            "issue-xml" or "issue-xml-batch" when extra.Length == 2 => [command, paths.RulePackage, paths.RuleVersion, .. extra],
+            "issue-xml" when extra.Length == 2 => [command, paths.RulePackage, paths.RuleVersion, .. extra],
+            "issue-xml-batch" when extra.Length == 2 || (extra.Length == 3 && extra[2] == "--large-input") => [command, paths.RulePackage, paths.RuleVersion, .. extra],
             "issue-pdf" when extra.Length is >= 3 and <= 5 => [command, paths.RulePackage, paths.RuleVersion,
                 extra[0], extra[1], extra[2], Required(paths.Icc), Required(paths.Font), Required(paths.Qpdf), Required(paths.VeraPdf), work, .. extra[3..]],
             "issue-existing-pdf" when extra.Length == 4 => [command, paths.RulePackage, paths.RuleVersion,

@@ -121,10 +121,20 @@ public static class InvoiceConverter
     }
 
     public static InvoiceConversionResult Convert(byte[] sourceXml, InvoiceSyntax targetSyntax, bool allowLossy = false)
+        => ConvertCore(sourceXml, targetSyntax, allowLossy, null);
+
+    /// <summary>Converts under explicit XML input, output and attachment limits.</summary>
+    public static InvoiceConversionResult Convert(byte[] sourceXml, InvoiceSyntax targetSyntax, bool allowLossy, InvoiceReadLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return ConvertCore(sourceXml, targetSyntax, allowLossy, limits);
+    }
+
+    private static InvoiceConversionResult ConvertCore(byte[] sourceXml, InvoiceSyntax targetSyntax, bool allowLossy, InvoiceReadLimits? limits)
     {
         if (targetSyntax is not (InvoiceSyntax.CrossIndustryInvoice or InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote))
             return new(null, Array.Empty<string>(), [new Issue("conversion", "error", "The target syntax is not an invoice format.")]);
-        var parsed = InvoiceXml.Read(sourceXml);
+        var parsed = limits is null ? InvoiceXml.Read(sourceXml) : InvoiceXml.Read(sourceXml, limits);
         if (parsed.Document is null)
             return new(null, parsed.UnsupportedPaths, parsed.Issues);
         // A no-op target does not need to reconstruct an incomplete model. Preserve the exact
@@ -364,8 +374,8 @@ public static class InvoiceConverter
             };
         try
         {
-            var xml = InvoiceXml.Write(target);
-            var replay = InvoiceXml.Read(xml);
+            var xml = limits is null ? InvoiceXml.Write(target) : InvoiceXml.Write(target, limits);
+            var replay = limits is null ? InvoiceXml.Read(xml) : InvoiceXml.Read(xml, limits);
             if (replay.Document is null)
                 return new(null, losses, [new Issue("conversion", "error", "Generated XML could not be read back.")]);
             var roundTripLosses = CompareModel(target, replay.Document);
@@ -376,7 +386,7 @@ public static class InvoiceConverter
                 return new(null, losses, [new Issue("conversion", "error", "Target serialization would change modeled invoice data.")]);
             return new(xml, losses, Array.Empty<Issue>());
         }
-        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or XmlException)
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or XmlException or InvalidDataException)
         {
             return new(null, losses, [new Issue("conversion", "error", "Target serialization failed: " + ex.Message)]);
         }

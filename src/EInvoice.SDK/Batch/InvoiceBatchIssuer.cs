@@ -14,14 +14,28 @@ public sealed record BatchIssueResult(int Index, string? CorrelationId, BatchDoc
 public sealed class InvoiceBatchIssuer
 {
     private readonly InvoiceBatchValidator validator;
+    private readonly BatchValidationOptions limits;
 
-    public InvoiceBatchIssuer(EInvoiceSdk sdk, BatchValidationOptions? options = null) => validator = new InvoiceBatchValidator(sdk, options);
+    public InvoiceBatchIssuer(EInvoiceSdk sdk, BatchValidationOptions? options = null)
+    {
+        limits = options ?? new BatchValidationOptions();
+        limits.ValidateIssuanceLimits();
+        validator = new InvoiceBatchValidator(sdk, options);
+    }
 
     /// <summary>Uses an isolated validation worker with a host-selected absolute package path and rule version.</summary>
-    public InvoiceBatchIssuer(IsolatedValidator worker, string packageRoot, string ruleVersion, BatchValidationOptions? options = null) =>
+    public InvoiceBatchIssuer(IsolatedValidator worker, string packageRoot, string ruleVersion, BatchValidationOptions? options = null)
+    {
+        limits = options ?? new BatchValidationOptions();
+        limits.ValidateIssuanceLimits();
         validator = new InvoiceBatchValidator(worker, packageRoot, ruleVersion, options);
+    }
 
-    internal InvoiceBatchIssuer(InvoiceBatchValidator validator) => this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
+    internal InvoiceBatchIssuer(InvoiceBatchValidator validator)
+    {
+        this.validator = validator ?? throw new ArgumentNullException(nameof(validator));
+        limits = new BatchValidationOptions();
+    }
 
     public async Task<IReadOnlyList<BatchIssueResult>> IssueAsync(IReadOnlyList<BatchIssueDocument> documents,
         CancellationToken cancellationToken = default)
@@ -32,7 +46,7 @@ public sealed class InvoiceBatchIssuer
         foreach (var item in documents)
         {
             bytes += item?.Json?.Length ?? 0;
-            if (bytes > 40_000_000) throw new ArgumentException("Batch JSON exceeds the total byte limit.", nameof(documents));
+            if (bytes > limits.MaximumBatchJsonBytes) throw new ArgumentException("Batch JSON exceeds the total byte limit.", nameof(documents));
         }
         var output = new BatchIssueResult[documents.Count];
         var prepared = new List<(int Index, BatchValidationDocument Document)>();
@@ -44,8 +58,9 @@ public sealed class InvoiceBatchIssuer
             try
             {
                 if (item is null || item.Json is null) throw new ArgumentException("JSON document is required.");
-                var xml = InvoiceJson.PrepareXml(InvoiceJson.Read(item.Json));
-                if (xml.Length > 40_000_000 - xmlBytes)
+                var invoice = InvoiceJson.Read(item.Json, limits.MaximumJsonDocumentBytes);
+                var xml = limits.InvoiceProcessingLimits is null ? InvoiceJson.PrepareXml(invoice) : InvoiceJson.PrepareXml(invoice, limits.InvoiceProcessingLimits);
+                if (xml.Length > limits.MaximumBatchXmlBytes - xmlBytes)
                 {
                     output[i] = new(i, item.CorrelationId is { Length: <= 256 } id ? id : null, BatchDocumentStatus.Failed, null, null, "Batch XML exceeds the total byte limit.");
                     continue;
@@ -53,7 +68,7 @@ public sealed class InvoiceBatchIssuer
                 xmlBytes += xml.Length;
                 prepared.Add((i, new BatchValidationDocument(item.CorrelationId, item.TenantId, xml, item.RuleVersion)));
             }
-            catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException)
+            catch (Exception ex) when (ex is JsonException or ArgumentException or InvalidOperationException or OverflowException or System.Xml.XmlException or NullReferenceException or InvalidDataException)
             {
                 output[i] = new(i, item?.CorrelationId is { Length: <= 256 } id ? id : null, BatchDocumentStatus.Rejected, null, null, "Invoice input could not be prepared.");
             }

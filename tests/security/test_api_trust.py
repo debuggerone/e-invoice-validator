@@ -50,6 +50,8 @@ class ProductionRuleTrust(unittest.TestCase):
    missing=env.copy();missing.pop('EINVOICE_RULE_PUBLIC_KEY_PATH');rejects(missing)
    missing=env.copy();missing.pop('EINVOICE_VALIDATION_WORKER');rejects(missing)
    bad=env.copy();bad['EINVOICE_MAX_VALIDATION_BYTES']='100000001';rejects(bad)
+   bad=env.copy();bad['EINVOICE_MAX_MODEL_BYTES']='100000001';rejects(bad)
+   bad=env.copy();bad['EINVOICE_MAX_BATCH_JSON_BYTES']='100000001';rejects(bad)
    bad=env.copy();bad['EINVOICE_HYBRID_TIMEOUT_SECONDS']='3601';rejects(bad)
    bad=env.copy();bad['EINVOICE_MAX_HYBRID_INDEX_BYTES']='100000001';rejects(bad)
    bad=env.copy();bad['EINVOICE_MAX_HYBRID_ATTACHMENTS']='10001';rejects(bad)
@@ -101,7 +103,7 @@ class ProductionRuleTrust(unittest.TestCase):
    launcher.write_text(launcher_text);launcher.chmod(0o700)
    # A deliberately small host limit exercises the same API-to-worker boundary
    # without allocating a 100 MB test document.
-   limited_env=env.copy();limited_env['EINVOICE_MAX_VALIDATION_BYTES']='1024'
+   limited_env=env.copy();limited_env.update(EINVOICE_MAX_VALIDATION_BYTES='1024', EINVOICE_MAX_MODEL_BYTES='1024', EINVOICE_MAX_BATCH_JSON_BYTES='1024')
    limited_process=start(limited_env)
    try:
     for _ in range(150):
@@ -119,6 +121,18 @@ class ProductionRuleTrust(unittest.TestCase):
     request=urllib.request.Request(url+'/v1/invoices/validate',data=exact+b' ',headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
     with self.assertRaises(urllib.error.HTTPError) as rejected:
      urllib.request.urlopen(request,timeout=30)
+    self.assertEqual(rejected.exception.code,413)
+    for route in ('/v1/invoices/inspect','/v1/invoices/convert?target=CrossIndustryInvoice'):
+     request=urllib.request.Request(url+route,data=exact,headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
+     with urllib.request.urlopen(request,timeout=30) as response: self.assertEqual(response.status,200)
+     request=urllib.request.Request(url+route,data=exact+b' ',headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/xml'},method='POST')
+     with self.assertRaises(urllib.error.HTTPError) as rejected: urllib.request.urlopen(request,timeout=30)
+     self.assertEqual(rejected.exception.code,413)
+    batch=b'{"documents":[]}'.ljust(1024,b' ')
+    request=urllib.request.Request(url+'/v1/invoices/issue-xml-batch',data=batch,headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/json'},method='POST')
+    with urllib.request.urlopen(request,timeout=30) as response: self.assertEqual(response.status,200)
+    request=urllib.request.Request(url+'/v1/invoices/issue-xml-batch',data=batch+b' ',headers={'Authorization':'Bearer synthetic-key','Content-Type':'application/json'},method='POST')
+    with self.assertRaises(urllib.error.HTTPError) as rejected: urllib.request.urlopen(request,timeout=30)
     self.assertEqual(rejected.exception.code,413)
    finally:
     if limited_process.poll() is None: limited_process.terminate();limited_process.wait(timeout=15)

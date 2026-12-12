@@ -52,6 +52,10 @@ cleanup() {
 trap cleanup EXIT
 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml "$package" "$version" "$invoice" - > "$scratch/cli.xml" 2> "$scratch/diagnostic.json"
 python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["outcome"] == "valid"' "$scratch/diagnostic.json"
+syntax=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["document"]["syntax"])' "$invoice")
+dotnet "$cli" inspect "$scratch/cli.xml" --large-input > "$scratch/large-inspect.json"
+dotnet "$cli" convert "$syntax" "$scratch/cli.xml" "$scratch/large-converted.xml" --large-input > "$scratch/large-convert.json"
+cmp "$scratch/cli.xml" "$scratch/large-converted.xml"
 python3 - "$cli" "$worker" "$package" "$version" "$invoice" "$scratch/cli.xml" "$scratch" <<'PY'
 import json, os, subprocess, sys
 from pathlib import Path
@@ -144,6 +148,14 @@ EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=ba
 [ "$status" = 2 ]
 cmp "$scratch/batch-first.json" "$scratch/batch-replay.json"
 cmp "$scratch/batch-first-diagnostic.json" "$scratch/batch-replay-diagnostic.json"
+status=0
+EINVOICE_MAX_IDEMPOTENCY_CONTENT_BYTES=60000000 EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=batch-large EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-xml-batch "$package" "$version" "$scratch/batch.json" "$scratch/batch-large.json" --large-input 2> "$scratch/batch-large-diagnostic.json" || status=$?
+[ "$status" = 2 ]
+python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["documents"]; assert d[0]["xml"] and d[1]["outcome"] == "rejected"' "$scratch/batch-large.json"
+status=0
+EINVOICE_MAX_IDEMPOTENCY_CONTENT_BYTES=60000000 EINVOICE_IDEMPOTENCY_PATH="$scratch/cli-idempotency" EINVOICE_IDEMPOTENCY_KEY=batch-large EINVOICE_VALIDATION_WORKER="$scratch/missing-worker" dotnet "$cli" issue-xml-batch "$package" "$version" "$scratch/batch.json" "$scratch/batch-large-replay.json" --large-input 2> "$scratch/batch-large-replay-diagnostic.json" || status=$?
+[ "$status" = 2 ]
+cmp "$scratch/batch-large.json" "$scratch/batch-large-replay.json"
 # The key is a synthetic test value, never an operator credential.
 env -u EINVOICE_QPDF_PATH -u EINVOICE_VERAPDF_PATH -u EINVOICE_HYBRID_WORK_PATH -u EINVOICE_HYBRID_ICC_PATH -u EINVOICE_HYBRID_FONT_PATH -u EINVOICE_GHOSTSCRIPT_PATH -u EINVOICE_PDFTOTEXT_PATH -u EINVOICE_EDIFACT_D96A_ARCHIVE -u EINVOICE_EDIFACT_D22A_ARCHIVE EINVOICE_API_KEY=synthetic-integration-test EINVOICE_RULE_PACKAGE_PATH="$package" EINVOICE_RULE_VERSION="$version" EINVOICE_VALIDATION_WORKER="$worker" EINVOICE_TRUST_MODE=development EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet "$api" > "$scratch/api.log" 2>&1 &
 api_pid=$!

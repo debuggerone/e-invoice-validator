@@ -30,10 +30,14 @@ public static class InvoiceJson
         return options;
     }
 
-    public static InvoiceJsonInput Read(byte[] json)
+    public static InvoiceJsonInput Read(byte[] json) => Read(json, MaximumBytes);
+
+    /// <summary>Reads JSON under an explicit limit, capped by the supported invoice size.</summary>
+    public static InvoiceJsonInput Read(byte[] json, int maximumBytes)
     {
         ArgumentNullException.ThrowIfNull(json);
-        if (json.Length > MaximumBytes) throw new JsonException("JSON input exceeds the byte limit.");
+        if (maximumBytes is < 1 or > XmlInputLimits.HardMaxBytes) throw new ArgumentOutOfRangeException(nameof(maximumBytes));
+        if (json.Length > maximumBytes) throw new JsonException("JSON input exceeds the byte limit.");
         using var parsed = JsonDocument.Parse(json, new JsonDocumentOptions { MaxDepth = 64 });
         CheckDuplicates(parsed.RootElement);
         if (parsed.RootElement.ValueKind != JsonValueKind.Object ||
@@ -57,8 +61,47 @@ public static class InvoiceJson
         return json;
     }
 
+    /// <summary>Serializes JSON under an explicit bounded output limit.</summary>
+    public static byte[] Write(InvoiceJsonInput input, int maximumBytes)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (maximumBytes is < 1 or > XmlInputLimits.HardMaxBytes) throw new ArgumentOutOfRangeException(nameof(maximumBytes));
+        CheckInput(input);
+        using var output = new BoundedJsonOutput(maximumBytes);
+        JsonSerializer.Serialize(output, input, Options);
+        return output.ToArray();
+    }
+
+    private sealed class BoundedJsonOutput(int maximum) : MemoryStream
+    {
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (count > maximum - Length) throw new JsonException("JSON output exceeds the byte limit.");
+            base.Write(buffer, offset, count);
+        }
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            if (buffer.Length > maximum - Length) throw new JsonException("JSON output exceeds the byte limit.");
+            base.Write(buffer);
+        }
+        public override void WriteByte(byte value)
+        {
+            if (Length >= maximum) throw new JsonException("JSON output exceeds the byte limit.");
+            base.WriteByte(value);
+        }
+    }
+
     /// <summary>Prepares XML and rejects any change to modeled fields. The caller must validate it before release.</summary>
-    public static byte[] PrepareXml(InvoiceJsonInput input)
+    public static byte[] PrepareXml(InvoiceJsonInput input) => PrepareXmlCore(input, null);
+
+    /// <summary>Prepares and round-trips XML under explicit size and attachment limits.</summary>
+    public static byte[] PrepareXml(InvoiceJsonInput input, InvoiceReadLimits limits)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+        return PrepareXmlCore(input, limits);
+    }
+
+    private static byte[] PrepareXmlCore(InvoiceJsonInput input, InvoiceReadLimits? limits)
     {
         ArgumentNullException.ThrowIfNull(input);
         CheckInput(input);
@@ -85,8 +128,8 @@ public static class InvoiceJson
                 throw new ArgumentException("Calculation requires uncalculated amounts; supplied booked amounts cannot be replaced.");
             document = InvoiceCalculator.Calculate(document);
         }
-        var xml = InvoiceXml.Write(document);
-        var parsed = InvoiceXml.Read(xml);
+        var xml = limits is null ? InvoiceXml.Write(document) : InvoiceXml.Write(document, limits);
+        var parsed = limits is null ? InvoiceXml.Read(xml) : InvoiceXml.Read(xml, limits);
         if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Count != 0)
             throw new ArgumentException("Generated XML cannot be represented without loss.");
         var losses = InvoiceConverter.CompareModel(document, parsed.Document);
