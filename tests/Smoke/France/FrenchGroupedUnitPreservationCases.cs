@@ -45,6 +45,16 @@ internal static class FrenchGroupedUnitPreservationCases
         detail.AddBeforeSelf(group);
         var bytes = Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting));
         var units = FrenchGroupedUnitInvoiceBuilder15.Create(bytes, new Dictionary<string, string> { ["1"] = "100" });
+        var explicitUnits = FrenchGroupedMappingResultBuilder15.CreateUnits(bytes, ublGroupGrossAmounts: new Dictionary<string, string> { ["1"] = "100" });
+        check(explicitUnits.Complete && !explicitUnits.FullCoverageEstablished && explicitUnits.Issues.Count == 0 &&
+            explicitUnits.Documents.Single().SourceSha256 == units.Single().SourceSha256,
+            "Grouped unit mapping reports selected completion and source identity");
+        var malformed = Encoding.UTF8.GetBytes("<invalid>");
+        var failedUnits = FrenchGroupedMappingResultBuilder15.CreateUnits(malformed);
+        var failedFlow = FrenchGroupedMappingResultBuilder15.CreateFlow1(malformed);
+        check(!failedUnits.Complete && failedUnits.Documents.Count == 0 && failedUnits.Issues.Count > 0 &&
+            !failedFlow.Complete && failedFlow.Documents.Count == 0 && failedFlow.Issues.Count > 0,
+            "Grouped mapping failures return issues and no partial documents");
         var result = XDocument.Parse(Encoding.UTF8.GetString(units.Single().Xml));
         var mapped = result.Descendants(cac + "InvoiceLine").Single();
         var names = mapped.Elements().Select(element => element.Name).ToArray();
