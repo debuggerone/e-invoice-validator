@@ -13,6 +13,8 @@ public sealed record FrenchInvoice14DeliveryEvidence
     public bool? DeliveryDateKnownAndDifferent { get; init; }
     public IReadOnlyList<FrenchDeliveryAddress15Evidence>? Addresses { get; init; }
     public FrenchDeliveryDates15Evidence? Dates { get; init; }
+    /// <summary>Independently authenticated period boundaries for individual invoice lines.</summary>
+    public IReadOnlyList<FrenchInvoice14LinePeriodEvidence>? LinePeriods { get; init; }
 }
 
 /// <summary>An authenticated UBL note section starting at a UTF-16 character offset.</summary>
@@ -70,7 +72,7 @@ public static class FrenchInvoice14ExternalContext
                 ? FrenchDeliveryAddress15.Check(xml, deliveryContext) : null;
             rules["BR-FR-14"] = address is null ? Missing("BR-FR-14") : Convert(address.Complete, address.Issues, "BR-FR-14");
             var delivery = facts?.Dates?.IsPeriodicInvoice == true
-                ? CheckSingleLinePeriodicDelivery(xml, deliveryContext!, facts.Dates)
+                ? FrenchInvoice14PeriodicDelivery.Check(xml, deliveryContext!, facts)
                 : FrenchDeliveryDate15.Check(xml, deliveryContext);
             // The 1.4 annex also permits a line billing period. The reused direct-date
             // check does not assess that mapping, so do not reject while one is present.
@@ -101,7 +103,7 @@ public static class FrenchInvoice14ExternalContext
     // A single line period can be projected to the shared period checker only when
     // every authenticated delivery belongs to that same line. Never generalize it
     // to other lines or accept evidence bound to a different source document.
-    private static FrenchBusinessContext15Result? CheckSingleLinePeriodicDelivery(byte[] xml, FrenchBusinessContext15Evidence context, FrenchDeliveryDates15Evidence evidence)
+    internal static FrenchBusinessContext15Result? CheckSingleLinePeriodicDelivery(byte[] xml, FrenchBusinessContext15Evidence context, FrenchDeliveryDates15Evidence evidence)
     {
         if (!string.Equals(evidence.InputSha256, System.Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase) ||
             !evidence.AllDeliveriesProvided || evidence.Deliveries is null || evidence.Deliveries.Count == 0 || evidence.Deliveries.Count > 10000)
