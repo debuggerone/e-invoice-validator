@@ -76,6 +76,27 @@ public static class FrenchReporting14VatConstruction
                 types.Any(type => type.HasElements || type.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || type.Value != sourceType))
                 return Incomplete("The invoice type is missing, conflicting or needs an unsupported transformation.");
             if (types.Length == 0) issueDate.AddAfterSelf(new XElement("TypeCode", sourceType));
+            // The 1.4 workbook maps BT-25/26 to repeated TT-30/31.
+            // Preserve occurrence order and reject dated references without IDs.
+            var references = new List<InvoiceReference>();
+            if (parsed.Document.ReferencedInvoiceId is not null || parsed.Document.ReferencedInvoiceDate is not null)
+                references.Add(new InvoiceReference(parsed.Document.ReferencedInvoiceId, parsed.Document.ReferencedInvoiceDate));
+            references.AddRange(parsed.Document.AdditionalInvoiceReferences);
+            if (references.Count > 10000 || references.Any(reference => reference is null || string.IsNullOrWhiteSpace(reference.Id)))
+                return Incomplete("The source previous-invoice references are missing an identifier or exceed the limit.");
+            var mappedReferences = references.Select(reference => new XElement("ReferencedDocument",
+                new XElement("ID", reference.Id), reference.IssueDate is DateOnly referenceDate
+                    ? new XElement("IssueDate", referenceDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) : null)).ToArray();
+            var suppliedReferences = target.Elements("ReferencedDocument").Take(10001).ToArray();
+            if (suppliedReferences.Length > 0 && (suppliedReferences.Length != mappedReferences.Length ||
+                !suppliedReferences.Zip(mappedReferences).All(pair => XNode.DeepEquals(pair.First, pair.Second))))
+                return Incomplete("The template previous-invoice references conflict with the source or contain unsupported data.");
+            if (suppliedReferences.Length == 0 && mappedReferences.Length != 0)
+            {
+                var sellers = target.Elements("Seller").Take(2).ToArray();
+                if (sellers.Length != 1) return Incomplete("The previous-invoice reference insertion point is ambiguous.");
+                sellers[0].AddBeforeSelf(mappedReferences);
+            }
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
                 return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
