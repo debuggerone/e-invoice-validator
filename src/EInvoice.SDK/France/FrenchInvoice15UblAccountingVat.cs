@@ -67,9 +67,19 @@ internal static class FrenchInvoice15UblAccountingVat
         amount = null;
         var totals = group.Elements(Cbc + "TaxAmount").Take(2).ToArray();
         if (totals.Length != 1 || totals[0].HasElements || (string?)totals[0].Attribute("currencyID") != currency) return false;
+        if (!MatchesSchemes(group, currency, isVat, out var unknown) || !unknown) return false;
+        amount = totals[0];
+        return true;
+    }
+
+    internal static bool IsExplicitlyNonVat(XElement group) =>
+        MatchesSchemes(group, null, false, out var unknown) && !unknown;
+
+    private static bool MatchesSchemes(XElement group, string? currency, bool isVat, out bool unknown)
+    {
         var subtotals = group.Elements(Cac + "TaxSubtotal").Take(10001).ToArray();
+        unknown = subtotals.Length == 0;
         if (subtotals.Length > 10000) return false;
-        var unknown = subtotals.Length == 0;
         foreach (var subtotal in subtotals)
         {
             var categories = subtotal.Elements(Cac + "TaxCategory").Take(2).ToArray();
@@ -96,8 +106,6 @@ internal static class FrenchInvoice15UblAccountingVat
                     return false;
             }
         }
-        if (!unknown) return false;
-        amount = totals[0];
         return true;
     }
 }

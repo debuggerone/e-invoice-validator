@@ -64,6 +64,20 @@ internal static class FrenchAccountingVatEvidenceCases
             !contradictVat.Complete && !Error(contradictVat, "BR-FR-CO-12") && !nonzeroOther.Complete && zeroOther.Complete,
             "Subtotal evidence resolves unknown tax types without overriding explicit VAT or nonzero other taxes");
 
+        FrenchInvoice15BusinessResult WithMissingCurrency(string subtotals)
+        {
+            var input = Bytes(single.Replace("</Invoice>", "<cac:TaxTotal><cbc:TaxAmount>1.00</cbc:TaxAmount>" + subtotals + "</cac:TaxTotal></Invoice>"));
+            return FrenchInvoice15AccountingCurrencySupplement.CheckWithEvidence(input,
+                new(Convert.ToHexString(SHA256.HashData(input)), 0, false));
+        }
+        var otherOnly = WithMissingCurrency(otherSubtotal);
+        var possibleVat = WithMissingCurrency(otherSubtotal + unknownSubtotal);
+        var explicitVat = WithMissingCurrency(otherSubtotal + vatSubtotal);
+        check(!otherOnly.Complete && Error(otherOnly, "BR-FR-CO-12") &&
+            !possibleVat.Complete && !Error(possibleVat, "BR-FR-CO-12") &&
+            !explicitVat.Complete && !Error(explicitVat, "BR-FR-CO-12"),
+            "A missing currency hides the missing EUR VAT finding only when the group could contain VAT");
+
         var credit = invoice.Replace("<Invoice ", "<CreditNote ").Replace("</Invoice>", "</CreditNote>")
             .Replace("schema:xsd:Invoice-2", "schema:xsd:CreditNote-2");
         var creditXml = Bytes(credit);
