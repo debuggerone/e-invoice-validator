@@ -33,6 +33,8 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, bool>? AdditionalCiiSettlementFieldsByInvoice { get; init; }
     /// <summary>For multi-seller units, source-bound applicability of additional UBL currency, exchange rate and accounting fields.</summary>
     public IReadOnlyDictionary<string, bool>? AdditionalUblHeaderFieldsByInvoice { get; init; }
+    /// <summary>For multi-seller units, source-bound applicability of additional UBL process, party, statement and delivery terms fields.</summary>
+    public IReadOnlyDictionary<string, bool>? AdditionalUblPartyFieldsByInvoice { get; init; }
     /// <summary>Per-occurrence applicability of source header prior-invoice references, keyed by invoice and zero-based source position.</summary>
     public IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>>? HeaderReferenceOccurrencesByInvoice { get; init; }
 }
@@ -163,6 +165,16 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             throw new InvalidDataException("Additional UBL header allocations do not match the captured multi-seller invoice.");
         if (multi && extraUblPresent && extraUblFacts is null)
             throw new InvalidDataException("Additional UBL header fields require source-bound allocation for every group.");
+        var extraUblPartyFields = new HashSet<XName> { cbc + "ProfileExecutionID", cac + "StatementDocumentReference", cac + "BuyerCustomerParty",
+            cac + "SellerSupplierParty", cac + "DeliveryTerms" };
+        var extraUblPartyPresent = !cii && root.Elements().Any(element => extraUblPartyFields.Contains(element.Name));
+        var extraUblPartyFacts = referenceContext?.AdditionalUblPartyFieldsByInvoice is { } suppliedUblParty
+            ? new Dictionary<string, bool>(suppliedUblParty, StringComparer.Ordinal) : null;
+        if (extraUblPartyFacts is not null && (cii || !multi || extraUblPartyFacts.Count != viewIds.Count ||
+            extraUblPartyFacts.Keys.Any(key => !viewIds.Contains(key)) || !extraUblPartyPresent))
+            throw new InvalidDataException("Additional UBL party allocations do not match the captured multi-seller invoice.");
+        if (multi && extraUblPartyPresent && extraUblPartyFacts is null)
+            throw new InvalidDataException("Additional UBL party fields require source-bound allocation for every group.");
         var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
@@ -240,6 +252,8 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             xml = RestoreSharedPaymentFields(xml, sharedSource, view, multi, cii, limits, paymentFact);
             if (!cii && (!multi || extraUblFacts?.GetValueOrDefault(view.InvoiceId) == true))
                 xml = RestoreAdditionalUblHeaderFields(xml, sharedSource, view, multi, headerFact, limits);
+            if (!cii && (!multi || extraUblPartyFacts?.GetValueOrDefault(view.InvoiceId) == true))
+                xml = RestoreAdditionalUblPartyFields(xml, sharedSource, view, multi, headerFact, limits);
             if (cii && (!multi || extraSettlementFacts?.GetValueOrDefault(view.InvoiceId) == true))
                 xml = RestoreAdditionalCiiSettlementFields(xml, sharedSource, view, multi, paymentFact, limits);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
@@ -379,7 +393,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             }
             else
             {
-                var names = new HashSet<XName> { cbc + "Note", cbc + "AccountingCost", cbc + "BuyerReference", cbc + "CopyIndicator", cbc + "PricingCurrencyCode", cbc + "PaymentCurrencyCode", cbc + "PaymentAlternativeCurrencyCode", cbc + "AccountingCostCode", cac + "TaxExchangeRate", cac + "PricingExchangeRate", cac + "PaymentExchangeRate", cac + "PaymentAlternativeExchangeRate", cac + "Delivery", cac + "OrderReference", cac + "DespatchDocumentReference", cac + "ReceiptDocumentReference", cac + "OriginatorDocumentReference", cac + "ContractDocumentReference", cac + "AdditionalDocumentReference", cac + "ProjectReference" };
+                var names = new HashSet<XName> { cbc + "Note", cbc + "AccountingCost", cbc + "BuyerReference", cbc + "CopyIndicator", cbc + "ProfileExecutionID", cac + "StatementDocumentReference", cac + "BuyerCustomerParty", cac + "SellerSupplierParty", cac + "DeliveryTerms", cbc + "PricingCurrencyCode", cbc + "PaymentCurrencyCode", cbc + "PaymentAlternativeCurrencyCode", cbc + "AccountingCostCode", cac + "TaxExchangeRate", cac + "PricingExchangeRate", cac + "PaymentExchangeRate", cac + "PaymentAlternativeExchangeRate", cac + "Delivery", cac + "OrderReference", cac + "DespatchDocumentReference", cac + "ReceiptDocumentReference", cac + "OriginatorDocumentReference", cac + "ContractDocumentReference", cac + "AdditionalDocumentReference", cac + "ProjectReference" };
                 hasFields = original.Elements().Any(element => names.Contains(element.Name));
             }
             if (hasFields && inverseApply is null) throw new InvalidDataException("Inverse header fields require source-bound allocation.");
@@ -660,6 +674,37 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         {
             var before = target.Elements().FirstOrDefault(e => e.Name == cac + "Delivery" || e.Name == cac + "PaymentMeans" || e.Name == cac + "PaymentTerms" || e.Name == cac + "AllowanceCharge" || e.Name == cac + "TaxTotal" || e.Name == cac + "LegalMonetaryTotal" || e.Name == cac + "InvoiceLine" || e.Name == cac + "CreditNoteLine");
             if (before is null) target.Add(new XElement(representatives[0])); else before.AddBeforeSelf(new XElement(representatives[0]));
+        }
+        return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
+    }
+
+    // These optional UBL aggregates apply only where the caller allocated their original roles.
+    private static byte[] RestoreAdditionalUblPartyFields(byte[] generated, byte[] source, FrenchReportingView15 view,
+        bool multi, bool? inverseApply, XmlInputLimits limits)
+    {
+        XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var original = FrenchBoundedXml.Load(source);
+        if (!multi && SourceInvoiceId(original, false) != view.InvoiceId && inverseApply != true) return generated;
+        var target = FrenchBoundedXml.Load(generated);
+        var credit = target.Name.LocalName == "CreditNote";
+        var names = new[] { cbc + "ProfileExecutionID", cac + "StatementDocumentReference", cac + "BuyerCustomerParty", cac + "SellerSupplierParty", cac + "DeliveryTerms" };
+        foreach (var name in names)
+        {
+            var fields = original.Elements(name).ToArray();
+            var repeated = name == cac + "StatementDocumentReference" || (credit && name == cac + "DeliveryTerms");
+            if ((!repeated && fields.Length > 1) || (name == cbc + "ProfileExecutionID" && fields.Any(field => field.HasElements)))
+                throw new InvalidDataException("An additional UBL party field is ambiguous.");
+            target.Elements(name).Remove();
+            var following = name == cbc + "ProfileExecutionID" ? new HashSet<XName> { cbc + "ID" } :
+                name == cac + "StatementDocumentReference" ? (credit
+                    ? new HashSet<XName> { cac + "OriginatorDocumentReference", cac + "Signature", cac + "AccountingSupplierParty" }
+                    : new HashSet<XName> { cac + "OriginatorDocumentReference", cac + "ContractDocumentReference", cac + "AdditionalDocumentReference", cac + "ProjectReference", cac + "Signature", cac + "AccountingSupplierParty" }) :
+                name == cac + "BuyerCustomerParty" ? new HashSet<XName> { cac + "SellerSupplierParty", cac + "TaxRepresentativeParty", cac + "Delivery", cac + "DeliveryTerms", cac + "PaymentMeans", cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "LegalMonetaryTotal" } :
+                name == cac + "SellerSupplierParty" ? new HashSet<XName> { cac + "TaxRepresentativeParty", cac + "Delivery", cac + "DeliveryTerms", cac + "PaymentMeans", cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "LegalMonetaryTotal" } :
+                new HashSet<XName> { cac + "PaymentMeans", cac + "PaymentTerms", cac + "PrepaidPayment", cac + "AllowanceCharge", cac + "TaxExchangeRate", cac + "PricingExchangeRate", cac + "PaymentExchangeRate", cac + "PaymentAlternativeExchangeRate", cac + "TaxTotal", cac + "LegalMonetaryTotal" };
+            var before = target.Elements().FirstOrDefault(element => following.Contains(element.Name));
+            foreach (var field in fields) if (before is null) target.Add(new XElement(field)); else before.AddBeforeSelf(new XElement(field));
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
