@@ -1,0 +1,7 @@
+# Offline browser invoice inspection
+
+`web/offline-validation/` is a static, local-only XML inspection page. Open it from a local static host or distribute the directory as static files. Invoice bytes are read through the browser file picker and are not uploaded; the page's content security policy blocks network connections. Input is limited to 5 MiB, UTF-8 XML and documents without DTD or entity declarations. UBL Invoice, UBL CreditNote and CII roots are recognized.
+
+This first stage reports malformed XML as rejected and recognizable well-formed XML as **incomplete**. It does not evaluate XSD schemas, Schematron rules or any invoice profile, so it must not be used as evidence that an invoice is valid.
+
+Full offline validation requires a separately integrated browser-compatible execution engine, independently authenticated rule bundles, bounded resource loading and a way to interrupt long-running work. The .NET validation engine is separated from the SaxonCS executor, but compatibility and resource isolation for browser WebAssembly have not been established. [Saxonica lists SaxonJS as its browser XSLT processor](https://www.saxonica.com/products/platforms.html); selecting it requires an explicit dependency and license review, compiled rule assets, and equivalent diagnostics. The existing SaxonCS implementation remains the server and desktop executor. Browser, XSD and rule-processor verification belongs in #129.
