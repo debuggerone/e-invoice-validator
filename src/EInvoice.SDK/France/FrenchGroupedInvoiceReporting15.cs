@@ -99,6 +99,7 @@ public static class FrenchGroupedInvoiceReporting15
                             return Incomplete("A selected CII line delivery contains fields that cannot be projected into the report.");
                     }
                     _ = FrenchOrdinaryInvoiceReporting15.LineDelivery(rawLines[index], cii);
+                    EnsureMappedAdjustmentFields(rawLines[index], cii);
                 }
             }
             IReadOnlyList<FrenchReportingView15> views = cii
@@ -116,6 +117,32 @@ public static class FrenchGroupedInvoiceReporting15
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
         }
+    }
+
+    // Reporting retains adjustment indicators and amounts, and UBL price bases
+    // used as gross price. Other component metadata has no mapped destination.
+    private static void EnsureMappedAdjustmentFields(XElement line, bool cii)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var priceAdjustments = cii
+            ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice").Elements(Ram + "AppliedTradeAllowanceCharge")
+            : line.Elements(cac + "Price").Elements(cac + "AllowanceCharge");
+        var lineAdjustments = cii
+            ? line.Elements(Ram + "SpecifiedLineTradeSettlement").Elements(Ram + "SpecifiedTradeAllowanceCharge")
+            : line.Elements(cac + "AllowanceCharge");
+        void Check(IEnumerable<XElement> adjustments, bool price)
+        {
+            var allowed = cii ? new HashSet<XName> { Ram + "ChargeIndicator", Ram + "ActualAmount" } :
+                price ? new HashSet<XName> { Cbc + "ChargeIndicator", Cbc + "Amount", Cbc + "BaseAmount" } :
+                new HashSet<XName> { Cbc + "ChargeIndicator", Cbc + "Amount" };
+            foreach (var adjustment in adjustments)
+                if (adjustment.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                    adjustment.Elements().Any(field => !allowed.Contains(field.Name)) ||
+                    adjustment.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                    throw new InvalidDataException("A selected grouped line adjustment contains fields that cannot be projected into the report.");
+        }
+        Check(priceAdjustments, true);
+        Check(lineAdjustments, false);
     }
 
     private static IReadOnlyList<FrenchReportingView15> ReadBidirectionalCii(byte[] source)
