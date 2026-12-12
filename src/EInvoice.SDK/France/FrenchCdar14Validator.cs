@@ -796,7 +796,7 @@ public static class FrenchCdar14Validator
                                         issues.Add(new Issue("france-cdar-1.4", "information", "Status 501 file-reason selection requires authenticated file-level context.", "BR-FR-CDV-CL-09"));
                                 }
                         }
-                        if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value != "501")
+                        if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements)
                         {
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
@@ -806,6 +806,11 @@ public static class FrenchCdar14Validator
                                     var reasons = details[detailIndex].Elements(Ram + "ReasonCode").Take(2).ToArray();
                                     if (eventStatuses.Length != 1 || eventStatuses[0].HasElements || eventStatuses[0].Value != "501" ||
                                         reasons.Length != 1 || reasons[0].HasElements || string.IsNullOrWhiteSpace(reasons[0].Value)) continue;
+                                    // An equal status can also be a repeated earlier event,
+                                    // but only independently authenticated history establishes it.
+                                    if (statuses[0].Value == "501" && (!anomalyPositionsBound ||
+                                        !boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var repeatedFlow) ||
+                                        repeatedFlow.ReasonCode != reasons[0].Value || repeatedFlow.IsCurrentPublicPlatformEvent != false)) continue;
                                     // The current message recipient does not establish a historical flow recipient.
                                     if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var flowFact) ||
                                         flowFact.ReasonCode != reasons[0].Value || flowFact.IsPublicPlatformFlowRecipient != true ||
@@ -819,7 +824,7 @@ public static class FrenchCdar14Validator
                                     var reason = reasons[0].Value;
                                     if (!PublicFlowReasons.Contains(reason) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not list this historical unreadable-flow reason.", "FR-PPF-G7-18"));
-                                    if (flowFact.IsFileLevelUnreceivable == true) ReasonValue("status501", reason);
+                                    if (flowFact.IsFileLevelUnreceivable == true && statuses[0].Value != "501") ReasonValue("status501", reason);
                                     else if (flowFact.IsFileLevelUnreceivable == false && !PublicFlowLevelReasons.Contains(reason) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "This reason is not listed for a historical public-platform flow-level rejection.", "FR-PPF-G7-18"));
                                     else if (flowFact.IsFileLevelUnreceivable is null && unavailableLists.Add("historical-flow-level") && issues.Count < 999)
