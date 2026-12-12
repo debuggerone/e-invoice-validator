@@ -69,16 +69,16 @@ public static class FrenchPaymentReporting15Validator
                 !string.Equals(currencyEvidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase))) throw new InvalidDataException();
             var root = FrenchBoundedXml.Load(snapshot);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException();
-            var paymentReport = One(root, "PaymentsReport", true)!;
             var complete = true;
             void Add(string rule, string message)
             {
                 if (issues.Count >= 1000) throw new InvalidDataException();
                 issues.Add(new Issue("france-reporting-1.5", "error", message, rule));
             }
-            if (root.Elements("TransactionsReport").Any())
+            if (root.Element("TransactionsReport") is not null && root.Element("PaymentsReport") is not null)
                 Add("FR-PPF-G6-29", "Transaction and payment reports must be transmitted separately.");
 
+            var paymentReport = One(root, "PaymentsReport", true)!;
             var groups = paymentReport.Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
             if (groups.Length is 0 or > 10000 || currencyEvidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true) throw new InvalidDataException();
             var subtotalCount = 0;
