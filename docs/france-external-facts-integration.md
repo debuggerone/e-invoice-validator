@@ -63,3 +63,5 @@ The supplied 1.5 material's G6.22, G7.51 and G8.01 restrict transmissions sent t
 A malformed record in supplied transmission history makes the uniqueness check incomplete, but a separate valid matching record still establishes a G8.05 duplicate. Stale or unbound history cannot establish a duplicate.
 
 G8.05 comparison also requires unambiguous identifier and period leaf fields and the reporting date-year limits from G1.36. Unsupported attributes or out-of-range years leave the comparison incomplete rather than establishing a duplicate from uncertain fields.
+
+Payment checks continue with later groups and subtotals after an ambiguous or missing field makes one group or subtotal incomplete. Independently established errors remain available to the composite, subject to the existing input and diagnostic limits.
