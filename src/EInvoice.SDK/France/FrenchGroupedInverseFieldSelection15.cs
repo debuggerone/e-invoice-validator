@@ -57,13 +57,13 @@ internal static class FrenchGroupedInverseFieldSelection15
 
     internal sealed record Selection(byte[] SharedSource, byte[] LineSource, IReadOnlyDictionary<string, bool> LineDecisions);
 
-    internal static Selection Select(byte[] source, byte[] selection, bool cii, IReadOnlyList<FrenchGroupedInverseFieldFact15> supplied, XmlInputLimits limits)
+    internal static Selection Select(byte[] source, byte[] selection, bool cii, IReadOnlyList<FrenchGroupedInverseFieldFact15> supplied, XmlInputLimits limits, bool lineOnly = false)
     {
         var facts = new Dictionary<(string Scope, string? LineId, string Field, int Occurrence), bool>();
         foreach (var fact in supplied)
         {
             if (fact is null || fact.Scope is not ("header" or "payment" or "line") || string.IsNullOrWhiteSpace(fact.Field) ||
-                fact.Occurrence < 0 || (fact.Scope == "line" ? string.IsNullOrWhiteSpace(fact.LineId) : fact.LineId is not null) ||
+                (lineOnly && fact.Scope != "line") || fact.Occurrence < 0 || (fact.Scope == "line" ? string.IsNullOrWhiteSpace(fact.LineId) : fact.LineId is not null) ||
                 !facts.TryAdd((fact.Scope, fact.LineId, fact.Field, fact.Occurrence), fact.Applies))
                 throw new InvalidDataException("An inverse field decision is invalid or duplicated.");
         }
@@ -98,10 +98,13 @@ internal static class FrenchGroupedInverseFieldSelection15
             var transaction = shared.Elements(Cii + "SupplyChainTradeTransaction").Single();
             var agreement = transaction.Elements(Ram + "ApplicableHeaderTradeAgreement").Single();
             var settlement = transaction.Elements(Ram + "ApplicableHeaderTradeSettlement").Single();
-            Filter(document, "header", null, [Ram + "IncludedNote", Ram + "CopyIndicator"]);
-            Filter(agreement, "header", null, [Ram + "BuyerReference", Ram + "SellerOrderReferencedDocument", Ram + "BuyerOrderReferencedDocument", Ram + "ContractReferencedDocument", Ram + "AdditionalReferencedDocument", Ram + "SpecifiedProcuringProject", Ram + "SalesAgentTradeParty", Ram + "BuyerTaxRepresentativeTradeParty", Ram + "ProductEndUserTradeParty", Ram + "ApplicableTradeDeliveryTerms", Ram + "QuotationReferencedDocument", Ram + "BuyerAgentTradeParty", Ram + "UltimateCustomerOrderReferencedDocument"]);
-            Filter(transaction, "header", null, [Ram + "ApplicableHeaderTradeDelivery"], keepEmptyDelivery: true);
-            Filter(settlement, "payment", null, [Ram + "CreditorReferenceID", Ram + "PaymentReference", Ram + "PayeeTradeParty", Ram + "SpecifiedTradeSettlementPaymentMeans", Ram + "SpecifiedTradePaymentTerms", Ram + "InvoiceIssuerReference", Ram + "InvoicerTradeParty", Ram + "InvoiceeTradeParty", Ram + "PayerTradeParty", Ram + "TaxApplicableTradeCurrencyExchange", Ram + "BillingSpecifiedPeriod"]);
+            if (!lineOnly)
+            {
+                Filter(document, "header", null, [Ram + "IncludedNote", Ram + "CopyIndicator"]);
+                Filter(agreement, "header", null, [Ram + "BuyerReference", Ram + "SellerOrderReferencedDocument", Ram + "BuyerOrderReferencedDocument", Ram + "ContractReferencedDocument", Ram + "AdditionalReferencedDocument", Ram + "SpecifiedProcuringProject", Ram + "SalesAgentTradeParty", Ram + "BuyerTaxRepresentativeTradeParty", Ram + "ProductEndUserTradeParty", Ram + "ApplicableTradeDeliveryTerms", Ram + "QuotationReferencedDocument", Ram + "BuyerAgentTradeParty", Ram + "UltimateCustomerOrderReferencedDocument"]);
+                Filter(transaction, "header", null, [Ram + "ApplicableHeaderTradeDelivery"], keepEmptyDelivery: true);
+                Filter(settlement, "payment", null, [Ram + "CreditorReferenceID", Ram + "PaymentReference", Ram + "PayeeTradeParty", Ram + "SpecifiedTradeSettlementPaymentMeans", Ram + "SpecifiedTradePaymentTerms", Ram + "InvoiceIssuerReference", Ram + "InvoicerTradeParty", Ram + "InvoiceeTradeParty", Ram + "PayerTradeParty", Ram + "TaxApplicableTradeCurrencyExchange", Ram + "BillingSpecifiedPeriod"]);
+            }
             foreach (var line in lines.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem"))
             {
                 var ids = line.Elements(Ram + "AssociatedDocumentLineDocument").Elements(Ram + "LineID").Take(2).ToArray();
@@ -119,8 +122,11 @@ internal static class FrenchGroupedInverseFieldSelection15
         }
         else
         {
-            Filter(shared, "header", null, [Cbc + "Note", Cbc + "AccountingCost", Cbc + "BuyerReference", Cbc + "CopyIndicator", Cac + "InvoicePeriod", Cbc + "ProfileExecutionID", Cac + "StatementDocumentReference", Cac + "BuyerCustomerParty", Cac + "SellerSupplierParty", Cac + "DeliveryTerms", Cbc + "PricingCurrencyCode", Cbc + "PaymentCurrencyCode", Cbc + "PaymentAlternativeCurrencyCode", Cbc + "AccountingCostCode", Cac + "TaxExchangeRate", Cac + "PricingExchangeRate", Cac + "PaymentExchangeRate", Cac + "PaymentAlternativeExchangeRate", Cac + "Delivery", Cac + "OrderReference", Cac + "DespatchDocumentReference", Cac + "ReceiptDocumentReference", Cac + "OriginatorDocumentReference", Cac + "ContractDocumentReference", Cac + "AdditionalDocumentReference", Cac + "ProjectReference"]);
-            Filter(shared, "payment", null, [Cbc + "DueDate", Cac + "PayeeParty", Cac + "PaymentMeans", Cac + "PaymentTerms"]);
+            if (!lineOnly)
+            {
+                Filter(shared, "header", null, [Cbc + "Note", Cbc + "AccountingCost", Cbc + "BuyerReference", Cbc + "CopyIndicator", Cac + "InvoicePeriod", Cbc + "ProfileExecutionID", Cac + "StatementDocumentReference", Cac + "BuyerCustomerParty", Cac + "SellerSupplierParty", Cac + "DeliveryTerms", Cbc + "PricingCurrencyCode", Cbc + "PaymentCurrencyCode", Cbc + "PaymentAlternativeCurrencyCode", Cbc + "AccountingCostCode", Cac + "TaxExchangeRate", Cac + "PricingExchangeRate", Cac + "PaymentExchangeRate", Cac + "PaymentAlternativeExchangeRate", Cac + "Delivery", Cac + "OrderReference", Cac + "DespatchDocumentReference", Cac + "ReceiptDocumentReference", Cac + "OriginatorDocumentReference", Cac + "ContractDocumentReference", Cac + "AdditionalDocumentReference", Cac + "ProjectReference"]);
+                Filter(shared, "payment", null, [Cbc + "DueDate", Cac + "PayeeParty", Cac + "PaymentMeans", Cac + "PaymentTerms"]);
+            }
             var lineName = lines.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
             foreach (var line in lines.Elements(lineName))
             {
