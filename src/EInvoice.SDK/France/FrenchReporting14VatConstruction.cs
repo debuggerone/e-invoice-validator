@@ -261,6 +261,27 @@ public static class FrenchReporting14VatConstruction
                 var next = target.Elements("AllowanceCharge").FirstOrDefault() ?? totals[0];
                 next.AddBeforeSelf(mappedPeriod);
             }
+            // BT-72 maps to TT-41. Multiple delivery groups or source address
+            // details need separate occurrence binding and cannot be inferred.
+            var deliveries = target.Elements("Delivery").Take(2).ToArray();
+            var sourceDeliveryDate = parsed.Document.DeliveryDate;
+            if (deliveries.Length > 1 || parsed.Document.Delivery is not null)
+                return Incomplete("The delivery groups or source delivery details need explicit allocation.");
+            if (deliveries.Length == 1)
+            {
+                var deliveryDates = deliveries[0].Elements("Date").Take(2).ToArray();
+                if (deliveryDates.Length > 1 || deliveryDates.Any(field => field.HasElements ||
+                    field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || sourceDeliveryDate is null ||
+                    field.Value != sourceDeliveryDate.Value.ToString("yyyyMMdd", CultureInfo.InvariantCulture)))
+                    return Incomplete("The template delivery date conflicts with the source or is ambiguous.");
+                if (deliveryDates.Length == 0 && sourceDeliveryDate is DateOnly deliveryDate)
+                    deliveries[0].AddFirst(new XElement("Date", deliveryDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));
+            }
+            else if (sourceDeliveryDate is DateOnly deliveryDate)
+            {
+                var next = target.Elements("InvoicePeriod").FirstOrDefault() ?? target.Elements("AllowanceCharge").FirstOrDefault() ?? totals[0];
+                next.AddBeforeSelf(new XElement("Delivery", new XElement("Date", deliveryDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture))));
+            }
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
                 return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
