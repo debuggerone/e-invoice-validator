@@ -360,29 +360,41 @@ public static class FrenchReporting14VatConstruction
                     followingRepresentative.AddBeforeSelf(mappedRepresentative);
                 }
             }
-            // BT-72 maps to TT-41. Multiple delivery groups or source address
-            // details need separate occurrence binding and cannot be inferred.
+            // BT-72 and BT-75..80/165 map to the 1.4 delivery date and
+            // address. The report has no slot for delivery party or location IDs.
             var deliveries = target.Elements("Delivery").Take(2).ToArray();
+            var sourceDelivery = parsed.Document.Delivery;
             var sourceDeliveryDate = parsed.Document.DeliveryDate;
-            if (deliveries.Length > 1 || parsed.Document.Delivery is not null || deliveries.Any(delivery =>
-                delivery.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
-                delivery.Elements().Any(field => field.Name != XName.Get("Date")) ||
-                delivery.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))))
-                return Incomplete("The delivery groups or source delivery details need explicit allocation.");
-            if (deliveries.Length == 1)
+            if (deliveries.Length > 1 || (sourceDelivery is not null &&
+                (sourceDelivery.Name is not null || sourceDelivery.LocationId is not null || sourceDelivery.LocationScheme is not null)))
+                return Incomplete("The delivery groups or source delivery identity need explicit allocation.");
+            XElement? mappedDelivery = null;
+            if (sourceDeliveryDate is not null || sourceDelivery?.Address is not null)
             {
-                var deliveryDates = deliveries[0].Elements("Date").Take(2).ToArray();
-                if (deliveryDates.Length > 1 || deliveryDates.Any(field => field.HasElements ||
-                    field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || sourceDeliveryDate is null ||
-                    field.Value != sourceDeliveryDate.Value.ToString("yyyyMMdd", CultureInfo.InvariantCulture)))
-                    return Incomplete("The template delivery date conflicts with the source or is ambiguous.");
-                if (deliveryDates.Length == 0 && sourceDeliveryDate is DateOnly deliveryDate)
-                    deliveries[0].AddFirst(new XElement("Date", deliveryDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));
+                mappedDelivery = new XElement("Delivery");
+                if (sourceDeliveryDate is DateOnly deliveryDate)
+                    mappedDelivery.Add(new XElement("Date", deliveryDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));
+                if (sourceDelivery?.Address is { } sourceAddress)
+                {
+                    var mappedAddress = new XElement("Location");
+                    void AddAddress(string name, string? value) { if (value is not null) mappedAddress.Add(new XElement(name, value)); }
+                    AddAddress("LineOne", sourceAddress.Street);
+                    AddAddress("LineTwo", sourceAddress.AdditionalStreet);
+                    AddAddress("LineThree", sourceAddress.ThirdAddressLine);
+                    AddAddress("CityName", sourceAddress.City);
+                    AddAddress("PostalZone", sourceAddress.PostalCode);
+                    AddAddress("CountrySubentity", sourceAddress.Region);
+                    AddAddress("CountryId", sourceAddress.CountryCode);
+                    if (!mappedAddress.HasElements) return Incomplete("The source delivery address is empty or ambiguous.");
+                    mappedDelivery.Add(mappedAddress);
+                }
             }
-            else if (sourceDeliveryDate is DateOnly deliveryDate)
+            if (deliveries.Length == 1 && (mappedDelivery is null || !XNode.DeepEquals(deliveries[0], mappedDelivery)))
+                return Incomplete("The template delivery conflicts with the source or contains unsupported data.");
+            if (deliveries.Length == 0 && mappedDelivery is not null)
             {
                 var next = target.Elements("InvoicePeriod").FirstOrDefault() ?? target.Elements("AllowanceCharge").FirstOrDefault() ?? totals[0];
-                next.AddBeforeSelf(new XElement("Delivery", new XElement("Date", deliveryDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture))));
+                next.AddBeforeSelf(mappedDelivery);
             }
             // BT-92/95/96 and BT-99/102/103 map to 1.4 document
             // AllowanceCharge fields. Basis, rate and reason details have no
