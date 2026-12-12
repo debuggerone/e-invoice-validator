@@ -258,6 +258,8 @@ For the non-invoice statuses with a selected public-platform reason list, the st
 
 With a matching subject and profile and an explicitly selected public-platform sender or recipient, the party-context check also applies the supplied 1.5 material's G7.01 role list to message sender, issuer and recipient roles and referenced-object issuer and recipient roles. Duplicate or mixed-content roles remain incomplete; this general list does not replace narrower role rules or directory evidence.
 
+For a confirmed public-platform business-object subject and profile, P1.14 in the supplied 1.5 material requires one reference and a false multiple-reference indicator (`false` or XML boolean `0`). Transport-flow subjects and invoice status 501 are treated as flow cases; an ambiguous invoice status leaves this check incomplete.
+
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
 Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them. This check also applies in the non-invoice composite path independently of whether the supplied subject and profile can be reconciled.
@@ -269,6 +271,8 @@ For a collected-payment status sent to the public platform, a negative `MEN` amo
 For CDAR messages referring to e-reporting transmissions, `CheckReportingPeriods` checks the 50-character transmission-ID limit (G7.34) and checks G7.35 against independently supplied start and end dates keyed by transmission ID. The CLI equivalent is `france-cdar-reporting-periods message.xml periods.json`, with a context file such as `{"transmission-1":{"start":"2026-12-01","end":"2026-12-31"}}`. The composite accepts the same context through the SDK's `reportingPeriods` argument or the CLI option `--reporting-periods=periods.json`, together with an explicit reporting subject and matching profile. The caller must authenticate that context; missing, conflicting or ambiguous context produces an incomplete result. This check is separate from full schema and lifecycle validation.
 
 With a matching reporting subject and profile, the composite's reference check also applies G7.34 without period evidence, including when the referenced status is missing or ambiguous. It retains an independently established identifier-length violation while leaving status-dependent checks incomplete.
+
+For matching reporting, F1 and lifecycle subjects, that reference check also retains independently established G7.31 date and G7.35 reporting-period violations when status is missing or ambiguous. Invoice and transport references retain the status gate because an unreadable flow has separate handling.
 
 For CDAR messages referring to invoices, `CheckInvoiceDates` compares the referenced issue dates with independently supplied invoice dates (G7.31). The SDK's `French15CompositeValidator.CheckCdar` also accepts these dates through its optional `invoiceDates` argument. Status `501` is excluded because it refers to an unreadable flow; missing or ambiguous invoice context remains incomplete.
 

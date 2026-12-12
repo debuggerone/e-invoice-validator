@@ -70,11 +70,12 @@ public static partial class FrenchTransactionReporting15Validator
                 }
                 else complete = false;
                 var taxName = invoice ? "TaxAmount" : "TaxTotal";
-                if (!TryAmount(totals[0], taxName, out var totalTax) || !TrySum(subtotals, taxName, out var breakdownTax))
-                    complete = false;
-                else if (currency == "EUR")
+                // The annex limits the VAT-total comparison to EUR invoices or transactions.
+                if (currency == "EUR")
                 {
-                    if ((string?)totals[0].Element(taxName)!.Attribute("CurrencyCode") is not (null or "EUR") ||
+                    if (!TryAmount(totals[0], taxName, out var totalTax) || !TrySum(subtotals, taxName, out var breakdownTax))
+                        complete = false;
+                    else if ((string?)totals[0].Element(taxName)!.Attribute("CurrencyCode") is not (null or "EUR") ||
                         boundTaxCurrencies is not null && boundTaxCurrencies.TryGetValue(index, out var supplied) && supplied != "EUR") complete = false;
                     else if (Math.Abs(checked(totalTax - breakdownTax)) > 0.01m)
                         issues.Add(new Issue("france-reporting-1.5", "error", "VAT breakdown amounts do not match the EUR tax total.", "FR-PPF-G1-53"));
