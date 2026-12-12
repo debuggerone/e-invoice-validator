@@ -21,7 +21,9 @@ public static partial class FrenchTransactionReporting15Validator
     internal static bool IsSupportedInvoiceType(string? type) => type is not null && InvoiceTypes.Contains(type);
     internal static bool IsSupportedReportingFramework(string? framework) => framework is not null && ReportingFrameworks.Contains(framework);
 
-    public static FrenchReporting15Result Check(byte[] xml)
+    public static FrenchReporting15Result Check(byte[] xml) => Check(xml, null);
+
+    internal static FrenchReporting15Result Check(byte[] xml, IReadOnlyDictionary<int, string>? boundTaxCurrencies)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var issues = new List<Issue>();
@@ -37,8 +39,9 @@ public static partial class FrenchTransactionReporting15Validator
             var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
             if (groups.Length is 0 or > 10000) throw new InvalidDataException();
             var count = 0;
-            foreach (var group in groups)
+            for (var index = 0; index < groups.Length; index++)
             {
+                var group = groups[index];
                 var invoice = group.Name == XName.Get("Invoice");
                 if (!invoice && !CheckTransactionCategory(group, issues)) complete = false;
                 if (invoice && !CheckPrices(group, issues)) complete = false;
@@ -65,15 +68,15 @@ public static partial class FrenchTransactionReporting15Validator
                         issues.Add(new Issue("france-reporting-1.5", "error", "Taxable amounts do not match the transaction net total.", "FR-PPF-G1-53"));
                 }
                 else complete = false;
-                if (currency == "EUR")
+                var taxName = invoice ? "TaxAmount" : "TaxTotal";
+                if (!TryAmount(totals[0], taxName, out var totalTax) || !TrySum(subtotals, taxName, out var breakdownTax))
+                    complete = false;
+                else if (currency == "EUR")
                 {
-                    var taxName = invoice ? "TaxAmount" : "TaxTotal";
-                    if (TryAmount(totals[0], taxName, out var totalTax) && TrySum(subtotals, taxName, out var breakdownTax))
-                    {
-                        if (Math.Abs(checked(totalTax - breakdownTax)) > 0.01m)
-                            issues.Add(new Issue("france-reporting-1.5", "error", "VAT breakdown amounts do not match the EUR tax total.", "FR-PPF-G1-53"));
-                    }
-                    else complete = false;
+                    if ((string?)totals[0].Element(taxName)!.Attribute("CurrencyCode") is not (null or "EUR") ||
+                        boundTaxCurrencies is not null && boundTaxCurrencies.TryGetValue(index, out var supplied) && supplied != "EUR") complete = false;
+                    else if (Math.Abs(checked(totalTax - breakdownTax)) > 0.01m)
+                        issues.Add(new Issue("france-reporting-1.5", "error", "VAT breakdown amounts do not match the EUR tax total.", "FR-PPF-G1-53"));
                 }
                 if (issues.Count >= 998) { complete = false; break; }
             }

@@ -404,7 +404,7 @@ static FrenchReportingTaxCurrencyEvidence ReadTaxCurrencies(string path)
             foreach (var entry in field.Value.EnumerateObject())
             {
                 if (currencies.Count >= 10000 || !int.TryParse(entry.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var index) || index < 0 ||
-                    entry.Value.ValueKind != JsonValueKind.String || entry.Value.GetString() is not string code ||
+                    entry.Name != index.ToString(CultureInfo.InvariantCulture) || entry.Value.ValueKind != JsonValueKind.String || entry.Value.GetString() is not string code ||
                     code.Length != 3 || code.Any(c => c is < 'A' or > 'Z') || !currencies.TryAdd(index, code))
                     throw new InvalidDataException("Invalid or duplicate tax currency entry.");
             }
