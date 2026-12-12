@@ -96,3 +96,10 @@ selects calculation outside the business document. Callers must inspect the loss
 list before discarding the original. `InvoiceJsonV2.Write` serializes the
 resulting envelope with the same size, precision and duplicate-key protections
 as the reader.
+
+The generated [semantic field inventory](validation/en16931-json-v2-coverage.json)
+records the currently annotated v2 properties and their SDK mappings. Regenerate
+it with `python3 tools/semantic-coverage/generate.py`. Its scope is the fields
+present in the schema; missing terms, normative wording, rule associations,
+profile-specific mappings and per-field test evidence still require independent
+source-backed work. It is not a completeness or conformance claim.
