@@ -42,7 +42,9 @@ public static class FrenchInvoice14FranchiseSupplement
                 sellers = suppliers.Elements(cac + "Party").Take(2).ToArray();
                 breakdowns = root.Elements(cac + "TaxTotal").Elements(cac + "TaxSubtotal").Take(10001).ToArray();
             }
-            if (sellers.Length > 1 || breakdowns.Length > 10000) return Incomplete();
+            // Ambiguous seller details do not prevent an independent VAT
+            // breakdown finding; the seller-dependent branch handles them below.
+            if (breakdowns.Length > 10000) return Incomplete();
             var issues = new List<Issue>();
             var complete = true;
             var found = false;
@@ -57,7 +59,9 @@ public static class FrenchInvoice14FranchiseSupplement
                 if (categories.Length > 1 || reasons.Length > 1 || categories.Any(x => x.HasElements) || reasons.Any(x => x.HasElements)) { unknown = true; continue; }
                 if (categories.Length == 1 && categories[0].Value == "E" && reasons.Length == 1 && reasons[0].Value == "VATEX-FR-FRANCHISE") found = true;
             }
-            if (evidence.IsFranchise == false) return found ? Incomplete() : new(true, []);
+            // An unclassifiable VAT breakdown could itself contain the franchise
+            // code, so it cannot establish consistency with non-franchise evidence.
+            if (evidence.IsFranchise == false) return found || unknown ? Incomplete() : new(true, []);
             if (!found && unknown) complete = false;
             else if (!found) issues.Add(Error("A franchise invoice requires an exempt VAT breakdown with the franchise exemption code."));
             if (evidence.SellerHasVatNumber is null) complete = false;
