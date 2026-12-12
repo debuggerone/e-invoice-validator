@@ -252,6 +252,8 @@ For public-platform invoice CDAR refusal events, the supplied 1.5 material's G7.
 
 For public-platform CDAR exchanges, the composite checks a characteristic's supplied measurement unit against the `unit` list in the caller's trusted code-list descriptor (G7.30 in the supplied 1.5 material). A missing unit or list, or mixed-content measurement, leaves that check incomplete; this does not establish schema validity or complete lifecycle conformance.
 
+For the non-invoice statuses with a selected public-platform reason list, the status check applies G7.08 from the supplied 1.5 material when the applicable public-platform context is established and no detail contains a possible reason. If a reason might belong to a historical detail, the current event's reason remains incomplete rather than being inferred. The composite retains an independently established missing-reason error.
+
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
 Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them.
