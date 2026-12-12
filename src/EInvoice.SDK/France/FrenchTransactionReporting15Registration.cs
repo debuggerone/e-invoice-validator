@@ -34,8 +34,8 @@ public static partial class FrenchTransactionReporting15Validator
             var reports = root.Elements("TransactionsReport").Take(2).ToArray();
             if (reports.Length != 1) throw new InvalidDataException();
             var groups = reports[0].Elements().Where(x => x.Name == XName.Get("Invoice") || x.Name == XName.Get("Transactions")).Take(10001).ToArray();
-            if (groups.Length is 0 or > 10000 || evidence?.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length) == true)
-                throw new InvalidDataException();
+            if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+            if (evidence?.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length) == true) complete = false;
             for (var i = 0; i < groups.Length; i++)
             {
                 FrenchReportingRegistrationContext? context = null;
@@ -60,7 +60,8 @@ public static partial class FrenchTransactionReporting15Validator
         {
             // The supplied specification does not identify a seller field in an
             // aggregate group. These facts must be authenticated independently.
-            if (context?.Buyer is not null || context?.AggregateIsB2C is null) { complete = false; return; }
+            if (context?.Buyer is not null) complete = false;
+            if (context?.AggregateIsB2C is null) { complete = false; return; }
             if (context.AggregateIsB2C == false) return;
             var seller = context.Seller;
             if (seller?.SubjectToFrenchVat is null) { complete = false; return; }

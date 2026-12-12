@@ -284,6 +284,8 @@ public static class French15CodeListChecks
                 if (FrenchCdarPublicStatuses.HasNonInvoiceObject(xml)) return Incomplete(lists);
                 var boundEvents = FrenchCdar15ReasonContext.BindEvents(xml, root, reasonEvidence);
                 var boundDetails = FrenchCdar15ReasonContext.BindDetails(xml, root, reasonEvidence);
+                if (!FrenchCdar15ReasonContext.AllEvidenceBound(xml, root, reasonEvidence, boundEvents, boundDetails))
+                    unavailableContexts.Add("unbound reason evidence");
                 var references = root.Element(Cdar + "AcknowledgementDocument")?.Elements(Ram + "ReferenceReferencedDocument") ?? [];
                 var cdarProfile = (string?)root.Element(Cdar + "ExchangedDocumentContext")?.Element(Ram + "GuidelineSpecifiedDocumentContextParameter")?.Element(Ram + "ID");
                 if (cdarProfile is "urn.cpro.gouv.fr:1p0:CDV:invoice" or "urn.cpro.gouv.fr:1p0:CDV:einvoicingF2")

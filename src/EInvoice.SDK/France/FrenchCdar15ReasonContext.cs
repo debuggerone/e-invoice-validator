@@ -49,19 +49,43 @@ public static class FrenchCdar15ReasonContext
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
 
+    // Unmatched or stale records must not disappear merely because another check
+    // can decide a reason from document data or separately supplied facts.
+    internal static bool AllEvidenceBound(byte[] xml, XElement root, FrenchCdar15ReasonEvidence? evidence,
+        Dictionary<XElement, FrenchCdar15ReasonEventEvidence> events,
+        Dictionary<XElement, FrenchCdar15ReasonEventEvidence> details)
+    {
+        if (evidence is null) return true;
+        if (evidence.Events is null || evidence.Events.Count > 10000 ||
+            !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return false;
+        return events.Count + details.Count + BindReferences(xml, root, evidence).Count == evidence.Events.Count;
+    }
+
+    // Discard only malformed or duplicated keys, leaving independent keys usable.
+    private static Dictionary<(string, string, string), FrenchCdar15ReasonEventEvidence> UniqueEvents(FrenchCdar15ReasonEvidence evidence)
+    {
+        var result = new Dictionary<(string, string, string), FrenchCdar15ReasonEventEvidence>();
+        var duplicates = new HashSet<(string, string, string)>();
+        foreach (var item in evidence.Events)
+        {
+            if (item is null || string.IsNullOrWhiteSpace(item.ReferenceId) || item.Sequence is null ||
+                (item.Sequence.Length > 0 && string.IsNullOrWhiteSpace(item.Sequence)) ||
+                item.ReasonCode is null || (item.ReasonCode.Length > 0 && string.IsNullOrWhiteSpace(item.ReasonCode)) ||
+                (item.Sequence.Length == 0 && item.ReasonCode.Length > 0)) continue;
+            var key = (item.ReferenceId, item.Sequence, item.ReasonCode);
+            if (duplicates.Contains(key)) continue;
+            if (!result.TryAdd(key, item)) { result.Remove(key); duplicates.Add(key); }
+        }
+        return result;
+    }
+
     // Bind facts to a unique document, reference, detail sequence and reason.
     internal static Dictionary<XElement, FrenchCdar15ReasonEventEvidence> BindEvents(byte[] xml, XElement root, FrenchCdar15ReasonEvidence? evidence)
     {
         var result = new Dictionary<XElement, FrenchCdar15ReasonEventEvidence>();
         if (evidence?.InputSha256 is null || evidence.Events is null || evidence.Events.Count > 10000 ||
             !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return result;
-        var events = new Dictionary<(string, string, string), FrenchCdar15ReasonEventEvidence>();
-        foreach (var item in evidence.Events)
-            if (item is null || string.IsNullOrWhiteSpace(item.ReferenceId) || item.Sequence is null ||
-                (item.Sequence.Length > 0 && string.IsNullOrWhiteSpace(item.Sequence)) ||
-                item.ReasonCode is null || (item.ReasonCode.Length > 0 && string.IsNullOrWhiteSpace(item.ReasonCode)) ||
-                (item.Sequence.Length == 0 && item.ReasonCode.Length > 0) ||
-                !events.TryAdd((item.ReferenceId, item.Sequence, item.ReasonCode), item)) return result;
+        var events = UniqueEvents(evidence);
         var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
         if (acknowledgements.Length != 1) return result;
         var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").ToArray();
@@ -103,15 +127,9 @@ public static class FrenchCdar15ReasonContext
         var result = new Dictionary<XElement, FrenchCdar15ReasonEventEvidence>();
         if (evidence?.InputSha256 is null || evidence.Events is null || evidence.Events.Count > 10000 ||
             !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return result;
-        var keys = new HashSet<(string, string, string)>();
         var factsByDetail = new Dictionary<(string, string), FrenchCdar15ReasonEventEvidence>();
-        foreach (var item in evidence.Events)
+        foreach (var item in UniqueEvents(evidence).Values)
         {
-            if (item is null || string.IsNullOrWhiteSpace(item.ReferenceId) || item.Sequence is null ||
-                (item.Sequence.Length > 0 && string.IsNullOrWhiteSpace(item.Sequence)) ||
-                item.ReasonCode is null || (item.ReasonCode.Length > 0 && string.IsNullOrWhiteSpace(item.ReasonCode)) ||
-                (item.Sequence.Length == 0 && item.ReasonCode.Length > 0) ||
-                !keys.Add((item.ReferenceId, item.Sequence, item.ReasonCode))) return new();
             if (item.Sequence.Length > 0 && item.ReasonCode.Length == 0) factsByDetail.Add((item.ReferenceId, item.Sequence), item);
         }
         var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
@@ -152,15 +170,9 @@ public static class FrenchCdar15ReasonContext
         var result = new Dictionary<XElement, FrenchCdar15ReasonEventEvidence>();
         if (evidence?.InputSha256 is null || evidence.Events is null || evidence.Events.Count > 10000 ||
             !string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase)) return result;
-        var keys = new HashSet<(string, string, string)>();
         var byId = new Dictionary<string, FrenchCdar15ReasonEventEvidence>(StringComparer.Ordinal);
-        foreach (var item in evidence.Events)
+        foreach (var item in UniqueEvents(evidence).Values)
         {
-            if (item is null || string.IsNullOrWhiteSpace(item.ReferenceId) || item.Sequence is null ||
-                (item.Sequence.Length > 0 && string.IsNullOrWhiteSpace(item.Sequence)) || item.ReasonCode is null ||
-                (item.ReasonCode.Length > 0 && string.IsNullOrWhiteSpace(item.ReasonCode)) ||
-                (item.Sequence.Length == 0 && item.ReasonCode.Length > 0) ||
-                !keys.Add((item.ReferenceId, item.Sequence, item.ReasonCode))) return new();
             if (item.Sequence.Length == 0) byId.Add(item.ReferenceId, item);
         }
         var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();

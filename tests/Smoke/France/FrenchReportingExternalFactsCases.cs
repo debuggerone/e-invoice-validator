@@ -32,6 +32,18 @@ internal static class FrenchReportingExternalFactsCases
             !FrenchTransactionReporting15Validator.CheckMargin(duplicateRateXml, duplicateRateFacts).Complete,
             "Margin checks do not infer currencies, group positions or duplicate rate allocation");
 
+        var registration = new FrenchReportingRegistrationEvidence(hash, new Dictionary<int, FrenchReportingRegistrationContext>
+        {
+            [0] = new(new(false, null), new(false, null)),
+            [1] = new(new(true, false), new(false, null), true, "123456789"),
+            [2] = new(null, null)
+        });
+        var registrationResult = FrenchTransactionReporting15Validator.CheckRegistration(xml, registration);
+        var staleRegistration = FrenchTransactionReporting15Validator.CheckRegistration(xml, registration with { InputSha256 = new string('0', 64) });
+        check(!registrationResult.Complete && registrationResult.Issues.Any(i => i.Rule == "FR-PPF-G1-69" && i.Severity == "error") &&
+            !staleRegistration.Complete && !staleRegistration.Issues.Any(i => i.Severity == "error"),
+            "Unrelated and unused registration facts do not hide a bound B2C seller violation; stale facts cannot establish it");
+
         var creation = new FrenchReportingCreationEvidence(hash, "20261210123000", "0238", "1234", true, true);
         var creationGood = FrenchReporting15Creation.Check(xml, creation);
         var creationBad = FrenchReporting15Creation.Check(xml, creation with { GeneratedAtCreation = false });
