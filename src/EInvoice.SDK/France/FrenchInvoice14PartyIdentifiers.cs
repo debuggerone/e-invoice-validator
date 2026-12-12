@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.Validation;
@@ -124,8 +126,11 @@ public static class FrenchInvoice14PartyIdentifiers
                     if (scheme is not ("0002" or "0231")) continue;
                     if (id.HasElements) { complete = false; continue; }
                     var value = id.Value.Trim(' ', '\t', '\r', '\n');
-                    if (value.Length != 9 || value.Any(c => c is < '0' or > '9'))
-                        Add("BR-FR-32", "The applicable party identifier requires nine ASCII digits.");
+                    // XML Schema regex \d denotes Unicode decimal digits;
+                    // count scalar values as XPath does, not UTF-16 code units.
+                    var digits = value.EnumerateRunes().ToArray();
+                    if (digits.Length != 9 || digits.Any(c => Rune.GetUnicodeCategory(c) != UnicodeCategory.DecimalDigitNumber))
+                        Add("BR-FR-32", "The applicable party identifier requires nine decimal digits.");
                 }
             }
             if (!complete) issues.Add(new Issue("france-invoice-1.4", "information", "Some party identifiers could not be assessed unambiguously."));
