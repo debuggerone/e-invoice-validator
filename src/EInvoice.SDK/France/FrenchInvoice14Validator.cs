@@ -44,7 +44,7 @@ public sealed class FrenchInvoice14Validator
         var party = baseline.Profile is null
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Party checks require a matching baseline profile.")])
             : FrenchInvoice14PartyAddressSupplement.Check(snapshot);
-        var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" && i.Severity == "error");
+        var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" && i.Severity == "error");
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
             baseline.Outcome == "valid" && party.Complete ? "valid" : "incomplete";
         return new(outcome, package.ManifestSha256, hash, baseline, party);

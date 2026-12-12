@@ -68,7 +68,14 @@ public sealed class FrenchReporting14Package
     /// <summary>Also checks the declarant against dated, caller-authenticated INSEE evidence.</summary>
     public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
         FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
-        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence)
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence) =>
+        Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence, invoiceEvidence, vatOptionEvidence, controlDate, declarantEvidence, null);
+
+    /// <summary>Also checks international invoice party registration using report-bound facts.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
+        FrenchReportingRegistrationEvidence? registrationEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -86,6 +93,7 @@ public sealed class FrenchReporting14Package
         var currency = CheckPaymentCurrencies(snapshot, digest, limits, paymentCurrencyEvidence);
         var taxCurrency = CheckTransactionTaxCurrencies(snapshot, digest, limits, taxCurrencyEvidence);
         var context = CheckConditionalVat(snapshot, digest, limits, invoiceEvidence, vatOptionEvidence);
+        var registration = CheckInvoiceRegistrations(snapshot, digest, limits, registrationEvidence);
         // The 1.4 annex gives G6.26 an explicit start date and requires INSEE evidence.
         FrenchReporting15Result declarant;
         if (controlDate is null)
@@ -103,7 +111,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(declarant.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(declarant.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -120,8 +128,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -290,6 +298,69 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { complete = false; }
         if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "Conditional invoice and VAT facts are missing, ambiguous or not bound to this report."));
+        return new(complete, issues.AsReadOnly());
+    }
+
+    // G1.65/G1.66 apply to international invoices; the caller authenticates VAT liability and registry facts.
+    private static FrenchReporting15Result CheckInvoiceRegistrations(byte[] xml, string hash, XmlInputLimits limits, FrenchReportingRegistrationEvidence? evidence)
+    {
+        var issues = new List<Issue>();
+        var complete = true;
+        try
+        {
+            var bound = evidence?.ByGroup is { Count: <= 10000 } && string.Equals(evidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase);
+            if (evidence is not null && !bound) complete = false;
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(xml);
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (reports.Length == 0)
+            {
+                if (evidence is not null) complete = false;
+            }
+            else
+            {
+                if (reports.Length != 1) throw new InvalidDataException();
+                var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
+                if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+                if (bound && evidence!.ByGroup.Keys.Any(i => i < 0 || i >= groups.Length || groups[i].Name != XName.Get("Invoice"))) complete = false;
+                for (var index = 0; index < groups.Length; index++)
+                {
+                    var group = groups[index];
+                    if (group.Name != XName.Get("Invoice")) continue;
+                    FrenchReportingRegistrationContext? context = null;
+                    if (bound) evidence!.ByGroup.TryGetValue(index, out context);
+                    if (context?.AggregateIsB2C is not null || context?.AggregateSellerSiren is not null || context?.AggregateSellerSirenPresent is not null || context?.AggregateSellerBinding is not null) complete = false;
+                    CheckParty("Seller", context?.Seller, "FR-PPF-G1-65");
+                    CheckParty("Buyer", context?.Buyer, "FR-PPF-G1-66");
+                    if (issues.Count >= 998) { complete = false; break; }
+                    void CheckParty(string name, FrenchReportingRegistrationParty? fact, string rule)
+                    {
+                        if (fact?.SubjectToFrenchVat == false)
+                        {
+                            if (fact.AssessedSiren is not null || fact.ReportedSirenKnownToInsee is not null) complete = false;
+                            return;
+                        }
+                        if (fact?.SubjectToFrenchVat is null) { complete = false; return; }
+                        var parties = group.Elements(name).Take(2).ToArray();
+                        var ids = parties.Elements("CompanyId").Take(2).ToArray();
+                        if (parties.Length > 1 || ids.Length > 1 || ids.Any(id => id.HasElements || id.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != XName.Get("schemeId"))))
+                        { complete = false; return; }
+                        if (ids.Length == 0 || (string?)ids[0].Attribute("schemeId") != "0002" || ids[0].Value.Length != 9 || ids[0].Value.Any(c => c is < '0' or > '9'))
+                        {
+                            issues.Add(new Issue("france-reporting-1.4", "error", $"The {name.ToLowerInvariant()} subject to French VAT requires a SIREN.", rule));
+                            if (fact.AssessedSiren is not null || fact.ReportedSirenKnownToInsee is not null) complete = false;
+                            return;
+                        }
+                        if (fact.AssessedSiren is not null && fact.AssessedSiren != ids[0].Value) { complete = false; return; }
+                        if (fact.ReportedSirenKnownToInsee is null) complete = false;
+                        else if (fact.ReportedSirenKnownToInsee == false)
+                            issues.Add(new Issue("france-reporting-1.4", "error", $"The reported {name.ToLowerInvariant()} SIREN is not known to INSEE according to the supplied evidence.", rule));
+                    }
+                }
+            }
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException) { complete = false; }
+        if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "International invoice registration facts are missing, ambiguous or not bound to this report."));
         return new(complete, issues.AsReadOnly());
     }
 

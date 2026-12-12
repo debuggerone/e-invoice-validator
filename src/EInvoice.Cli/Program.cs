@@ -52,7 +52,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-reporting-1.4-transmission-check <report.xml>");
-    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH] [--control-date=YYYY-MM-DD] [--declarant-context=PATH]");
+    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH] [--control-date=YYYY-MM-DD] [--declarant-context=PATH] [--registration-context=PATH]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
@@ -1968,9 +1968,9 @@ try
             document.SelectedSchemaChecked, document.SchemaDescriptorSha256, document.FullCoverageEstablished }));
         return 0;
     }
-    if (args.Length is >= 3 and <= 9 && args[0] == "france-reporting-1.4-package")
+    if (args.Length is >= 3 and <= 10 && args[0] == "france-reporting-1.4-package")
     {
-        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null, declarantPath = null;
+        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null, declarantPath = null, registrationPath = null;
         DateOnly? controlDate = null;
         foreach (var option in args.Skip(3))
         {
@@ -1984,6 +1984,8 @@ try
                 vatOptionPath = option["--vat-options=".Length..];
             else if (option.StartsWith("--declarant-context=", StringComparison.Ordinal) && declarantPath is null && option.Length > "--declarant-context=".Length)
                 declarantPath = option["--declarant-context=".Length..];
+            else if (option.StartsWith("--registration-context=", StringComparison.Ordinal) && registrationPath is null && option.Length > "--registration-context=".Length)
+                registrationPath = option["--registration-context=".Length..];
             else if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
                 DateOnly.TryParseExact(option["--control-date=".Length..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) controlDate = date;
             else return Usage();
@@ -1994,7 +1996,8 @@ try
         var invoiceContext = invoiceContextPath is null ? null : ReadReportingInvoiceContext(invoiceContextPath);
         var vatOptions = vatOptionPath is null ? null : ReadVatOptions(vatOptionPath);
         var declarant = declarantPath is null ? null : ReadReportingDeclarant(declarantPath);
-        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant);
+        var registration = registrationPath is null ? null : ReadReportingRegistration(registrationPath);
+        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }
