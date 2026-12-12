@@ -495,6 +495,29 @@ public static class FrenchReporting14VatConstruction
                     }
                 }
             }
+            // BT-134/135 map to line period TT-65/66. The preceding line
+            // checks bind each source line to its distinct template product.
+            for (var index = 0; index < sourceLines.Count; index++)
+            {
+                var sourceLine = sourceLines[index];
+                var templateLine = templateLines[index];
+                var linePeriods = templateLine.Elements("InvoicePeriod").Take(2).ToArray();
+                if (linePeriods.Length > 1) return Incomplete("The template line period is ambiguous.");
+                XElement? mappedLinePeriod = null;
+                if (sourceLine.PeriodStart is not null || sourceLine.PeriodEnd is not null)
+                    mappedLinePeriod = new XElement("InvoicePeriod",
+                        sourceLine.PeriodStart is DateOnly start ? new XElement("StartDate", start.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) : null,
+                        sourceLine.PeriodEnd is DateOnly end ? new XElement("EndDate", end.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) : null);
+                if (linePeriods.Length == 1 && (mappedLinePeriod is null || !XNode.DeepEquals(linePeriods[0], mappedLinePeriod)))
+                    return Incomplete("The template line period conflicts with the source or contains unsupported data.");
+                if (linePeriods.Length == 0 && mappedLinePeriod is not null)
+                {
+                    var following = templateLine.Elements().FirstOrDefault(field => field.Name == XName.Get("AllowanceCharge") ||
+                        field.Name == XName.Get("Price") || field.Name == XName.Get("Product"));
+                    if (following is null) return Incomplete("The line period insertion point is ambiguous.");
+                    following.AddBeforeSelf(mappedLinePeriod);
+                }
+            }
             // BT-146/147/148 map to 1.4 TT-69/70/71. This path accepts
             // only per-unit source prices; it never rounds or invents a base.
             var priceLines = parsed.Document.Lines;
