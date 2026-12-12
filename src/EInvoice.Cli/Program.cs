@@ -2049,7 +2049,7 @@ try
         }
         if ((codeListPath is null) != (codeListHash is null)) return Usage();
         var package = FrenchReporting14Package.Load(args[1]);
-        var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
+        var codeLists = codeListPath is null ? null : FrenchReporting14CodeLists.Load(ReadInput(codeListPath), codeListHash!);
         var ecoNotes = ecoNotePath is null ? null : ReadReportingEcoNotes(ecoNotePath);
         var currency = currencyPath is null ? null : ReadTaxCurrencies(currencyPath);
         var taxCurrency = taxCurrencyPath is null ? null : ReadTaxCurrencies(taxCurrencyPath);
@@ -2067,7 +2067,7 @@ try
         var foreign = foreignPath is null ? null : ReadReportingForeign(foreignPath);
         var margin = marginPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingMarginEvidence>(marginPath);
         var numbering = numberingPath is null ? null : ReadReportingNumbering(numberingPath);
-        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration, invoiceHistory, transmissionHistory, codeLists, ecoNotes, legalFields, delivery, deliveryTiming, timeBasis, creation, foreign, margin, numbering);
+        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration, invoiceHistory, transmissionHistory, null, ecoNotes, legalFields, delivery, deliveryTiming, timeBasis, creation, foreign, margin, numbering, codeLists);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

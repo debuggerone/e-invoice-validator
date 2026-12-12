@@ -10,6 +10,8 @@ public sealed record FrenchReporting14PackageResult(string Outcome, string Input
 {
     /// <summary>Execution of the package does not establish full legal or business-context conformance.</summary>
     public bool FullCoverageEstablished => false;
+    /// <summary>Identity of the authenticated 1.4 code-list descriptor, when supplied.</summary>
+    public string? CodeListDescriptorSha256 { get; init; }
 }
 
 /// <summary>Loads the exact FNFE 1.4.0.04 Flux 10 assets from a caller-selected local directory.</summary>
@@ -193,7 +195,21 @@ public sealed class FrenchReporting14Package
         FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
         FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence, FrenchReporting14TimeBasisEvidence? timeBasisEvidence,
         FrenchReportingCreationEvidence? creationEvidence, FrenchReportingForeignEvidence? foreignEvidence, FrenchReportingMarginEvidence? marginEvidence,
-        FrenchReportingNumberingEvidence? numberingEvidence)
+        FrenchReportingNumberingEvidence? numberingEvidence) => Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence,
+            invoiceEvidence, vatOptionEvidence, controlDate, declarantEvidence, registrationEvidence, invoiceHistory, transmissionHistory, codeLists,
+            ecoNoteEvidence, legalFieldsEvidence, deliveryEvidence, deliveryTimingEvidence, timeBasisEvidence, creationEvidence, foreignEvidence,
+            marginEvidence, numberingEvidence, null);
+
+    /// <summary>Also checks code membership against an independently authenticated 1.4 descriptor.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
+        FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
+        FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
+        FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
+        FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence, FrenchReporting14TimeBasisEvidence? timeBasisEvidence,
+        FrenchReportingCreationEvidence? creationEvidence, FrenchReportingForeignEvidence? foreignEvidence, FrenchReportingMarginEvidence? marginEvidence,
+        FrenchReportingNumberingEvidence? numberingEvidence, FrenchReporting14CodeLists? codeLists14)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -217,8 +233,9 @@ public sealed class FrenchReporting14Package
         var invoiceDuplicates = CheckInvoiceHistory(snapshot, digest, limits, invoiceHistory);
         var numbering = CheckInvoiceNumbering(snapshot, digest, limits, invoiceHistory, numberingEvidence);
         var transmissionDuplicates = FrenchReporting14TransmissionHistoryCheck.Check(snapshot, digest, limits, transmissionHistory);
-        var noteSubjects = CheckInvoiceNotes(snapshot, limits, codeLists, ecoNoteEvidence);
-        var codeMembership = CheckCodeMembership(snapshot, limits, codeLists);
+        var noteSubjects = CheckInvoiceNotes(snapshot, limits, ecoNoteEvidence);
+        var codeMembership = FrenchReporting14CodeMembership.Check(snapshot, limits, codeLists14);
+        var legacyListIssues = codeLists is null ? Array.Empty<Issue>() : [new Issue("france-reporting-1.4", "information", "A 1.5 code-list descriptor cannot establish 1.4 list membership.")];
         var legalFields = CheckLegalFields(snapshot, limits, controlDate, legalFieldsEvidence);
         var mandatoryFields = CheckMandatoryInvoiceFields(snapshot, limits, controlDate);
         var controlDates = FrenchReporting14ControlDates.Check(snapshot, digest, limits, controlDate, timeBasisEvidence);
@@ -248,7 +265,7 @@ public sealed class FrenchReporting14Package
             declarant = new(checkedDeclarant.Complete, checkedDeclarant.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToArray());
         }
         // Preserve a decisive error even when combined diagnostics are truncated.
-        var supplemental = xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).ToArray();
+        var supplemental = xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legacyListIssues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).ToArray();
         try
         {
             var engine = new SaxonSchematron(40_000_000, limits);
@@ -347,7 +364,8 @@ public sealed class FrenchReporting14Package
             }
             if (decisive is not null && !issues.Contains(decisive)) issues.Add(decisive);
             if (truncated) issues.Add(new Issue("france-reporting-1.4", "information", "Combined diagnostics were truncated at 1000 entries."));
-            return new(decisive is not null ? "rejected" : "incomplete", digest, true, !truncated, issues.AsReadOnly());
+            return new(decisive is not null ? "rejected" : "incomplete", digest, true, !truncated, issues.AsReadOnly())
+                { CodeListDescriptorSha256 = codeLists14?.DescriptorSha256 };
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
@@ -357,7 +375,8 @@ public sealed class FrenchReporting14Package
             if (supplemental.Length > 998)
                 issues.Add(new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed; combined diagnostics were truncated at 1000 entries."));
             else issues.Add(new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed."));
-            return new(decisive is not null ? "rejected" : "incomplete", digest, true, false, issues.AsReadOnly());
+            return new(decisive is not null ? "rejected" : "incomplete", digest, true, false, issues.AsReadOnly())
+                { CodeListDescriptorSha256 = codeLists14?.DescriptorSha256 };
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -641,7 +660,7 @@ public sealed class FrenchReporting14Package
     }
 
     // The 1.4 annex identifies the BLU wording by external environmental-tax facts.
-    private static FrenchReporting15Result CheckInvoiceNotes(byte[] xml, XmlInputLimits limits, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? evidence)
+    private static FrenchReporting15Result CheckInvoiceNotes(byte[] xml, XmlInputLimits limits, FrenchReportingEcoNoteEvidence? evidence)
     {
         try
         {
@@ -651,12 +670,8 @@ public sealed class FrenchReporting14Package
             if (reports.Length == 0)
                 return evidence is null ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Invoice note evidence is not applicable to a payment report.", "FR-PPF-G1-52")]);
             if (reports.Length != 1) throw new InvalidDataException();
-            var subjects = FrenchTransactionReporting15Validator.CheckNoteSubjects(xml, codeLists);
             var ecoNotes = FrenchTransactionReporting15Validator.CheckEcoNotes(xml, evidence);
-            var issues = subjects.Issues.Concat(ecoNotes.Issues).Select(i => i with { Stage = "france-reporting-1.4" }).Take(1001).ToArray();
-            var truncated = issues.Length > 1000;
-            if (truncated) issues = [.. issues.Take(999), new Issue("france-reporting-1.4", "information", "Invoice note diagnostics exceeded the output limit.")];
-            return new(subjects.Complete && ecoNotes.Complete && !truncated, Array.AsReadOnly(issues));
+            return new(ecoNotes.Complete, ecoNotes.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToArray());
         }
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
         {
@@ -785,33 +800,6 @@ public sealed class FrenchReporting14Package
         }
     }
 
-    // The pinned XSLT checks code shapes, but not ISO list membership.
-    private static FrenchReporting15Result CheckCodeMembership(byte[] xml, XmlInputLimits limits, French15CodeLists? codeLists)
-    {
-        try
-        {
-            using var scope = FrenchBoundedXml.UseLimits(limits);
-            var root = FrenchBoundedXml.Load(xml);
-            var transactions = root.Elements("TransactionsReport").Take(2).ToArray();
-            var payments = root.Elements("PaymentsReport").Take(2).ToArray();
-            if (transactions.Length + payments.Length != 1) throw new InvalidDataException();
-            if (payments.Length == 1)
-            {
-                var result = FrenchPaymentReporting15Validator.CheckCurrencies(xml, codeLists);
-                return new(result.Complete, result.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToArray());
-            }
-            var currencies = FrenchTransactionReporting15Validator.CheckCurrencies(xml, codeLists);
-            var countries = FrenchTransactionReporting15Validator.CheckCountries(xml, codeLists);
-            var issues = currencies.Issues.Concat(countries.Issues).Select(i => i with { Stage = "france-reporting-1.4" }).Take(1001).ToArray();
-            var truncated = issues.Length > 1000;
-            if (truncated) issues = [.. issues.Take(999), new Issue("france-reporting-1.4", "information", "ISO code-list diagnostics exceeded the output limit.")];
-            return new(currencies.Complete && countries.Complete && !truncated, Array.AsReadOnly(issues));
-        }
-        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
-        {
-            return new(false, [new Issue("france-reporting-1.4", "information", "ISO code-list membership could not be assessed unambiguously.")]);
-        }
-    }
 
     // The header reference ID is required by the XSD; the line reference ID
     // is optional there. This also checks meaningful values and ambiguity.

@@ -198,7 +198,7 @@ public static class FrenchCdar14Validator
                     if (!elements.Any(e => e.HasElements || !string.IsNullOrWhiteSpace(e.Value)) && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", message, rule));
                 }
-                void Timestamp(IEnumerable<XElement> source)
+                void Timestamp(IEnumerable<XElement> source, string rule)
                 {
                     var groups = source.Take(2).ToArray();
                     if (groups.Length != 1) return;
@@ -206,7 +206,7 @@ public static class FrenchCdar14Validator
                     if (values.Length > 1 || values.Any(v => v.HasElements)) return;
                     if ((values.Length == 0 || (string?)values[0].Attribute("format") != "204" ||
                         !DateTime.TryParseExact(values[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)) && issues.Count < 999)
-                        issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform timestamp requires a valid yyyyMMddHHmmss value and format 204.", "FR-PPF-G7-06"));
+                        issues.Add(new Issue("france-cdar-1.4", "error", "The mapped timestamp requires a valid yyyyMMddHHmmss value and format 204.", rule));
                 }
                 void PartyIdentifiers(IEnumerable<XElement> parties)
                 {
@@ -267,8 +267,8 @@ public static class FrenchCdar14Validator
                     if (publicProfile)
                     {
                         RequiredValue(document.Elements(Ram + "Name"), "AFNOR-1.4-CARDINALITY-MDT-5", "A public-platform lifecycle message name is required.");
-                        Timestamp(document.Elements(Ram + "IssueDateTime"));
                     }
+                    if (invoiceProfile) Timestamp(document.Elements(Ram + "IssueDateTime"), publicProfile ? "FR-PPF-G7-06" : "AFNOR-1.4-TIMESTAMP-MDT-8");
                     Required(document, Ram + "IssueDateTime", "BR-FR-CDV-04", "A lifecycle issue timestamp group is required.");
                     Required(document, Ram + "SenderTradeParty", "BR-FR-CDV-05", "A lifecycle sender is required.");
                     if (invoiceProfile)
@@ -343,7 +343,7 @@ public static class FrenchCdar14Validator
                     if (messageTypes.Length <= 1 && !messageTypes.Any(t => t.HasElements) &&
                         (messageTypes.Length == 0 || messageTypes[0].Value is not ("23" or "305")) && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "A lifecycle message type must be 23 or 305.", "BR-FR-CDV-09"));
-                    if (publicProfile) Timestamp(acknowledgement.Elements(Ram + "IssueDateTime"));
+                    if (invoiceProfile) Timestamp(acknowledgement.Elements(Ram + "IssueDateTime"), publicProfile ? "FR-PPF-G7-06" : "AFNOR-1.4-TIMESTAMP-MDT-78");
                     if (publicProfile && acknowledgement.Descendants(Ram + "AttachmentBinaryObject").Any() && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not accept lifecycle attachments.", "FR-PPF-G7-49"));
                     if (publicProfile && acknowledgement.Elements(Ram + "ReferenceReferencedDocument").Take(2).Count() > 1 && issues.Count < 999)
@@ -376,12 +376,10 @@ public static class FrenchCdar14Validator
                             PartyIdentifiers(reference.Elements().Where(p => p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"));
                             Required(reference, Ram + "ReceiptDateTime", "AFNOR-1.4-CARDINALITY-MDG-34", "A public-platform reference receipt timestamp is required.");
                             RequiredValue(reference.Elements(Ram + "ReferenceTypeCode"), "AFNOR-1.4-CARDINALITY-MDT-97", "A public-platform reference profile is required.");
-                            Timestamp(reference.Elements(Ram + "ReceiptDateTime"));
                             var publicStatuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                             var collectedStatus = publicStatuses.Length == 1 && !publicStatuses[0].HasElements && publicStatuses[0].Value == "212";
                             foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
                             {
-                                Timestamp(detail.Elements(Ram + "ReferenceDateTime"));
                                 var hasNegativeCollection = false;
                                 foreach (var characteristic in detail.Elements(Ram + "SpecifiedDocumentCharacteristic"))
                                 {
@@ -414,6 +412,12 @@ public static class FrenchCdar14Validator
                                 if (hasNegativeCollection)
                                     RequiredValue(detail.Elements(Ram + "IncludedNote").Elements(Ram + "Content"), "FR-PPF-P1-17", "A negative collected amount requires a cancellation comment.");
                             }
+                        }
+                        if (invoiceProfile)
+                        {
+                            Timestamp(reference.Elements(Ram + "ReceiptDateTime"), publicProfile ? "FR-PPF-G7-06" : "AFNOR-1.4-TIMESTAMP-MDT-95");
+                            foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
+                                Timestamp(detail.Elements(Ram + "ReferenceDateTime"), publicProfile ? "FR-PPF-G7-06" : "AFNOR-1.4-TIMESTAMP-MDT-110");
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
                         if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501" &&
