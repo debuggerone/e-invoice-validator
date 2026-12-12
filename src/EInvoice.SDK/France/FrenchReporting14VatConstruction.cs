@@ -691,7 +691,7 @@ public static class FrenchReporting14VatConstruction
                         return Incomplete("The source gross price cannot be represented exactly per unit in 1.4.");
                     mappedPrice.Add(new XElement("AllowanceChargeBaseAmount", grossUnit.ToString("0.############################", CultureInfo.InvariantCulture)));
                 }
-                if (prices.Length == 1 && !XNode.DeepEquals(prices[0], mappedPrice))
+                if (prices.Length == 1 && !PriceMatches(prices[0], mappedPrice))
                     return Incomplete("A template line price conflicts with the source or contains unsupported data.");
                 if (prices.Length == 0) products[0].AddBeforeSelf(mappedPrice);
             }
@@ -707,6 +707,28 @@ public static class FrenchReporting14VatConstruction
         {
             return Incomplete("The source-bound report could not be constructed without ambiguity.");
         }
+    }
+
+    private static bool PriceMatches(XElement supplied, XElement expected)
+    {
+        if (supplied.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+            supplied.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))) return false;
+        var actualFields = supplied.Elements().ToArray();
+        var expectedFields = expected.Elements().ToArray();
+        if (actualFields.Length != expectedFields.Length) return false;
+        for (var index = 0; index < actualFields.Length; index++)
+        {
+            var actual = actualFields[index];
+            if (actual.Name != expectedFields[index].Name || actual.HasElements ||
+                actual.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration)) return false;
+            try
+            {
+                if (FrenchReportingExactDecimal.Parse(actual.Value.Trim(' ', '\t', '\r', '\n')) !=
+                    FrenchReportingExactDecimal.Parse(expectedFields[index].Value)) return false;
+            }
+            catch (InvalidDataException) { return false; }
+        }
+        return true;
     }
 
     private static bool TryExactUnitPrice(decimal amount, decimal basis, out decimal unitPrice)
