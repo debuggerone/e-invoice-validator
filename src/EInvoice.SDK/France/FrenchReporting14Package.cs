@@ -153,6 +153,7 @@ public sealed class FrenchReporting14Package
         var transmissionDuplicates = FrenchReporting14TransmissionHistoryCheck.Check(snapshot, digest, limits, transmissionHistory);
         var noteSubjects = CheckInvoiceNotes(snapshot, limits, codeLists, ecoNoteEvidence);
         var legalFields = CheckLegalFields(snapshot, limits, controlDate, legalFieldsEvidence);
+        var mandatoryFields = CheckMandatoryInvoiceFields(snapshot, limits, controlDate);
         var delivery = CheckDeliveryAddress(snapshot, limits, controlDate, deliveryEvidence);
         var deliveryTiming = FrenchReporting14DeliveryTimingCheck.Check(snapshot, digest, limits, deliveryTimingEvidence);
         // The 1.4 annex gives G6.26 an explicit start date and requires INSEE evidence.
@@ -172,7 +173,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -189,8 +190,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. invoiceDuplicates.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. legalFields.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. invoiceDuplicates.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. legalFields.Issues, .. mandatoryFields.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -538,6 +539,29 @@ public sealed class FrenchReporting14Package
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
         {
             return new(false, [new Issue("france-reporting-1.4", "information", "Delivery-address obligations could not be assessed unambiguously.", "FR-PPF-G6-30")]);
+        }
+    }
+
+    // The pinned XSD makes the seller address group optional, while TT-35 is
+    // mandatory under G6.08 from 2026-09-01 in the supplied 1.4 annex.
+    private static FrenchReporting15Result CheckMandatoryInvoiceFields(byte[] xml, XmlInputLimits limits, DateOnly? controlDate)
+    {
+        try
+        {
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(xml);
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (reports.Length == 0) return new(true, []);
+            if (reports.Length != 1) throw new InvalidDataException();
+            if (!reports[0].Elements("Invoice").Any()) return new(true, []);
+            if (controlDate is null)
+                return new(false, [new Issue("france-reporting-1.4", "information", "A control date is required to assess mandatory invoice fields.", "FR-PPF-G6-08")]);
+            var result = FrenchTransactionReporting15Validator.CheckMandatoryFields(xml, controlDate.Value);
+            return new(result.Complete, result.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToArray());
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-reporting-1.4", "information", "Mandatory invoice fields could not be assessed unambiguously.", "FR-PPF-G6-08")]);
         }
     }
 
