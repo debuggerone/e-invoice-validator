@@ -83,17 +83,17 @@ public static class FrenchReporting14VatConstruction
             // The 1.4 workbook maps seller country BT-40 to mandatory TT-35.
             // Its report address has no other fields; never overwrite any
             // pre-existing address content that cannot be represented here.
-            var sellers = target.Elements("Seller").Take(2).ToArray();
+            var sellerNodes = target.Elements("Seller").Take(2).ToArray();
             var sellerCountry = parsed.Document.Seller?.CountryCode;
-            if (sellers.Length != 1 || string.IsNullOrWhiteSpace(sellerCountry))
+            if (sellerNodes.Length != 1 || string.IsNullOrWhiteSpace(sellerCountry))
                 return Incomplete("The source seller country or template seller is missing or ambiguous.");
-            var addresses = sellers[0].Elements("PostalAddress").Take(2).ToArray();
+            var addresses = sellerNodes[0].Elements("PostalAddress").Take(2).ToArray();
             if (addresses.Length > 1 || addresses.Any(address => address.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
                 address.Elements().Any(field => field.Name != XName.Get("CountryId")) ||
                 address.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))))
                 return Incomplete("The template seller address contains ambiguous or unsupported data.");
             if (addresses.Length == 0)
-                sellers[0].Add(new XElement("PostalAddress", new XElement("CountryId", sellerCountry)));
+                sellerNodes[0].Add(new XElement("PostalAddress", new XElement("CountryId", sellerCountry)));
             else
             {
                 var countries = addresses[0].Elements("CountryId").Take(2).ToArray();
@@ -101,6 +101,27 @@ public static class FrenchReporting14VatConstruction
                     country.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || country.Value != sellerCountry))
                     return Incomplete("The template seller country conflicts with the source or is ambiguous.");
                 if (countries.Length == 0) addresses[0].Add(new XElement("CountryId", sellerCountry));
+            }
+            // The 1.4 workbook maps BT-25/26 to repeated TT-30/31.
+            // Preserve occurrence order and reject dated references without IDs.
+            var references = new List<InvoiceReference>();
+            if (parsed.Document.ReferencedInvoiceId is not null || parsed.Document.ReferencedInvoiceDate is not null)
+                references.Add(new InvoiceReference(parsed.Document.ReferencedInvoiceId, parsed.Document.ReferencedInvoiceDate));
+            references.AddRange(parsed.Document.AdditionalInvoiceReferences);
+            if (references.Count > 10000 || references.Any(reference => reference is null || string.IsNullOrWhiteSpace(reference.Id)))
+                return Incomplete("The source previous-invoice references are missing an identifier or exceed the limit.");
+            var mappedReferences = references.Select(reference => new XElement("ReferencedDocument",
+                new XElement("ID", reference.Id), reference.IssueDate is DateOnly referenceDate
+                    ? new XElement("IssueDate", referenceDate.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) : null)).ToArray();
+            var suppliedReferences = target.Elements("ReferencedDocument").Take(10001).ToArray();
+            if (suppliedReferences.Length > 0 && (suppliedReferences.Length != mappedReferences.Length ||
+                !suppliedReferences.Zip(mappedReferences).All(pair => XNode.DeepEquals(pair.First, pair.Second))))
+                return Incomplete("The template previous-invoice references conflict with the source or contain unsupported data.");
+            if (suppliedReferences.Length == 0 && mappedReferences.Length != 0)
+            {
+                var sellers = target.Elements("Seller").Take(2).ToArray();
+                if (sellers.Length != 1) return Incomplete("The previous-invoice reference insertion point is ambiguous.");
+                sellers[0].AddBeforeSelf(mappedReferences);
             }
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
