@@ -886,7 +886,24 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             if (terms.Length > 0)
             {
                 var before = to.Element(ram + "SpecifiedTradeSettlementHeaderMonetarySummation");
-                foreach (var term in terms) if (before is null) to.Add(new XElement(term)); else before.AddBeforeSelf(new XElement(term));
+                foreach (var term in terms)
+                {
+                    var copy = new XElement(term);
+                    if (!multi && SourceInvoiceId(original, true) != view.InvoiceId)
+                    {
+                        foreach (var amount in copy.Descendants().Where(element => element.Name.LocalName.EndsWith("Amount", StringComparison.Ordinal)))
+                        {
+                            var supported = amount.Name == ram + "PartialPaymentAmount" || amount.Name == ram + "BasisAmount" ||
+                                amount.Name == ram + "ActualPenaltyAmount" || amount.Name == ram + "ActualDiscountAmount";
+                            if (!supported || amount.HasElements || !decimal.TryParse(amount.Value,
+                                System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
+                                System.Globalization.CultureInfo.InvariantCulture, out var value))
+                                throw new InvalidDataException("An inverse payment term contains an unsupported or ambiguous amount.");
+                            amount.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                        }
+                    }
+                    if (before is null) to.Add(copy); else before.AddBeforeSelf(copy);
+                }
             }
         }
         else
