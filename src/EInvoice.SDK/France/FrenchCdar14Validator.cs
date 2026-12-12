@@ -725,6 +725,28 @@ public static class FrenchCdar14Validator
                                     issues.Add(new Issue("france-cdar-1.4", "error", "The reporting transmission identifier exceeds 50 characters.", "FR-PPF-G7-34"));
                             }
                         }
+                        if (acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
+                            boundFlows.TryGetValue(referenceIndex + 1, out var f1Fact) && f1Fact.IsMandatoryInvoiceData == true)
+                        {
+                            var f1Ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            var f1Profiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
+                            var f1Types = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                            var f1Statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                            // Type 304 also covers reporting; bind the F1 subject
+                            // and exact referenced invoice identifier independently.
+                            if (invoiceProfile || f1Fact.IsTransportFlow == true || f1Fact.IsReportingTransmission == true ||
+                                f1Fact.IsInvoiceLifecycleMessage == true || f1Ids.Length != 1 || f1Ids[0].HasElements ||
+                                f1Fact.SourceObjectIdentifier is null || f1Ids[0].Value != f1Fact.SourceObjectIdentifier ||
+                                f1Profiles.Length != 1 || f1Profiles[0].HasElements || f1Profiles[0].Value != "urn.cpro.gouv.fr:1p0:CDV:einvoicingF1" ||
+                                f1Types.Length != 1 || f1Types[0].HasElements || f1Types[0].Value != "304" ||
+                                f1Statuses.Length != 1 || f1Statuses[0].HasElements || string.IsNullOrWhiteSpace(f1Statuses[0].Value) || f1Statuses[0].Value == "501")
+                            {
+                                if (unavailableLists.Add("f1-invoice-identifier-context") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "The F1 invoice identifier context is unavailable or conflicting.", "FR-PPF-G1-05"));
+                            }
+                            else if (!ValidInvoiceIdentifier(f1Ids[0].Value) && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The referenced F1 invoice identifier has invalid length, characters or spacing.", "FR-PPF-G1-05"));
+                        }
                         if (invoiceProfile)
                         {
                             var issuers = reference.Elements(Ram + "IssuerTradeParty");
