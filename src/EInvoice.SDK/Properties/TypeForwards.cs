@@ -344,3 +344,6 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchCdar15Context))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchCdar15EntryPoint))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15ApiContext))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchAggregateTransaction15TaxSubtotal))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchAggregateTransaction15))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchAggregateTransaction15DocumentBuilder))]

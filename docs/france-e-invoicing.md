@@ -752,3 +752,5 @@ Grouped CII units preserve the complete EXTENDED header billing period, includin
 For reporting rules G7.40 and G6.26, unrecognized attributes on the sender or declarant identifier leave the evidence binding incomplete. G7.40 also leaves sender-role or creation-timestamp elements with unrecognized attributes incomplete; the validator does not infer their meaning. CDV-18 similarly leaves a status timestamp with unrecognized attributes incomplete.
 
 Grouped UBL detail lines retain repeated `InvoicePeriod` aggregates in source order when the grouped reader can interpret their modeled dates unambiguously. Their nested content is copied intact.
+
+`FrenchAggregateTransaction15DocumentBuilder.Create` constructs selected flow 10.3 aggregate transaction groups from caller-supplied dates, currencies, categories, totals and VAT breakdowns. It checks selected date, arithmetic, amount and rate rules and can apply a caller-selected authenticated reporting schema. The caller must establish the underlying transactions, tax context and optional code-list values; the result explicitly retains `FullCoverageEstablished: false`.
