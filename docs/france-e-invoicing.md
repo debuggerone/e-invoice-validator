@@ -336,6 +336,8 @@ For an identified public-platform CDAR with one compatible non-invoice business-
 
 For these non-invoice business objects, the 1.4 G1.73 check also applies the published identifier scheme and length restrictions to supplied message issuer and recipient identifiers and referenced issuer and recipient identifiers. It requires one unambiguous reference; mixed-content identifiers remain incomplete. The check does not authenticate identifier ownership.
 
+For the same identified non-invoice and flow contexts, G7.47 checks a single message sender's role against `WK` and `DFH`, and G7.54 requires its four-digit `0238` platform identifier. Duplicate or mixed-content sender roles and mixed-content identifiers remain for schema or further assessment; the checks do not authenticate the matricule's ownership.
+
 For those non-invoice business-object references, the 1.4 check also applies P1.18 to populated characteristic amounts, G1.24 to supplied VAT rates and G7.12 to amount codes. It does not apply the amount-code list to characteristics without a populated amount; mixed or duplicate values remain incomplete.
 
 For those non-invoice business-object references, G7.30 also checks supplied characteristic measurement units against the authenticated 1.4 unit list. A missing unit or incomplete list leaves the check inconclusive; the caller must independently verify the descriptor's completeness.
