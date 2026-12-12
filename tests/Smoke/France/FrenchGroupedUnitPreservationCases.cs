@@ -80,6 +80,32 @@ internal static class FrenchGroupedUnitPreservationCases
         { AdditionalUblHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }, new Dictionary<string, string> { ["1"] = "100" }).Single();
         check(!XDocument.Parse(Encoding.UTF8.GetString(omittedAdditional.Xml)).Descendants(cac + "TaxExchangeRate").Any(),
             "Grouped UBL header allocation can exclude the fields");
+        var partySource = new XDocument(source);
+        var partyRoot = partySource.Root!;
+        partyRoot.Element(cbc + "ProfileID")!.AddAfterSelf(new XElement(cbc + "ProfileExecutionID", "PROCESS-1"));
+        partyRoot.Element(cac + "AccountingSupplierParty")!.AddBeforeSelf(
+            new XElement(cac + "StatementDocumentReference", new XElement(cbc + "ID", "STATEMENT-1")),
+            new XElement(cac + "StatementDocumentReference", new XElement(cbc + "ID", "STATEMENT-2")));
+        partyRoot.Element(cac + "AccountingCustomerParty")!.AddAfterSelf(
+            new XElement(cac + "BuyerCustomerParty", new XElement(cac + "Party", new XElement(cac + "PartyName", new XElement(cbc + "Name", "Buyer")))),
+            new XElement(cac + "SellerSupplierParty", new XElement(cac + "Party", new XElement(cac + "PartyName", new XElement(cbc + "Name", "Seller")))));
+        partyRoot.Element(cac + "TaxTotal")!.AddBeforeSelf(new XElement(cac + "DeliveryTerms", new XElement(cbc + "ID", "DAP")));
+        var partyBytes = Encoding.UTF8.GetBytes(partySource.ToString(SaveOptions.DisableFormatting));
+        var partyContext = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(partyBytes)), new Dictionary<string, bool>())
+        { AdditionalUblPartyFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = true } };
+        var partyUnit = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(partyBytes, partyContext, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        var partyOutput = XDocument.Parse(Encoding.UTF8.GetString(partyUnit.Xml)).Root!;
+        var partyNames = new[] { cbc + "ProfileExecutionID", cac + "StatementDocumentReference", cac + "BuyerCustomerParty", cac + "SellerSupplierParty", cac + "DeliveryTerms" };
+        check(partyNames.All(name => partyRoot.Elements(name).Count() == partyOutput.Elements(name).Count() &&
+            partyRoot.Elements(name).Zip(partyOutput.Elements(name), XNode.DeepEquals).All(equal => equal)) &&
+            partyOutput.Elements(cac + "StatementDocumentReference").Count() == 2,
+            "Grouped UBL unit preserves allocated process, statement, party and delivery fields");
+        check(!FrenchGroupedMappingResultBuilder15.CreateUnits(partyBytes, ublGroupGrossAmounts: new Dictionary<string, string> { ["1"] = "100" }).Complete,
+            "Grouped UBL party fields require allocation");
+        var omittedParty = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(partyBytes, partyContext with
+        { AdditionalUblPartyFieldsByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }, new Dictionary<string, string> { ["1"] = "100" }).Single();
+        check(!XDocument.Parse(Encoding.UTF8.GetString(omittedParty.Xml)).Descendants(cac + "BuyerCustomerParty").Any(),
+            "Grouped UBL party allocation can exclude the fields");
         var result = XDocument.Parse(Encoding.UTF8.GetString(units.Single().Xml));
         check((string?)result.Root?.Element(cbc + "IssueTime") == "10:15:30" &&
             result.Root?.Element(cbc + "IssueDate")?.ElementsAfterSelf().FirstOrDefault()?.Name == cbc + "IssueTime",
