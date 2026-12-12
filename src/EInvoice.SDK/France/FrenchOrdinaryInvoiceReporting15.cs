@@ -521,6 +521,11 @@ public static class FrenchOrdinaryInvoiceReporting15
             var scalarNames = new[] { Ram + "TypeCode", Ram + "CategoryCode", Ram + "RateApplicablePercent", Ram + "ExemptionReasonCode", Ram + "ExemptionReason" };
             if (scalarNames.Any(name => tax.Elements(name).Skip(1).Any()))
                 throw new InvalidDataException("A CII VAT breakdown repeats a classification field and cannot be projected losslessly.");
+            // Reporting retains scalar values, not classification attributes or
+            // nested content; do not silently discard those source details.
+            if (tax.Elements().Where(field => scalarNames.Contains(field.Name)).Any(field =>
+                field.HasElements || field.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration)))
+                throw new InvalidDataException("A CII VAT breakdown classification contains metadata that cannot be projected losslessly.");
             var types = tax.Elements(Ram + "TypeCode").Take(2).ToArray();
             if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT") continue;
             // A reporting breakdown has one taxable amount and one tax amount;
