@@ -13,6 +13,14 @@ public class PeppolSelfBillingTests
     private static readonly Participant Buyer = new("iso6523-actorid-upis", "0002:buyer");
     private static readonly Participant Seller = new("iso6523-actorid-upis", "0088:seller");
 
+    [Fact]
+    public void RegistrationCapabilitiesUseExactDocumentAndProcessIdentifiers()
+    {
+        Assert.Equal(new Capability(PeppolSelfBillingProfile.InvoiceDocumentType, PeppolSelfBillingProfile.ProcessId), PeppolSelfBillingProfile.InvoiceCapability);
+        Assert.Equal(new Capability(PeppolSelfBillingProfile.CreditNoteDocumentType, PeppolSelfBillingProfile.ProcessId), PeppolSelfBillingProfile.CreditNoteCapability);
+        Assert.NotEqual(PeppolSelfBillingProfile.InvoiceCapability, PeppolSelfBillingProfile.CreditNoteCapability);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

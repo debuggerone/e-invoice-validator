@@ -11,6 +11,11 @@ public static class PeppolSelfBillingProfile
     public const string InvoiceDocumentType = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##" + SpecificationId + "::2.1";
     public const string CreditNoteDocumentType = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2::CreditNote##" + SpecificationId + "::2.1";
 
+    /// <summary>The exact SMP capability for receiving a self-billed invoice.</summary>
+    public static Capability InvoiceCapability => new(InvoiceDocumentType, ProcessId);
+    /// <summary>The exact SMP capability for receiving a self-billed credit note.</summary>
+    public static Capability CreditNoteCapability => new(CreditNoteDocumentType, ProcessId);
+
     public static bool Applies(Capability capability) => capability.DocumentType is InvoiceDocumentType or CreditNoteDocumentType;
 
     /// <summary>Checks BR-SBDH-3/4: the buyer sends and the seller receives.</summary>

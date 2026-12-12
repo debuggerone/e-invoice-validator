@@ -67,6 +67,14 @@ public sealed class SmpDiscovery : IDiscovery, IDisposable
         _http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = timeout };
     }
 
+    /// <summary>Discovers a recipient for the exact self-billing invoice capability.</summary>
+    public Task<Endpoint> ResolveSelfBillingInvoiceAsync(Participant participant, CancellationToken ct = default) =>
+        ResolveAsync(participant, PeppolSelfBillingProfile.InvoiceCapability, ct);
+
+    /// <summary>Discovers a recipient for the exact self-billing credit-note capability.</summary>
+    public Task<Endpoint> ResolveSelfBillingCreditNoteAsync(Participant participant, CancellationToken ct = default) =>
+        ResolveAsync(participant, PeppolSelfBillingProfile.CreditNoteCapability, ct);
+
     public async Task<Endpoint> ResolveAsync(Participant participant, Capability capability, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(participant);

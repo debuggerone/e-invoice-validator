@@ -68,6 +68,16 @@ public sealed class SmpPublishingClient : IDisposable
         await SendAsync(request, cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Publishes validated metadata for the exact self-billing invoice capability.</summary>
+    public Task PublishSelfBillingInvoiceAsync(Participant participant, ReadOnlyMemory<byte> signedMetadata,
+        CancellationToken cancellationToken = default) =>
+        PublishAsync(participant, PeppolSelfBillingProfile.InvoiceCapability, signedMetadata, cancellationToken);
+
+    /// <summary>Publishes validated metadata for the exact self-billing credit-note capability.</summary>
+    public Task PublishSelfBillingCreditNoteAsync(Participant participant, ReadOnlyMemory<byte> signedMetadata,
+        CancellationToken cancellationToken = default) =>
+        PublishAsync(participant, PeppolSelfBillingProfile.CreditNoteCapability, signedMetadata, cancellationToken);
+
     public async Task<bool> DeleteAsync(Participant participant, Capability capability, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Delete, Resource(participant, capability));
