@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.Validation;
@@ -26,8 +28,10 @@ public static class FrenchInvoice14LineVatRates
             const string basicWl = "urn:factur-x.eu:1p0:basicwl";
             const string basic = "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic";
             const string fxExtended = "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended";
-            if (isCii && profile is (basicWl or basic)) return new(true, []);
-            if (profile is not ("urn:cen.eu:en16931:2017" or "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr") && !(isCii && profile == fxExtended)) return Incomplete();
+            // The pinned 1.4 package does not register a Factur-X BASIC profile.
+            if (isCii && profile == basic) return Incomplete();
+            if (profile is not ("urn:cen.eu:en16931:2017" or "urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr") &&
+                !(isCii && profile is (fxExtended or basicWl))) return Incomplete();
             XElement[] lines;
             if (isCii)
             {
@@ -46,6 +50,17 @@ public static class FrenchInvoice14LineVatRates
                 if (taxes.Length > 10000) { complete = false; continue; }
                 foreach (var tax in taxes.Take(10000))
                 {
+                    var rates = tax.Elements(isCii ? ram + "RateApplicablePercent" : cbc + "Percent").Take(10001).ToArray();
+                    if (rates.Length > 10000) { complete = false; continue; }
+                    foreach (var rate in rates.Take(10000))
+                    {
+                        if (rate.HasElements) complete = false;
+                        else if (!ValidFrenchRateFormat(rate.Value))
+                            Add("BR-FR-DEC-04_BT-152", "The invoice-line VAT rate has an invalid French 1.4 format.");
+                    }
+                    // BASIC-WL carries the French format assertion but not the
+                    // nine EN16931 category-specific line-rate assertions.
+                    if (profile == basicWl) continue;
                     // The pinned Factur-X EXTENDED stylesheet applies these
                     // category rules without the EN16931 VAT-type predicate.
                     if (profile != fxExtended)
@@ -58,7 +73,6 @@ public static class FrenchInvoice14LineVatRates
                     var category = isCii ? categories[0].Value : categories[0].Value.Trim(' ', '\t', '\r', '\n');
                     var rule = category switch { "S" => "BR-S-05", "Z" => "BR-Z-05", "E" => "BR-E-05", "AE" => "BR-AE-05", "K" => "BR-IC-05", "G" => "BR-G-05", "O" => "BR-O-05", "L" => "BR-AF-05", "M" => "BR-AG-05", _ => null };
                     if (rule is null) continue;
-                    var rates = tax.Elements(isCii ? ram + "RateApplicablePercent" : cbc + "Percent").Take(2).ToArray();
                     if (category == "O")
                     {
                         if (rates.Length != 0) Add(rule, "A line outside VAT scope must not contain a VAT rate.");
@@ -107,6 +121,22 @@ public static class FrenchInvoice14LineVatRates
         if (digits == 0) return false;
         sign = nonzero ? negative ? -1 : 1 : 0;
         return true;
+    }
+
+    // Mirrors the published 1.4 XPath regex \d{1,4}(\.\d{1,2})?
+    // and its four-digit total limit; zero is accepted by that executable rule.
+    private static bool ValidFrenchRateFormat(string text)
+    {
+        text = text.Trim(' ', '\t', '\r', '\n');
+        var whole = 0; var fractional = 0; var afterPoint = false;
+        foreach (var rune in text.EnumerateRunes())
+        {
+            if (rune.Value == '.') { if (afterPoint) return false; afterPoint = true; continue; }
+            if (Rune.GetUnicodeCategory(rune) != UnicodeCategory.DecimalDigitNumber) return false;
+            if (afterPoint) fractional++; else whole++;
+            if (whole + fractional > 4 || fractional > 2) return false;
+        }
+        return whole is >= 1 and <= 4 && (!afterPoint || fractional is >= 1 and <= 2);
     }
 
     private static FrenchInvoice15BusinessResult Incomplete() => new(false, [new Issue("france-invoice-1.4", "information", "Line VAT rates could not be assessed unambiguously.")]);
