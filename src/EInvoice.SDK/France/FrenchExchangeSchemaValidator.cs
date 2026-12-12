@@ -71,6 +71,7 @@ public sealed class FrenchExchangeSchemaValidator
         if (definition.Manifest.Version == "FNFE-1.4.0.04-CDAR-D22B" &&
             !CryptographicOperations.FixedTimeEquals(SHA256.HashData(descriptor), Convert.FromHexString("7974a151b3af81b19e03b2a42ff9c2e136866f5ee866c021b260aa8e58225e53")))
             throw new InvalidDataException("Historical FNFE CDAR schema descriptor does not match the pinned package.");
+        CheckDgfip32InvoiceInventory(definition);
         CheckDgfip32ReportingInventory(definition);
         return new(root, definition.Manifest, definition.Entry, definition.RootName, definition.RootNamespace, definition.PreloadedSchemas, definition.TrustedInternalDtdSchemas, definition.SchemaAliases)
         {
@@ -81,6 +82,38 @@ public sealed class FrenchExchangeSchemaValidator
             validFrom = definition.ValidFrom,
             validThrough = definition.ValidThrough
         };
+    }
+
+    private static void CheckDgfip32InvoiceInventory(FrenchSchemaPackageDefinition definition)
+    {
+        var binding = definition.Manifest.Version switch
+        {
+            "DGFiP-3.2-base-cii" => ("uncefact/data/standard/F1BASE_CrossIndustryInvoice_100pD22B.xsd", "CrossIndustryInvoice", "2bd5cf0b53262262cc353bf9e58ead150568f541a28068e908523a1dbead8b80", 54, ""),
+            "DGFiP-3.2-full-cii" => ("uncefact/data/standard/F1FULL_CrossIndustryInvoice_100pD22B.xsd", "CrossIndustryInvoice", "ae512350abe0920c1c9defb81158336e81376dcd5a9b61174ba6e1d5a0571b94", 54, ""),
+            "DGFiP-3.2-base-invoice" => ("F1BASE_UBL-invoice-2.1.xsd", "Invoice", "15225e00baa2e9fd8e5490ec3b92441e66e1eef958ddeae4cdc6c71a4e0d2162", 16, "BASE"),
+            "DGFiP-3.2-base-creditnote" => ("F1BASE_UBL-CreditNote-2.1.xsd", "CreditNote", "15225e00baa2e9fd8e5490ec3b92441e66e1eef958ddeae4cdc6c71a4e0d2162", 16, "BASE"),
+            "DGFiP-3.2-full-invoice" => ("F1FULL_UBL_invoice-2.1.xsd", "Invoice", "dca1426f18b6651b011399a063b7e183c7eb7fe55d0b32f45e7f97090078e82c", 16, "FULL"),
+            "DGFiP-3.2-full-creditnote" => ("F1FULL_UBL_CreditNote-2.1.xsd", "CreditNote", "dca1426f18b6651b011399a063b7e183c7eb7fe55d0b32f45e7f97090078e82c", 16, "FULL"),
+            _ => default
+        };
+        if (binding.Item1 is null) return;
+        var (entry, root, inventoryHash, count, level) = binding;
+        var ubl = level.Length != 0;
+        var ns = ubl ? "urn:oasis:names:specification:ubl:schema:xsd:" + root + "-2" : "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+        const string signature = "common/UBL-xmldsig-core-schema-2.1.xsd";
+        var aliases = definition.SchemaAliases;
+        var assets = definition.Manifest.Assets;
+        if (!string.Equals(definition.SourceArchiveSha256, "cd8f6e817e37f329e6f62a35aa131b78a51379bec953445b774fa8adbaaa3862", StringComparison.OrdinalIgnoreCase) ||
+            definition.Entry != entry || definition.RootName != root || definition.RootNamespace != ns ||
+            !definition.PreloadedSchemas.SequenceEqual(ubl ? new[] { signature } : Array.Empty<string>(), StringComparer.Ordinal) ||
+            !definition.TrustedInternalDtdSchemas.SequenceEqual(ubl ? new[] { signature } : Array.Empty<string>(), StringComparer.Ordinal) ||
+            (ubl ? aliases is null || aliases.Count != 1 || !aliases.TryGetValue("common/UBL-CommonBasicComponents-2.1.xsd", out var target) || target != "common/F1" + level + "_UBL-CommonBasicComponents-2.1.xsd" : aliases is { Count: > 0 }) ||
+            assets is null || assets.Count != count || assets.Any(a => a is null || string.IsNullOrEmpty(a.Path) || a.Path.Contains('\n') || a.Path.Contains('\r') || a.Sha256 is null || a.Sha256.Length != 64 || !a.Sha256.All(char.IsAsciiHexDigit)) ||
+            assets.Select(a => a.Path).Distinct(StringComparer.Ordinal).Count() != count)
+            throw new InvalidDataException("DGFiP 3.2 invoice schema inventory does not match the pinned archive.");
+        var inventory = string.Concat(assets.OrderBy(a => a.Path, StringComparer.Ordinal).Select(a => a.Path + "\n" + a.Sha256.ToLowerInvariant() + "\n"));
+        if (!CryptographicOperations.FixedTimeEquals(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(inventory)), Convert.FromHexString(inventoryHash)))
+            throw new InvalidDataException("DGFiP 3.2 invoice schema inventory does not match the pinned archive.");
     }
 
     private static void CheckDgfip32ReportingInventory(FrenchSchemaPackageDefinition definition)
