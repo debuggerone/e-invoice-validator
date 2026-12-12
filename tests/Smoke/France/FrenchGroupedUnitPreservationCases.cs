@@ -292,6 +292,35 @@ internal static class FrenchGroupedUnitPreservationCases
             { ["INV-2"] = new Dictionary<string, bool> { ["4"] = true } },
             InverseHeaderFieldsByInvoice = new Dictionary<string, bool> { ["INV-2"] = true }
         };
+        var inversePriceSource = new XDocument(bidirectional);
+        var inversePriceLine = inversePriceSource.Descendants(cac + "InvoiceLine").Single(item => (string?)item.Element(cbc + "ID") == "4");
+        inversePriceLine.Element(cac + "Item")!.AddBeforeSelf(new XElement(cac + "PricingReference",
+            new XElement(cac + "OriginalItemLocationQuantity", new XElement(cac + "Price", new XElement(cbc + "PriceAmount", new XAttribute("currencyID", "EUR"), "-120"),
+                new XElement(cbc + "BaseQuantity", new XAttribute("unitCode", "C62"), "2"),
+                new XElement(cac + "AllowanceCharge", new XElement(cbc + "ChargeIndicator", "false"), new XElement(cbc + "Amount", new XAttribute("currencyID", "EUR"), "-20"),
+                    new XElement(cbc + "BaseAmount", new XAttribute("currencyID", "EUR"), "-120")))),
+            new XElement(cac + "AlternativeConditionPrice", new XElement(cbc + "PriceAmount", new XAttribute("currencyID", "EUR"), "-100"))));
+        inversePriceLine.Element(cac + "Price")!.AddAfterSelf(new XElement(cac + "ItemPriceExtension",
+            new XElement(cbc + "Amount", new XAttribute("currencyID", "EUR"), "-100"),
+            new XElement(cac + "TaxTotal", new XElement(cbc + "TaxAmount", new XAttribute("currencyID", "EUR"), "-19"))));
+        var inversePriceBytes = Encoding.UTF8.GetBytes(inversePriceSource.ToString(SaveOptions.DisableFormatting));
+        var inversePriceContext = inverseContext with { InputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(inversePriceBytes)) };
+        var inversePriceUnit = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(inversePriceBytes, inversePriceContext, grossEvidence).Single(unit => unit.InvoiceId == "INV-2");
+        var inversePriceOutput = XDocument.Parse(Encoding.UTF8.GetString(inversePriceUnit.Xml)).Descendants(cac + "InvoiceLine").Single();
+        var pricing = inversePriceOutput.Element(cac + "PricingReference")!;
+        check((string?)pricing.Descendants(cbc + "PriceAmount").First() == "120" &&
+            (string?)pricing.Descendants(cbc + "BaseAmount").Single() == "120" &&
+            (string?)pricing.Descendants(cbc + "Amount").Single() == "20" &&
+            (string?)pricing.Descendants(cbc + "BaseQuantity").Single() == "2" &&
+            (string?)inversePriceOutput.Element(cac + "ItemPriceExtension")?.Element(cbc + "Amount") == "100" &&
+            (string?)inversePriceOutput.Element(cac + "ItemPriceExtension")?.Descendants(cbc + "TaxAmount").Single() == "19",
+            "Inverse grouped UBL pricing reverses nested monetary amounts and preserves quantities");
+        var unsupportedPrice = new XDocument(inversePriceSource);
+        unsupportedPrice.Descendants(cac + "PricingReference").Single().Add(new XElement(cbc + "UnknownAmount", "-1"));
+        var unsupportedPriceBytes = Encoding.UTF8.GetBytes(unsupportedPrice.ToString(SaveOptions.DisableFormatting));
+        check(!FrenchGroupedMappingResultBuilder15.CreateUnits(unsupportedPriceBytes,
+            inversePriceContext with { InputSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(unsupportedPriceBytes)) }, grossEvidence).Complete,
+            "Inverse grouped UBL pricing rejects unsupported monetary fields");
         var missingAllocationRejected = false;
         try { FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(bidirectionalBytes,
             inverseContext with { InverseLineFieldsByInvoice = null }, grossEvidence); }
