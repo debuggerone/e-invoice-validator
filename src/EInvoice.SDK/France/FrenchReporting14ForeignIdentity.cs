@@ -45,13 +45,18 @@ internal static class FrenchReporting14ForeignIdentity
                         { complete = false; return; }
                         if (ids.Length == 0) { if (fact is not null) complete = false; return; }
                         var scheme = (string?)ids[0].Attribute("schemeId");
-                        if (scheme == "0223")
+                        if (scheme is "0223" or "0227" && string.IsNullOrWhiteSpace(ids[0].Value))
+                            issues.Add(new Issue("france-reporting-1.4", "error", $"The {name.ToLowerInvariant()} foreign identifier must not be empty.", "FR-PPF-G2-19"));
+                        if (scheme is "0002" or "0223")
                         {
                             if (fact is not null) complete = false;
                             var vats = parties.Elements("TaxRegistrationId").Take(2).ToArray();
-                            if (vats.Length != 1 || vats[0].HasElements || vats[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != XName.Get("qualifyingId")) ||
-                                (string?)vats[0].Attribute("qualifyingId") != "VAT") { complete = false; return; }
-                            if (ids[0].Value != vats[0].Value)
+                            if (vats.Length > 1 || vats.Any(v => v.HasElements || v.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != XName.Get("qualifyingId"))))
+                            { complete = false; return; }
+                            if (vats.Length == 0 || string.IsNullOrWhiteSpace(vats[0].Value))
+                                issues.Add(new Issue("france-reporting-1.4", "error", $"The {name.ToLowerInvariant()} requires a nonempty VAT identifier.", "FR-PPF-G2-33"));
+                            else if ((string?)vats[0].Attribute("qualifyingId") != "VAT") complete = false;
+                            else if (scheme == "0223" && !string.IsNullOrWhiteSpace(ids[0].Value) && ids[0].Value != vats[0].Value)
                                 issues.Add(new Issue("france-reporting-1.4", "error", $"The {name.ToLowerInvariant()} EU identifier must match its VAT identifier.", "FR-PPF-G2-19"));
                             return;
                         }
