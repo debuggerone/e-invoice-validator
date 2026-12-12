@@ -517,6 +517,10 @@ public static class FrenchOrdinaryInvoiceReporting15
         {
             var types = tax.Elements(Ram + "TypeCode").Take(2).ToArray();
             if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT") continue;
+            // A reporting breakdown has one taxable amount and one tax amount;
+            // duplicate source scalars cannot be represented without selecting one.
+            if (tax.Elements(Ram + "BasisAmount").Skip(1).Any() || tax.Elements(Ram + "CalculatedAmount").Skip(1).Any())
+                throw new InvalidDataException("A CII VAT breakdown repeats an amount that cannot be projected losslessly.");
             foreach (var amount in tax.Elements().Where(field => field.Name == Ram + "BasisAmount" || field.Name == Ram + "CalculatedAmount"))
             {
                 // Other metadata is not representable even when the optional
