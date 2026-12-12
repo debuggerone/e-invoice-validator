@@ -11,6 +11,19 @@ namespace EInvoice.SDK.France;
 /// <summary>Checks BR-FR-03 on the mapped UBL and CII invoice date fields.</summary>
 public static class FrenchInvoice15DateSupplement
 {
+    // Date-bearing RAM containers found in the supported CII schemas. A
+    // malformed or empty container must not disappear from the assessment.
+    private static readonly HashSet<string> CiiDateContainers = new(StringComparer.Ordinal)
+    {
+        "ActualDateTime", "BasisDateTime", "BestBeforeDateTime", "BillStartDateTime", "ChangedDateTime",
+        "CompleteDateTime", "ContentDateTime", "ConversionRateDateTime", "CreationDateTime", "DueDateDateTime",
+        "DueDateTime", "EarliestOccurrenceDateTime", "EndDateTime", "ExpiryDate", "ExpiryDateTime",
+        "FirstVersionIssueDateTime", "FormattedCancellationAnnouncedLaunchDateTime", "FormattedIssueDateTime",
+        "FormattedLatestProductDataChangeDateTime", "FormattedReceivedDateTime", "InvoiceDateTime", "IssueDateTime",
+        "LatestOccurrenceDateTime", "NextInvoiceDateTime", "OccurrenceDateTime", "ReceiptDateTime",
+        "RevisionDateTime", "SellByDateTime", "StartDateTime", "TaxPointDate", "ValueDateTime"
+    };
+
     public static FrenchInvoice15BusinessResult Check(byte[] xml, bool includeIssueDate = true)
     {
         ArgumentNullException.ThrowIfNull(xml);
@@ -25,6 +38,7 @@ public static class FrenchInvoice15DateSupplement
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             var dates = new List<XElement>();
             var ciiDocument = root.Name == cii + "CrossIndustryInvoice";
+            var complete = true;
             if (ciiDocument)
             {
                 if (includeIssueDate) dates.AddRange(root.Elements(cii + "ExchangedDocument").Elements(ram + "IssueDateTime").Elements(udt + "DateTimeString"));
@@ -44,6 +58,19 @@ public static class FrenchInvoice15DateSupplement
                     e.Name == udt + "DateString" || e.Name == qdt + "DateString" ||
                     e.Name == udt + "Date" || e.Name == udt + "DateTime") &&
                     (includeIssueDate || !e.Ancestors().Any(a => a.Name == ram + "IssueDateTime" && a.Parent?.Name == cii + "ExchangedDocument"))).Except(dates).ToArray());
+                foreach (var container in root.Descendants().Where(e => e.Name.Namespace == ram && CiiDateContainers.Contains(e.Name.LocalName) &&
+                    (includeIssueDate || e.Name != ram + "IssueDateTime" || e.Parent?.Name != cii + "ExchangedDocument")))
+                {
+                    var children = container.Elements().Take(2).ToArray();
+                    if (children.Length != 1 || (children[0].Name != udt + "DateTimeString" && children[0].Name != qdt + "DateTimeString" &&
+                        children[0].Name != udt + "DateString" && children[0].Name != qdt + "DateString" &&
+                        children[0].Name != udt + "Date" && children[0].Name != udt + "DateTime")) complete = false;
+                }
+                // In the CTC CII schema this card field is a date-only string,
+                // but its format is not identified by the field or schema.
+                if (root.Descendants(ram + "ValidFromDateTime").Any(e =>
+                    e.Parent?.Name == ram + "ApplicableTradeSettlementFinancialCard" || e.Parent?.Name == ram + "SpecifiedTradeSettlementFinancialCard"))
+                    complete = false;
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") || root.Name == XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"))
             {
@@ -59,7 +86,6 @@ public static class FrenchInvoice15DateSupplement
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
             var issues = new List<Issue>();
-            var complete = true;
             foreach (var field in dates)
             {
                 if (!TryReadYear(field, ciiDocument, out var year))
@@ -140,7 +166,6 @@ public static class FrenchInvoice15DateSupplement
         var format = (string?)field.Attribute("format") switch
         {
             "102" => "yyyyMMdd",
-            null when field.Name.LocalName == "DateString" => "yyyyMMdd",
             "203" => "yyyyMMddHHmm",
             "204" => "yyyyMMddHHmmss",
             _ => null
