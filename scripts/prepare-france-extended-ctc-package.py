@@ -7,6 +7,7 @@ import json
 from pathlib import Path, PurePosixPath
 import tempfile
 import zipfile
+from france_upstream_notices import preserve_repository_license
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMIT = '97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d'
@@ -49,6 +50,7 @@ def main():
             raise ValueError('Unexpected French profile inventory')
         bundle = Path(temp) / 'bundle'
         bundle.mkdir()
+        preserve_repository_license(source, COMMIT, bundle)
         assets, paths = {}, {}
         for item, name in plan:
             relative = PurePosixPath(name)
