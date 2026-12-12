@@ -108,6 +108,41 @@ public static class FrenchReporting14VatConstruction
                     return Incomplete("The VAT due-date code insertion point is ambiguous.");
                 (duePositions.SingleOrDefault() ?? mappedCurrencies[0]).AddAfterSelf(new XElement("TaxDueDateTypeCode", sourceDueCode));
             }
+            // BT-21/BT-22 map to the repeated 1.4 invoice note fields TT-26/27.
+            // Decode only the reader's explicit subject prefix; preserve occurrence
+            // order and leave unknown metadata to the source reader/package checks.
+            var invoiceNotes = new List<XElement>();
+            void AddSourceNote(string? content, string? subject)
+            {
+                if (content is null) throw new InvalidDataException("A source note has no content.");
+                if (subject is not null)
+                {
+                    var prefix = "#" + subject + "#";
+                    if (string.IsNullOrWhiteSpace(subject) || !content.StartsWith(prefix, StringComparison.Ordinal))
+                        throw new InvalidDataException("A source note subject is ambiguous.");
+                    content = content[prefix.Length..];
+                }
+                if (string.IsNullOrWhiteSpace(content)) throw new InvalidDataException("A source note has no content.");
+                invoiceNotes.Add(new XElement("IncludedNote", subject is null ? null : new XElement("Subject", subject), new XElement("Content", content)));
+            }
+            var noteDocument = parsed.Document;
+            if (noteDocument.AdditionalNotes.Count > 10000 ||
+                (noteDocument.AdditionalNoteSubjectCodes.Count != 0 && noteDocument.AdditionalNoteSubjectCodes.Count != noteDocument.AdditionalNotes.Count) ||
+                (noteDocument.Note is null && noteDocument.NoteSubjectCode is not null))
+                return Incomplete("The source invoice notes are ambiguous or exceed the limit.");
+            if (noteDocument.Note is not null) AddSourceNote(noteDocument.Note, noteDocument.NoteSubjectCode);
+            for (var index = 0; index < noteDocument.AdditionalNotes.Count; index++)
+                AddSourceNote(noteDocument.AdditionalNotes[index], noteDocument.AdditionalNoteSubjectCodes.Count == 0 ? null : noteDocument.AdditionalNoteSubjectCodes[index]);
+            var templateNotes = target.Elements("IncludedNote").Take(10001).ToArray();
+            if (templateNotes.Length > 0 && (templateNotes.Length != invoiceNotes.Count ||
+                !templateNotes.Zip(invoiceNotes).All(pair => XNode.DeepEquals(pair.First, pair.Second))))
+                return Incomplete("The template invoice notes conflict with the source or contain unsupported data.");
+            if (templateNotes.Length == 0 && invoiceNotes.Count != 0)
+            {
+                var processes = target.Elements("BusinessProcess").Take(2).ToArray();
+                if (processes.Length != 1) return Incomplete("The invoice note insertion point is ambiguous.");
+                processes[0].AddBeforeSelf(invoiceNotes);
+            }
             // The 1.4 workbook maps seller country BT-40 to mandatory TT-35.
             // Its report address has no other fields; never overwrite any
             // pre-existing address content that cannot be represented here.
