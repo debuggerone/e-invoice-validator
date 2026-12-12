@@ -415,12 +415,12 @@ public sealed class FrenchReporting14Package
             if (reports.Length != 1) throw new InvalidDataException();
             var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
             if (groups.Length is 0 or > 10000) throw new InvalidDataException();
-            if (!stale && evidence?.CurrencyByGroup.Keys.Any(i => i < 0 || i >= groups.Length) == true) complete = false;
+            if (!stale && evidence?.CurrencyByGroup?.Keys.Any(i => i < 0 || i >= groups.Length) == true) complete = false;
             var count = 0;
             for (var index = 0; index < groups.Length; index++)
             {
                 string? supplied = null;
-                if (!stale) evidence?.CurrencyByGroup.TryGetValue(index, out supplied);
+                if (!stale) evidence?.CurrencyByGroup?.TryGetValue(index, out supplied);
                 if (supplied is not null && (supplied.Length != 3 || supplied.Any(c => c is < 'A' or > 'Z'))) { complete = false; continue; }
                 foreach (var subtotal in groups[index].Elements("Payment").Elements("SubTotals"))
                 {
@@ -465,7 +465,7 @@ public sealed class FrenchReporting14Package
             if (reports.Length != 1) throw new InvalidDataException();
             var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
             if (groups.Length is 0 or > 10000) throw new InvalidDataException();
-            if (!stale && evidence?.CurrencyByGroup.Keys.Any(i => i < 0 || i >= groups.Length) == true) complete = false;
+            if (!stale && evidence?.CurrencyByGroup?.Keys.Any(i => i < 0 || i >= groups.Length) == true) complete = false;
             for (var index = 0; index < groups.Length; index++)
             {
                 var group = groups[index];
@@ -473,7 +473,7 @@ public sealed class FrenchReporting14Package
                 if (totals.Length != 1 || totals[0].HasElements || totals[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != XName.Get("CurrencyCode"))) { complete = false; continue; }
                 var embedded = (string?)totals[0].Attribute("CurrencyCode");
                 string? supplied = null;
-                if (!stale) evidence?.CurrencyByGroup.TryGetValue(index, out supplied);
+                if (!stale) evidence?.CurrencyByGroup?.TryGetValue(index, out supplied);
                 if (stale || supplied is not null && (supplied.Length != 3 || supplied.Any(c => c is < 'A' or > 'Z')) ||
                     embedded is not null && supplied is not null && embedded != supplied) { complete = false; continue; }
                 var currency = embedded ?? supplied;

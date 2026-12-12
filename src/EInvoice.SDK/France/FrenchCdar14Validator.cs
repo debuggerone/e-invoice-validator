@@ -987,8 +987,8 @@ public static class FrenchCdar14Validator
                                     // Event evidence must not contradict the current sender or event binding.
                                     publicEvent.IsPublicPlatformEventEmitter == false || publicEvent.IsCurrentPublicPlatformEvent == false ||
                                     ConflictingPublicObjectType(publicEvent) ||
-                                    publicEvent.IsPublicPlatformFunctionalRejection != true || publicEvent.PublicPlatformFlow is not int flow ||
-                                    !PublicRejectionReasons.TryGetValue(flow, out var selection))
+                                    publicEvent.IsPublicPlatformFunctionalRejection != true || publicEvent.PublicPlatformFlow is not int currentFlow ||
+                                    !PublicRejectionReasons.TryGetValue(currentFlow, out var selection))
                                 {
                                     if (unavailableLists.Add("public-rejection-context") && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "information", "Authenticated public-platform rejection flow context is unavailable.", "FR-PPF-G7-19"));
@@ -1021,7 +1021,7 @@ public static class FrenchCdar14Validator
                                     ConflictingPublicObjectType(publicEvent) ||
                                     (eventStatuses[0].Value == statuses[0].Value && publicEvent.IsCurrentPublicPlatformEvent != false) ||
                                     (eventStatuses[0].Value != statuses[0].Value && publicEvent.IsCurrentPublicPlatformEvent == true) ||
-                                    publicEvent.PublicPlatformFlow is not int flow || !PublicRejectionReasons.TryGetValue(flow, out var selection))
+                                    publicEvent.PublicPlatformFlow is not int historicalFlow || !PublicRejectionReasons.TryGetValue(historicalFlow, out var selection))
                                 {
                                     if (unavailableLists.Add("historical-public-rejection-context") && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "information", "Authenticated historical public-platform rejection context is unavailable.", "FR-PPF-G7-19"));
@@ -1951,9 +1951,9 @@ public static class FrenchCdar14Validator
                                         }
                                     }
                                 }
-                                var messageDocuments = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
-                                if (messageDocuments.Length == 1)
-                                    foreach (var recipient in messageDocuments[0].Elements(Ram + "RecipientTradeParty"))
+                                var recipientDocuments = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
+                                if (recipientDocuments.Length == 1)
+                                    foreach (var recipient in recipientDocuments[0].Elements(Ram + "RecipientTradeParty"))
                                     {
                                         RequiredValue(recipient.Elements(Ram + "RoleCode"), "FR-PPF-G7-32", "Each public-platform business-object recipient requires a role.");
                                         var ids = recipient.Elements(Ram + "GlobalID");

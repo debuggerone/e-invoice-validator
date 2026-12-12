@@ -87,7 +87,7 @@ public static class FrenchPaymentReporting15Validator
             var paymentReport = One(root, "PaymentsReport", true)!;
             var groups = paymentReport.Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
             if (groups.Length is 0 or > 10000) throw new InvalidDataException();
-            if (!invalidCurrencyEvidence && currencyEvidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true)
+            if (!invalidCurrencyEvidence && currencyEvidence?.CurrencyByGroup?.Keys.Any(key => key < 0 || key >= groups.Length) == true)
             {
                 invalidCurrencyEvidence = true;
                 complete = false;
@@ -137,7 +137,7 @@ public static class FrenchPaymentReporting15Validator
                             var currency = One(subtotal, "CurrencyCode", false);
                             var declaredCurrency = currency is null ? null : Value(currency);
                             string? suppliedCurrency = null;
-                            currencyEvidence?.CurrencyByGroup.TryGetValue(index, out suppliedCurrency);
+                            currencyEvidence?.CurrencyByGroup?.TryGetValue(index, out suppliedCurrency);
                             if (declaredCurrency is not null && suppliedCurrency is not null && declaredCurrency != suppliedCurrency) complete = false;
                             else if (string.IsNullOrWhiteSpace(declaredCurrency ?? suppliedCurrency)) complete = false;
                             else if ((declaredCurrency ?? suppliedCurrency) != "EUR")

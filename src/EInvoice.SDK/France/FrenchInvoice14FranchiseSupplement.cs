@@ -95,10 +95,10 @@ public static class FrenchInvoice14FranchiseSupplement
                             var schemeIds = schemes.Elements(cbc + "ID").Take(2).ToArray();
                             if (ids.Length > 1 || ids.Any(id => id.HasElements) || schemes.Length > 1 || schemeIds.Length > 1 || schemeIds.Any(id => id.HasElements)) { unknownRegistration = true; continue; }
                             if (ids.Length == 0 || string.IsNullOrWhiteSpace(ids[0].Value)) continue;
-                            var scheme = isCii ? (string?)ids[0].Attribute("schemeID") : schemeIds.SingleOrDefault()?.Value.Trim();
-                            if (string.IsNullOrWhiteSpace(scheme)) { unknownRegistration = true; continue; }
-                            if (string.Equals(scheme, isCii ? "VA" : "VAT", StringComparison.OrdinalIgnoreCase)) { unknownRegistration = true; continue; }
-                            if (string.Equals(scheme, "FC", StringComparison.OrdinalIgnoreCase)) fiscal.Add(ids[0].Value);
+                            var taxScheme = isCii ? (string?)ids[0].Attribute("schemeID") : schemeIds.SingleOrDefault()?.Value.Trim();
+                            if (string.IsNullOrWhiteSpace(taxScheme)) { unknownRegistration = true; continue; }
+                            if (string.Equals(taxScheme, isCii ? "VA" : "VAT", StringComparison.OrdinalIgnoreCase)) { unknownRegistration = true; continue; }
+                            if (string.Equals(taxScheme, "FC", StringComparison.OrdinalIgnoreCase)) fiscal.Add(ids[0].Value);
                         }
                         if (fiscal.Count == 1 && fiscal[0] == siren && !unknownRegistration) { }
                         else if (unknownRegistration || fiscal.Count > 1) complete = false;
