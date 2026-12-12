@@ -486,8 +486,11 @@ p='var/ci/cli-context/ordinary-report-source.xml'
 root=ET.parse(p).getroot()
 cbc='{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}'
 cac='{urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2}'
-root.insert(0, ET.Element(cbc+'CustomizationID'))
-root[0].text='urn:cen.eu:en16931:2017'
+profile=root.find(cbc+'CustomizationID')
+if profile is None:
+    profile=ET.Element(cbc+'CustomizationID')
+    root.insert(0, profile)
+profile.text='urn:cen.eu:en16931:2017'
 line=root.find(cac+'InvoiceLine')
 adjustment=ET.Element(cac+'AllowanceCharge')
 for name,value in [('ChargeIndicator','true'),('AllowanceChargeReasonCode','ZZZ'),('AllowanceChargeReason','different meaning'),('Amount','1')]:

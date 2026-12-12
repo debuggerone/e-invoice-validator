@@ -38,6 +38,7 @@ jobs:
           global-json-file: global.json
           dotnet-version: 10.0.405
       - name: Prepare pinned historical French smoke packages
+        id: france_smoke
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path var/ci/france-smoke | Out-Null
@@ -55,7 +56,7 @@ jobs:
       - run: dotnet build examples/ValidateInvoice/ValidateInvoice.csproj
         if: ${{ always() }}
       - run: dotnet run --project tests/Smoke --no-build
-        if: ${{ always() }}
+        if: ${{ always() && steps.france_smoke.outcome == 'success' }}
       - name: Verify hardened Compose configuration
         if: ${{ always() && runner.os == 'Linux' && matrix.framework == 'net10.0' }}
         run: python3 tests/security/test_hardened_compose.py
@@ -106,7 +107,7 @@ jobs:
       - run: dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj --no-restore
         if: ${{ always() }}
       - run: bash tests/Smoke/cli-syntax.sh
-        if: ${{ always() && runner.os == 'Linux' }}
+        if: ${{ always() && runner.os == 'Linux' && steps.france_smoke.outcome == 'success' }}
       - name: Install bubblewrap for production trust integration
         if: ${{ runner.os == 'Linux' }}
         run: sudo apt-get update && sudo apt-get install -y bubblewrap
@@ -115,7 +116,7 @@ jobs:
         shell: bash
         run: DOTNET_EXECUTABLE="$(command -v dotnet)" python3 -m unittest discover -s tests/security -p 'test_api_trust.py' -v
       - name: Verify rule package signing round trip
-        if: ${{ runner.os == 'Linux' }}
+        if: ${{ runner.os == 'Linux' && steps.france_smoke.outcome == 'success' }}
         run: bash tests/Smoke/rule-signatures.sh
       - name: Probe Windows AppContainer profile support
         if: ${{ always() && runner.os == 'Windows' }}
