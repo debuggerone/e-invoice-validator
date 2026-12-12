@@ -123,7 +123,19 @@ public static class FrenchCdar15Cardinality
                     Party(reference, Ram + "IssuerTradeParty", "MDG-40", 0, 1, "MDT-132", "MDT-151", "MDT-152");
                     Party(reference, Ram + "RecipientTradeParty", "MDG-41", 0, null, "MDT-158", "MDT-177", "MDT-178");
                     foreach (var detail in reference.Elements(Ram + "SpecifiedDocumentStatus"))
+                    {
+                        var sequences = Groups(detail, Ram + "SequenceNumeric", "MDT-124-2", addressedToPublicPlatform ? 1 : 0, 1);
+                        if (addressedToPublicPlatform && sequences.Length == 1)
+                        {
+                            if (sequences[0].HasElements) complete = false;
+                            else if (string.IsNullOrWhiteSpace(sequences[0].Value))
+                            {
+                                if (issues.Count < 999) issues.Add(new Issue("france-cdar-1.5", "error", "A public-platform status detail requires a sequence number.", "AFNOR-1.5-CARDINALITY-MDT-124-2"));
+                                else complete = false;
+                            }
+                        }
                         Timestamp(detail, Ram + "ReferenceDateTime", "MDG-38", "MDT-110", false, Udt);
+                    }
                 }
             }
             if (!complete) issues.Add(new Issue("france-cdar-1.5", "information", "CDAR cardinality diagnostics were truncated."));
