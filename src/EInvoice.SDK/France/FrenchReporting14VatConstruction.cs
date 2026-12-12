@@ -80,6 +80,28 @@ public static class FrenchReporting14VatConstruction
             // BT-5 maps directly to TT-22; the original 1.4 package remains
             // responsible for validating the resulting currency and report.
             if (currencies.Length == 0) mappedType.AddAfterSelf(new XElement("CurrencyCode", parsed.Document.CurrencyCode));
+            // The 1.4 workbook maps seller country BT-40 to mandatory TT-35.
+            // Its report address has no other fields; never overwrite any
+            // pre-existing address content that cannot be represented here.
+            var sellerNodes = target.Elements("Seller").Take(2).ToArray();
+            var sellerCountry = parsed.Document.Seller?.CountryCode;
+            if (sellerNodes.Length != 1 || string.IsNullOrWhiteSpace(sellerCountry))
+                return Incomplete("The source seller country or template seller is missing or ambiguous.");
+            var addresses = sellerNodes[0].Elements("PostalAddress").Take(2).ToArray();
+            if (addresses.Length > 1 || addresses.Any(address => address.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                address.Elements().Any(field => field.Name != XName.Get("CountryId")) ||
+                address.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value))))
+                return Incomplete("The template seller address contains ambiguous or unsupported data.");
+            if (addresses.Length == 0)
+                sellerNodes[0].Add(new XElement("PostalAddress", new XElement("CountryId", sellerCountry)));
+            else
+            {
+                var countries = addresses[0].Elements("CountryId").Take(2).ToArray();
+                if (countries.Length > 1 || countries.Any(country => country.HasElements ||
+                    country.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || country.Value != sellerCountry))
+                    return Incomplete("The template seller country conflicts with the source or is ambiguous.");
+                if (countries.Length == 0) addresses[0].Add(new XElement("CountryId", sellerCountry));
+            }
             // The 1.4 workbook maps BT-25/26 to repeated TT-30/31.
             // Preserve occurrence order and reject dated references without IDs.
             var references = new List<InvoiceReference>();
