@@ -162,6 +162,23 @@ public static class FrenchReporting14VatConstruction
             {
                 var buyerCountry = parsed.Document.Buyer?.CountryCode;
                 if (string.IsNullOrWhiteSpace(buyerCountry)) return Incomplete("The source buyer country is missing.");
+                // BT-47 and its scheme map to TT-36/TT-37. Foreign derived
+                // identifiers are deliberately not inferred from other fields.
+                var buyerCompany = parsed.Document.Buyer?.CompanyId;
+                var buyerScheme = parsed.Document.Buyer?.CompanyScheme;
+                var buyerCompanyIds = buyers[0].Elements("CompanyId").Take(2).ToArray();
+                if (buyerCompanyIds.Length > 1 || (string.IsNullOrWhiteSpace(buyerCompany) &&
+                    (buyerCompanyIds.Length != 0 || !string.IsNullOrWhiteSpace(buyerScheme))))
+                    return Incomplete("The buyer legal identifier is missing or ambiguous.");
+                if (!string.IsNullOrWhiteSpace(buyerCompany))
+                {
+                    if (buyerScheme is not ("0002" or "0228" or "0229"))
+                        return Incomplete("The buyer legal identifier scheme is unsupported or ambiguous.");
+                    var mappedBuyerCompany = new XElement("CompanyId", new XAttribute("schemeId", buyerScheme), buyerCompany);
+                    if (buyerCompanyIds.Length == 1 && !XNode.DeepEquals(buyerCompanyIds[0], mappedBuyerCompany))
+                        return Incomplete("The template buyer company identifier conflicts with the source or contains unsupported data.");
+                    if (buyerCompanyIds.Length == 0) buyers[0].AddFirst(mappedBuyerCompany);
+                }
                 // BT-48 maps to TT-38, qualified as VAT in the 1.4 rules.
                 // The optional buyer CompanyId is a separate source field.
                 var buyerVat = parsed.Document.Buyer?.VatId;
