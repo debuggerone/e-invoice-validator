@@ -45,6 +45,11 @@ public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? Fl
     /// <summary>Caller-authenticated transport subject and flow-name decomposition.</summary>
     public bool? IsTransportFlow { get; init; }
     public FrenchCdar14FlowNameFact? FlowName { get; init; }
+    /// <summary>Caller-authenticated F1 or invoice-lifecycle subject and its reference identity.</summary>
+    public bool? IsMandatoryInvoiceData { get; init; }
+    public bool? IsInvoiceLifecycleMessage { get; init; }
+    public string? SourceObjectIdentifier { get; init; }
+    public string? ReferencedInvoiceSellerSiren { get; init; }
 }
 
 /// <summary>Caller-authenticated flow-name components and their transport context.</summary>
@@ -601,6 +606,28 @@ public static class FrenchCdar14Validator
                                 if ((checks.Any(c => c is null) || parts.SeparatorsMatchConvention != true) && unavailableLists.Add("flow-name-context") && issues.Count < 999)
                                     issues.Add(new Issue("france-cdar-1.4", "information", "The flow-name convention or transport context is incomplete.", "FR-PPF-G7-33"));
                             }
+                        }
+                        if (acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
+                            boundFlows.TryGetValue(referenceIndex + 1, out var sellerFact) &&
+                            (sellerFact.IsMandatoryInvoiceData == true || sellerFact.IsInvoiceLifecycleMessage == true))
+                        {
+                            var objectIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            var sellerIds = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID").ToArray();
+                            // F1 and invoice-lifecycle subjects require an issuer
+                            // SIREN, but the 1.4 text does not assign their scheme.
+                            if (invoiceProfile || sellerFact.IsReportingTransmission == true || sellerFact.IsTransportFlow == true ||
+                                (sellerFact.IsMandatoryInvoiceData == true && sellerFact.IsInvoiceLifecycleMessage == true) ||
+                                objectIds.Length != 1 || objectIds[0].HasElements || string.IsNullOrWhiteSpace(objectIds[0].Value) ||
+                                string.IsNullOrWhiteSpace(sellerFact.SourceObjectIdentifier) || objectIds[0].Value != sellerFact.SourceObjectIdentifier ||
+                                (sellerFact.ReferencedInvoiceSellerSiren is not null && (sellerFact.ReferencedInvoiceSellerSiren.Length != 9 ||
+                                    !sellerFact.ReferencedInvoiceSellerSiren.All(char.IsAsciiDigit))))
+                            {
+                                if (unavailableLists.Add("f1-lifecycle-seller-context") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "The F1 or invoice-lifecycle seller context is unavailable or conflicting.", "FR-PPF-G7-17"));
+                            }
+                            else if (!sellerIds.Any(id => id.HasElements) && !sellerIds.Any(id => id.Value.Length == 9 && id.Value.All(char.IsAsciiDigit) &&
+                                (sellerFact.ReferencedInvoiceSellerSiren is null || id.Value == sellerFact.ReferencedInvoiceSellerSiren)) && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The F1 or invoice-lifecycle reference requires the invoice seller's SIREN.", "FR-PPF-G7-17"));
                         }
                         if (acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
                             boundFlows.TryGetValue(referenceIndex + 1, out var reportingFact) && reportingFact.IsReportingTransmission == true)
