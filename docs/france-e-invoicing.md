@@ -326,7 +326,7 @@ Each composite captures the bounded invoice or CDAR byte buffer once before invo
 
 Multi-seller checks preserve individually established rule violations when an unrelated group amount or other required comparison input is unavailable; the result remains incomplete for checks that could not be made. Such established multi-seller violations can still cause the composite to reject.
 
-Group net amounts and tagged VAT breakdown amounts are compared only in the invoice currency when a currency is explicitly declared. Non-VAT breakdowns are excluded; unknown tax classification, duplicate mapped amounts or cyclic parent links leave affected checks incomplete. A foreign-currency group gross is not used in the gross/net/VAT calculation. The group gross tolerance still has an unresolved direct-versus-descendant detail-line interpretation.
+Group net amounts and tagged VAT breakdown amounts are compared only in the invoice currency when a currency is explicitly declared. Non-VAT breakdowns are excluded; unknown tax classification, duplicate mapped amounts or cyclic parent links leave affected checks incomplete. A foreign-currency group gross is not used in the gross/net/VAT calculation. Ambiguous amounts or references in one group do not suppress an independently decidable gross comparison in another. The group gross tolerance still has an unresolved direct-versus-descendant detail-line interpretation.
 
 When explicitly using the composite prepared with Factur-X 1.10, rejection by its current Factur-X XSD is reported as a rejection. A schema rejection or technical failure from the historical 1.4 package alone remains incomplete for purposes of the newer edition; independent current-edition checks still run and can establish a rejection.
 

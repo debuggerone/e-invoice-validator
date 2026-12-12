@@ -2521,6 +2521,7 @@ try
         SmokeCases.France.FrenchVatCategoryEvidenceCases.Run(CheckFrench);
         SmokeCases.France.FrenchInvoiceDateFormatCases.Run(CheckFrench);
         SmokeCases.France.FrenchInvoicePartialInputCases.Run(CheckFrench, emptyInvoicePackage);
+        SmokeCases.France.FrenchMultiSellerGrossCases.Run(CheckFrench, emptyInvoicePackage);
         SmokeCases.France.FrenchReportingSignedZeroCases.Run(CheckFrench);
         SmokeCases.France.FrenchCdarRefusalListCases.Run(CheckFrench);
         var reportingFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView);
