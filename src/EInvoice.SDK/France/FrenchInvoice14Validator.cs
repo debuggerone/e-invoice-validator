@@ -22,6 +22,8 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? HeaderCheck { get; init; }
     /// <summary>Selected checks of mandatory invoice line fields.</summary>
     public FrenchInvoice15BusinessResult? LineCheck { get; init; }
+    /// <summary>Selected checks of mandatory invoice totals.</summary>
+    public FrenchInvoice15BusinessResult? TotalsCheck { get; init; }
     /// <summary>The selected checks do not establish complete French 1.4 conformance.</summary>
     public bool Full14CoverageEstablished => false;
 }
@@ -81,6 +83,9 @@ public sealed class FrenchInvoice14Validator
         var lines = baseline.Profile is null
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Line checks require a matching baseline profile.")])
             : FrenchInvoice14LineSupplement.Check(snapshot);
+        var totals = baseline.Profile is null
+            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Totals checks require a matching baseline profile.")])
+            : FrenchInvoice14TotalsPresenceSupplement.Check(snapshot);
         var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" && i.Severity == "error") ||
             priorReferences.Issues.Any(i => i.Rule == "BR-55" && i.Severity == "error") ||
             delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error") ||
@@ -88,9 +93,10 @@ public sealed class FrenchInvoice14Validator
             supporting.Issues.Any(i => i.Rule == "BR-52" && i.Severity == "error") ||
             period.Issues.Any(i => i.Rule is "BR-29" or "BR-CO-19" && i.Severity == "error") ||
             header.Issues.Any(i => i.Rule is "BR-02" or "BR-03" or "BR-04" or "BR-05" && i.Severity == "error") ||
-            lines.Issues.Any(i => i.Rule is "BR-16" or "BR-21" or "BR-22" or "BR-23" or "BR-24" or "BR-25" or "BR-26" && i.Severity == "error");
+            lines.Issues.Any(i => i.Rule is "BR-16" or "BR-21" or "BR-22" or "BR-23" or "BR-24" or "BR-25" or "BR-26" && i.Severity == "error") ||
+            totals.Issues.Any(i => i.Rule is "BR-12" or "BR-13" or "BR-14" or "BR-15" && i.Severity == "error");
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
-            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete ? "valid" : "incomplete";
-        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines };
+            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && totals.Complete ? "valid" : "incomplete";
+        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, TotalsCheck = totals };
     }
 }
