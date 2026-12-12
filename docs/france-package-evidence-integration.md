@@ -24,6 +24,16 @@ For `france-invoice` 1.4.0.04, the loader accepts only the exact manifest bytes 
 
 For `france-cdar` 1.4.0.04, the portable loader restricts profile IDs to the two identifiers registered by the historical preparer, and checks the pinned D22B entry, all thirteen schema dependencies and the French stylesheet by their SHA-256 values. It rejects stylesheet dependencies, schema preloads and severity overrides for this baseline. This narrows the allowed package to the reviewed original assets and their registered identities; it does not establish applicability to the current edition. The manifest still requires independent hash or signature authentication, and all referenced files are captured and verified.
 
+French composite smoke cases use actual historical packages because synthetic assets cannot satisfy those bindings. To prepare them locally, place the pinned FNFE archive at `var/ci/france-smoke/fnfe.zip`, then run:
+
+```sh
+python3 scripts/prepare-france-invoice-package.py en16931 var/ci/france-smoke/fnfe.zip var/ci/france-smoke/invoice
+python3 scripts/prepare-france-extended-ctc-package.py ubl var/ci/france-smoke/fnfe.zip var/ci/france-smoke/invoice-ubl --profile en16931
+python3 scripts/prepare-france-cdar-package.py var/ci/france-smoke/fnfe.zip var/ci/france-smoke/cdar
+```
+
+The preparers require new output directories and verify the source archive digest. The Build workflow downloads the pinned archive and prepares these packages before the smoke suite. The preparers write identical manifest bytes across platforms. The cases still use synthetic documents and independently selected synthetic exchange schemas; no FNFE assets are committed.
+
 The DGFiP v3.2 preparer's invoice schema selections map to these entry files within `3- XSD_v3.2/2 - E-invoicing/` in the pinned archive:
 
 | Selection | Syntax | Schema entry |

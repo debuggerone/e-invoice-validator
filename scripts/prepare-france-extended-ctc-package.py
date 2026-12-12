@@ -84,7 +84,7 @@ def main():
                  'dependencies': [], 'resultFormat': 'svrl', 'onFailure': 'continue'}
                 for i, transform in enumerate(transforms)]}
         manifest = {'schemaVersion': 1, 'standard': 'france-invoice', 'version': '1.4.0.04', 'artifacts': assets, 'profiles': profiles}
-        (bundle / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        (bundle / 'manifest.json').write_bytes((json.dumps(manifest, indent=2) + '\n').encode('utf-8'))
         bundle.rename(output)
     print('Prepared FNFE', args.profile, mode, 'under project-local var/')
 

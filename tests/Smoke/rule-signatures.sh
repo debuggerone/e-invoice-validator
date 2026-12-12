@@ -38,21 +38,11 @@ cp "$work/original-manifest" "$work/package/manifest.json"
 cat > "$work/package/schema.xsd" <<'XSD'
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:string"/></xs:schema>
 XSD
-cp "$work/package/rules.xsl" "$work/package/france-rules.xsl"
-python3 - "$work/package/manifest.json" <<'PY'
-import json, sys
-path = sys.argv[1]
-with open(path, encoding='utf-8') as stream: manifest = json.load(stream)
-manifest['standard'] = 'france-invoice'
-manifest['version'] = '1.4.0.04'
-manifest['artifacts']['france'] = dict(manifest['artifacts']['rules'], path='france-rules.xsl')
-manifest['profiles']['test']['steps'].append({'id': 'france', 'type': 'xslt', 'artifact': 'france', 'resultFormat': 'svrl', 'onFailure': 'continue'})
-with open(path, 'w', encoding='utf-8') as stream: json.dump(manifest, stream)
-PY
-"${cli[@]}" rules-sign "$work/package" "$work/private.pem" "$work/france-signature"
+france_package=var/ci/france-smoke/invoice
+"${cli[@]}" rules-sign "$france_package" "$work/private.pem" "$work/france-signature"
 printf '<invoice/>' > "$work/invoice.xml"
-"${cli[@]}" france-1.5-invoice "$work/package" "$work/invoice.xml" --other-processing "--public-key=$work/public.pem" "--signature=$work/france-signature" > "$work/france-good.json" || true
-"${cli[@]}" france-1.5-invoice "$work/package" "$work/invoice.xml" --other-processing "--public-key=$work/other-public.pem" "--signature=$work/france-signature" > "$work/france-bad.json" || true
+"${cli[@]}" france-1.5-invoice "$france_package" "$work/invoice.xml" --other-processing "--public-key=$work/public.pem" "--signature=$work/france-signature" > "$work/france-good.json" || true
+"${cli[@]}" france-1.5-invoice "$france_package" "$work/invoice.xml" --other-processing "--public-key=$work/other-public.pem" "--signature=$work/france-signature" > "$work/france-bad.json" || true
 python3 - "$work/france-good.json" "$work/france-bad.json" <<'PY'
 import json, sys
 with open(sys.argv[1], encoding='utf-8') as stream: good = json.load(stream)

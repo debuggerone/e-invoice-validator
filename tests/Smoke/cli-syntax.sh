@@ -426,7 +426,7 @@ for invoice_command in france-1.5-invoice france-1.5-cdar; do
     if [ "$status" -ne 64 ]; then echo "Expected schema date without schema to fail, got $status" >&2; exit 1; fi
 done
 
-# Synthetic signed-by-digest historical packages exercise invoice and CDAR schema-date routing.
+# Real pinned historical packages and independent synthetic schemas exercise schema-date routing.
 python3 - <<'PY'
 import hashlib, json
 from pathlib import Path
@@ -439,17 +439,7 @@ for kind, name, ns, profile in [('invoice', 'Invoice', 'urn:oasis:names:specific
     root = base / ('bounded-' + kind)
     root.mkdir(exist_ok=True)
     xsd = f'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="{ns}"><xs:element name="{name}" type="xs:anyType"/></xs:schema>'.encode()
-    sheet = b'<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>'
-    assets = {}
-    for key, path, data in [('schema', 'schema.xsd', xsd), ('base', 'base.xsl', sheet), ('french', 'french.xsl', sheet)]:
-        (root / path).write_bytes(data)
-        assets[key] = {'path': path, 'sha256': hashlib.sha256(data).hexdigest(), 'source': 'https://example.org', 'license': 'fixture', 'distribution': 'bundled'}
-    steps = [{'id':'schema','type':'xsd','artifact':'schema','resultFormat':'schema-diagnostics','onFailure':'stop'}, {'id':'base','type':'xslt','artifact':'base','resultFormat':'svrl','onFailure':'continue'}]
-    if kind == 'invoice': steps.append({'id':'french','type':'xslt','artifact':'french','resultFormat':'svrl','onFailure':'continue'})
-    package = {'schemaVersion':1,'standard':'france-' + kind,'version':'1.4.0.04','artifacts':assets,'profiles':{'fixture':{'syntax':'UblInvoice' if kind == 'invoice' else name,'documentIdentifiers':[profile],'steps':steps}}}
-    data = json.dumps(package).encode()
-    (root / 'manifest.json').write_bytes(data)
-    (root / 'fixture-sha256').write_text(hashlib.sha256(data).hexdigest())
+    (root / 'schema.xsd').write_bytes(xsd)
     descriptor = {'Manifest': {'Version':'fixture','Source':'https://example.org','License':'fixture','Assets':[{'Path':'schema.xsd','Sha256':hashlib.sha256(xsd).hexdigest()}]},'Entry':'schema.xsd','RootName':name,'RootNamespace':ns,'PreloadedSchemas':[],'TrustedInternalDtdSchemas':[],'DocumentIdentifiers':[profile],'ValidFrom':'2026-01-01','ValidThrough':'2026-12-31'}
     data = json.dumps(descriptor).encode()
     (root / 'schema-definition.json').write_bytes(data)
@@ -457,7 +447,8 @@ for kind, name, ns, profile in [('invoice', 'Invoice', 'urn:oasis:names:specific
 PY
 for kind in invoice cdar; do
     package=var/ci/cli-context/bounded-$kind
-    manifest_hash=$(cat "$package/fixture-sha256")
+    if [ "$kind" = invoice ]; then baseline=var/ci/france-smoke/invoice-ubl; manifest_hash=15274e72f079a3463357d84e54addb375ffea878cdcda13557f46aaa7f2944e0
+    else baseline=var/ci/france-smoke/cdar; manifest_hash=6cddca1367d1d5b276f41c3d3ff0d292f53d50a62644ccae565f2ba4c366be69; fi
     schema_hash=$(cat "$package/schema-sha256")
     if [ "$kind" = invoice ]; then command=france-1.5-invoice; source=var/ci/cli-context/ordinary-report-source.xml; recipient=--other-processing
     else command=france-1.5-cdar; source=var/ci/cli-context/bounded-cdar.xml; recipient=--other-recipient; fi
@@ -465,7 +456,7 @@ for kind in invoice cdar; do
         schema_options=("--manifest-sha256=$manifest_hash" "--schema=$package" "--schema-sha256=$schema_hash")
         if [ "$schema_date" != missing ]; then schema_options+=("--schema-date=$schema_date"); fi
         status=0
-        output=$(dotnet run --project src/EInvoice.Cli --no-build -- "$command" "$package" "$source" "$recipient" "${schema_options[@]}" 2>/dev/null) || status=$?
+        output=$(dotnet run --project src/EInvoice.Cli --no-build -- "$command" "$baseline" "$source" "$recipient" "${schema_options[@]}" 2>/dev/null) || status=$?
         if [ "$status" -ne 2 ] && [ "$status" -ne 3 ]; then echo "Unexpected invoice/CDAR schema date exit $status" >&2; exit 1; fi
         printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["SelectedSchemaChecked"] == (sys.argv[1] == "2026-12-31")' "$schema_date"
     done
@@ -507,8 +498,8 @@ open('var/ci/cli-context/meaning-invoice.xml','wb').write(data)
 json.dump({'inputSha256':hashlib.sha256(data).hexdigest(),'lines':{'1':{'0':False}}},open('var/ci/cli-context/meaning-evidence.json','w'))
 PY
 status=0
-manifest_hash=$(cat var/ci/cli-context/bounded-invoice/fixture-sha256)
-output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/meaning-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --adjustment-meaning-evidence=var/ci/cli-context/meaning-evidence.json 2>/dev/null) || status=$?
+manifest_hash=15274e72f079a3463357d84e54addb375ffea878cdcda13557f46aaa7f2944e0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/france-smoke/invoice-ubl var/ci/cli-context/meaning-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --adjustment-meaning-evidence=var/ci/cli-context/meaning-evidence.json 2>/dev/null) || status=$?
 if [ "$status" -ne 2 ]; then
     echo "Expected reviewed adjustment mismatch rejection, got $status" >&2
     exit 1
@@ -542,7 +533,7 @@ context={'validationDate':'2027-09-01','isGoodsSupply':True,'deliveryAddresses':
 json.dump(context,open('var/ci/cli-context/delivery-context-multi.json','w'))
 PY
 status=0
-output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/delivery-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/delivery-context-multi.json 2>/dev/null) || status=$?
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/france-smoke/invoice-ubl var/ci/cli-context/delivery-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/delivery-context-multi.json 2>/dev/null) || status=$?
 if [ "$status" -ne 2 ]; then echo "Expected independently established delivery violation, got $status" >&2; exit 1; fi
 printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert any(i.get("Rule")=="BR-FR-14" and i.get("Severity")=="error" for i in d["Issues"]) and any(i.get("Rule")=="BR-FR-14" and i.get("Severity")=="information" for i in d["Issues"])'
 status=0
@@ -561,7 +552,7 @@ facts={'inputSha256':hashlib.sha256(data).hexdigest(),'allDeliveriesProvided':Fa
 json.dump({'validationDate':'2027-09-01','isGoodsSupply':False,'deliveryDates':facts},open('var/ci/cli-context/delivery-date-context.json','w'))
 PY
 status=0
-output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/delivery-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/delivery-date-context.json 2>/dev/null) || status=$?
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/france-smoke/invoice-ubl var/ci/cli-context/delivery-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/delivery-date-context.json 2>/dev/null) || status=$?
 if [ "$status" -ne 2 ]; then echo "Expected independently established delivery-date violation, got $status" >&2; exit 1; fi
 printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert any(i.get("Rule")=="BR-FR-CO-17" and i.get("Severity")=="error" for i in d["Issues"]) and any(i.get("Rule")=="BR-FR-CO-17" and i.get("Severity")=="information" for i in d["Issues"])'
 status=0
@@ -580,9 +571,9 @@ open('var/ci/cli-context/deposit-evidence-invoice.xml','wb').write(data)
 context={'validationDate':'2027-09-01','isGoodsSupply':False,'depositPaymentEvidence':{'inputSha256':hashlib.sha256(data).hexdigest(),'isDetermined':True,'paymentDate':'2026-12-01'}}
 json.dump(context,open('var/ci/cli-context/deposit-evidence-context.json','w'))
 PY
-manifest_hash=$(cat var/ci/cli-context/bounded-invoice/fixture-sha256)
+manifest_hash=15274e72f079a3463357d84e54addb375ffea878cdcda13557f46aaa7f2944e0
 status=0
-output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/deposit-evidence-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/deposit-evidence-context.json 2>/dev/null) || status=$?
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/france-smoke/invoice-ubl var/ci/cli-context/deposit-evidence-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/deposit-evidence-context.json 2>/dev/null) || status=$?
 if [ "$status" -ne 2 ]; then echo "Expected bound advance-payment violation, got $status" >&2; exit 1; fi
 printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule")=="BR-FR-CO-06" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'
 
@@ -605,12 +596,12 @@ json.dump(context,open('var/ci/cli-context/paid-context.json','w'))
 totals.find(cbc+'PayableAmount').text='5.00'
 open('var/ci/cli-context/paid-nonzero.xml','wb').write(ET.tostring(root,encoding='utf-8',xml_declaration=True))
 PY
-manifest_hash=$(cat var/ci/cli-context/bounded-invoice/fixture-sha256)
+manifest_hash=15274e72f079a3463357d84e54addb375ffea878cdcda13557f46aaa7f2944e0
 status=0
-output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/paid-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/paid-context.json 2>/dev/null) || status=$?
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/france-smoke/invoice-ubl var/ci/cli-context/paid-invoice.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/paid-context.json 2>/dev/null) || status=$?
 if [ "$status" -ne 2 ] && [ "$status" -ne 3 ]; then echo "Unexpected paid invoice result $status" >&2; exit 1; fi
 printf '%s' "$output" | python3 -c 'import json,sys; assert not any(i.get("Rule")=="BR-FR-CO-09" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'
 status=0
-output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/cli-context/bounded-invoice var/ci/cli-context/paid-nonzero.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/paid-context.json 2>/dev/null) || status=$?
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-1.5-invoice var/ci/france-smoke/invoice-ubl var/ci/cli-context/paid-nonzero.xml --other-processing "--manifest-sha256=$manifest_hash" --business-context=var/ci/cli-context/paid-context.json 2>/dev/null) || status=$?
 if [ "$status" -ne 2 ]; then echo "Expected independently established nonzero payable, got $status" >&2; exit 1; fi
 printf '%s' "$output" | python3 -c 'import json,sys; assert any(i.get("Rule")=="BR-FR-CO-09" and i.get("Severity")=="error" for i in json.load(sys.stdin)["Issues"])'

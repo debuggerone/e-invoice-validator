@@ -72,17 +72,8 @@ with tempfile.TemporaryDirectory(prefix='fr-evidence-cli-', dir='var') as tempor
     _, result = run('france-transaction-reporting-1.5-composite', tx, '--control-date=2026-12-11', '--other-declaration', '--registration-context=' + str(registration_path))
     assert result.get('error') == 'InvalidDataException'
 
-    package = root / 'package'
-    package.mkdir()
-    xsd = b'<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100"><xs:element name="CrossDomainAcknowledgementAndResponse" type="xs:anyType"/></xs:schema>'
-    xsl = b'<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>'
-    (package / 'schema.xsd').write_bytes(xsd)
-    (package / 'rules.xsl').write_bytes(xsl)
-    def asset(path, data):
-        return {'path': path, 'sha256': digest(data), 'source': 'https://example.org/fixture', 'license': 'fixture', 'distribution': 'download'}
-    manifest = {'schemaVersion': 1, 'standard': 'france-cdar', 'version': '1.4.0.04', 'artifacts': {'schema': asset('schema.xsd', xsd), 'rules': asset('rules.xsl', xsl)}, 'profiles': {'cdar': {'syntax': 'CrossDomainAcknowledgementAndResponse', 'documentIdentifiers': ['urn.cpro.gouv.fr:1p0:CDV:einvoicingF2'], 'steps': [{'id': 'schema', 'type': 'xsd', 'artifact': 'schema', 'resultFormat': 'schema-diagnostics', 'onFailure': 'stop'}, {'id': 'rules', 'type': 'xslt', 'artifact': 'rules', 'resultFormat': 'svrl', 'onFailure': 'continue'}]}}}
-    manifest_bytes = json.dumps(manifest).encode()
-    (package / 'manifest.json').write_bytes(manifest_bytes)
+    package = Path('var/ci/france-smoke/cdar')
+    manifest_hash = '6cddca1367d1d5b276f41c3d3ff0d292f53d50a62644ccae565f2ba4c366be69'
     cdar = b'<r:CrossDomainAcknowledgementAndResponse xmlns:r="urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100" xmlns:a="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:u="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100"><r:ExchangedDocumentContext><a:GuidelineSpecifiedDocumentContextParameter><a:ID>urn.cpro.gouv.fr:1p0:CDV:einvoicingF2</a:ID></a:GuidelineSpecifiedDocumentContextParameter></r:ExchangedDocumentContext><r:ExchangedDocument><a:IssueDateTime><u:DateTimeString format="204">20261210123000</u:DateTimeString></a:IssueDateTime><a:SenderTradeParty><a:GlobalID schemeID="0238">1234</a:GlobalID><a:RoleCode>WK</a:RoleCode></a:SenderTradeParty></r:ExchangedDocument><r:AcknowledgementDocument><a:TypeCode>23</a:TypeCode><a:IssueDateTime><u:DateTimeString format="204">20261210123000</u:DateTimeString></a:IssueDateTime><a:ReferenceReferencedDocument><a:TypeCode>380</a:TypeCode><a:ReferenceTypeCode>urn.cpro.gouv.fr:1p0:CDV:einvoicingF2</a:ReferenceTypeCode><a:ProcessConditionCode>212</a:ProcessConditionCode></a:ReferenceReferencedDocument></r:AcknowledgementDocument></r:CrossDomainAcknowledgementAndResponse>'
     cdar_path = root / 'cdar.xml'
     cdar_path.write_bytes(cdar)
@@ -91,7 +82,7 @@ with tempfile.TemporaryDirectory(prefix='fr-evidence-cli-', dir='var') as tempor
     time_path.write_text(json.dumps(time))
     paris_path.write_text(json.dumps({'message': True, 'status': True}))
     def cdar_run(*options):
-        return run('france-1.5-cdar', package, cdar_path, '--public-platform', '--manifest-sha256=' + digest(manifest_bytes), '--status-time-context=' + str(time_path), '--paris-timestamps=' + str(paris_path), *options)[1]
+        return run('france-1.5-cdar', package, cdar_path, '--public-platform', '--manifest-sha256=' + manifest_hash, '--status-time-context=' + str(time_path), '--paris-timestamps=' + str(paris_path), *options)[1]
     result = cdar_run()
     assert not errors(result, 'BR-FR-CDV-18') and any(i.get('Rule') == 'BR-FR-CDV-18' and i.get('Severity') == 'information' for i in result['Issues'])
     assert not errors(cdar_run('--status-time-cet'), 'BR-FR-CDV-18')

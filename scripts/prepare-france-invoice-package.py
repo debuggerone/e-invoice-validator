@@ -80,7 +80,7 @@ def main():
                                   {'id': 'facturx' if i == 0 else 'france-rules', 'type': 'xslt', 'artifact': transform,
                                    'dependencies': [code_asset] if i == 0 else [], 'resultFormat': 'svrl', 'onFailure': 'continue'}
                                   for i, transform in enumerate(transforms)]}}}
-        (bundle / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
+        (bundle / 'manifest.json').write_bytes((json.dumps(manifest, indent=2) + '\n').encode('utf-8'))
         bundle.rename(output)
     print('Prepared historical FNFE Factur-X 1.4.0.04 in project-local var/')
 
