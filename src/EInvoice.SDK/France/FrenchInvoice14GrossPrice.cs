@@ -93,7 +93,7 @@ public static class FrenchInvoice14GrossPrice
         return whole > 0 && (!dot || fraction > 0);
     }
 
-    private static bool TrySign(string value, out int sign)
+    internal static bool TrySign(string value, out int sign)
     {
         sign = 0;
         if (value.Length is 0 or > 10000) return false;
