@@ -33,6 +33,8 @@ public sealed record FrenchCdar15ReasonEventEvidence(string ReferenceId, string 
     public bool? DirectoryContentIdentifiesFieldAndRule { get; init; }
     public bool? DirectoryMessageIncludedWhenAvailable { get; init; }
     public bool? SubjectIdentifiesInvalidFiles { get; init; }
+    /// <summary>Caller-authenticated billing framework of the referenced invoice for this event.</summary>
+    public string? InvoiceBillingFramework { get; init; }
     /// <summary>Caller-authenticated identifier of the applicable non-platform sender reason policy.</summary>
     public string? SenderReasonPolicyId { get; init; }
     /// <summary>Complete caller-authenticated reason list for this subject and status.</summary>
@@ -48,6 +50,8 @@ public static class FrenchCdar15ReasonContext
 {
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly HashSet<string> BillingFrameworks = new(StringComparer.Ordinal)
+        { "B1", "S1", "M1", "B2", "S2", "M2", "S3", "B4", "S4", "M4", "S5", "S6", "B7", "S7", "B8", "S8", "M8", "B9", "S9", "M9" };
 
     // Unmatched or stale records must not disappear merely because another check
     // can decide a reason from document data or separately supplied facts.
@@ -188,7 +192,9 @@ public static class FrenchCdar15ReasonContext
         return result;
     }
 
-    public static FrenchCdar15SupplementResult Check(byte[] xml, FrenchCdar15ReasonEvidence? evidence)
+    public static FrenchCdar15SupplementResult Check(byte[] xml, FrenchCdar15ReasonEvidence? evidence) => Check(xml, evidence, false);
+
+    public static FrenchCdar15SupplementResult Check(byte[] xml, FrenchCdar15ReasonEvidence? evidence, bool addressedToPublicPlatform)
     {
         ArgumentNullException.ThrowIfNull(xml);
         const string rule = "AFNOR-1.5-CDAR-REASON-CONTEXT";
@@ -221,6 +227,18 @@ public static class FrenchCdar15ReasonContext
                         if (++examined > 10000) { Unknown(); break; }
                         if (reason.HasElements) { Unknown(); continue; }
                         var code = reason.Value;
+                        if (addressedToPublicPlatform && status is null) Unknown();
+                        if (addressedToPublicPlatform && status == "210")
+                        {
+                            if (string.IsNullOrWhiteSpace(code) || !boundEvents.TryGetValue(reason, out var frameworkFacts) ||
+                                frameworkFacts.InvoiceBillingFramework is null || !BillingFrameworks.Contains(frameworkFacts.InvoiceBillingFramework)) Unknown();
+                            else if (frameworkFacts.InvoiceBillingFramework == "S6" &&
+                                code is not ("DEST_ERR" or "ROUTAGE_ERR" or "CODE_ROUTAGE_ERR"))
+                            {
+                                if (issues.Count >= 999) { Unknown(); break; }
+                                issues.Add(new Issue("france-cdar-1.5", "error", "This refusal reason is not permitted for an S6 invoice.", "FR-PPF-G7-39"));
+                            }
+                        }
                         if (code is not ("CMD_ERR" or "REF_CT_ABSENT" or "REF_ERR" or "NON_TRANSMISE")) continue;
                         if (code == "CMD_ERR" && status is not (null or "210")) continue;
                         if (code == "CMD_ERR" && status is null) { Unknown(); continue; }
