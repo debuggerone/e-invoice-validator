@@ -251,3 +251,35 @@ jobs:
           EINVOICE_RULE_PACKAGE_PATH: ${{ vars.EINVOICE_RULE_PACKAGE_PATH }}
           EINVOICE_RULE_VERSION: ${{ vars.EINVOICE_RULE_VERSION }}
         run: bash scripts/deploy-api.sh "var/ci/deploy/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA"
+  publish_container:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.validation_run_id }}
+          name: api-container
+          path: ${{ github.workspace }}/var/ci/container-release
+      - name: Publish the validated container image
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE/var/ci/container-release"
+          sha256sum --check SHA256SUMS
+          docker load < api-image.tar.gz
+          image_id=$(cat image.id)
+          [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "$(docker image inspect "$image_id" --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" == "$GITHUB_SHA" ]]
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag "$image_id" "$image:$RELEASE_VERSION"
+          docker push "$image:$RELEASE_VERSION"

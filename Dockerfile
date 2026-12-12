@@ -17,6 +17,7 @@ COPY --from=build /worker/ /worker/
 COPY --from=notices /licenses/ ./licenses/
 COPY LICENSE NOTICE COMMERCIAL-LICENSING.md ./
 COPY docs/licensing.md ./licenses/third-party.md
+COPY scripts/docker/qpdf /usr/local/bin/einvoice-qpdf
 ENV EINVOICE_VALIDATION_WORKER=/worker/EInvoice.Validation.Worker
 USER $APP_UID
 EXPOSE 8080

@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+export LD_LIBRARY_PATH="/tools/qpdf/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec /tools/qpdf/bin/qpdf "$@"

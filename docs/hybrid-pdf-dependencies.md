@@ -101,3 +101,25 @@ Keys are `invoice.id`, `invoice.issueDate`, `invoice.dueDate`, `invoice.currency
 For labeled text PDFs, `PdftotextInvoiceExtractor` invokes a separately installed trusted Poppler `pdftotext` executable. Supply its absolute path, an access-restricted project-local working directory and the document locale. The subprocess has time, output and platform resource limits; provision OS-level isolation separately. No PDF text extractor can establish that text is visually present, and scanned/image-only invoices require another independent extractor.
 
 The hybrid integration job also checks that a trusted `pdftotext` installation can recover the invoice number from each generated design; other extracted fields and layouts retain their own coverage limits.
+
+### Docker Compose
+
+The base Compose configuration provides XML validation and issuance. To enable
+hybrid PDF issuance, provision the pinned qpdf, veraPDF, Java runtime and ICC
+profile using the documented upstream sources and hashes. Place a legally
+usable TrueType font at `font.ttf` in the same provisioned tools directory.
+The expected paths under that directory are `qpdf/bin/qpdf`, `qpdf/lib/`,
+`verapdf/verapdf`, `jre/bin/java`, `downloads/srgb.icc` and `font.ttf`.
+The directory is mounted read-only and must be readable and executable by the
+container user. The container also needs `/usr/bin/prlimit` for the Linux
+subprocess limits. Configure the rule package and key as for the base service,
+then set `EINVOICE_HYBRID_TOOLS_PATH` to the absolute tools directory and run:
+
+```sh
+docker compose -f compose.yaml -f compose.hybrid.yaml up --build
+```
+
+Send a CII JSON-v1 invoice to `/v1/invoices/issue-pdf?profile=EN%2016931`.
+The API validates the invoice and then checks the generated hybrid PDF using
+veraPDF. PDF tools and rule assets are provisioned by the operator under their
+own license terms; they are not included in the container image.

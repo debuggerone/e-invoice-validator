@@ -1,0 +1,13 @@
+# Combine with compose.yaml after provisioning the pinned PDF dependencies.
+services:
+  api:
+    environment:
+      EINVOICE_QPDF_PATH: /usr/local/bin/einvoice-qpdf
+      EINVOICE_VERAPDF_PATH: /tools/verapdf/verapdf
+      EINVOICE_HYBRID_WORK_PATH: /tmp/einvoice-hybrid
+      EINVOICE_HYBRID_ICC_PATH: /tools/downloads/srgb.icc
+      EINVOICE_HYBRID_FONT_PATH: /tools/font.ttf
+      JAVA_HOME: /tools/jre
+      PATH: /tools/jre/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    volumes:
+      - '${EINVOICE_HYBRID_TOOLS_PATH:?Set EINVOICE_HYBRID_TOOLS_PATH}:/tools:ro'
