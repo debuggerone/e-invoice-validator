@@ -207,18 +207,36 @@ public static class FrenchReporting15Mapping
     {
         ArgumentNullException.ThrowIfNull(allowances);
         ArgumentNullException.ThrowIfNull(charges);
-        decimal result = 0;
+        // Accumulate at decimal's maximum scale so large opposite components
+        // may cancel without an intermediate decimal overflow or rounding.
+        var result = System.Numerics.BigInteger.Zero;
         var count = 0;
-        foreach (var allowance in allowances)
+        void Add(decimal amount, int sign)
         {
             if (++count > 10_000) throw new InvalidDataException("Too many item-price adjustments.");
-            result = checked(result + allowance);
+            var bits = decimal.GetBits(amount);
+            var magnitude = (System.Numerics.BigInteger)(uint)bits[0] |
+                ((System.Numerics.BigInteger)(uint)bits[1] << 32) |
+                ((System.Numerics.BigInteger)(uint)bits[2] << 64);
+            if ((bits[3] & int.MinValue) != 0) sign = -sign;
+            var scale = (bits[3] >> 16) & 0x7f;
+            result += sign * magnitude * System.Numerics.BigInteger.Pow(10, 28 - scale);
         }
-        foreach (var charge in charges)
-        {
-            if (++count > 10_000) throw new InvalidDataException("Too many item-price adjustments.");
-            result = checked(result - charge);
-        }
-        return result;
+        foreach (var allowance in allowances) Add(allowance, 1);
+        foreach (var charge in charges) Add(charge, -1);
+        var digits = System.Numerics.BigInteger.Abs(result).ToString(CultureInfo.InvariantCulture).PadLeft(29, '0');
+        var integer = digits[..^28];
+        var fraction = digits[^28..].TrimEnd('0');
+        var text = (result.Sign < 0 ? "-" : "") + integer + (fraction.Length == 0 ? "" : "." + fraction);
+        if (!decimal.TryParse(text, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var mapped))
+            throw new InvalidDataException("The combined item-price adjustment exceeds the supported decimal range.");
+        var mappedBits = decimal.GetBits(mapped);
+        var mappedInteger = (System.Numerics.BigInteger)(uint)mappedBits[0] |
+            ((System.Numerics.BigInteger)(uint)mappedBits[1] << 32) |
+            ((System.Numerics.BigInteger)(uint)mappedBits[2] << 64);
+        if ((mappedBits[3] & int.MinValue) != 0) mappedInteger = -mappedInteger;
+        if (mappedInteger * System.Numerics.BigInteger.Pow(10, 28 - ((mappedBits[3] >> 16) & 0x7f)) != result)
+            throw new InvalidDataException("The combined item-price adjustment cannot be represented without rounding.");
+        return mapped;
     }
 }
