@@ -274,6 +274,8 @@ The 1.4 entry point accepts optional invoice facts bound to the CDAR SHA-256 and
 
 For those references, the 1.4 G1.05 check also limits the invoice identifier to 35 characters, permits letters, digits, spaces, `-`, `+`, `_` and `/`, and rejects leading, trailing or consecutive spaces. The unreadable-flow status 501 is excluded because its identifier can be a file name.
 
+For public-platform status 501, 1.4 G7.22 requires the unreadable flow's file name in the acknowledgement name (MDT-76). This presence check does not authenticate the name against the received file.
+
 For the 1.4 peer invoice profile, the mapping marks the business-process group optional, while the pinned stylesheet rejects its absence under CDV-CL-01. When that group is absent and the profile is unambiguous, the entry point retains the historical diagnostic as information rather than treating it as a decisive rejection. A supplied process value is still checked by the stylesheet.
 
 The CDAR preparer also writes `schema-definition.json` beside the portable manifest, with the historical D22B entry and the same two profile identifiers. It prints the descriptor SHA-256 for independent approval. Use the bundle directory and approved digest with `FrenchExchangeSchemaValidator.Load` or the composite CLI schema options. This is an independently selected historical schema check; it does not apply the stylesheet or establish current-edition applicability. Loading verifies all declared XSD hashes and compilation requires their referenced dependencies.

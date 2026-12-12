@@ -284,6 +284,8 @@ public static class FrenchCdar14Validator
                             }
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
+                            RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
                         var referenceRequiresReason = statuses.Length == 1 && !statuses[0].HasElements && ReasonRequiredStatuses.Contains(statuses[0].Value);
                         var detailRequiresReason = details.Any(d =>
