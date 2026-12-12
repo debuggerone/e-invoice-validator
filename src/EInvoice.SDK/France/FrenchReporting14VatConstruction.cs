@@ -87,6 +87,24 @@ public static class FrenchReporting14VatConstruction
             var sellerCountry = parsed.Document.Seller?.CountryCode;
             if (sellerNodes.Length != 1 || string.IsNullOrWhiteSpace(sellerCountry))
                 return Incomplete("The source seller country or template seller is missing or ambiguous.");
+            // BT-31 maps to TT-34 with the 1.4 VAT qualifier. The source
+            // value is not a substitute for the separately required CompanyId.
+            var sellerVat = parsed.Document.Seller?.VatId;
+            var registrations = sellerNodes[0].Elements("TaxRegistrationId").Take(2).ToArray();
+            if (registrations.Length > 1 || (string.IsNullOrWhiteSpace(sellerVat) && registrations.Length != 0))
+                return Incomplete("The seller VAT identifier is missing or ambiguous.");
+            if (!string.IsNullOrWhiteSpace(sellerVat))
+            {
+                var mappedRegistration = new XElement("TaxRegistrationId", new XAttribute("qualifyingId", "VAT"), sellerVat);
+                if (registrations.Length == 1 && !XNode.DeepEquals(registrations[0], mappedRegistration))
+                    return Incomplete("The template seller VAT identifier conflicts with the source or contains unsupported data.");
+                if (registrations.Length == 0)
+                {
+                    var sellerIds = sellerNodes[0].Elements("CompanyId").Take(2).ToArray();
+                    if (sellerIds.Length != 1) return Incomplete("The seller VAT identifier insertion point is ambiguous.");
+                    sellerIds[0].AddAfterSelf(mappedRegistration);
+                }
+            }
             var addresses = sellerNodes[0].Elements("PostalAddress").Take(2).ToArray();
             if (addresses.Length > 1 || addresses.Any(address => address.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
                 address.Elements().Any(field => field.Name != XName.Get("CountryId")) ||
