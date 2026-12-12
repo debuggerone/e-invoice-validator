@@ -9,6 +9,7 @@ internal static class FrenchReportingExternalFactsCases
     internal static void Run(Action<bool, string> check)
     {
         FrenchReportingRegistrationBindingCases.Run(check);
+        FrenchAggregateTransactionBuilderCases.Run(check);
         const string report = """<Report><ReportDocument><IssueDateTime><DateTimeString>20261210123000</DateTimeString></IssueDateTime><Sender><Id schemeId="0238">1234</Id><RoleCode>WK</RoleCode></Sender></ReportDocument><TransactionsReport><Invoice/><Transactions><CategoryCode>TMA1</CategoryCode><TransactionsCurrency>EUR</TransactionsCurrency><TaxExclusiveAmount>100</TaxExclusiveAmount><TaxSubtotal><TaxPercent>20</TaxPercent><TaxableAmount>70</TaxableAmount></TaxSubtotal><TaxSubtotal><TaxPercent>10</TaxPercent><TaxableAmount>30</TaxableAmount></TaxSubtotal></Transactions></TransactionsReport></Report>""";
         var xml = Encoding.UTF8.GetBytes(report);
         var hash = Convert.ToHexString(SHA256.HashData(xml));
