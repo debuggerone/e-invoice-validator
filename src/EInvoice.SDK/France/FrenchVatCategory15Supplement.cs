@@ -46,14 +46,14 @@ public static class FrenchVatCategory15Supplement
                  (isCii && profiles[0].Value == "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended"));
             if (root.Name == cii + "CrossIndustryInvoice")
             {
-                var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
-                var transaction = transactions.FirstOrDefault();
-                var settlements = (transaction?.Elements(ram + "ApplicableHeaderTradeSettlement") ?? []).Take(2).ToArray();
-                var settlement = settlements.FirstOrDefault();
-                structureAmbiguous = transactions.Length > 1 || settlements.Length > 1;
-                var header = (settlement?.Elements(ram + "ApplicableTradeTax") ?? [])
-                    .Concat((settlement?.Elements(ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
-                var lineSettlements = (transaction?.Elements(ram + "IncludedSupplyChainTradeLineItem") ?? [])
+                var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(10001).ToArray();
+                if (transactions.Length > 10000) throw new InvalidDataException();
+                var settlements = transactions.Elements(ram + "ApplicableHeaderTradeSettlement").Take(10001).ToArray();
+                if (settlements.Length > 10000) throw new InvalidDataException();
+                structureAmbiguous = transactions.Length > 1 || transactions.Any(t => t.Elements(ram + "ApplicableHeaderTradeSettlement").Take(2).Count() > 1);
+                var header = settlements.Elements(ram + "ApplicableTradeTax")
+                    .Concat(settlements.Elements(ram + "SpecifiedTradeAllowanceCharge").SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
+                var lineSettlements = transactions.Elements(ram + "IncludedSupplyChainTradeLineItem")
                     .SelectMany(l => l.Elements(ram + "SpecifiedLineTradeSettlement"));
                 var lines = lineSettlements.SelectMany(s => s.Elements(ram + "ApplicableTradeTax"))
                     .Concat(lineSettlements.SelectMany(s => s.Elements(ram + "SpecifiedTradeAllowanceCharge")).SelectMany(a => a.Elements(ram + "CategoryTradeTax")));
@@ -96,11 +96,13 @@ public static class FrenchVatCategory15Supplement
             {
                 var tax = taxGroups[i];
                 var schemes = root.Name == cii + "CrossIndustryInvoice"
-                    ? tax.Elements(ram + "TypeCode").Take(2).ToArray()
-                    : tax.Elements(cac + "TaxScheme").SelectMany(s => s.Elements(cbc + "ID")).Take(2).ToArray();
+                    ? tax.Elements(ram + "TypeCode").Take(10001).ToArray()
+                    : tax.Elements(cac + "TaxScheme").SelectMany(s => s.Elements(cbc + "ID")).Take(10001).ToArray();
+                if (schemes.Length > 10000) { complete = false; continue; }
                 var unknownScheme = (!isCii && tax.Elements(cac + "TaxScheme").Take(2).Count() != 1) ||
                     schemes.Length != 1 || schemes[0].HasElements || string.IsNullOrWhiteSpace(schemes[0].Value);
-                if (unknownScheme && extendedProfile && !structureAmbiguous && classifications is not null && classifications.TryGetValue(i, out var isVat))
+                if (unknownScheme && extendedProfile && !structureAmbiguous && classifications is not null && classifications.TryGetValue(i, out var isVat) &&
+                    !schemes.Any(s => !s.HasElements && !string.IsNullOrWhiteSpace(s.Value) && (s.Value == "VAT") != isVat))
                 {
                     used.Add(i);
                     if (!isVat) continue;

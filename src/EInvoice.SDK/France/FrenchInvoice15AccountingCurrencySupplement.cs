@@ -32,6 +32,7 @@ public static class FrenchInvoice15AccountingCurrencySupplement
             IEnumerable<XElement> currency, accounting, amounts;
             XElement[]? ublTaxGroups = null;
             var ambiguousCiiTotals = false;
+            var tooManyCiiTotals = false;
             if (root.Name == cii + "CrossIndustryInvoice")
             {
                 var transactions = root.Elements(cii + "SupplyChainTradeTransaction").Take(2).ToArray();
@@ -39,8 +40,9 @@ public static class FrenchInvoice15AccountingCurrencySupplement
                 if (transactions.Length != 1 || settlements.Length != 1) return Incomplete();
                 currency = settlements.Elements(ram + "InvoiceCurrencyCode");
                 accounting = settlements.Elements(ram + "TaxCurrencyCode");
-                var totals = settlements.Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(2).ToArray();
+                var totals = settlements.Elements(ram + "SpecifiedTradeSettlementHeaderMonetarySummation").Take(10001).ToArray();
                 ambiguousCiiTotals = totals.Length > 1;
+                tooManyCiiTotals = totals.Length > 10000;
                 amounts = totals.Elements(ram + "TaxTotalAmount");
             }
             else if (root.Name == XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") ||
@@ -54,7 +56,7 @@ public static class FrenchInvoice15AccountingCurrencySupplement
             else return Incomplete();
             var invoice = currency.Take(2).ToArray();
             if (invoice.Length != 1 || invoice[0].HasElements || string.IsNullOrWhiteSpace(invoice[0].Value)) return Incomplete();
-            if (invoice[0].Value == "EUR") return new(true, []);
+            if (invoice[0].Value == "EUR") return evidence is null ? new(true, []) : Incomplete();
             var codes = accounting.Take(2).ToArray();
             var taxAmounts = amounts.Take(10001).ToArray();
             var errors = new List<Issue>();
@@ -65,7 +67,7 @@ public static class FrenchInvoice15AccountingCurrencySupplement
 
             // BT-111 is VAT in the accounting currency, not an arbitrary EUR
             // total for another tax. Assess it independently of BT-6.
-            if (ambiguousCiiTotals || taxAmounts.Length > 10000 || ublTaxGroups is { Length: > 10000 } ||
+            if (tooManyCiiTotals || taxAmounts.Length > 10000 || ublTaxGroups is { Length: > 10000 } ||
                 taxAmounts.Any(e => string.IsNullOrWhiteSpace((string?)e.Attribute("currencyID"))))
                 complete = false;
             else if (ublTaxGroups is not null)
@@ -85,21 +87,27 @@ public static class FrenchInvoice15AccountingCurrencySupplement
                 {
                     var bound = evidence.TaxTotalIndex >= 0 && evidence.TaxTotalIndex < ublTaxGroups.Length &&
                         string.Equals(evidence.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase);
-                    if (!bound || !evidence.IsAccountingVatTotal) { selected = false; }
+                    if (!bound) complete = false;
                     else
                     {
                         var candidate = ublTaxGroups[evidence.TaxTotalIndex];
                         var candidateAmounts = candidate.Elements(cbc + "TaxAmount").Take(2).ToArray();
-                        var competingVat = euroGroups.Where(group => group != candidate)
-                            .SelectMany(group => group.Elements(cac + "TaxSubtotal")).SelectMany(subtotal => subtotal.Elements(cac + "TaxCategory"))
-                            .Any(category => FrenchInvoice15VatAssignment.TryIsVatTax(category, false, out var isVat) && isVat);
                         // Explicit subtotal classifications remain authoritative; external
                         // evidence may resolve only the unclassified accounting total.
                         if (candidateAmounts.Length != 1 || candidateAmounts[0].HasElements ||
                             (string?)candidateAmounts[0].Attribute("currencyID") != "EUR" ||
-                            candidate.Elements(cac + "TaxSubtotal").Any() || competingVat || (selected && vat is not null && vat != candidateAmounts[0]))
-                            selected = false;
-                        else { selected = true; vat = candidateAmounts[0]; }
+                            candidate.Elements(cac + "TaxSubtotal").Any()) complete = false;
+                        else if (evidence.IsAccountingVatTotal)
+                        {
+                            var others = euroGroups.Where(group => group != candidate).ToArray();
+                            if (!FrenchInvoice15UblVatTotal.TrySelect(others, "EUR", false, out var otherVat) || otherVat is not null ||
+                                (selected && vat is not null && vat != candidateAmounts[0])) complete = false;
+                            else { selected = true; vat = candidateAmounts[0]; }
+                        }
+                        else if (selected && vat == candidateAmounts[0]) complete = false;
+                        else if (FrenchInvoice15UblVatTotal.TrySelect(euroGroups.Where(group => group != candidate).ToArray(), "EUR", coreOnly, out var otherVat))
+                        { selected = true; vat = otherVat; }
+                        else complete = false;
                     }
                 }
                 if (!selected) complete = false;
@@ -109,6 +117,7 @@ public static class FrenchInvoice15AccountingCurrencySupplement
             }
             else
             {
+                if (ambiguousCiiTotals) complete = false;
                 var euros = taxAmounts.Where(e => (string?)e.Attribute("currencyID") == "EUR").ToArray();
                 if (euros.Length == 0)
                     errors.Add(new Issue("france-invoice-1.5", "error", "A non-euro invoice requires a VAT total expressed in EUR.", "BR-FR-CO-12"));

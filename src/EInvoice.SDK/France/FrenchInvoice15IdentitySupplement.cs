@@ -57,7 +57,14 @@ public static class FrenchInvoice15IdentitySupplement
             var profileValues = profileIds.Take(2).ToArray();
             var currencyValues = currencies.Take(2).ToArray();
             if (typeValues.Length > 1 || processValues.Length > 1 || identifierValues.Length > 1 || dateValues.Length > 1 || profileValues.Length > 1 || currencyValues.Length > 1 || typeValues.Any(x => x.HasElements) || processValues.Any(x => x.HasElements) || identifierValues.Any(x => x.HasElements) || dateValues.Any(x => x.HasElements) || profileValues.Any(x => x.HasElements) || currencyValues.Any(x => x.HasElements))
-                throw new InvalidDataException("Ambiguous invoice identity.");
+            {
+                var independent = identifierCheck.Issues.Concat(typeCheck.Issues).ToList();
+                if (dateValues.Length == 1 && FrenchInvoice15DateSupplement.TryReadYear(dateValues[0], root.Name == cii + "CrossIndustryInvoice", out var issueYear) &&
+                    issueYear is (< 2000 or > 2099))
+                    independent.Add(new Issue("france-invoice-1.5", "error", "Invoice issue year must be between 2000 and 2099.", "BR-FR-03"));
+                independent.Add(new Issue("france-invoice-1.5", "information", "French invoice identity could not be checked."));
+                return new(false, independent.AsReadOnly());
+            }
             var issues = identifierCheck.Issues.Concat(typeCheck.Issues).ToList();
             var complete = identifierCheck.Complete && typeCheck.Complete;
             if (profileValues.Length == 0 || string.IsNullOrWhiteSpace(profileValues[0].Value))

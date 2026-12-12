@@ -25,14 +25,15 @@ public static class FrenchInvoiceIntakePolicy
     public static XmlInputLimits DefaultInvoiceXmlLimits => new((int)ThresholdBytes, ThresholdBytes) { MaxNodes = XmlInputLimits.HardMaxNodes };
 
     /// <summary>Compares the total transmitted size with the actual available processing capacity.</summary>
-    /// <remarks>Above the threshold, the operator may apply its own policy. This method does not parse or validate an invoice.</remarks>
+    /// <remarks>Sizes must describe disjoint transmitted bytes; do not count embedded attachments twice. Above the threshold, the operator may apply its own policy. This method does not parse or validate an invoice.</remarks>
     public static FrenchInvoiceIntakeOutcome Assess(long invoiceBytes, long attachmentBytes, long processingCapacityBytes)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(invoiceBytes);
         ArgumentOutOfRangeException.ThrowIfNegative(attachmentBytes);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(processingCapacityBytes);
-        var total = checked(invoiceBytes + attachmentBytes);
-        if (total > ThresholdBytes) return FrenchInvoiceIntakeOutcome.AboveFrenchThreshold;
+        if (invoiceBytes > ThresholdBytes || attachmentBytes > ThresholdBytes - invoiceBytes)
+            return FrenchInvoiceIntakeOutcome.AboveFrenchThreshold;
+        var total = invoiceBytes + attachmentBytes;
         return total > processingCapacityBytes ? FrenchInvoiceIntakeOutcome.InsufficientCapacity : FrenchInvoiceIntakeOutcome.WithinCapacity;
     }
 }

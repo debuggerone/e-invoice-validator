@@ -2486,6 +2486,7 @@ try
         SmokeCases.France.FrenchVatExemptionMappingCases.Run(CheckFrench, fragmentView);
         SmokeCases.France.FrenchPackageEvidenceCases.Run(CheckFrench);
         SmokeCases.France.FrenchVatCategoryEvidenceCases.Run(CheckFrench);
+        SmokeCases.France.FrenchInvoicePartialInputCases.Run(CheckFrench, emptyInvoicePackage);
         SmokeCases.France.FrenchReportingSignedZeroCases.Run(CheckFrench);
         SmokeCases.France.FrenchCdarRefusalListCases.Run(CheckFrench);
         var reportingFragment = EInvoice.SDK.France.FrenchReporting15InvoiceFragment.Create(fragmentView);
@@ -4126,7 +4127,8 @@ try
         var wrongAccountingVatPosition = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.CheckWithEvidence(extendedVatBytes, accountingVatFacts with { TaxTotalIndex = 1 });
         var rejectedAccountingVatFact = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.CheckWithEvidence(extendedVatBytes, accountingVatFacts with { IsAccountingVatTotal = false });
         CheckFrench(evidencedAccountingVat.Complete && evidencedAccountingVat.Issues.Count == 0 && !wrongAccountingVatHash.Complete &&
-              !wrongAccountingVatPosition.Complete && !rejectedAccountingVatFact.Complete,
+              !wrongAccountingVatPosition.Complete && rejectedAccountingVatFact.Complete &&
+              rejectedAccountingVatFact.Issues.Any(i => i.Rule == "BR-FR-CO-12" && i.Severity == "error"),
               "French accounting VAT classification is explicitly bound to the exact UBL input and tax total");
         var unknownProfileVat = EInvoice.SDK.France.FrenchInvoice15AccountingCurrencySupplement.Check(Encoding.UTF8.GetBytes(foreignCurrencyXml.Replace("<cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>", "")));
         CheckFrench(!extendedUnknownVat.Complete && !unknownProfileVat.Complete &&
