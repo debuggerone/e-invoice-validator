@@ -25,6 +25,9 @@ public sealed record FrenchReporting15Document(byte[] Xml)
     public bool SelectedSchemaChecked { get; init; }
     /// <summary>Identity of the authenticated schema descriptor, when available.</summary>
     public string? SchemaDescriptorSha256 { get; init; }
+    /// <summary>Identity of the trusted code-list descriptor used for the selected output checks, when supplied.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? CodeListDescriptorSha256 { get; init; }
 }
 
 /// <summary>Combines mapped invoice fragments with caller-supplied flow 10.1 envelope fields.</summary>
