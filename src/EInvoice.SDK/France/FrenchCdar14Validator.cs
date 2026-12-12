@@ -257,6 +257,14 @@ public static class FrenchCdar14Validator
         return true;
     }
 
+    private static bool ValidTransmissionIdentifierCharacters(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value) || value[0] == ' ' || value[^1] == ' ' || value.Contains("  ", StringComparison.Ordinal)) return false;
+        foreach (var rune in value.EnumerateRunes())
+            if (!(Rune.IsLetterOrDigit(rune) || rune.Value is ' ' or '-' or '+' or '_' or '/')) return false;
+        return true;
+    }
+
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator) => Check(xml, package, validator, null);
 
@@ -699,14 +707,23 @@ public static class FrenchCdar14Validator
                         {
                             var reportingIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
                             // The reporting classification must identify this exact reference.
-                            if (reportingIds.Length != 1 || reportingIds[0].HasElements || string.IsNullOrWhiteSpace(reportingIds[0].Value) ||
-                                string.IsNullOrWhiteSpace(reportingFact.ReportingTransmissionId) || reportingIds[0].Value != reportingFact.ReportingTransmissionId)
+                            if (reportingIds.Length != 1 || reportingIds[0].HasElements || reportingFact.ReportingTransmissionId is null ||
+                                reportingIds[0].Value != reportingFact.ReportingTransmissionId)
                             {
                                 if (unavailableLists.Add("reporting-transmission-identity") && issues.Count < 999)
                                     issues.Add(new Issue("france-cdar-1.4", "information", "The reporting transmission identity is missing or does not match the reference.", "FR-PPF-G7-34"));
                             }
-                            else if (reportingIds[0].Value.EnumerateRunes().Count() > 50 && issues.Count < 999)
-                                issues.Add(new Issue("france-cdar-1.4", "error", "The reporting transmission identifier exceeds 50 characters.", "FR-PPF-G7-34"));
+                            else
+                            {
+                                // G1.104 constrains the identifier's characters;
+                                // the separate G7.34 rule limits its length.
+                                if (reportingFact.ReportingFlowNumber == 10 && !ValidTransmissionIdentifierCharacters(reportingIds[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The reporting transmission identifier contains invalid characters or spacing.", "FR-PPF-G1-104"));
+                                else if (reportingFact.ReportingFlowNumber != 10 && unavailableLists.Add("reporting-identifier-flow-context") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "The flow-10 reporting identifier context is unavailable.", "FR-PPF-G1-104"));
+                                if (reportingIds[0].Value.EnumerateRunes().Count() > 50 && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The reporting transmission identifier exceeds 50 characters.", "FR-PPF-G7-34"));
+                            }
                         }
                         if (invoiceProfile)
                         {
