@@ -37,7 +37,12 @@ public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? Issue
 public sealed record FrenchCdar14InvoiceEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14InvoiceFact> References);
 
 /// <summary>Caller-authenticated file names for one unreadable reference.</summary>
-public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? FlowFileName);
+public sealed record FrenchCdar14FlowFact(string? UnreadableFileName, string? FlowFileName)
+{
+    /// <summary>Caller-authenticated reporting-transmission classification and identifier for this reference.</summary>
+    public bool? IsReportingTransmission { get; init; }
+    public string? ReportingTransmissionId { get; init; }
+}
 
 /// <summary>Transport facts bound to the exact CDAR input bytes.</summary>
 public sealed record FrenchCdar14FlowEvidence(string InputSha256, IReadOnlyDictionary<int, FrenchCdar14FlowFact> References);
@@ -544,6 +549,20 @@ public static class FrenchCdar14Validator
                     for (var referenceIndex = 0; referenceIndex < references.Length; referenceIndex++)
                     {
                         var reference = references[referenceIndex];
+                        if (acknowledgements.Length == 1 && boundFlows is not null && boundFlows.Keys.All(k => k <= references.Length) &&
+                            boundFlows.TryGetValue(referenceIndex + 1, out var reportingFact) && reportingFact.IsReportingTransmission == true)
+                        {
+                            var reportingIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            // The reporting classification must identify this exact reference.
+                            if (reportingIds.Length != 1 || reportingIds[0].HasElements || string.IsNullOrWhiteSpace(reportingIds[0].Value) ||
+                                string.IsNullOrWhiteSpace(reportingFact.ReportingTransmissionId) || reportingIds[0].Value != reportingFact.ReportingTransmissionId)
+                            {
+                                if (unavailableLists.Add("reporting-transmission-identity") && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "information", "The reporting transmission identity is missing or does not match the reference.", "FR-PPF-G7-34"));
+                            }
+                            else if (reportingIds[0].Value.EnumerateRunes().Count() > 50 && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The reporting transmission identifier exceeds 50 characters.", "FR-PPF-G7-34"));
+                        }
                         if (invoiceProfile)
                         {
                             var issuers = reference.Elements(Ram + "IssuerTradeParty");
