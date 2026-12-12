@@ -80,6 +80,8 @@ The CLI command `france-transaction-reporting-1.5-composite report.xml --control
 
 For MAP-30, the reporting price adjustment is the sum of unit-price allowances less unit-price charges; a negative result remains visible to the caller. When an adjustment is present, the builder rejects gross and net prices that fail G1.55's one-cent tolerance. Missing gross prices use the prescribed net-price fallback, and absent adjustments are omitted.
 
+In flow 1, a single price charge with a calculation basis or rate can be retained as an equivalent negative allowance: its amount and rate change sign, while its basis and reason are preserved. Other metadata that cannot be retained still prevents the transformation.
+
 For G1.53, the invoice reporting builder compares the net total with the sum of taxable breakdown amounts. It also compares the total VAT with the breakdown VAT amounts when the invoice currency is EUR. Both comparisons allow a one-cent difference.
 
 `FrenchTransactionReporting15Validator.Check` and `france-transaction-reporting-1.5-check` apply the same selected arithmetic checks to existing flow 10.1 invoices and 10.3 aggregated transactions. Missing or ambiguous amounts and currency leave the assessment incomplete; this focused check does not establish full report conformance.
@@ -574,6 +576,10 @@ The flow 10 composites accept `FrenchReportingTimestampEvidence`, bound to the e
 `FrenchInvoice15AddressMapping.Map` applies the MAP-10, MAP-11 and MAP-14 address transformations directly to a bounded UBL or CII source invoice, returning a same-syntax XML element. It fills missing delivery street, city and postcode when a country is present, maps the specified overseas country codes for seller, buyer and delivery addresses, and excludes the line delivery global location identifier when mapping that address. Other source fields are retained. The result is a partial flow 1 mapping, not a complete flow 1 extract or a validated filing; the remaining flow 1 rules and target schema still require processing. Repeated mapped address fields are rejected as ambiguous.
 
 For MAP-22, the grouped UBL and CII readers retain an absent source gross price as absent, allowing the 10.1 fragment to apply the net-price fallback. UBL gross price is read from the price allowance base amount when present. If the fallback conflicts with supplied price adjustments, the fragment rejects the result rather than emitting inconsistent values.
+
+When a CII flow 1 gross price has a basis but no amount, the MAP-21 fallback keeps that basis and converts the net amount to the same effective price using exact arithmetic. Incompatible basis units or a conversion that cannot be represented exactly leave the mapping incomplete.
+
+Grouped UBL unit invoices retain the shared invoice tax point date and each selected detail's tax point date and free-of-charge indicator, as well as its source price and price basis. Repeated or mixed-content values for those scalar fields prevent the unit invoice from being produced.
 
 Both reporting composite CLI commands accept authenticated time-basis evidence with `--timestamp-context=PATH`, for example `{"inputSha256":"<report-sha256>","localTimestamp":"20261210120000","usesParisTime":true}`. The timestamp must match the report exactly; the caller authenticates its Paris time basis.
 

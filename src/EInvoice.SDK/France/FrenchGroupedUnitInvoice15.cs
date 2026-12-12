@@ -209,6 +209,16 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         {
             foreach (var name in new[] { cbc + "CustomizationID", cbc + "IssueDate", cbc + "DocumentCurrencyCode", cbc + "TaxCurrencyCode" })
                 ReplaceOne(original, target, name);
+            var taxDates = original.Elements(cbc + "TaxPointDate").Take(2).ToArray();
+            if (taxDates.Length > 1 || taxDates.Any(field => field.HasElements))
+                throw new InvalidDataException("The source tax point date is ambiguous.");
+            target.Elements(cbc + "TaxPointDate").Remove();
+            if (taxDates.Length == 1)
+            {
+                var currency = target.Elements(cbc + "DocumentCurrencyCode").SingleOrDefault()
+                    ?? throw new InvalidDataException("The generated invoice currency is missing.");
+                currency.AddBeforeSelf(new XElement(taxDates[0]));
+            }
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
@@ -272,16 +282,14 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         }
         else
         {
-            // BT-7 and BT-19 are shared source fields for these non-inverted units.
-            foreach (var name in new[] { cbc + "TaxPointDate", cbc + "AccountingCost" })
+            // BT-19 is shared for these non-inverted units.
+            foreach (var name in new[] { cbc + "AccountingCost" })
             {
                 var fields = original.Elements(name).Take(2).ToArray();
                 if (fields.Length > 1 || fields.Any(field => field.HasElements)) throw new InvalidDataException("A shared source header field is ambiguous.");
                 target.Elements(name).Remove();
                 if (fields.Length == 0) continue;
-                var following = name == cbc + "TaxPointDate"
-                    ? new HashSet<XName> { cbc + "DocumentCurrencyCode", cbc + "TaxCurrencyCode", cbc + "AccountingCost", cbc + "BuyerReference" }
-                    : new HashSet<XName> { cbc + "BuyerReference" };
+                var following = new HashSet<XName> { cbc + "BuyerReference" };
                 var next = target.Elements().FirstOrDefault(element => following.Contains(element.Name) || element.Name.Namespace == cac);
                 if (next is null) target.Add(new XElement(fields[0])); else next.AddBeforeSelf(new XElement(fields[0]));
             }
@@ -733,6 +741,23 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     lineAmount.Value = checked(-value).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 }
                 generatedAmounts[0].ReplaceWith(lineAmount);
+                // These line facts follow the selected detail into either unit invoice.
+                // Place each before the next UBL field, retaining its attributes.
+                foreach (var (name, following) in new[]
+                {
+                    (cbc + "TaxPointDate", new[] { cbc + "AccountingCostCode", cbc + "AccountingCost", cbc + "PaymentPurposeCode", cbc + "FreeOfChargeIndicator" }),
+                    (cbc + "FreeOfChargeIndicator", Array.Empty<XName>())
+                })
+                {
+                    var fields = original.Elements(name).Take(2).ToArray();
+                    var existing = line.Elements(name).Take(2).ToArray();
+                    if (fields.Length > 1 || existing.Length > 1 || fields.Any(field => field.HasElements))
+                        throw new InvalidDataException("A selected line field is ambiguous.");
+                    foreach (var field in existing) field.Remove();
+                    if (fields.Length == 0) continue;
+                    var next = line.Elements().FirstOrDefault(element => following.Contains(element.Name) || element.Name.Namespace == cac);
+                    if (next is null) line.Add(new XElement(fields[0])); else next.AddBeforeSelf(new XElement(fields[0]));
+                }
                 var periods = original.Elements(cac + "InvoicePeriod").Take(2).ToArray();
                 if (periods.Length > 1) throw new InvalidDataException("A selected line billing period is ambiguous.");
                 if (periods.Length == 1)
@@ -756,7 +781,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     line.Elements(cbc + "AccountingCost").Remove();
                     if (accounts.Length == 1)
                     {
-                        var after = line.Elements(cbc + "LineExtensionAmount").Single();
+                        var after = line.Element(cbc + "TaxPointDate") ?? line.Elements(cbc + "LineExtensionAmount").Single();
                         after.AddAfterSelf(new XElement(accounts[0]));
                     }
                     var references = original.Elements(cac + "OrderLineReference").ToArray();

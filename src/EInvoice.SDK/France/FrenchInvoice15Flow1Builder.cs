@@ -335,7 +335,14 @@ public static class FrenchInvoice15Flow1Builder
             {
                 var grossBases = gross[0].Elements(Ram + "BasisQuantity").Take(2).ToArray();
                 if (grossBases.Length > 1 || grossBases.Any(x => x.HasElements)) throw new InvalidDataException("The gross price base is ambiguous.");
-                gross[0].AddFirst(new XElement(charges[0]));
+                var amount = new XElement(charges[0]);
+                if (grossBases.Length == 1)
+                {
+                    var quantities = line.Elements(Ram + "SpecifiedLineTradeDelivery").Elements(Ram + "BilledQuantity").Take(2).ToArray();
+                    var billedUnit = quantities.Length == 1 && !quantities[0].HasElements ? (string?)quantities[0].Attribute("unitCode") : null;
+                    amount.Value = FrenchPriceBase15.Rebase(charges[0], bases.SingleOrDefault(), grossBases[0], billedUnit);
+                }
+                gross[0].AddFirst(amount);
                 if (grossBases.Length == 0 && bases.Length == 1) gross[0].Elements(Ram + "ChargeAmount").Single().AddAfterSelf(new XElement(bases[0]));
             }
         }
@@ -361,6 +368,8 @@ public static class FrenchInvoice15Flow1Builder
                     amounts.Length == 1 && !amounts[0].HasElements &&
                     decimal.TryParse(amounts[0].Value, System.Globalization.NumberStyles.AllowLeadingSign | System.Globalization.NumberStyles.AllowDecimalPoint,
                         System.Globalization.CultureInfo.InvariantCulture, out _)) continue;
+                if (FrenchSinglePriceCharge15.TryMap(adjustments[0], Ram + "ChargeIndicator", udt + "Indicator", Ram + "ActualAmount",
+                    Ram + "BasisAmount", Ram + "CalculationPercent", Ram + "ReasonCode", Ram + "Reason")) continue;
             }
             if (adjustments.Length > 10000) throw new InvalidDataException("Too many price adjustments.");
             var reasons = CommonAdjustmentReasons(adjustments, Ram + "ReasonCode", Ram + "Reason");
@@ -467,6 +476,8 @@ public static class FrenchInvoice15Flow1Builder
             {
                 var flag = adjustments[0].Elements(Cbc + "ChargeIndicator").Take(2).ToArray();
                 if (flag.Length == 1 && !flag[0].HasElements && flag[0].Value.Trim() is "false" or "0") continue;
+                if (FrenchSinglePriceCharge15.TryMap(adjustments[0], Cbc + "ChargeIndicator", null, Cbc + "Amount",
+                    Cbc + "BaseAmount", Cbc + "MultiplierFactorNumeric", Cbc + "AllowanceChargeReasonCode", Cbc + "AllowanceChargeReason")) continue;
             }
             if (adjustments.Length > 10000) throw new InvalidDataException("Too many unit-price adjustments.");
             var reasons = CommonAdjustmentReasons(adjustments, Cbc + "AllowanceChargeReasonCode", Cbc + "AllowanceChargeReason");
