@@ -144,10 +144,10 @@ public static class FrenchInvoice14LineSupplement
                         }
                     }
                 }
-                if (profile == en || (profile == ctc && calculating == true))
+                if (profile == en || (profile is ctc or fxExtended && calculating == true))
                 {
                     // The published CII and UBL CTC packages name these rules differently.
-                    var rulePrefix = profile == en ? "BR-" : isCii ? "BR-FREXT-BR-" : "BR-FREXT-";
+                    var rulePrefix = profile == en ? "BR-" : profile == fxExtended ? "BR-FXEXT-BR-" : isCii ? "BR-FREXT-BR-" : "BR-FREXT-";
                     var deliveries = isCii ? line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray() : [line];
                     var quantityName = isCii ? ram + "BilledQuantity" : cbc + (root.Name.LocalName == "Invoice" ? "InvoicedQuantity" : "CreditedQuantity");
                     Require(deliveries, quantityName, rulePrefix + "22", "An invoice line requires an invoiced quantity.");
