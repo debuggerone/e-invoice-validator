@@ -55,13 +55,18 @@ public static class FrenchReporting14VatConstruction
             var dates = target.Elements("IssueDate").Take(2).ToArray();
             var currencies = target.Elements("CurrencyCode").Take(2).ToArray();
             var totals = target.Elements("MonetaryTotal").Take(2).ToArray();
-            if (ids.Length != 1 || dates.Length != 1 || currencies.Length != 1 || totals.Length != 1 ||
+            if (ids.Length > 1 || dates.Length > 1 || currencies.Length != 1 || totals.Length != 1 ||
                 ids.Concat(dates).Concat(currencies).Any(e => e.HasElements || e.Attributes().Any(a => !a.IsNamespaceDeclaration)) ||
-                string.IsNullOrWhiteSpace(parsed.Document.Id) || ids[0].Value != parsed.Document.Id ||
-                parsed.Document.IssueDate is not DateOnly date || dates[0].Value != date.ToString("yyyyMMdd", CultureInfo.InvariantCulture) ||
+                string.IsNullOrWhiteSpace(parsed.Document.Id) || ids.Any(id => id.Value != parsed.Document.Id) ||
+                parsed.Document.IssueDate is not DateOnly date || dates.Any(field => field.Value != date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)) ||
                 string.IsNullOrWhiteSpace(parsed.Document.CurrencyCode) || currencies[0].Value != parsed.Document.CurrencyCode ||
                 target.Elements("TaxSubTotal").Any())
                 return Incomplete("The template invoice identity, currency or VAT insertion point is missing, conflicting or ambiguous.");
+            // BT-1 and BT-2 map to TT-19 and TT-20. Preserve any supplied
+            // matching values and insert missing values in the 1.4 XSD order.
+            var invoiceId = ids.SingleOrDefault();
+            if (invoiceId is null) { invoiceId = new XElement("Id", parsed.Document.Id); target.AddFirst(invoiceId); }
+            if (dates.Length == 0) invoiceId.AddAfterSelf(new XElement("IssueDate", date.ToString("yyyyMMdd", CultureInfo.InvariantCulture)));
             var sourceTotals = parsed.Document.Totals;
             if (sourceTotals?.TaxExclusiveAmount is not decimal net)
                 return Incomplete("The source invoice has no unambiguous tax-exclusive total.");
