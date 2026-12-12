@@ -9,7 +9,7 @@
 
 A supplier sends an XRechnung. The XML opens, the totals look right, and the receiving system rejects it. In the example below, the entire problem fits in three digits. The supplier entered `999` as the invoice type. Rule `BR-CL-01` tells the developer which field to fix before resubmitting the invoice.
 
-This C# SDK runs invoice validation locally. It reads the declared profile, selects the matching versioned rule package, validates the XML against its schema and runs the business rules with Saxon. The CLI, .NET SDK and HTTP API expose the validation result, including rule IDs and severity. [Architecture](docs/architecture.md)
+E-Invoice Validator is an e-invoicing platform for validation, invoice generation, XML and hybrid PDF processing, and Peppol integration. Its .NET SDK, CLI and REST API can run on your own infrastructure. The validator selects a versioned rule package for the declared profile and reports rule IDs and severity. A Docker REST API lets existing ERP and accounting systems send JSON and receive validated XRechnung XML or a ZUGFeRD hybrid PDF. [Architecture](docs/architecture.md) · [Connect an existing system](docs/legacy-erp-integration.md)
 
 ![Modular e-invoicing platform: ERP and accounting systems connect through the .NET SDK, CLI, REST API or batch workflows to validation, invoice formats and Peppol components.](docs/images/e-invoicing-platform.png)
 
