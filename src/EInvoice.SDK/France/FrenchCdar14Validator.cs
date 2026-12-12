@@ -55,7 +55,7 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     public bool? IsCurrentPublicPlatformEvent { get; init; }
     /// <summary>Whether this particular historical event was emitted by the public platform.</summary>
     public bool? IsPublicPlatformEventEmitter { get; init; }
-    /// <summary>Whether the public platform received this historical unreadable flow.</summary>
+    /// <summary>Whether the public platform received this unreadable flow event.</summary>
     public bool? IsPublicPlatformFlowRecipient { get; init; }
     /// <summary>Status of the exact event to which the external reason policy applies.</summary>
     public string? PolicyEventStatus { get; init; }
@@ -758,13 +758,21 @@ public static class FrenchCdar14Validator
                                     if (reasons.Length != 1 || reasons[0].HasElements || eventStatuses.Length > 1 ||
                                         eventStatuses.Any(s => s.HasElements) || (eventStatuses.Length == 1 && eventStatuses[0].Value != "501")) continue;
                                     var reason = reasons[0].Value;
-                                    if (publicProfile && !string.IsNullOrWhiteSpace(reason) && !PublicFlowReasons.Contains(reason) && issues.Count < 999)
+                                    FrenchCdar14AnomalyFact? flowFact = null;
+                                    if (anomalyPositionsBound && boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var suppliedFlowFact) &&
+                                        suppliedFlowFact.ReasonCode == reason) flowFact = suppliedFlowFact;
+                                    // An explicit historical event or a different authenticated
+                                    // recipient cannot inherit the current platform context.
+                                    var conflictingPlatformContext = publicProfile && (flowFact?.IsPublicPlatformFlowRecipient == false ||
+                                        flowFact?.IsCurrentPublicPlatformEvent == false);
+                                    if (conflictingPlatformContext && unavailableLists.Add("public-flow-context-conflict") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "The unreadable-flow recipient or current-event context is conflicting.", "FR-PPF-G7-18"));
+                                    if (publicProfile && !conflictingPlatformContext && !string.IsNullOrWhiteSpace(reason) && !PublicFlowReasons.Contains(reason) && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not list this unreadable-flow reason.", "FR-PPF-G7-18"));
-                                    if (anomalyPositionsBound && boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var flowFact) &&
-                                        flowFact.ReasonCode == reason && flowFact.IsFileLevelUnreceivable is bool isFileLevel)
+                                    if (flowFact?.IsFileLevelUnreceivable is bool isFileLevel)
                                     {
                                         if (isFileLevel) ReasonValue("status501", reason);
-                                        else if (publicProfile && !string.IsNullOrWhiteSpace(reason) && !PublicFlowLevelReasons.Contains(reason) && issues.Count < 999)
+                                        else if (publicProfile && !conflictingPlatformContext && !string.IsNullOrWhiteSpace(reason) && !PublicFlowLevelReasons.Contains(reason) && issues.Count < 999)
                                             issues.Add(new Issue("france-cdar-1.4", "error", "This reason is not listed for a public-platform flow-level rejection.", "FR-PPF-G7-18"));
                                     }
                                     else if (reasonLists is not null && unavailableLists.Add("reason:501") && issues.Count < 999)
