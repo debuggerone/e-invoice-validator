@@ -99,7 +99,17 @@ public sealed class FrenchReporting14Package
         FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
         FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
         FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
-        FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence)
+        FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence) =>
+        Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence, invoiceEvidence, vatOptionEvidence, controlDate, declarantEvidence,
+            registrationEvidence, invoiceHistory, transmissionHistory, codeLists, ecoNoteEvidence, null);
+
+    /// <summary>Also checks dated legal field and occurrence obligations against authenticated facts.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
+        FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
+        FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
+        FrenchReportingLegalFieldsEvidence? legalFieldsEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -121,6 +131,7 @@ public sealed class FrenchReporting14Package
         var invoiceDuplicates = CheckInvoiceHistory(snapshot, digest, limits, invoiceHistory);
         var transmissionDuplicates = FrenchReporting14TransmissionHistoryCheck.Check(snapshot, digest, limits, transmissionHistory);
         var noteSubjects = CheckInvoiceNotes(snapshot, limits, codeLists, ecoNoteEvidence);
+        var legalFields = CheckLegalFields(snapshot, limits, controlDate, legalFieldsEvidence);
         // The 1.4 annex gives G6.26 an explicit start date and requires INSEE evidence.
         FrenchReporting15Result declarant;
         if (controlDate is null)
@@ -138,7 +149,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(declarant.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(declarant.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -155,8 +166,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. invoiceDuplicates.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. invoiceDuplicates.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. legalFields.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -452,6 +463,34 @@ public sealed class FrenchReporting14Package
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
         {
             return new(false, [new Issue("france-reporting-1.4", "information", "Invoice note facts could not be assessed unambiguously.", "FR-PPF-G1-52")]);
+        }
+    }
+
+    // The 1.4 annex gives G6.14/G6.15 dated obligations depending on external legal facts.
+    private static FrenchReporting15Result CheckLegalFields(byte[] xml, XmlInputLimits limits, DateOnly? controlDate, FrenchReportingLegalFieldsEvidence? evidence)
+    {
+        try
+        {
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(xml);
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (reports.Length == 0)
+                return evidence is null ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Invoice legal-field evidence is not applicable to a payment report.")]);
+            if (reports.Length != 1) throw new InvalidDataException();
+            if (!reports[0].Elements("Invoice").Any())
+                return evidence is null ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Legal-field evidence has no invoice subject.")]);
+            if (controlDate is null)
+                return new(false, [new Issue("france-reporting-1.4", "information", "A control date is required to assess dated legal-field obligations.")]);
+            var fields = FrenchTransactionReporting15Validator.CheckLegalHeaderFields(xml, controlDate.Value, evidence);
+            var occurrences = FrenchTransactionReporting15Validator.CheckLegalOccurrences(xml, controlDate.Value, evidence);
+            var issues = fields.Issues.Concat(occurrences.Issues).Select(i => i with { Stage = "france-reporting-1.4" }).Take(1001).ToArray();
+            var truncated = issues.Length > 1000;
+            if (truncated) issues = [.. issues.Take(999), new Issue("france-reporting-1.4", "information", "Legal-field diagnostics exceeded the output limit.")];
+            return new(fields.Complete && occurrences.Complete && !truncated, Array.AsReadOnly(issues));
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-reporting-1.4", "information", "Legal-field obligations could not be assessed unambiguously.")]);
         }
     }
 
