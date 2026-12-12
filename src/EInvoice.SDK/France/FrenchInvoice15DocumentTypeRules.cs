@@ -59,12 +59,14 @@ public static class FrenchInvoice15DocumentTypeRules
                 var invoiceIds = root.Elements(cbc + "ID").Take(2).ToArray();
                 var invoiceId = invoiceIds.Length == 1 && !invoiceIds[0].HasElements && !string.IsNullOrWhiteSpace(invoiceIds[0].Value) ? invoiceIds[0].Value : null;
                 var exceeded = false;
+                var inspected = 0;
                 foreach (var parent in new[] { root }.Concat(root.Elements(root.Name.LocalName == "Invoice" ? cac + "InvoiceLine" : cac + "CreditNoteLine")))
                 {
                     foreach (var billing in parent.Elements(cac + "BillingReference"))
                     {
                         foreach (var reference in billing.Elements(cac + "InvoiceDocumentReference"))
                         {
+                            if (++inspected > 10000) { complete = false; exceeded = true; break; }
                             if (parent != root)
                             {
                                 var status = reference.Elements(cbc + "DocumentStatusCode").Take(2).ToArray();
