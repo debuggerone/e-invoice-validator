@@ -58,7 +58,8 @@ public static class FrenchCdarPublicStatuses
                     }
                 }
             }
-            if (senderFromXml is not null && emittedByPublicPlatform is not null && senderFromXml != emittedByPublicPlatform)
+            var senderConflict = senderFromXml is not null && emittedByPublicPlatform is not null && senderFromXml != emittedByPublicPlatform;
+            if (senderConflict)
             {
                 complete = false;
                 emittedByPublicPlatform = null;
@@ -164,7 +165,24 @@ public static class FrenchCdarPublicStatuses
                     }
                     if (issues.Count >= 999) break;
                 }
-                if (reasonList is not null && !hasCurrentReason) complete = false;
+                if (reasonList is not null && !hasCurrentReason)
+                {
+                    // A historical detail can contain a reason while the current
+                    // event's reason is unknown. Only establish absence when no
+                    // detail contains any possible reason at all.
+                    var reasons = reference.Elements(Ram + "SpecifiedDocumentStatus")
+                        .SelectMany(d => d.Elements(Ram + "ReasonCode")).Take(10001).ToArray();
+                    var applicable = subject == FrenchStatusSubject.TransportFlow
+                        ? addressedToPublicPlatform == true
+                        : !senderConflict && (emittedByPublicPlatform ?? senderFromXml) == true;
+                    if (applicable && reasons.Length <= 10000 &&
+                        reasons.All(r => !r.HasElements && string.IsNullOrWhiteSpace(r.Value)))
+                    {
+                        if (issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.5", "error", "This public-platform status requires a reason code.", "FR-PPF-G7-08"));
+                    }
+                    complete = false;
+                }
             }
             if (!complete) issues.Add(new Issue("france-cdar-1.5", "information", "The AFNOR status table is unavailable; an object, reason or platform context may also be missing or ambiguous.", "FR-PPF-G7-09"));
             return new(complete, issues.AsReadOnly());
