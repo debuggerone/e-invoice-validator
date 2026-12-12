@@ -244,6 +244,8 @@ For messages sent to the public platform, the focused check requires sender role
 
 For those messages, G7.46 requires a name for sender, issuer and recipient parties with a non-platform role; `WK` and `DFH` are exempt from that name requirement. Duplicate or mixed-content name elements leave this check incomplete rather than establishing whether the required name is present.
 
+The invoice CDAR supplement also checks the public-platform 150-character limits on the message name (MDT-5), acknowledgement name (MDT-76), referenced-object name (MDT-94) and referenced issuer name (MDT-131). Mixed-content values leave the check incomplete. These field checks do not establish complete CDAR conformance.
+
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
 Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them.

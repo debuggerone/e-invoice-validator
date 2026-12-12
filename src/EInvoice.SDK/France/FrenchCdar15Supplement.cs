@@ -560,7 +560,9 @@ public static class FrenchCdar15Supplement
             var profileId = (string?)context?.Element(Ram + "GuidelineSpecifiedDocumentContextParameter")?.Element(Ram + "ID");
             var exchanged = root.Element(Rsm + "ExchangedDocument");
             CheckIdentifierLengths(exchanged?.Elements(Ram + "ID") ?? [], 50, "MDT-4");
+            CheckIdentifierLengths(exchanged?.Elements(Ram + "Name") ?? [], 150, "MDT-5");
             CheckIdentifierLengths(acknowledgement?.Elements(Ram + "ID") ?? [], 50, "MDT-75");
+            CheckIdentifierLengths(acknowledgement?.Elements(Ram + "Name") ?? [], 150, "MDT-76");
             foreach (var party in (exchanged?.Elements() ?? []).Where(p => p.Name == Ram + "SenderTradeParty" || p.Name == Ram + "IssuerTradeParty" || p.Name == Ram + "RecipientTradeParty"))
             {
                 var field = party.Name == Ram + "SenderTradeParty" ? "MDT-19" : party.Name == Ram + "IssuerTradeParty" ? "MDT-38" : "MDT-57";
@@ -795,7 +797,9 @@ public static class FrenchCdar15Supplement
                 CheckPlatformTimestamp(reference.Elements(Ram + "ReceiptDateTime"));
                 CheckMappedTimestamp(reference.Elements(Ram + "ReceiptDateTime"), "MDT-95", false);
                 CheckIdentifierLengths(reference.Elements(Ram + "IssuerAssignedID"), 100, "MDT-87");
+                CheckIdentifierLengths(reference.Elements(Ram + "Name"), 150, "MDT-94");
                 CheckIdentifierLengths(reference.Elements(Ram + "IssuerTradeParty").SelectMany(p => p.Elements(Ram + "GlobalID")), 100, "MDT-129");
+                CheckIdentifierLengths(reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "Name"), 150, "MDT-131");
                 CheckIdentifierLengths(reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), 100, "MDT-152");
                 CheckIdentifierLengths(reference.Elements(Ram + "RecipientTradeParty").Elements(Ram + "GlobalID"), 100, "MDT-155");
                 CheckIdentifierLengths(reference.Elements(Ram + "RecipientTradeParty").Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), 100, "MDT-178");
