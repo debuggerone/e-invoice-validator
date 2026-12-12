@@ -2,6 +2,8 @@
 
 This is an inventory of the assets and changes in this worktree, not a conformance claim or permission to redistribute upstream files. The operator must authenticate each descriptor or manifest independently and determine applicability and licensing for the intended use.
 
+See [the invoice asset notice inventory](france-upstream-invoice-notices.md) for per-file Factur-X 1.10 and DGFiP 3.2 hashes and embedded notice findings.
+
 | Asset family | Identified source and scope | License and remaining provenance |
 | --- | --- | --- |
 | AFNOR 1.5 selected code lists | The local extractor records the caller-verified supplied annex archive digest and produces a separately authenticated private descriptor. | Licensed material stays outside Git. Selected lists are not a complete code-list or version inventory; the digest does not establish dates, authenticity or usage rights. |

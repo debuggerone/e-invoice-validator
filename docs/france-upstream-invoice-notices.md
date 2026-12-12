@@ -1,0 +1,187 @@
+# France: upstream invoice asset notice inventory
+
+The entries below record notices found in the supplied, pinned archives. An absent in-file notice does not establish a license. Contributions identifying applicable terms with a source reference are welcome. Assets remain separately licensed and are not redistributed by this inventory.
+
+## Factur-X 1.10 / ZUGFeRD 2.6
+
+The asset paths and hashes correspond to `resources/facturx-1.10.0/source-index.json`. No copyright or license notice was identified in the matched source files.
+
+| Asset | SHA-256 | In-file notice |
+| --- | --- | --- |
+| `MINIMUM/Factur-X_1.10.0_MINIMUM.xsd` | `164ff37f4b177ea8da012da034d05801699928bceae8b6efb2a674883d619f33` | None identified |
+| `MINIMUM/Factur-X_1.10.0_MINIMUM_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd` | `c65c4929cb6f51d59aec498851a9026f0a915555555b1c3e5eafd99f191be5f5` | None identified |
+| `MINIMUM/Factur-X_1.10.0_MINIMUM_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd` | `55adc8c904539344ed437c6fe9fe90f2ba8572e3fd6dea343b462e542116211a` | None identified |
+| `MINIMUM/Factur-X_1.10.0_MINIMUM_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd` | `786a0464b95bd2869eead66373647b43e4f9f3ecf051c3b22f27b77c53c6b8fe` | None identified |
+| `MINIMUM/_XSLT_MINIMUM/FACTUR-X_MINIMUM.xslt` | `0ec678e493628e392892213c24ed8ecd33a5f6005fd4554f30febdc4f0810e55` | None identified |
+| `MINIMUM/_XSLT_MINIMUM/FACTUR-X_MINIMUM_codedb.xml` | `e72aa72b4ffaa968032e7d23153780da1c50872f7d643f84f53458d506367853` | None identified |
+| `BASICWL/Factur-X_1.10.0_BASICWL.xsd` | `eae0aec9fcc2c06d6e10fec5e1f41ea6e8c08b91f05864b768b553b8dc61fa32` | None identified |
+| `BASICWL/Factur-X_1.10.0_BASICWL_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd` | `5d72dd3f0df511b2994ea41b199685f9cc538e9ce57d50c84d21988fe1455c6e` | None identified |
+| `BASICWL/Factur-X_1.10.0_BASICWL_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd` | `1fed32ac7d5eb13fcdff66b096daae6137e38713cd0efa63d4022ede8f824471` | None identified |
+| `BASICWL/Factur-X_1.10.0_BASICWL_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd` | `4941733b48a710e13d24e7ddf083054723d754493d85eade3f7aa48e4da72b4a` | None identified |
+| `BASICWL/_XSLT_BASIC-WL/FACTUR-X_BASIC-WL.xslt` | `51de441eddee17352099635f9e17c4767af4f891fc2cf768b88e3772c24b3c37` | None identified |
+| `BASICWL/_XSLT_BASIC-WL/FACTUR-X_BASIC-WL_codedb.xml` | `a718bf048a47e962398ba4aad07c964593197d2057830279e89c1a86896afa88` | None identified |
+| `BASIC/Factur-X_1.10.0_BASIC.xsd` | `2736730e6cba148469fe97d49d17f4c9e8f8961ead7b23e951f210e0aa49dbe7` | None identified |
+| `BASIC/Factur-X_1.10.0_BASIC_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd` | `5d72dd3f0df511b2994ea41b199685f9cc538e9ce57d50c84d21988fe1455c6e` | None identified |
+| `BASIC/Factur-X_1.10.0_BASIC_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd` | `65924f902968e6ecff9446abb18c21fde808bbbb6aa64fb9f17f27c97967138e` | None identified |
+| `BASIC/Factur-X_1.10.0_BASIC_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd` | `0af0317f56fbc6bc4e110ea58627a86b15ddbf45d024501503b946948b8fd3a7` | None identified |
+| `BASIC/_XSLT_BASIC/FACTUR-X_BASIC.xslt` | `966c5c4adfd94586d49503f9675b0b835729ee26d9a182daa9ccb570024a7c8f` | None identified |
+| `BASIC/_XSLT_BASIC/FACTUR-X_BASIC_codedb.xml` | `3ccec3d440cd5ccb8727d62895ba3ce2c5e6ec9a7ae5aab7e98a927bb877091c` | None identified |
+| `EN16931/Factur-X_1.10.0_EN16931.xsd` | `58be6d005a30bffc6b519d93f35be2a657c87db777ca39419964bf5f955de83c` | None identified |
+| `EN16931/Factur-X_1.10.0_EN16931_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd` | `4bd1753b1f078ecc50468ec90e505a63a72c6c1f2449a893f37c72a2e933fe04` | None identified |
+| `EN16931/Factur-X_1.10.0_EN16931_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd` | `94a85c5299cc9a1877dd749832fbe7b9feeee6b6c290d8b5f13305efd22fe0bc` | None identified |
+| `EN16931/Factur-X_1.10.0_EN16931_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd` | `1c27eb07db18c2db4fcd8f36c3061434e2ca708f4b17d2d124a10e2e0a9b12b8` | None identified |
+| `EN16931/_XSLT_EN16931/FACTUR-X_EN16931.xslt` | `3a811a9ca36be14bf14eacc3014f5ea089438b19de4123b0cad6612fbf6b4ab8` | None identified |
+| `EN16931/_XSLT_EN16931/FACTUR-X_EN16931_codedb.xml` | `d4b3920ff3408d5501d68ec3d4c88c53627a2e714fcf0ef18cefbfc7e6f56de9` | None identified |
+| `EXTENDED/Factur-X_1.10.0_EXTENDED.xsd` | `360dcbaebdf3f94b7c35fb250a1794515772fcb6941706e97d0beb76ecf887f1` | None identified |
+| `EXTENDED/Factur-X_1.10.0_EXTENDED_urn_un_unece_uncefact_data_standard_QualifiedDataType_100.xsd` | `3c8f1ef3fcc277e86733d6f2ad25be321b4ab00c7a152bc02a6bd1df1292ffde` | None identified |
+| `EXTENDED/Factur-X_1.10.0_EXTENDED_urn_un_unece_uncefact_data_standard_ReusableAggregateBusinessInformationEntity_100.xsd` | `8b9b6774b736c91fe499086a2b299a715c3b89cd841d297ac8a6815a7dc8f818` | None identified |
+| `EXTENDED/Factur-X_1.10.0_EXTENDED_urn_un_unece_uncefact_data_standard_UnqualifiedDataType_100.xsd` | `950ff09e68232b8b7fb2aa126ed5f249ac39bf4b62c8ec8ccb2240cb4e494e69` | None identified |
+| `EXTENDED/_XSLT_EXTENDED/FACTUR-X_EXTENDED.xslt` | `1a393a03e4623accd4ee10755830732ea5357d9786647f7136a3cf53f5697622` | None identified |
+| `EXTENDED/_XSLT_EXTENDED/FACTUR-X_EXTENDED_codedb.xml` | `72f7acfccbf484b0f3efc1f884384309250e975fec2312a921d07299a904288a` | None identified |
+
+## DGFiP 3.2 invoice schemas
+
+Archive SHA-256: `cd8f6e817e37f329e6f62a35aa131b78a51379bec953445b774fa8adbaaa3862`. Paths are relative to `3- XSD_v3.2/2 - E-invoicing/`. Notice labels identify embedded copyright statements; consult the original file for their full text and conditions.
+
+| Asset | SHA-256 | In-file notice |
+| --- | --- | --- |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/EDIFICAS-EU_AccountingAccountType_D11A.xsd` | `b361d255f47705f6b9f561fc907428858e14653473fc9e75b0f75b2b9e8e48b5` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/EDIFICAS-EU_AccountingAmountType_D11A.xsd` | `92d067ba81b986972258e468ffbe7b22d2a1e4e6199d7f537e179204ff7bdbc5` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/ISO_ISO3AlphaCurrencyCode_2012-08-31.xsd` | `aa9cbc3e4ba0def75255b66a260fc442fccea054d308e8fbb8ca70ae715e21e2` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_ActionCode_D16A.xsd` | `5cd5abcba783a09d9d019ad2a1c81e3d528029b867ed399c50ed89a59a30ccb1` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_AdjustmentReasonDescriptionCode_D16A.xsd` | `166049478c09d64c5acaf93ffa47d72b13b4b815af712da4c794f7f3c7368224` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_AllowanceChargeIdentificationCode_D16A.xsd` | `636fe3edafd159d5fe70249b2766140104977509b82e76c04128327e32752ddb` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_AllowanceChargeReasonCode_D16A.xsd` | `c2c444eb7ecd086f86bfb457d429b7e425544f2375845ca32113557eb6a01451` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_AutomaticDataCaptureMethodCode_D16A.xsd` | `b1dc8d783f4fda8bb41293282ad2bfec9a19cdcaa5ea4c44883cd60bf5245639` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_CargoOperationalCategoryCode_D16A.xsd` | `cab6e7d4366175005fb6b4b917f532b59661dd85bc98818d5b9036daa450d69e` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_CargoTypeCode_1996Rev2Final.xsd` | `aaa666b36e590fa105110a34ddb0099640afa17027fdab04605cb05dab3f168c` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_CommodityIdentificationCode_D16A.xsd` | `482155316eefbbf1cd772ec46b81a74c1486df4eb3738d1962b3f1c701efff35` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_CommunicationMeansTypeCode_D16A.xsd` | `eb44f72bd9ba8772df1a7868ef2d102efab06e9ef2004bf59588e5ec761b4b50` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_ContactFunctionCode_D16A.xsd` | `d384d467bc16428141498b6016b53a085a45efdb4fcdccec0df47ad6a407be55` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_DeliveryTermsCode_2010.xsd` | `408859328850274ea72ce70540d511285b6dc6e2c26f9a8ebea07b72ea03ac15` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_DimensionTypeCode_D16A.xsd` | `076690b1f51a15bb8f29420469d3d6bb2935d72c0aa865cf7734911be8552de1` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_DocumentNameCode_Accounting_D16A.xsd` | `6c6bd43fee17dd35ffc2115fcd72925c98ee00affcc9d261008843247f70206e` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_DocumentNameCode_D16A.xsd` | `213ed454ccdd6386cd371ecacf913d7eddfccf8819cd51ebbeab93389078f676` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_DocumentStatusCode_D16A.xsd` | `f253eeabc2120310a90d99058235b2f0817e052b3696fb25268562eac94a1fd0` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_DutyTaxFeeTypeCode_D16A.xsd` | `b2bd6b78faa666b0b2e75e82cb2360117b3dd2a8e30080ecd827f9b9ef1ff3e5` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_DutyorTaxorFeeCategoryCode_D16A.xsd` | `9c067673378bb8b557e58d499b3a6b41ad482431a3c23550aed4837816d7fa39` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_EquipmentSizeTypeDescriptionCode_D16A.xsd` | `7936b66984df69229f9ded17ac286bd54e55731002bda0cbd622c227444aa312` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_EventTimeReferenceCodePaymentTermsEvent_D16A.xsd` | `739bfda0ef8376956c49b842a7bed0a2d9f44757fc5dc2afc31a4619b0146cd9` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_EventTimeReferenceCode_D16A.xsd` | `2bd1aafb7ff7dd001f46c6ff254c00a6ad7c1db305fcda7ffbd5daece286b6e8` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_FreightChargeQuantityUnitBasisCode_D16A.xsd` | `bc73d4f16067d57c50b16e2a93839359e3f43de54fb1973425f60454a675996f` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_FreightChargeTariffCode_D16A.xsd` | `aef84f453a450528e9084573858ce2eb71f7b2e20533ed94f059ae313dd17269` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_GoodsTypeCode_D16A.xsd` | `1faa4d576617fb8cc81b6dbf86242c506ad5b4cea4ecd14440dd13d0c8596dea` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_GoodsTypeExtensionCode_D16A.xsd` | `1b464672338ae2a7b717877cbe29b6954c5f6be8c507868a61d7edfa5899bec0` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_MeasurementUnitCommonCodeLinear_4.xsd` | `d4e48ab51445ae0270bcbb7ebb757eead18e653b3f36534a91befa7f9e958fe6` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_MeasurementUnitCommonCodeVolume_4.xsd` | `96b42244d774bbbd628ef137b775ba93d0becd2c5463de7e4eaad3ca39db1230` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_MeasurementUnitCommonCodeWeight_4.xsd` | `a1e85e992e9d071bd01785f696704d5c3f9110cc20f3665410663cdaade5fced` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_MessageFunctionCode_D16A.xsd` | `884e2de87556d44eaaba5a6610999166835ceb17a95ffa8ee0513ea3537270a4` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PackageTypeCode_2006.xsd` | `24b52c6daa4e25c8daa497de0c2ae455b2d009108c56d937810ebc88e1033a96` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PackagingMarkingCode_D16A.xsd` | `23264a849c7d1c10fd49c4225c8515227ca84111dbbc8ee1604847eb8709ddc4` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PartyRoleCode_ChargePaying_D16A.xsd` | `9b0fdc65dc42b6321946f73928738d37270f09f8336aeaee45ccbab19ee97c2f` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PartyRoleCode_D16A.xsd` | `6964994cbddcf4bd958d53989b3e6c58f4deb85557631931053064c812fe1505` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PaymentGuaranteeMeansCode_D16A.xsd` | `410d9664834c4386339cda07490fb3193e407ffff8f98de33588568300ff1761` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PaymentMeansChannelCode_D16A.xsd` | `32096394aa869a6822bb00387cd8aa681544edc42f3048becf831446d59a9020` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PaymentMeansCode_D16A.xsd` | `6c3b02f1b0900f405fbe3cba8de0513c3a7f92f84581eaab47d722e3813c1ad0` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PaymentTermsTypeCode_D16A.xsd` | `f53f9b980eaa3adf742a31d3af2f2a0439858c01234fff29f2293ee2bc25aef9` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_PriceTypeCode_D16A.xsd` | `9753c0e3350b214046905a959604cf32d81f48f6eb1a0a582b80f020ed276ac4` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_ReferenceTypeCode_D16A.xsd` | `d23f6d424f0b050ea686ca887b525914b2e4a31a4c62a5949693c636d9b5b2cc` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_TimePointFormatCode_D16A.xsd` | `43e8c9bf574bffe72f2c282339a04b49704a7d675dcca4b1d946e98f0b896cfd` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_TransportEquipmentCategoryCode_D16A.xsd` | `b05e90441f1fb5205347ae3e0be34207ce9686ec1cf15fe7108c48e2a0767ad4` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_TransportEquipmentFullnessCode_D16A.xsd` | `7ceaf04b36e285942de0624923492944d8a7e7766694efc7bc6e48df5bfb2abb` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_TransportMeansTypeCode_2007.xsd` | `74840fc911e38efccd73ded1271b1a722d3dec2bf31d2670ec499bc3751d9ec7` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_TransportModeCode_2.xsd` | `73784d1e62b6cac27ae668541c0eacbf2e20daf5dba7f0d3ad0957a80642e100` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/codelist/standard/UNECE_TransportMovementStageCode_D16A.xsd` | `745e2e548ade9c3a456c31ee8f664befa1fbe89cf9cfbd7002e7e8156fcab565` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/data/standard/F1BASE_CrossIndustryInvoice_100pD22B.xsd` | `d9945b2a3554f9c2765828a80d20798595b8bc96c9d94bfed26d632ad2d01106` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/data/standard/F1BASE_CrossIndustryInvoice_QualifiedDataType_100pD22B.xsd` | `650fa2904fdca823e8faf321031ddeedc2adfdc84eafde2af15e453b714bb60d` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/data/standard/F1BASE_CrossIndustryInvoice_ReusableAggregateBusinessInformationEntity_100pD22B.xsd` | `56ce13f471e2329571b4065af3a86313850006184638883ece976127cce3af0d` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/data/standard/F1BASE_CrossIndustryInvoice_UnqualifiedDataType_100pD22B.xsd` | `1f9307847a9f389deb49d475c89aab8bc2061400d1eef6bdcc54a59d7eed5c4e` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/identifierlist/standard/ISO_ISOTwo-letterCountryCode_SecondEdition2006.xsd` | `9260e5b7abd9a419938ed3eb1c5c63382e93c7f3b6a863b090e81840a2dddd6c` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/identifierlist/standard/UNECE_FreightCostCode_4.xsd` | `30778d3ed87f425c524de0ffd270e334f7209fc3d9d146c70b2e465f42fe3031` | UN/CEFACT copyright |
+| `F1_BASE_CII_D22B/uncefact/identifierlist/standard/UNECE_PaymentTermsDescriptionIdentifier_D16A.xsd` | `8c5500644c0ece33aee4853175bc7ad33a375d7a0783d65e44aefa12914997c5` | UN/CEFACT copyright |
+| `F1_BASE_UBL_2.1/F1BASE_UBL-CreditNote-2.1.xsd` | `7882d3c4545fe02153b2358d9ab1b3efd0409e3e17da1ac9d1f9878f036bdb4c` | OASIS copyright |
+| `F1_BASE_UBL_2.1/F1BASE_UBL-invoice-2.1.xsd` | `cdbb37dda9c486c37b13d964477a014be0ecd6a0e65d35000cf7a12ce9770b5e` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/CCTS_CCT_SchemaModule-2.1.xsd` | `dd546e4809df86b6445589f69f0d6c9df162840ae386574ddfc1da7638103e15` | UN/CEFACT copyright |
+| `F1_BASE_UBL_2.1/common/F1BASE_UBL-CommonAggregateComponents-2.1.xsd` | `875389b90741a70190c053fc0c95828041a8a75ea410adbdc0a55783df120273` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/F1BASE_UBL-CommonBasicComponents-2.1.xsd` | `2f42cc822a9afda3d6a8019b6be318c4240d37e3ca9e928254a4d81f33257d15` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/F1BASE_UBL-CommonExtensionComponents-2.1.xsd` | `ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/UBL-CommonSignatureComponents-2.1.xsd` | `3db472305f029bba5c1ae157bfd0178f715c3f9b94bd8e6c557dbce5e88da874` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/UBL-CoreComponentParameters-2.1.xsd` | `8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/UBL-ExtensionContentDataType-2.1.xsd` | `fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/UBL-QualifiedDataTypes-2.1.xsd` | `7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/UBL-SignatureAggregateComponents-2.1.xsd` | `17bb6b62d709b4fd81449a37655af36aa6a1276ad4fdb1b2e249a5ed4b7c2172` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/UBL-SignatureBasicComponents-2.1.xsd` | `cef924d7ba3d1d8ade14469325cde1364f8c174e46f0198ec02da8e9e748a489` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/UBL-UnqualifiedDataTypes-2.1.xsd` | `26287679513a834b8a273ecfa03b6eec892ffa386091b670aeec478c1bd66450` | OASIS copyright |
+| `F1_BASE_UBL_2.1/common/UBL-XAdESv132-2.1.xsd` | `a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e` | None identified |
+| `F1_BASE_UBL_2.1/common/UBL-XAdESv141-2.1.xsd` | `1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1` | None identified |
+| `F1_BASE_UBL_2.1/common/UBL-xmldsig-core-schema-2.1.xsd` | `101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809` | License or copyright text present; inspect source |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/EDIFICAS-EU_AccountingAccountType_D11A.xsd` | `b361d255f47705f6b9f561fc907428858e14653473fc9e75b0f75b2b9e8e48b5` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/EDIFICAS-EU_AccountingAmountType_D11A.xsd` | `92d067ba81b986972258e468ffbe7b22d2a1e4e6199d7f537e179204ff7bdbc5` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/ISO_ISO3AlphaCurrencyCode_2012-08-31.xsd` | `aa9cbc3e4ba0def75255b66a260fc442fccea054d308e8fbb8ca70ae715e21e2` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_ActionCode_D16A.xsd` | `5cd5abcba783a09d9d019ad2a1c81e3d528029b867ed399c50ed89a59a30ccb1` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_AdjustmentReasonDescriptionCode_D16A.xsd` | `166049478c09d64c5acaf93ffa47d72b13b4b815af712da4c794f7f3c7368224` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_AllowanceChargeIdentificationCode_D16A.xsd` | `636fe3edafd159d5fe70249b2766140104977509b82e76c04128327e32752ddb` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_AllowanceChargeReasonCode_D16A.xsd` | `c2c444eb7ecd086f86bfb457d429b7e425544f2375845ca32113557eb6a01451` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_AutomaticDataCaptureMethodCode_D16A.xsd` | `b1dc8d783f4fda8bb41293282ad2bfec9a19cdcaa5ea4c44883cd60bf5245639` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_CargoOperationalCategoryCode_D16A.xsd` | `cab6e7d4366175005fb6b4b917f532b59661dd85bc98818d5b9036daa450d69e` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_CargoTypeCode_1996Rev2Final.xsd` | `aaa666b36e590fa105110a34ddb0099640afa17027fdab04605cb05dab3f168c` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_CommodityIdentificationCode_D16A.xsd` | `482155316eefbbf1cd772ec46b81a74c1486df4eb3738d1962b3f1c701efff35` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_CommunicationMeansTypeCode_D16A.xsd` | `eb44f72bd9ba8772df1a7868ef2d102efab06e9ef2004bf59588e5ec761b4b50` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_ContactFunctionCode_D16A.xsd` | `d384d467bc16428141498b6016b53a085a45efdb4fcdccec0df47ad6a407be55` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_DeliveryTermsCode_2010.xsd` | `408859328850274ea72ce70540d511285b6dc6e2c26f9a8ebea07b72ea03ac15` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_DimensionTypeCode_D16A.xsd` | `076690b1f51a15bb8f29420469d3d6bb2935d72c0aa865cf7734911be8552de1` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_DocumentNameCode_Accounting_D16A.xsd` | `6c6bd43fee17dd35ffc2115fcd72925c98ee00affcc9d261008843247f70206e` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_DocumentNameCode_D16A.xsd` | `213ed454ccdd6386cd371ecacf913d7eddfccf8819cd51ebbeab93389078f676` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_DocumentStatusCode_D16A.xsd` | `f253eeabc2120310a90d99058235b2f0817e052b3696fb25268562eac94a1fd0` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_DutyTaxFeeTypeCode_D16A.xsd` | `b2bd6b78faa666b0b2e75e82cb2360117b3dd2a8e30080ecd827f9b9ef1ff3e5` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_DutyorTaxorFeeCategoryCode_D16A.xsd` | `9c067673378bb8b557e58d499b3a6b41ad482431a3c23550aed4837816d7fa39` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_EquipmentSizeTypeDescriptionCode_D16A.xsd` | `7936b66984df69229f9ded17ac286bd54e55731002bda0cbd622c227444aa312` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_EventTimeReferenceCodePaymentTermsEvent_D16A.xsd` | `739bfda0ef8376956c49b842a7bed0a2d9f44757fc5dc2afc31a4619b0146cd9` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_EventTimeReferenceCode_D16A.xsd` | `2bd1aafb7ff7dd001f46c6ff254c00a6ad7c1db305fcda7ffbd5daece286b6e8` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_FreightChargeQuantityUnitBasisCode_D16A.xsd` | `bc73d4f16067d57c50b16e2a93839359e3f43de54fb1973425f60454a675996f` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_FreightChargeTariffCode_D16A.xsd` | `aef84f453a450528e9084573858ce2eb71f7b2e20533ed94f059ae313dd17269` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_GoodsTypeCode_D16A.xsd` | `1faa4d576617fb8cc81b6dbf86242c506ad5b4cea4ecd14440dd13d0c8596dea` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_GoodsTypeExtensionCode_D16A.xsd` | `1b464672338ae2a7b717877cbe29b6954c5f6be8c507868a61d7edfa5899bec0` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_MeasurementUnitCommonCodeLinear_4.xsd` | `d4e48ab51445ae0270bcbb7ebb757eead18e653b3f36534a91befa7f9e958fe6` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_MeasurementUnitCommonCodeVolume_4.xsd` | `96b42244d774bbbd628ef137b775ba93d0becd2c5463de7e4eaad3ca39db1230` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_MeasurementUnitCommonCodeWeight_4.xsd` | `a1e85e992e9d071bd01785f696704d5c3f9110cc20f3665410663cdaade5fced` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_MessageFunctionCode_D16A.xsd` | `884e2de87556d44eaaba5a6610999166835ceb17a95ffa8ee0513ea3537270a4` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PackageTypeCode_2006.xsd` | `24b52c6daa4e25c8daa497de0c2ae455b2d009108c56d937810ebc88e1033a96` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PackagingMarkingCode_D16A.xsd` | `23264a849c7d1c10fd49c4225c8515227ca84111dbbc8ee1604847eb8709ddc4` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PartyRoleCode_ChargePaying_D16A.xsd` | `9b0fdc65dc42b6321946f73928738d37270f09f8336aeaee45ccbab19ee97c2f` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PartyRoleCode_D16A.xsd` | `6964994cbddcf4bd958d53989b3e6c58f4deb85557631931053064c812fe1505` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PaymentGuaranteeMeansCode_D16A.xsd` | `410d9664834c4386339cda07490fb3193e407ffff8f98de33588568300ff1761` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PaymentMeansChannelCode_D16A.xsd` | `32096394aa869a6822bb00387cd8aa681544edc42f3048becf831446d59a9020` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PaymentMeansCode_D16A.xsd` | `6c3b02f1b0900f405fbe3cba8de0513c3a7f92f84581eaab47d722e3813c1ad0` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PaymentTermsTypeCode_D16A.xsd` | `f53f9b980eaa3adf742a31d3af2f2a0439858c01234fff29f2293ee2bc25aef9` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_PriceTypeCode_D16A.xsd` | `9753c0e3350b214046905a959604cf32d81f48f6eb1a0a582b80f020ed276ac4` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_ReferenceTypeCode_D16A.xsd` | `d23f6d424f0b050ea686ca887b525914b2e4a31a4c62a5949693c636d9b5b2cc` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_TimePointFormatCode_D16A.xsd` | `43e8c9bf574bffe72f2c282339a04b49704a7d675dcca4b1d946e98f0b896cfd` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_TransportEquipmentCategoryCode_D16A.xsd` | `b05e90441f1fb5205347ae3e0be34207ce9686ec1cf15fe7108c48e2a0767ad4` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_TransportEquipmentFullnessCode_D16A.xsd` | `7ceaf04b36e285942de0624923492944d8a7e7766694efc7bc6e48df5bfb2abb` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_TransportMeansTypeCode_2007.xsd` | `74840fc911e38efccd73ded1271b1a722d3dec2bf31d2670ec499bc3751d9ec7` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_TransportModeCode_2.xsd` | `73784d1e62b6cac27ae668541c0eacbf2e20daf5dba7f0d3ad0957a80642e100` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/codelist/standard/UNECE_TransportMovementStageCode_D16A.xsd` | `745e2e548ade9c3a456c31ee8f664befa1fbe89cf9cfbd7002e7e8156fcab565` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/data/standard/F1FULL_CrossIndustryInvoice_100pD22B.xsd` | `a86270e623a1e26e63a8c3f4852fc58a3ebc2bce4a2d00fc62ef16c6c194533d` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/data/standard/F1FULL_CrossIndustryInvoice_QualifiedDataType_100pD22B.xsd` | `fcb761c1634592be398b1632877215160e5fbfe1b2b9133ab59c27d7382c3868` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/data/standard/F1FULL_CrossIndustryInvoice_ReusableAggregateBusinessInformationEntity_100pD22B.xsd` | `618f6fb77648b762f750379dd0d619209fe3317da5db9715aef17276828daf17` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/data/standard/F1FULL_CrossIndustryInvoice_UnqualifiedDataType_100pD22B.xsd` | `3a9247812b3875ae922355bd2de10dc707363f3110f922cdefc24c1a4a3ae5d9` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/identifierlist/standard/ISO_ISOTwo-letterCountryCode_SecondEdition2006.xsd` | `9260e5b7abd9a419938ed3eb1c5c63382e93c7f3b6a863b090e81840a2dddd6c` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/identifierlist/standard/UNECE_FreightCostCode_4.xsd` | `30778d3ed87f425c524de0ffd270e334f7209fc3d9d146c70b2e465f42fe3031` | UN/CEFACT copyright |
+| `F1_FULL_CII_D22B/uncefact/identifierlist/standard/UNECE_PaymentTermsDescriptionIdentifier_D16A.xsd` | `8c5500644c0ece33aee4853175bc7ad33a375d7a0783d65e44aefa12914997c5` | UN/CEFACT copyright |
+| `F1_FULL_UBL_2.1/F1FULL_UBL_CreditNote-2.1.xsd` | `5f6e4118568d2fd40f42f7a13cc00e52711e0784ab34a0b6fa1a279d5c096ae8` | OASIS copyright |
+| `F1_FULL_UBL_2.1/F1FULL_UBL_invoice-2.1.xsd` | `bafa978006727304ff2ce92274d10bc40a630481c4a85b3d1768535b69b9101e` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/CCTS_CCT_SchemaModule-2.1.xsd` | `df4b1e762d52e716507fdd793426dac77c2a29ec1c7d6521dfc74c602eaf0af7` | UN/CEFACT copyright |
+| `F1_FULL_UBL_2.1/common/F1FULL_UBL-CommonAggregateComponents-2.1.xsd` | `7b35b983b4b809d6e1556037680c5c145abad7b1dc0cc7cabac60ea082676161` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/F1FULL_UBL-CommonBasicComponents-2.1.xsd` | `7880f091cdd63eeb42b5226716277f778b5a524926cd9db9f57e3f6f18ce4dc0` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/F1FULL_UBL-CommonExtensionComponents-2.1.xsd` | `ad7a4e490978adfbcfc5ec0bb20941cf11ac960ccf0c4de8791a7c731a8dbe87` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/UBL-CommonSignatureComponents-2.1.xsd` | `3db472305f029bba5c1ae157bfd0178f715c3f9b94bd8e6c557dbce5e88da874` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/UBL-CoreComponentParameters-2.1.xsd` | `8be3379dbdcbcc7802fafdd16bac72c48fff1c0bb364213a31a17911dd06100b` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/UBL-ExtensionContentDataType-2.1.xsd` | `fcee77a11870208e6377ea6311b9f2a050bca24bdad8606ea02d71e9f9e72f8d` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/UBL-QualifiedDataTypes-2.1.xsd` | `7dcb156e610239c97ae70940cf4653b88e48c3595bf5f56a2204a32e2893e6cf` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/UBL-SignatureAggregateComponents-2.1.xsd` | `17bb6b62d709b4fd81449a37655af36aa6a1276ad4fdb1b2e249a5ed4b7c2172` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/UBL-SignatureBasicComponents-2.1.xsd` | `cef924d7ba3d1d8ade14469325cde1364f8c174e46f0198ec02da8e9e748a489` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/UBL-UnqualifiedDataTypes-2.1.xsd` | `26287679513a834b8a273ecfa03b6eec892ffa386091b670aeec478c1bd66450` | OASIS copyright |
+| `F1_FULL_UBL_2.1/common/UBL-XAdESv132-2.1.xsd` | `a4f726bcf8cc3f7d9ffa4dab99e005535a8e8b60dced1e5d94578d2e05afa96e` | None identified |
+| `F1_FULL_UBL_2.1/common/UBL-XAdESv141-2.1.xsd` | `1fa4625e9cefcb7a9abb5ac1b64315547450031eece8a55bd584e4ba4b79dbc1` | None identified |
+| `F1_FULL_UBL_2.1/common/UBL-xmldsig-core-schema-2.1.xsd` | `101909c9f06456d61ddcc4fb982f1d40dc357b439f393b1a2eb46e42acd60809` | License or copyright text present; inspect source |
