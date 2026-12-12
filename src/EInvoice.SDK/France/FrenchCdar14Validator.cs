@@ -51,6 +51,15 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     public bool? ReferenceIncorrect { get; init; }
     public bool? RecipientListedWithoutActivePlatform { get; init; }
     public bool? TransmissionPrevented { get; init; }
+    public bool? RejectedAtEmission { get; init; }
+    public bool? RecipientKnownInDirectory { get; init; }
+    public bool? RequiredAttachmentsMissing { get; init; }
+    public bool? ElectronicAddressAbsentOrIncorrect { get; init; }
+    public bool? RecipientSiretIncorrectOrRequiredAndMissing { get; init; }
+    public bool? RoutingCodeIncorrectOrRequiredAndMissing { get; init; }
+    public bool? InvoiceHistoryComplete { get; init; }
+    public bool? DuplicateInvoiceExists { get; init; }
+    public bool? SenderIsB2gPlatform { get; init; }
 }
 
 /// <summary>Anomaly facts bound to the exact CDAR input bytes.</summary>
@@ -203,6 +212,7 @@ public static class FrenchCdar14Validator
         var optionalPeerProcessAbsent = false;
         var ambiguousContactRefusal = false;
         var ambiguousS6Routing = false;
+        var ambiguousHistoricalB2gSender = false;
         bool? contactInvoiceIsB2g = null;
         var recognizedInvoiceProfile = false;
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
@@ -302,6 +312,14 @@ public static class FrenchCdar14Validator
                         refStatuses.Length == 1 && !refStatuses[0].HasElements && refStatuses[0].Value == "210" && details.Length == 1 &&
                         (detailStatuses.Length == 0 || (detailStatuses.Length == 1 && !detailStatuses[0].HasElements && detailStatuses[0].Value == "210")) &&
                         reasons.Length == 1 && !reasons[0].HasElements && reasons[0].Value == "CONTACT_ACHTR";
+                    // The pinned XSLT uses the current sender for every detail.
+                    // An explicit 210 detail may instead be an earlier event.
+                    ambiguousHistoricalB2gSender = senders.Length == 1 && senderIds.Length == 1 && !senderIds[0].HasElements &&
+                        senderIds[0].Value.Length == 4 && senderIds[0].Value.All(char.IsAsciiDigit) && senderIds[0].Value != "9999" &&
+                        references.Length == 1 && refTypes.Length == 1 && !refTypes[0].HasElements && InvoiceTypes.Contains(refTypes[0].Value) &&
+                        refStatuses.Length == 1 && !refStatuses[0].HasElements && InvoiceStatuses.Contains(refStatuses[0].Value) &&
+                        details.Length == 1 && detailStatuses.Length == 1 && !detailStatuses[0].HasElements && detailStatuses[0].Value == "210" &&
+                        reasons.Length == 1 && !reasons[0].HasElements && B2gOnlyRefusalReasons.Contains(reasons[0].Value);
                     if (ambiguousContactRefusal && boundFacts is not null && boundFacts.Keys.All(k => k == 1) &&
                         boundFacts.TryGetValue(1, out var contactFact))
                     {
@@ -631,7 +649,15 @@ public static class FrenchCdar14Validator
                                     "CMD_ERR" when eventStatus == "210" => reasonFact.OrderProvidedBeforeInvoicing == false,
                                     "REF_CT_ABSENT" => reasonFact.ReferenceIdentified == false || reasonFact.ReferenceContractuallyRequiredAndAbsent == false,
                                     "REF_ERR" => reasonFact.ReferenceIdentified == false || reasonFact.ReferenceIncorrect == false,
-                                    "NON_TRANSMISE" when eventStatus == "200" => reasonFact.RecipientListedWithoutActivePlatform == false || reasonFact.TransmissionPrevented == false,
+                                    "NON_TRANSMISE" when eventStatus == "200" && eventStatuses.Length == 1 => reasonFact.RecipientListedWithoutActivePlatform == false || reasonFact.TransmissionPrevented == false,
+                                    "DEST_INC" when eventStatus == "213" => (eventStatuses.Length == 1 && reasonFact.RejectedAtEmission == false) || reasonFact.RecipientKnownInDirectory == true,
+                                    "JUSTIF_ABS" when eventStatus == "208" => reasonFact.RequiredAttachmentsMissing == false,
+                                    "ADR_ERR" => reasonFact.ElectronicAddressAbsentOrIncorrect == false,
+                                    "SIRET_ERR" => reasonFact.RecipientSiretIncorrectOrRequiredAndMissing == false,
+                                    "CODE_ROUTAGE_ERR" => reasonFact.RoutingCodeIncorrectOrRequiredAndMissing == false,
+                                    "DOUBLON" => reasonFact.InvoiceHistoryComplete == true && reasonFact.DuplicateInvoiceExists == false,
+                                    var code when eventStatus == "210" && eventStatuses.Length == 1 && B2gOnlyRefusalReasons.Contains(code) =>
+                                        reasonFact.SenderIsB2gPlatform == false,
                                     _ => false
                                 };
                                 if (contradicted && issues.Count < 999)
@@ -663,6 +689,15 @@ public static class FrenchCdar14Validator
                             if (ids.Length == 1 && !ids[0].HasElements && !string.IsNullOrWhiteSpace(ids[0].Value) &&
                                 !string.IsNullOrWhiteSpace(invoiceFact.Identifier) && ids[0].Value == invoiceFact.Identifier)
                             {
+                                if (statuses[0].Value != "210" && invoiceFact.IsB2g == false)
+                                    foreach (var detail in details)
+                                    {
+                                        var historicalStatuses = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                        if (historicalStatuses.Length != 1 || historicalStatuses[0].HasElements || historicalStatuses[0].Value != "210") continue;
+                                        foreach (var reason in detail.Elements(Ram + "ReasonCode"))
+                                            if (!reason.HasElements && B2gOnlyRefusalReasons.Contains(reason.Value) && issues.Count < 999)
+                                                issues.Add(new Issue("france-cdar-1.4", "error", "This refusal reason requires a B2G invoice.", "BR-FR-CDV-CL-09"));
+                                    }
                                 var sellerIds = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID").ToArray();
                                 if (!string.IsNullOrWhiteSpace(invoiceFact.SellerLegalId) && sellerIds.Length > 0 && !sellerIds.Any(i => i.HasElements) &&
                                     !sellerIds.Any(i => i.Value == invoiceFact.SellerLegalId) && issues.Count < 999)
@@ -905,6 +940,8 @@ public static class FrenchCdar14Validator
                     : "The 1.4 reason table and stylesheet differ for CONTACT_ACHTR; invoice classification is assessed separately." }
             : ambiguousS6Routing && (i.Rule is "BR-FR-CDV-CL-09_MDT-113_210" or "BR-FR-CDV-CL-09_MDT-113_210B2G")
                 ? i with { Severity = "information", Message = "The 1.4 S6 rule and historical status-specific reason lists differ for this routing reason." }
+            : ambiguousHistoricalB2gSender && i.Rule == "BR-FR-CDV-CL-09_MDT-113_210"
+                ? i with { Severity = "information", Message = "The historical refusal sender cannot be inferred from the current message sender." }
             : recognizedInvoiceProfile && i.Rule == "BR-FR-CDV-CL-11_MDT-207"
                 ? i with { Severity = "information", Message = "The 1.4 characteristic-code list is marked as incomplete; this unlisted value needs further assessment." }
             : i).ToArray();
