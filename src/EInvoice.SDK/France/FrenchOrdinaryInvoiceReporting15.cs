@@ -65,6 +65,7 @@ public static class FrenchOrdinaryInvoiceReporting15
             // indicators in a private reader copy; the original remains the
             // source of the signed reporting amount.
             var readerRoot = new XElement(root);
+            PrepareCiiVatBreakdownCurrenciesForReader(readerRoot);
             PreparePriceAdjustmentsForReader(readerRoot);
             var selectedInput = FrenchReporting15DocumentBuilder.SerializeBounded(readerRoot, new XmlInputLimits());
             var parsed = InvoiceXml.Read(selectedInput);
@@ -500,6 +501,31 @@ public static class FrenchOrdinaryInvoiceReporting15
                     Add("The reporting line adjustment cannot retain its source base, rate, reason or tax details.", "BR-FR-MAP-13");
         if (truncated) issues.Add(new Issue("france-invoice-reporting-1.5", "information", "Further reporting projection diagnostics were omitted."));
         return issues.AsReadOnly();
+    }
+
+    // The neutral reader does not retain CII breakdown amount currencies. The
+    // report can represent amounts explicitly denominated in invoice currency.
+    private static void PrepareCiiVatBreakdownCurrenciesForReader(XElement root)
+    {
+        if (root.Name != Cii + "CrossIndustryInvoice") return;
+        var settlements = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Take(2).ToArray();
+        if (settlements.Length != 1) throw new InvalidDataException("The CII invoice settlement is ambiguous.");
+        var currencies = settlements[0].Elements(Ram + "InvoiceCurrencyCode").Take(2).ToArray();
+        if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value))
+            throw new InvalidDataException("The CII invoice currency is ambiguous.");
+        foreach (var tax in settlements[0].Elements(Ram + "ApplicableTradeTax"))
+        {
+            var types = tax.Elements(Ram + "TypeCode").Take(2).ToArray();
+            if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT") continue;
+            foreach (var amount in tax.Elements().Where(field => field.Name == Ram + "BasisAmount" || field.Name == Ram + "CalculatedAmount"))
+            {
+                var currency = amount.Attribute("currencyID");
+                if (currency is null) continue;
+                if (string.IsNullOrWhiteSpace(currency.Value) || !string.Equals(currency.Value, currencies[0].Value, StringComparison.Ordinal))
+                    throw new InvalidDataException("A CII VAT breakdown amount currency does not match the invoice currency.");
+                currency.Remove();
+            }
+        }
     }
 
     private static void PreparePriceAdjustmentsForReader(XElement root)
