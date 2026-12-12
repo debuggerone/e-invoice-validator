@@ -65,41 +65,46 @@ public static class FrenchInvoice15CreditReference
                 root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine").ToArray();
             int relevant = 0;
             var unknownSubtype = false;
+            var ambiguous = false;
             foreach (var line in lines)
             {
-                string? subtype;
-                XElement[] prior;
-                if (cii)
+                string? subtype = null;
+                XElement[] prior = Array.Empty<XElement>();
+                try
                 {
-                    subtype = Value(One(One(line, Ram + "AssociatedDocumentLineDocument"), Ram + "LineStatusReasonCode"));
-                    prior = (One(line, Ram + "SpecifiedLineTradeSettlement")?.Elements(Ram + "InvoiceReferencedDocument") ?? []).ToArray();
-                }
-                else
-                {
-                    var billing = line.Elements(Cac + "BillingReference").ToArray();
-                    var grouped = new List<XElement>();
-                    var other = new List<XElement>();
-                    foreach (var b in billing)
+                    if (cii)
                     {
-                        var reference = One(b, Cac + "InvoiceDocumentReference");
-                        var hasMetadata = reference?.Element(Cbc + "DocumentStatusCode") is not null || b.Element(Cac + "BillingReferenceLine") is not null;
-                        if (hasMetadata)
-                        {
-                            if (documentId is null || Value(One(reference, Cbc + "ID")) != documentId) throw new InvalidDataException("Ambiguous line group reference.");
-                            grouped.Add(reference!);
-                        }
-                        else if (reference is not null) other.Add(reference);
+                        subtype = Value(One(One(line, Ram + "AssociatedDocumentLineDocument"), Ram + "LineStatusReasonCode"));
+                        prior = (One(line, Ram + "SpecifiedLineTradeSettlement")?.Elements(Ram + "InvoiceReferencedDocument") ?? []).ToArray();
                     }
-                    if (grouped.Count > 1) throw new InvalidDataException("Ambiguous line group reference.");
-                    subtype = Value(One(grouped.SingleOrDefault(), Cbc + "DocumentStatusCode"));
-                    prior = other.ToArray();
+                    else
+                    {
+                        var billing = line.Elements(Cac + "BillingReference").ToArray();
+                        var grouped = new List<XElement>();
+                        var other = new List<XElement>();
+                        foreach (var b in billing)
+                        {
+                            var reference = One(b, Cac + "InvoiceDocumentReference");
+                            var hasMetadata = reference?.Element(Cbc + "DocumentStatusCode") is not null || b.Element(Cac + "BillingReferenceLine") is not null;
+                            if (hasMetadata)
+                            {
+                                if (documentId is null || Value(One(reference, Cbc + "ID")) != documentId) throw new InvalidDataException("Ambiguous line group reference.");
+                                grouped.Add(reference!);
+                            }
+                            else if (reference is not null) other.Add(reference);
+                        }
+                        if (grouped.Count > 1) throw new InvalidDataException("Ambiguous line group reference.");
+                        subtype = Value(One(grouped.SingleOrDefault(), Cbc + "DocumentStatusCode"));
+                        prior = other.ToArray();
+                    }
                 }
+                catch (InvalidDataException) { ambiguous = true; continue; }
                 if (subtype is "GROUP" or "INFORMATION") continue;
                 if (subtype is not (null or "DETAIL")) { unknownSubtype = true; continue; }
                 relevant++;
                 if (!prior.Any(HasReference)) return Failure("BR-FR-CO-05", "A credit document needs a dated preceding invoice at header level or on each relevant detail line.");
             }
-            return relevant == 0 || unknownSubtype ? Incomplete() : new(true, []);
+            return relevant == 0 || unknownSubtype || ambiguous ? Incomplete() : new(true, []);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
