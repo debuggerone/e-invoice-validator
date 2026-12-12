@@ -78,7 +78,7 @@ public static class FrenchInvoice14GrossPrice
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
 
-    private static bool ValidFrenchFormat(string value, bool allowNegative)
+    internal static bool ValidFrenchFormat(string value, bool allowNegative)
     {
         var whole = 0; var fraction = 0; var dot = false; var first = true; var sign = 0;
         foreach (var rune in value.EnumerateRunes())
