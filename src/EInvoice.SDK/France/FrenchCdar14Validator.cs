@@ -1167,6 +1167,11 @@ public static class FrenchCdar14Validator
                             statuses.Length == 1 && !statuses[0].HasElements && !string.IsNullOrWhiteSpace(statuses[0].Value) &&
                             (flowSubject || (businessSubject && statuses[0].Value != "501")))
                         {
+                            // G7.49 prohibits CDAR attachments for the PPF,
+                            // including on non-invoice business and flow subjects.
+                            if (messageDocuments[0].Elements(Ram + "RecipientTradeParty").Any(IsIdentifiedPublicPlatform) &&
+                                acknowledgement.Descendants(Ram + "AttachmentBinaryObject").Any() && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not accept lifecycle attachments.", "FR-PPF-G7-49"));
                             // G7.06 concerns timestamps of the CDAR message;
                             // the referenced F10 transmission has its own date rules.
                             Timestamp(messageDocuments[0].Elements(Ram + "IssueDateTime"), "FR-PPF-G7-06");
