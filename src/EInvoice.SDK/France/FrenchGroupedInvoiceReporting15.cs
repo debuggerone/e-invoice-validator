@@ -260,6 +260,9 @@ public static class FrenchGroupedInvoiceReporting15
         var prices = cii ? agreement!.Elements().Where(element => element.Name == Ram + "GrossPriceProductTradePrice" || element.Name == Ram + "NetPriceProductTradePrice") : line.Elements(cac + "Price");
         foreach (var price in prices)
         {
+            // The target price contains no place to retain a CII price type.
+            if (cii && price.Elements(Ram + "TypeCode").Any())
+                throw new InvalidDataException("Typed CII line prices have no lossless representation in flow 10.1.");
             var allowed = cii ? new HashSet<XName> { Ram + "ChargeAmount", Ram + "BasisQuantity", Ram + "AppliedTradeAllowanceCharge" } :
                 new HashSet<XName> { Cbc + "PriceAmount", Cbc + "BaseQuantity", cac + "AllowanceCharge" };
             if (price.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
