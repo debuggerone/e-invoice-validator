@@ -63,8 +63,7 @@ def checked_runtime_restore(project):
                     reviewed.add((name.lower(), item['resolved'].lower(), item['contentHash']))
     try:
         project_path = ROOT / 'src' / project / (project + '.csproj')
-        run(dotnet, 'restore', str(project_path), '--runtime', args.rid, '--use-lock-file', '--force-evaluate',
-            '-p:Version=' + args.version)
+        run(dotnet, 'restore', str(project_path), '--runtime', args.rid, '--use-lock-file', '--force-evaluate')
         after = project_locks()
         for path, data in before.items():
             if path not in after:
@@ -73,7 +72,7 @@ def checked_runtime_restore(project):
             current = json.loads(after[path])['dependencies']
             for target, dependencies in previous.items():
                 if current.get(target) != dependencies:
-                    raise RuntimeError('Runtime restore changed reviewed framework dependencies: ' + str(path))
+                    raise RuntimeError(f'Runtime restore changed reviewed framework dependencies: {path} target {target}; before={dependencies!r}; after={current.get(target)!r}')
         for path, data in after.items():
             previous = json.loads(before[path])['dependencies'] if path in before else {}
             for target, dependencies in json.loads(data)['dependencies'].items():

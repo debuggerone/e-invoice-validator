@@ -2,7 +2,6 @@
 
 using System.Diagnostics;
 using System.Globalization;
-using System.IO.Pipes;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -81,7 +80,6 @@ internal static class CliIsolation
         var childDrained = false;
         string? cgroup = null;
         string? stagedOutput = null;
-        AnonymousPipeServerStream? lifeline = null;
         try
         {
             var secondsText = Environment.GetEnvironmentVariable("EINVOICE_CLI_TIMEOUT_SECONDS");
@@ -117,10 +115,18 @@ internal static class CliIsolation
                 var cgroupRoot = Environment.GetEnvironmentVariable("EINVOICE_CLI_CGROUP_ROOT");
                 if (string.IsNullOrEmpty(cgroupRoot) && GetEffectiveUserId() == 0)
                     throw new InvalidOperationException("A delegated cgroup is required when the CLI runs as root.");
-                lifeline = new AnonymousPipeServerStream(PipeDirection.Out, HandleInheritability.Inheritable);
+                // Guard the process group using the parent's PID and Linux start time.
+                // Anonymous handles are not guaranteed to survive Process.Start on Unix.
+                var parentPid = Environment.ProcessId;
+                var parentStat = File.ReadAllText($"/proc/{parentPid}/stat");
+                var statEnd = parentStat.LastIndexOf(')');
+                if (statEnd < 0) throw new InvalidDataException("Invalid parent process identity.");
+                var statFields = parentStat[(statEnd + 1)..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (statFields.Length < 20 || !ulong.TryParse(statFields[19], NumberStyles.None, CultureInfo.InvariantCulture, out var parentStart))
+                    throw new InvalidDataException("Invalid parent process start time.");
                 launcherArguments.AddRange(["--wait", "/bin/bash", "-c",
-                    "fd=$1; shift; (while IFS= read -r -n 1 -u \"$fd\" ignored; do :; done; kill -KILL -- \"-$$\") & guard=$!; \"$@\"; code=$?; kill \"$guard\" 2>/dev/null || :; wait \"$guard\" 2>/dev/null || :; exit \"$code\"",
-                    "einvoice-watch", lifeline.GetClientHandleAsString()]);
+                    "parent=$1; expected=$2; shift 2; (while :; do IFS= read -r stat < \"/proc/$parent/stat\" || break; stat=${stat##*) }; set -- $stat; [ \"${20}\" = \"$expected\" ] || break; sleep 0.2; done; kill -KILL -- \"-$$\") & guard=$!; \"$@\"; code=$?; kill \"$guard\" 2>/dev/null || :; wait \"$guard\" 2>/dev/null || :; exit \"$code\"",
+                    "einvoice-watch", parentPid.ToString(CultureInfo.InvariantCulture), parentStart.ToString(CultureInfo.InvariantCulture)]);
                 if (!string.IsNullOrEmpty(cgroupRoot))
                 {
                     if (!Path.IsPathFullyQualified(cgroupRoot) || !Directory.Exists(cgroupRoot)) throw new ArgumentException("A delegated absolute cgroup root is required.");
@@ -185,7 +191,6 @@ internal static class CliIsolation
             process = new Process { StartInfo = start };
             if (!process.Start()) throw new InvalidOperationException("CLI worker failed to start.");
             started = true;
-            lifeline?.DisposeLocalCopyOfClientHandle();
             var child = process;
             async Task PumpInput()
             {
@@ -239,7 +244,6 @@ internal static class CliIsolation
         finally
         {
             process?.Dispose();
-            lifeline?.Dispose();
             if (stagedOutput is not null)
                 try { File.Delete(stagedOutput); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             if (cgroup is not null)

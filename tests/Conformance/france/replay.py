@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Replay a public historical FNFE CDAR example without publishing source XML."""
 import json
+import os
 import hashlib
 from pathlib import Path
 from trusted_packages import run_cli
@@ -117,6 +118,9 @@ transition_payload = json.loads(transition.stdout)
 if transition.returncode != 2 or not any(issue.get('Rule') == 'FRANCE-CDAR-TRANSITION' and issue.get('Severity') == 'error' for issue in transition_payload.get('Issues', [])):
     raise RuntimeError('The 1.4 CLI did not preserve the independently established transition violation')
 report.append({'case': 'bound-transition', 'exit': transition.returncode})
+if os.environ.get('FRANCE_HISTORICAL_ONLY') == '1':
+    (work / 'summary.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    sys.exit(0)
 combined = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(positive), '--other-recipient'], capture_output=True, timeout=90)
 combined_payload = json.loads(combined.stdout)
 if (combined.returncode not in (2, 3) or combined_payload['Full15CoverageEstablished'] or

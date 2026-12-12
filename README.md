@@ -15,7 +15,7 @@ This C# SDK runs invoice validation locally. It reads the declared profile, sele
 
 The diagram shows the platform's integration paths, components and formats. Availability and coverage depend on the release and selected rule packages; see the [roadmap](#project-roadmap) and [formats and integrations](#formats-and-integrations).
 
-[Release v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) adds versioned PINT profiles, French invoice and lifecycle rule packages, and NativeAOT CLI frontends for Linux and Windows with a separate managed validation worker. Full AFNOR 1.5 coverage is planned separately in [#122](https://github.com/debuggerone/e-invoice-validator/issues/122). The [validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48622253549) passed for the release commit.
+[Release v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) adds versioned PINT profiles, French invoice and lifecycle rule packages, and NativeAOT CLI frontends for Linux and Windows with a separate managed validation worker. The [validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48622253549) passed for the release commit.
 
 ## Project Roadmap
 
@@ -87,7 +87,7 @@ gh release download --repo debuggerone/e-invoice-validator \
 dotnet restore --source ./var/nuget-feed --source https://api.nuget.org/v3/index.json
 ```
 
-NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. New v0.6.0 package IDs require policy configuration before publication. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
+NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. The policy authorizes the 17 package IDs intended for v0.6.0. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
 
 ## Use it in C#
 
