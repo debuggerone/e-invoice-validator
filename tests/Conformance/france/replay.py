@@ -58,11 +58,26 @@ for case, rule in (
         doc.find(ram + 'SenderTradeParty').find(ram + 'RoleCode').text = 'SE'
     case_path = work / (case + '.xml')
     variant.write(case_path, encoding='utf-8', xml_declaration=True)
-    result = run_cli(['dotnet', str(cli), 'france-cdar-1.4', str(package), str(case_path)], capture_output=True, timeout=90)
+    options = []
+    if case == 'invalid-status-sender':
+        facts_path = work / 'sender-actor-evidence.json'
+        facts_path.write_text(json.dumps({'inputSha256': hashlib.sha256(case_path.read_bytes()).hexdigest(),
+            'references': {'1': {'identifier': reference.find(ram + 'IssuerAssignedID').text,
+                'issueDate': None, 'sellerSiren': None, 'isB2b': True}}}), encoding='utf-8')
+        options.append('--invoice-evidence=' + str(facts_path))
+    result = run_cli(['dotnet', str(cli), 'france-cdar-1.4', str(package), str(case_path), *options], capture_output=True, timeout=90)
     payload = json.loads(result.stdout)
     if result.returncode != 2 or not any(issue.get('Rule') == rule and issue.get('Severity') == 'error' for issue in payload.get('Issues', [])):
         raise RuntimeError(f'{case}: expected rejection {rule}; got {result.returncode}')
     report.append({'case': case, 'exit': result.returncode})
+    if case == 'invalid-status-sender':
+        facts = json.loads(facts_path.read_text(encoding='utf-8'))
+        facts['references']['1']['isB2b'] = False
+        facts_path.write_text(json.dumps(facts), encoding='utf-8')
+        other = run_cli(['dotnet', str(cli), 'france-cdar-1.4', str(package), str(case_path), *options], capture_output=True, timeout=90)
+        other_payload = json.loads(other.stdout)
+        if any(issue.get('Rule') == 'AFNOR-1.4-CDAR-ACTORS' for issue in other_payload.get('Issues', [])):
+            raise RuntimeError('B2B actor rules must not be inferred for a different invoice scenario')
 
 for path, expected in ((positive, 0), (negative, 2)):
     result = run_cli(['dotnet', str(cli), 'validate', str(package), '1.4.0.04', str(path)], capture_output=True, timeout=90)

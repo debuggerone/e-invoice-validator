@@ -21,6 +21,8 @@ public sealed record FrenchCdar14InvoiceFact(string? Identifier, DateOnly? Issue
 {
     /// <summary>Whether the referenced invoice is B2G, independently authenticated by the caller.</summary>
     public bool? IsB2g { get; init; }
+    /// <summary>Whether this exact invoice follows the B2B actor-table scenario.</summary>
+    public bool? IsB2b { get; init; }
     /// <summary>The independently authenticated billing framework of the referenced invoice.</summary>
     public string? BillingFramework { get; init; }
     /// <summary>The seller legal identifier as recorded in invoice field BT-30.</summary>
@@ -181,6 +183,8 @@ public static class FrenchCdar14Validator
         { "IRR_ANTIVIRUS", "IRR_VIDE_F", "IRR_TYPE_F", "IRR_SYNTAX", "IRR_TAILLE_PJ", "IRR_NOM_PJ", "IRR_VID_PJ", "IRR_EXT_DOC", "IRR_TAILLE_F", "IRR_NOM_F" };
     private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
+    private static readonly HashSet<string> PeerB2bPlatformSenderStatuses = new(StringComparer.Ordinal)
+        { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "224", "225", "226", "227", "228" };
     // The pinned stylesheet includes these additional object statuses. Keep
     // its full accepted set here; it does not establish an exhaustive invoice list.
     private static readonly HashSet<string> OtherPackageStatuses = new(StringComparer.Ordinal)
@@ -851,20 +855,23 @@ public static class FrenchCdar14Validator
                             }
                         }
                         RequiredValue(statuses, "BR-FR-CDV-12", "A lifecycle reference status is required.");
-                        // The supplied 1.4 actors table specifies WK as message
-                        // sender for peer invoice statuses 200 through 203. It
-                        // does not establish a historical detail's sender.
+                        // The supplied actors table specifies WK for these B2B
+                        // peer statuses. Never infer B2B or a historical sender.
                         if (invoiceProfile && !publicProfile && statuses.Length == 1 && !statuses[0].HasElements &&
-                            statuses[0].Value is "200" or "201" or "202" or "203")
+                            PeerB2bPlatformSenderStatuses.Contains(statuses[0].Value))
                         {
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                            var objectIds = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
                             var messages = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
                             var senders = messages.Elements(Ram + "SenderTradeParty").Take(2).ToArray();
                             var senderRoles = senders.Elements(Ram + "RoleCode").Take(2).ToArray();
                             if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value) &&
+                                objectIds.Length == 1 && !objectIds[0].HasElements && boundFacts is not null &&
+                                boundFacts.TryGetValue(referenceIndex + 1, out var actorFact) && actorFact.IsB2b == true &&
+                                actorFact.Identifier == objectIds[0].Value &&
                                 messages.Length == 1 && senders.Length == 1 && senderRoles.Length == 1 && !senderRoles[0].HasElements &&
                                 !string.IsNullOrWhiteSpace(senderRoles[0].Value) && senderRoles[0].Value != "WK" && issues.Count < 999)
-                                issues.Add(new Issue("france-cdar-1.4", "error", "This peer invoice status requires a platform sender role WK.", "AFNOR-1.4-CDAR-ACTORS"));
+                                issues.Add(new Issue("france-cdar-1.4", "error", "This B2B peer invoice status requires a platform sender role WK.", "AFNOR-1.4-CDAR-ACTORS"));
                         }
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
