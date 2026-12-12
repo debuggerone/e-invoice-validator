@@ -52,7 +52,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-transaction-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD <--seller-declaration|--other-declaration> [--prior-identities=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--tax-currencies=PATH] [--vat-options=PATH] [--delivery-context=PATH] [--source-profiles=PATH] [--registration-context=PATH] [--invoice-context=PATH] [--foreign-context=PATH] [--declarant-context=PATH] [--eco-note-context=PATH] [--numbering-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--margin-context=PATH] [--legal-fields-context=PATH] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-check <report.xml> --control-date=YYYY-MM-DD");
     output.WriteLine("  einvoice france-reporting-1.4-transmission-check <report.xml>");
-    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH] [--control-date=YYYY-MM-DD] [--declarant-context=PATH] [--registration-context=PATH] [--invoice-history=PATH] [--transmission-history=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--eco-note-context=PATH] [--legal-fields-context=PATH] [--delivery-context=PATH] [--delivery-date-context=PATH] [--time-basis-context=PATH] [--creation-context=PATH] [--foreign-context=PATH] [--margin-context=PATH] [--numbering-context=PATH]");
+    output.WriteLine("  einvoice france-reporting-1.4-package <bundle-dir> <report.xml> [--payment-currencies=PATH] [--tax-currencies=PATH] [--invoice-context=PATH] [--vat-options=PATH] [--control-date=YYYY-MM-DD] [--declarant-context=PATH] [--registration-context=PATH] [--invoice-history=PATH] [--transmission-history=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--eco-note-context=PATH] [--legal-fields-context=PATH] [--delivery-context=PATH] [--delivery-date-context=PATH] [--time-basis-context=PATH] [--creation-context=PATH] [--foreign-context=PATH] [--margin-context=PATH] [--numbering-context=PATH] [--business-context=PATH]");
     output.WriteLine("  einvoice france-payment-reporting-1.5-composite <report.xml> --control-date=YYYY-MM-DD [--tax-currencies=PATH] [--declarant-context=PATH] [--timestamp-context=PATH] [--creation-context=PATH] [--transmission-history=PATH] [--public-platform-context=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-invoice-1.5-amounts <invoice.xml>");
     output.WriteLine("  einvoice france-invoice-1.5-identity <invoice.xml>");
@@ -2006,9 +2006,9 @@ try
             document.SelectedSchemaChecked, document.SchemaDescriptorSha256, document.FullCoverageEstablished }));
         return 0;
     }
-    if (args.Length is >= 3 and <= 23 && args[0] == "france-reporting-1.4-package")
+    if (args.Length is >= 3 and <= 24 && args[0] == "france-reporting-1.4-package")
     {
-        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null, declarantPath = null, registrationPath = null, invoiceHistoryPath = null, transmissionHistoryPath = null, codeListPath = null, codeListHash = null, ecoNotePath = null, legalFieldsPath = null, deliveryPath = null, deliveryTimingPath = null, timeBasisPath = null, creationPath = null, foreignPath = null, marginPath = null, numberingPath = null;
+        string? currencyPath = null, taxCurrencyPath = null, invoiceContextPath = null, vatOptionPath = null, declarantPath = null, registrationPath = null, invoiceHistoryPath = null, transmissionHistoryPath = null, codeListPath = null, codeListHash = null, ecoNotePath = null, legalFieldsPath = null, deliveryPath = null, deliveryTimingPath = null, timeBasisPath = null, creationPath = null, foreignPath = null, marginPath = null, numberingPath = null, businessPath = null;
         DateOnly? controlDate = null;
         foreach (var option in args.Skip(3))
         {
@@ -2050,6 +2050,8 @@ try
                 marginPath = option["--margin-context=".Length..];
             else if (option.StartsWith("--numbering-context=", StringComparison.Ordinal) && numberingPath is null && option.Length > "--numbering-context=".Length)
                 numberingPath = option["--numbering-context=".Length..];
+            else if (option.StartsWith("--business-context=", StringComparison.Ordinal) && businessPath is null && option.Length > "--business-context=".Length)
+                businessPath = option["--business-context=".Length..];
             else if (option.StartsWith("--control-date=", StringComparison.Ordinal) && controlDate is null &&
                 DateOnly.TryParseExact(option["--control-date=".Length..], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) controlDate = date;
             else return Usage();
@@ -2074,7 +2076,8 @@ try
         var foreign = foreignPath is null ? null : ReadReportingForeign(foreignPath);
         var margin = marginPath is null ? null : ReadFrenchExternalEvidence<FrenchReportingMarginEvidence>(marginPath);
         var numbering = numberingPath is null ? null : ReadReportingNumbering(numberingPath);
-        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration, invoiceHistory, transmissionHistory, null, ecoNotes, legalFields, delivery, deliveryTiming, timeBasis, creation, foreign, margin, numbering, codeLists);
+        var business = businessPath is null ? null : ReadFrenchExternalEvidence<FrenchReporting14BusinessEvidence>(businessPath);
+        var result = package.Check(ReadInput(args[2]), null, currency, taxCurrency, invoiceContext, vatOptions, controlDate, declarant, registration, invoiceHistory, transmissionHistory, null, ecoNotes, legalFields, delivery, deliveryTiming, timeBasis, creation, foreign, margin, numbering, codeLists, business);
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

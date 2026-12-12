@@ -209,7 +209,21 @@ public sealed class FrenchReporting14Package
         FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
         FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence, FrenchReporting14TimeBasisEvidence? timeBasisEvidence,
         FrenchReportingCreationEvidence? creationEvidence, FrenchReportingForeignEvidence? foreignEvidence, FrenchReportingMarginEvidence? marginEvidence,
-        FrenchReportingNumberingEvidence? numberingEvidence, FrenchReporting14CodeLists? codeLists14)
+        FrenchReportingNumberingEvidence? numberingEvidence, FrenchReporting14CodeLists? codeLists14) =>
+        Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence, invoiceEvidence, vatOptionEvidence, controlDate, declarantEvidence,
+            registrationEvidence, invoiceHistory, transmissionHistory, codeLists, ecoNoteEvidence, legalFieldsEvidence, deliveryEvidence,
+            deliveryTimingEvidence, timeBasisEvidence, creationEvidence, foreignEvidence, marginEvidence, numberingEvidence, codeLists14, null);
+
+    /// <summary>Also checks caller-authenticated B2C and DEEE business context.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
+        FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
+        FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
+        FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
+        FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence, FrenchReporting14TimeBasisEvidence? timeBasisEvidence,
+        FrenchReportingCreationEvidence? creationEvidence, FrenchReportingForeignEvidence? foreignEvidence, FrenchReportingMarginEvidence? marginEvidence,
+        FrenchReportingNumberingEvidence? numberingEvidence, FrenchReporting14CodeLists? codeLists14, FrenchReporting14BusinessEvidence? businessEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -245,6 +259,7 @@ public sealed class FrenchReporting14Package
         var ratePositions = FrenchReporting14RatePositions.Check(snapshot, limits);
         var taxCoherence = FrenchReporting14TaxCoherence.Check(snapshot, limits);
         var exemptions = FrenchReporting14Exemptions.Check(snapshot, limits);
+        var business = FrenchReporting14BusinessContext.Check(snapshot, digest, limits, businessEvidence);
         var references = CheckInvoiceReferences(snapshot, limits);
         FrenchReporting15Result creation;
         using (FrenchBoundedXml.UseLimits(limits))
@@ -265,7 +280,7 @@ public sealed class FrenchReporting14Package
             declarant = new(checkedDeclarant.Complete, checkedDeclarant.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToArray());
         }
         // Preserve a decisive error even when combined diagnostics are truncated.
-        var supplemental = xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legacyListIssues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).ToArray();
+        var supplemental = xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legacyListIssues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(business.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).ToArray();
         try
         {
             var engine = new SaxonSchematron(40_000_000, limits);
