@@ -278,6 +278,8 @@ For public-platform status 501, 1.4 G7.22 requires the unreadable flow's file na
 
 The 1.4 supplement independently checks the required reference status (CDV-12), each detail's sequence value (CDV-16), and the presence of a `MEN` characteristic with amount and VAT rate for status 212 (CDV-14). These checks retain established omissions even if the historical stylesheet cannot complete; ambiguous characteristic types are not treated as proof that `MEN` is absent.
 
+It also independently checks message type 23 or 305 (CDV-09), and the corresponding sender and issuer role lists (CDV-CL-02 and CDV-CL-03). Duplicate or mixed-content values remain for the schema check.
+
 For the 1.4 peer invoice profile, the mapping marks the business-process group optional, while the pinned stylesheet rejects its absence under CDV-CL-01. When that group is absent and the profile is unambiguous, the entry point retains the historical diagnostic as information rather than treating it as a decisive rejection. A supplied process value is still checked by the stylesheet.
 
 The CDAR preparer also writes `schema-definition.json` beside the portable manifest, with the historical D22B entry and the same two profile identifiers. It prints the descriptor SHA-256 for independent approval. Use the bundle directory and approved digest with `FrenchExchangeSchemaValidator.Load` or the composite CLI schema options. This is an independently selected historical schema check; it does not apply the stylesheet or establish current-edition applicability. Loading verifies all declared XSD hashes and compilation requires their referenced dependencies.
