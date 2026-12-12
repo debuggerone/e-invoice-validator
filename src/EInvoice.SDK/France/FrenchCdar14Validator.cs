@@ -22,6 +22,7 @@ public static class FrenchCdar14Validator
         { "380", "389", "393", "501", "386", "500", "384", "471", "472", "473", "261", "262", "381", "396", "502", "503" };
     private static readonly HashSet<string> InvoiceStatuses = new(StringComparer.Ordinal)
         { "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "220", "221", "224", "225", "226", "227", "228" };
+    private static readonly HashSet<string> PublicAmountTypes = new(StringComparer.Ordinal) { "RAP", "ESC", "RAB", "REM", "MPA", "MEN" };
 
     /// <remarks>The package must be independently authenticated. A result without a rejection remains incomplete.</remarks>
     public static FrenchCdar14Result Check(byte[] xml, LoadedRulePackage package, Validator validator)
@@ -165,6 +166,12 @@ public static class FrenchCdar14Validator
                                     var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
                                     var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
                                     var amountTypes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
+                                    // MDT-207 also identifies non-amount data, so
+                                    // G7.12 is applied only to populated amounts.
+                                    if (amounts.Length == 1 && !amounts[0].HasElements && !string.IsNullOrWhiteSpace(amounts[0].Value) &&
+                                        amountTypes.Length == 1 && !amountTypes[0].HasElements && !string.IsNullOrWhiteSpace(amountTypes[0].Value) &&
+                                        !PublicAmountTypes.Contains(amountTypes[0].Value) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform amount code is not permitted.", "FR-PPF-G7-12"));
                                     if (collectedStatus && amountTypes.Length == 1 && !amountTypes[0].HasElements && amountTypes[0].Value == "MEN" &&
                                         amounts.Length == 1 && !amounts[0].HasElements && decimal.TryParse(amounts[0].Value,
                                             NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var paid) && paid < 0)
