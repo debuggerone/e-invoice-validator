@@ -12,7 +12,14 @@ internal static class FrenchGroupedReportingCases
         var source = Encoding.UTF8.GetBytes("""<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID><cbc:ProfileID>S8</cbc:ProfileID><cbc:ID>GROUP-SOURCE</cbc:ID><cac:InvoiceLine><cbc:ID>1</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>GROUP-SOURCE</cbc:ID><cbc:DocumentStatusCode>GROUP</cbc:DocumentStatusCode></cac:InvoiceDocumentReference></cac:BillingReference></cac:InvoiceLine><cac:InvoiceLine><cbc:ID>2</cbc:ID><cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>GROUP-SOURCE</cbc:ID><cbc:DocumentStatusCode>DETAIL</cbc:DocumentStatusCode></cac:InvoiceDocumentReference><cac:BillingReferenceLine><cbc:ID>1</cbc:ID></cac:BillingReferenceLine></cac:BillingReference></cac:InvoiceLine></Invoice>""");
         var hash = Convert.ToHexString(SHA256.HashData(source)).ToLowerInvariant();
         var first = view with { SourceSha256 = hash };
-        var second = view with { InvoiceId = "INV-SECOND", SourceSha256 = hash };
+        var second = view with
+        {
+            InvoiceId = "INV-SECOND", SourceSha256 = hash,
+            TaxBreakdowns = view.TaxBreakdowns.Select(t => t with
+            {
+                ExemptionReason = t.ExemptionReason.Replace("#" + view.InvoiceId + "#", "#INV-SECOND#", StringComparison.Ordinal)
+            }).ToArray()
+        };
         var envelopes = new Dictionary<string, FrenchReporting15Envelope>
         {
             [first.InvoiceId] = envelope,
@@ -27,6 +34,10 @@ internal static class FrenchGroupedReportingCases
             mapped.Documents.Select(d => d.InvoiceId).SequenceEqual(new[] { first.InvoiceId, second.InvoiceId }) &&
             mapped.Documents.All(d => d.SourceSha256 == hash && !d.Document.FullCoverageEstablished),
             "Grouped views produce separately enveloped source-bound reporting documents");
+        var mismatchedTaxTag = FrenchGroupedInvoiceReporting15.CreateFromViews(source,
+            [first, second with { TaxBreakdowns = first.TaxBreakdowns }], context);
+        check(!mismatchedTaxTag.Complete && mismatchedTaxTag.Documents.Count == 0,
+            "A grouped VAT breakdown cannot be reused under another invoice identifier");
         var debitViews = new[] { first with { SourceSyntax = "UBL", VatDueDateCode = null }, second with { SourceSyntax = "UBL", VatDueDateCode = null } };
         var debitFacts = new Dictionary<string, FrenchInvoice15Flow1VatContext>
         {
