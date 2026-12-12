@@ -55,3 +55,8 @@ schema. A `413` indicates a request body over 40 MB, context metadata over
 8,192 UTF-8 bytes, or decoded XML over the selected worker's input limit. A
 `503` means the French worker is not configured or did not return a diagnostic
 result.
+
+With an isolated worker, `EINVOICE_MAX_VALIDATION_BYTES` sets the decoded XML
+limit (default 100 MB, maximum 100 MB). It does not raise the French route's
+separate 40 MB JSON request-body limit; base64 encoding means the usable XML
+limit in an API request is lower.
