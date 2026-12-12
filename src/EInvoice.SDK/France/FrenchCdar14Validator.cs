@@ -55,6 +55,8 @@ public sealed record FrenchCdar14AnomalyFact(int Reference, int Detail, bool? Is
     public bool? IsCurrentPublicPlatformEvent { get; init; }
     /// <summary>Whether this particular historical event was emitted by the public platform.</summary>
     public bool? IsPublicPlatformEventEmitter { get; init; }
+    /// <summary>Whether the public platform received this historical unreadable flow.</summary>
+    public bool? IsPublicPlatformFlowRecipient { get; init; }
     /// <summary>Status of the exact event to which the external reason policy applies.</summary>
     public string? PolicyEventStatus { get; init; }
     /// <summary>Caller-authenticated policy identity and event sender and recipient identities.</summary>
@@ -767,6 +769,36 @@ public static class FrenchCdar14Validator
                                     }
                                     else if (reasonLists is not null && unavailableLists.Add("reason:501") && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "information", "Status 501 file-reason selection requires authenticated file-level context.", "BR-FR-CDV-CL-09"));
+                                }
+                        }
+                        if (invoiceProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value != "501")
+                        {
+                            var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                            if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value))
+                                for (var detailIndex = 0; detailIndex < details.Length; detailIndex++)
+                                {
+                                    var eventStatuses = details[detailIndex].Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                    var reasons = details[detailIndex].Elements(Ram + "ReasonCode").Take(2).ToArray();
+                                    if (eventStatuses.Length != 1 || eventStatuses[0].HasElements || eventStatuses[0].Value != "501" ||
+                                        reasons.Length != 1 || reasons[0].HasElements || string.IsNullOrWhiteSpace(reasons[0].Value)) continue;
+                                    // The current message recipient does not establish a historical flow recipient.
+                                    if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, detailIndex + 1), out var flowFact) ||
+                                        flowFact.ReasonCode != reasons[0].Value || flowFact.IsPublicPlatformFlowRecipient != true)
+                                    {
+                                        if (unavailableLists.Add("historical-flow-recipient") && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "information", "The historical unreadable flow recipient is not authenticated.", "FR-PPF-G7-18"));
+                                        continue;
+                                    }
+                                    var reason = reasons[0].Value;
+                                    if (!PublicFlowReasons.Contains(reason) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The public platform does not list this historical unreadable-flow reason.", "FR-PPF-G7-18"));
+                                    if (flowFact.IsFileLevelUnreceivable == true) ReasonValue("status501", reason);
+                                    else if (flowFact.IsFileLevelUnreceivable == false && !PublicFlowLevelReasons.Contains(reason) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "This reason is not listed for a historical public-platform flow-level rejection.", "FR-PPF-G7-18"));
+                                    else if (flowFact.IsFileLevelUnreceivable is null && unavailableLists.Add("historical-flow-level") && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "information", "The historical unreadable flow or file level is not authenticated.", "FR-PPF-G7-18"));
+                                    if (PublicEnvelopeReasons.Contains(reason) && acknowledgements.Length == 1 && references.Length == 1 && details.Length == 1)
+                                        ambiguousPublicFlowReason = true;
                                 }
                         }
                         if (invoiceProfile && details.SelectMany(d => d.Elements(Ram + "ReasonCode"))
