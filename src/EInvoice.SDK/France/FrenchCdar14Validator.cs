@@ -483,6 +483,23 @@ public static class FrenchCdar14Validator
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
                         var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (invoiceProfile && !publicProfile && statuses[0].Value == "210" && acknowledgements.Length == 1 &&
+                            referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value) &&
+                            boundFacts is not null && boundFacts.Keys.All(k => k <= references.Length) &&
+                            boundFacts.TryGetValue(referenceIndex + 1, out var peerFact) && peerFact.IsB2g == false)
+                        {
+                            var ids = reference.Elements(Ram + "IssuerAssignedID").Take(2).ToArray();
+                            if (ids.Length == 1 && !ids[0].HasElements && !string.IsNullOrWhiteSpace(ids[0].Value) &&
+                                !string.IsNullOrWhiteSpace(peerFact.Identifier) && ids[0].Value == peerFact.Identifier)
+                                foreach (var detail in details)
+                                {
+                                    var detailStatuses = detail.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                                    if (detailStatuses.Length != 0 && (detailStatuses.Length != 1 || detailStatuses[0].HasElements || detailStatuses[0].Value != "210")) continue;
+                                    foreach (var reason in detail.Elements(Ram + "ReasonCode"))
+                                        if (!reason.HasElements && B2gOnlyRefusalReasons.Contains(reason.Value) && issues.Count < 999)
+                                            issues.Add(new Issue("france-cdar-1.4", "error", "This refusal reason requires a B2G invoice.", "BR-FR-CDV-CL-09"));
+                                }
+                        }
                         if (invoiceProfile && referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value))
                         {
                             foreach (var issuer in reference.Elements(Ram + "IssuerTradeParty"))
@@ -557,7 +574,16 @@ public static class FrenchCdar14Validator
                                                     issues.Add(new Issue("france-cdar-1.4", "error", "This refusal reason is not permitted for an S6 invoice.", "FR-PPF-G7-39"));
                                         // An explicit detail status may describe an earlier event;
                                         // current sender facts cannot be assigned to that event.
-                                        if (detailStatuses.Length != 0) continue;
+                                        if (detailStatuses.Length != 0)
+                                        {
+                                            // The authenticated invoice classification still applies
+                                            // to a refusal detail even if that event is historical.
+                                            if (refusalDetail && fact?.IsB2g == false)
+                                                foreach (var reason in detail.Elements(Ram + "ReasonCode"))
+                                                    if (!reason.HasElements && B2gOnlyRefusalReasons.Contains(reason.Value) && issues.Count < 999)
+                                                        issues.Add(new Issue("france-cdar-1.4", "error", "This refusal reason requires a B2G invoice.", "BR-FR-CDV-CL-09"));
+                                            continue;
+                                        }
                                         foreach (var reason in detail.Elements(Ram + "ReasonCode"))
                                         {
                                             if (reason.HasElements || !B2gOnlyRefusalReasons.Contains(reason.Value)) continue;
