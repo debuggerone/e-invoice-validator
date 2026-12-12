@@ -52,6 +52,22 @@ The second command is an intentional failure. Look for `BR-CL-01` in the JSON `I
 
 Download `einvoice-cli.tar.gz` and `SHA256SUMS` from a release that includes the CLI archive, verify the release provenance and the archive checksum, and extract it into a writable directory. The archive includes the CLI, rule setup scripts and two examples; it requires the .NET 10 runtime and Python 3.11 or newer. Follow the [release CLI guide](docs/cli-release.md) for rule setup, example commands and rule-update comparisons.
 
+## Connect an existing system
+
+Your ERP or accounting system supplies the business data as JSON. Send it to the
+invoice API with the chosen output format; the API prepares and validates the
+invoice and returns the XML. Your system decides what to do with the returned
+file.
+
+```bash
+export EINVOICE_API_KEY='your-local-api-key'
+python3 examples/erp/create_invoice.py examples/erp/invoice-v2.json invoice.xml
+```
+
+The example assumes the API and its trusted rule package are already configured
+on `127.0.0.1:8080`. See the [integration guide](docs/erp-json-integration.md)
+for the JSON contract, authentication, output formats and error handling.
+
 ## Install packages
 
 The published v0.5.0 packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.

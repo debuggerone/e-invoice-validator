@@ -103,3 +103,23 @@ it with `python3 tools/semantic-coverage/generate.py`. Its scope is the fields
 present in the schema; missing terms, normative wording, rule associations,
 profile-specific mappings and per-field test evidence still require independent
 source-backed work. It is not a completeness or conformance claim.
+
+## Integrating an existing ERP system
+
+1. Configure the API, bearer key and trusted validation rules as described in
+   [API deployment](api.md). The API chooses validation rules from its own
+   configuration, not from arbitrary files supplied in a request.
+2. Have the ERP produce the business-data envelope illustrated in
+   [`examples/erp/invoice-v2.json`](../examples/erp/invoice-v2.json). Supply
+   the actual seller, buyer, payment and line data from the originating system.
+3. Send it as `application/json` with a bearer key to
+   `/v2/invoices?format=xrechnung-ubl&calculate=true`. Set `calculate=false`
+   when supplying booked amounts; the API will not replace them.
+4. On HTTP 200, consume the returned `application/xml` bytes in the ERP. On
+   HTTP 422, inspect the rule findings; on HTTP 503, handle an incomplete
+   validation as a technical failure. Other errors describe the request or
+   configuration problem.
+
+The caller owns the returned document and its subsequent processing. The
+[Python example](../examples/erp/create_invoice.py) demonstrates this exchange
+against a local API; it writes the result only after a successful XML response.
