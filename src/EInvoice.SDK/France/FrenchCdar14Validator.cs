@@ -884,6 +884,27 @@ public static class FrenchCdar14Validator
                                 issuerRoles.Length == 1 && !issuerRoles[0].HasElements &&
                                 !string.IsNullOrWhiteSpace(issuerRoles[0].Value) && issuerRoles[0].Value != "WK" && issues.Count < 999)
                                 issues.Add(new Issue("france-cdar-1.4", "error", "This B2B peer invoice status requires a platform issuer role WK.", "AFNOR-1.4-CDAR-ACTORS"));
+                            // In the 1.4 peer B2B actor table, statuses 200–203
+                            // are addressed to the invoice issuer (C1). Compare
+                            // only identifiers that use the same explicit scheme.
+                            if (statuses[0].Value is "200" or "201" or "202" or "203" &&
+                                objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value) &&
+                                objectIds.Length == 1 && !objectIds[0].HasElements && boundFacts is not null &&
+                                boundFacts.TryGetValue(referenceIndex + 1, out var recipientFact) && recipientFact.IsB2b == true &&
+                                recipientFact.Identifier == objectIds[0].Value && messages.Length == 1)
+                            {
+                                var invoiceIssuers = reference.Elements(Ram + "IssuerTradeParty").Elements(Ram + "GlobalID").Take(2).ToArray();
+                                var messageRecipients = messages.Elements(Ram + "RecipientTradeParty").Elements(Ram + "GlobalID").ToArray();
+                                if (invoiceIssuers.Length == 1 && !invoiceIssuers[0].HasElements &&
+                                    (string?)invoiceIssuers[0].Attribute("schemeID") is { Length: > 0 } scheme &&
+                                    !string.IsNullOrWhiteSpace(invoiceIssuers[0].Value) && !messageRecipients.Any(id => id.HasElements))
+                                {
+                                    var comparable = messageRecipients.Where(id => (string?)id.Attribute("schemeID") == scheme &&
+                                        !string.IsNullOrWhiteSpace(id.Value)).ToArray();
+                                    if (comparable.Length > 0 && !comparable.Any(id => id.Value == invoiceIssuers[0].Value) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "This B2B peer invoice status must be addressed to the referenced invoice issuer.", "AFNOR-1.4-CDAR-ACTORS"));
+                                }
+                            }
                         }
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");

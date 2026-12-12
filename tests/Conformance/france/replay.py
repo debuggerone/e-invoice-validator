@@ -38,6 +38,7 @@ for case, rule in (
     ('invalid-invoice-status', 'BR-FR-CDV-CL-06'),
     ('invalid-status-sender', 'AFNOR-1.4-CDAR-ACTORS'),
     ('invalid-status-issuer', 'AFNOR-1.4-CDAR-ACTORS'),
+    ('invalid-status-recipient', 'AFNOR-1.4-CDAR-ACTORS'),
 ):
     variant = ET.parse(positive)
     root = variant.getroot()
@@ -57,12 +58,14 @@ for case, rule in (
         reference.find(ram + 'ProcessConditionCode').text = 'INVALID'
     elif case == 'invalid-status-sender':
         doc.find(ram + 'SenderTradeParty').find(ram + 'RoleCode').text = 'SE'
-    else:
+    elif case == 'invalid-status-issuer':
         doc.find(ram + 'IssuerTradeParty').find(ram + 'RoleCode').text = 'SE'
+    else:
+        doc.find(ram + 'RecipientTradeParty').find(ram + 'GlobalID').text = '123456789'
     case_path = work / (case + '.xml')
     variant.write(case_path, encoding='utf-8', xml_declaration=True)
     options = []
-    if case in ('invalid-status-sender', 'invalid-status-issuer'):
+    if case in ('invalid-status-sender', 'invalid-status-issuer', 'invalid-status-recipient'):
         facts_path = work / 'sender-actor-evidence.json'
         facts_path.write_text(json.dumps({'inputSha256': hashlib.sha256(case_path.read_bytes()).hexdigest(),
             'references': {'1': {'identifier': reference.find(ram + 'IssuerAssignedID').text,
@@ -73,7 +76,7 @@ for case, rule in (
     if result.returncode != 2 or not any(issue.get('Rule') == rule and issue.get('Severity') == 'error' for issue in payload.get('Issues', [])):
         raise RuntimeError(f'{case}: expected rejection {rule}; got {result.returncode}')
     report.append({'case': case, 'exit': result.returncode})
-    if case in ('invalid-status-sender', 'invalid-status-issuer'):
+    if case in ('invalid-status-sender', 'invalid-status-issuer', 'invalid-status-recipient'):
         facts = json.loads(facts_path.read_text(encoding='utf-8'))
         facts['references']['1']['isB2b'] = False
         facts_path.write_text(json.dumps(facts), encoding='utf-8')
@@ -87,6 +90,28 @@ for path, expected in ((positive, 0), (negative, 2)):
     if result.returncode != expected:
         raise RuntimeError(f'{path.name}: expected {expected}, got {result.returncode}; stderr={result.stderr.decode(errors="replace")[:1000]}')
     report.append({'case': path.stem, 'exit': result.returncode})
+
+# The 1.4 CLI must carry a separately supplied, invoice-bound history and
+# policy through to the transition checks without replacing the baseline.
+transition_root = ET.parse(positive).getroot()
+transition_ack = next(element for element in transition_root if element.tag.endswith('}AcknowledgementDocument'))
+transition_refs = transition_ack.findall(ram + 'ReferenceReferencedDocument')
+if len(transition_refs) != 1:
+    raise ValueError('Historical transition example must have exactly one reference')
+transition_id = transition_refs[0].find(ram + 'IssuerAssignedID').text
+transition_status = transition_refs[0].find(ram + 'ProcessConditionCode').text
+history_path = work / 'transition-history.json'
+policy_path = work / 'transition-policy.json'
+history_path.write_text(json.dumps({'inputSha256': hashlib.sha256(positive.read_bytes()).hexdigest(),
+    'subject': 'Invoice', 'priorByReference': {'1': {'invoiceReference': transition_id, 'previousStatus': '200'}}}), encoding='utf-8')
+policy_path.write_text(json.dumps({'policyId': 'example', 'version': '1',
+    'allowedSuccessors': {'200': ['210'] if transition_status != '210' else ['212']}}), encoding='utf-8')
+transition = run_cli(['dotnet', str(cli), 'france-cdar-1.4', str(package), str(positive),
+    '--transition-evidence=' + str(history_path), '--transition-policy=' + str(policy_path)], capture_output=True, timeout=90)
+transition_payload = json.loads(transition.stdout)
+if transition.returncode != 2 or not any(issue.get('Rule') == 'FRANCE-CDAR-TRANSITION' and issue.get('Severity') == 'error' for issue in transition_payload.get('Issues', [])):
+    raise RuntimeError('The 1.4 CLI did not preserve the independently established transition violation')
+report.append({'case': 'bound-transition', 'exit': transition.returncode})
 combined = run_cli(['dotnet', str(cli), 'france-1.5-cdar', str(package), str(positive), '--other-recipient'], capture_output=True, timeout=90)
 combined_payload = json.loads(combined.stdout)
 if (combined.returncode not in (2, 3) or combined_payload['Full15CoverageEstablished'] or
