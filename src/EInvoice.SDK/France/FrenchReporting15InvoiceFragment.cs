@@ -239,15 +239,18 @@ public static class FrenchReporting15InvoiceFragment
                 line.Add(new XElement("AllowanceCharge", new XAttribute("ChargeIndicator", "false"), new XElement("Amount", Amount(allowance))));
             foreach (var charge in detail.LineCharges)
                 line.Add(new XElement("AllowanceCharge", new XAttribute("ChargeIndicator", "true"), new XElement("Amount", Amount(charge))));
-            var price = new XElement("Price", new XElement("PriceAmount", Number(PerUnit(detail.UnitPrice, priceBase))));
-            var grossPrice = detail.GrossUnitPrice is decimal sourceGross ? PerUnit(sourceGross, grossPriceBase) : PerUnit(detail.UnitPrice, priceBase);
-            if (grossPrice < 0 || detail.UnitPrice < 0 || !FitsNumber(grossPrice, 6) || !FitsNumber(PerUnit(detail.UnitPrice, priceBase), 6))
+            var netPrice = PerUnit(detail.UnitPrice, priceBase);
+            var price = new XElement("Price", new XElement("PriceAmount", Number(netPrice)));
+            var hasAdjustment = detail.Charges.Count != 0 || detail.Allowances.Count != 0;
+            var adjustment = hasAdjustment ? PerUnit(FrenchReporting15Mapping.MapItemPriceAdjustment(detail.Allowances, detail.Charges), grossPriceBase) : 0m;
+            // G1.55 relates gross, net and adjustment. When the source omits
+            // gross, derive it from the two captured values in the same units.
+            var grossPrice = detail.GrossUnitPrice is decimal sourceGross ? PerUnit(sourceGross, grossPriceBase) : checked(netPrice + adjustment);
+            if (grossPrice < 0 || detail.UnitPrice < 0 || !FitsNumber(grossPrice, 6) || !FitsNumber(netPrice, 6))
                 throw new InvalidDataException("The reporting unit price exceeds its permitted format (G1.16).");
-            if (detail.Charges.Count != 0 || detail.Allowances.Count != 0)
+            if (hasAdjustment)
             {
-                var adjustment = PerUnit(FrenchReporting15Mapping.MapItemPriceAdjustment(detail.Allowances, detail.Charges), grossPriceBase);
                 if (!FitsNumber(adjustment, 6)) throw new InvalidDataException("The reporting unit-price adjustment exceeds its permitted format (G1.16).");
-                var netPrice = PerUnit(detail.UnitPrice, priceBase);
                 if (Math.Abs(checked(grossPrice - adjustment - netPrice)) > 0.01m)
                     throw new InvalidDataException("The reporting price adjustment is inconsistent with gross and net unit prices (G1.55).");
                 price.Add(new XElement("AllowanceChargeAmount", Number(adjustment)));
