@@ -63,5 +63,25 @@ internal static class FrenchChorusScopeCases
         var ambiguousDirectory = FrenchChorusPro15Supplement.Check(Bytes(twoBuyers), true, null, directory);
         check(!ambiguousDirectory.Complete && !ambiguousDirectory.Issues.Any(i => i.Rule == "BR-FR-CPRO-11" && i.Severity == "error"),
             "Buyer-specific directory requirements cannot be bound to an ambiguous buyer");
+        var ignoredParties = new[]
+        {
+            ublBuyer.Replace("</Invoice>", "<cac:AccountingCustomerParty><cac:Party><cac:AgentParty/></cac:Party></cac:AccountingCustomerParty></Invoice>"),
+            ublBuyer.Replace("</Invoice>", "<cac:AccountingCustomerParty><cac:Party><cac:ServiceProviderParty><cac:Party/></cac:ServiceProviderParty></cac:Party></cac:AccountingCustomerParty></Invoice>"),
+            cii.Replace("</r:CrossIndustryInvoice>", "<r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeAgreement><a:BuyerAgentTradeParty/></a:ApplicableHeaderTradeAgreement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>"),
+            cii.Replace("</r:CrossIndustryInvoice>", "<r:SupplyChainTradeTransaction><a:ApplicableHeaderTradeSettlement><a:InvoiceeTradeParty/></a:ApplicableHeaderTradeSettlement></r:SupplyChainTradeTransaction></r:CrossIndustryInvoice>")
+        };
+        foreach (var input in ignoredParties)
+        {
+            var result = FrenchChorusPro15Supplement.Check(Bytes(input), null);
+            check(result.Issues.Any(i => i.Rule == "BR-FR-CPRO-16" && i.Severity == "information") &&
+                !result.Issues.Any(i => i.Rule == "BR-FR-CPRO-16" && i.Severity == "error"),
+                "Chorus ignored third parties produce information rather than a rejection");
+        }
+        var ambiguousS3 = twoBuyers.Replace("</Invoice>", "<cbc:ProfileID>S3</cbc:ProfileID></Invoice>");
+        var publicEvidence = directory with { BuyerIsPublic = false };
+        var s3Result = FrenchChorusPro15Supplement.Check(Bytes(ambiguousS3), true, null, publicEvidence);
+        check(s3Result.Issues.Any(i => i.Rule == "BR-FR-CPRO-23" && i.Severity == "information") &&
+            !s3Result.Issues.Any(i => i.Rule == "BR-FR-CPRO-23" && i.Severity == "error"),
+            "S3 buyer status evidence is not applied to an ambiguous buyer");
     }
 }
