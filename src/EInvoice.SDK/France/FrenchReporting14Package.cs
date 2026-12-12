@@ -179,7 +179,21 @@ public sealed class FrenchReporting14Package
         FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
         FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
         FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence, FrenchReporting14TimeBasisEvidence? timeBasisEvidence,
-        FrenchReportingCreationEvidence? creationEvidence, FrenchReportingForeignEvidence? foreignEvidence, FrenchReportingMarginEvidence? marginEvidence)
+        FrenchReportingCreationEvidence? creationEvidence, FrenchReportingForeignEvidence? foreignEvidence, FrenchReportingMarginEvidence? marginEvidence) =>
+        Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence, invoiceEvidence, vatOptionEvidence, controlDate, declarantEvidence,
+            registrationEvidence, invoiceHistory, transmissionHistory, codeLists, ecoNoteEvidence, legalFieldsEvidence, deliveryEvidence,
+            deliveryTimingEvidence, timeBasisEvidence, creationEvidence, foreignEvidence, marginEvidence, null);
+
+    /// <summary>Also checks mandated and statutory invoice numbering against authenticated facts.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
+        FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
+        FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
+        FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
+        FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence, FrenchReporting14TimeBasisEvidence? timeBasisEvidence,
+        FrenchReportingCreationEvidence? creationEvidence, FrenchReportingForeignEvidence? foreignEvidence, FrenchReportingMarginEvidence? marginEvidence,
+        FrenchReportingNumberingEvidence? numberingEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -201,6 +215,7 @@ public sealed class FrenchReporting14Package
         var foreign = FrenchReporting14ForeignIdentity.Check(snapshot, digest, limits, foreignEvidence);
         var margin = CheckMarginFacts(snapshot, limits, marginEvidence);
         var invoiceDuplicates = CheckInvoiceHistory(snapshot, digest, limits, invoiceHistory);
+        var numbering = CheckInvoiceNumbering(snapshot, digest, limits, invoiceHistory, numberingEvidence);
         var transmissionDuplicates = FrenchReporting14TransmissionHistoryCheck.Check(snapshot, digest, limits, transmissionHistory);
         var noteSubjects = CheckInvoiceNotes(snapshot, limits, codeLists, ecoNoteEvidence);
         var legalFields = CheckLegalFields(snapshot, limits, controlDate, legalFieldsEvidence);
@@ -231,7 +246,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -248,8 +263,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. foreign.Issues, .. margin.Issues, .. invoiceDuplicates.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. legalFields.Issues, .. mandatoryFields.Issues, .. controlDates.Issues, .. creation.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. foreign.Issues, .. margin.Issues, .. invoiceDuplicates.Issues, .. numbering.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. legalFields.Issues, .. mandatoryFields.Issues, .. controlDates.Issues, .. creation.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.
@@ -648,6 +663,32 @@ public sealed class FrenchReporting14Package
         catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
         {
             return new(false, [new Issue("france-reporting-1.4", "information", "Margin facts could not be assessed unambiguously.", "FR-PPF-G1-57")]);
+        }
+    }
+
+    // Mandate status and statutory numbering compliance cannot be derived from one XML report.
+    private static FrenchReporting15Result CheckInvoiceNumbering(byte[] xml, string hash, XmlInputLimits limits, FrenchReporting14InvoiceHistory? history, FrenchReportingNumberingEvidence? evidence)
+    {
+        try
+        {
+            using var scope = FrenchBoundedXml.UseLimits(limits);
+            var root = FrenchBoundedXml.Load(xml);
+            var reports = root.Elements("TransactionsReport").Take(2).ToArray();
+            if (reports.Length == 0)
+                return evidence is null ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Invoice numbering evidence is not applicable to a payment report.", "FR-PPF-G1-42")]);
+            if (reports.Length != 1) throw new InvalidDataException();
+            if (!reports[0].Elements("Invoice").Any())
+                return evidence is null ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Invoice numbering evidence has no invoice subject.", "FR-PPF-G1-42")]);
+            if (history is null || !string.Equals(history.InputSha256, hash, StringComparison.OrdinalIgnoreCase))
+                return new(false, [new Issue("france-reporting-1.4", "information", "The declaration role for invoice numbering is unknown.", "FR-PPF-G1-42")]);
+            if (!history.SellerDeclaration)
+                return evidence is null ? new(true, []) : new(false, [new Issue("france-reporting-1.4", "information", "Invoice numbering evidence does not apply to a non-seller declaration.", "FR-PPF-G1-42")]);
+            var result = FrenchTransactionReporting15Validator.CheckNumbering(xml, evidence);
+            return new(result.Complete, result.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToArray());
+        }
+        catch (Exception ex) when (ex is System.Xml.XmlException or InvalidDataException)
+        {
+            return new(false, [new Issue("france-reporting-1.4", "information", "Invoice numbering facts could not be assessed unambiguously.", "FR-PPF-G1-42")]);
         }
     }
 

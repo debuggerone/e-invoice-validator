@@ -284,7 +284,27 @@ public static class FrenchCdar14Validator
                             }
                         }
                         var statuses = reference.Elements(Ram + "ProcessConditionCode").Take(2).ToArray();
+                        RequiredValue(statuses, "BR-FR-CDV-12", "A lifecycle reference status is required.");
+                        if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
+                            RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        foreach (var detail in details)
+                            RequiredValue(detail.Elements(Ram + "SequenceNumeric"), "BR-FR-CDV-16", "Each status detail requires a sequence number.");
+                        if (statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "212")
+                        {
+                            var characteristics = details.SelectMany(d => d.Elements(Ram + "SpecifiedDocumentCharacteristic")).ToArray();
+                            var typesByCharacteristic = characteristics.Select(c => c.Elements(Ram + "TypeCode").Take(2).ToArray()).ToArray();
+                            var ambiguousType = typesByCharacteristic.Any(t => t.Length > 1 || t.Any(v => v.HasElements));
+                            var men = characteristics.Where((_, i) => typesByCharacteristic[i].Length == 1 &&
+                                !typesByCharacteristic[i][0].HasElements && typesByCharacteristic[i][0].Value == "MEN").ToArray();
+                            if (men.Length == 0 && !ambiguousType && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "A collected-payment status requires a MEN characteristic.", "BR-FR-CDV-14"));
+                            foreach (var item in men)
+                            {
+                                RequiredValue(item.Elements(Ram + "ValueAmount"), "BR-FR-CDV-14", "A MEN characteristic requires an amount.");
+                                RequiredValue(item.Elements(Ram + "ValuePercent"), "BR-FR-CDV-14", "A MEN characteristic requires a VAT rate.");
+                            }
+                        }
                         var referenceRequiresReason = statuses.Length == 1 && !statuses[0].HasElements && ReasonRequiredStatuses.Contains(statuses[0].Value);
                         var detailRequiresReason = details.Any(d =>
                         {

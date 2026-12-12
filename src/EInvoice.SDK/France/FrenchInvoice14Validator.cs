@@ -34,6 +34,8 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? LineAdjustmentCheck { get; init; }
     /// <summary>Selected checks of document adjustment field presence.</summary>
     public FrenchInvoice15BusinessResult? DocumentAdjustmentCheck { get; init; }
+    /// <summary>Selected checks of accounting-currency VAT-total presence.</summary>
+    public FrenchInvoice15BusinessResult? AccountingVatCheck { get; init; }
     /// <summary>The selected checks do not establish complete French 1.4 conformance.</summary>
     public bool Full14CoverageEstablished => false;
 }
@@ -111,6 +113,9 @@ public sealed class FrenchInvoice14Validator
         var documentAdjustments = baseline.Profile is null
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Document adjustment checks require a matching baseline profile.")])
             : FrenchInvoice14DocumentAdjustmentSupplement.Check(snapshot);
+        var accountingVat = baseline.Profile is null
+            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Accounting VAT checks require a matching baseline profile.")])
+            : FrenchInvoice14AccountingVatPresence.Check(snapshot);
         var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" && i.Severity == "error") ||
             priorReferences.Issues.Any(i => i.Rule == "BR-55" && i.Severity == "error") ||
             delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error") ||
@@ -124,9 +129,10 @@ public sealed class FrenchInvoice14Validator
             payment.Issues.Any(i => i.Rule is "BR-49" or "BR-50" or "BR-61" && i.Severity == "error") ||
             sellerIdentifier.Issues.Any(i => i.Rule == "BR-CO-26" && i.Severity == "error") ||
             lineAdjustments.Issues.Any(i => i.Rule is "BR-41" or "BR-42" or "BR-43" or "BR-44" or "BR-FREXT-BR-44" or "BR-FXEXT-BR-44" && i.Severity == "error") ||
-            documentAdjustments.Issues.Any(i => i.Rule is "BR-31" or "BR-32" or "BR-33" or "BR-36" or "BR-37" or "BR-38" or "BR-FREXT-BR-38" or "BR-FXEXT-BR-38" && i.Severity == "error");
+            documentAdjustments.Issues.Any(i => i.Rule is "BR-31" or "BR-32" or "BR-33" or "BR-36" or "BR-37" or "BR-38" or "BR-FREXT-BR-38" or "BR-FXEXT-BR-38" && i.Severity == "error") ||
+            accountingVat.Issues.Any(i => i.Rule == "BR-53" && i.Severity == "error");
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
-            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && totals.Complete && vatBreakdowns.Complete && payment.Complete && sellerIdentifier.Complete && lineAdjustments.Complete && documentAdjustments.Complete ? "valid" : "incomplete";
-        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, TotalsCheck = totals, VatBreakdownCheck = vatBreakdowns, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments };
+            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && totals.Complete && vatBreakdowns.Complete && payment.Complete && sellerIdentifier.Complete && lineAdjustments.Complete && documentAdjustments.Complete && accountingVat.Complete ? "valid" : "incomplete";
+        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, TotalsCheck = totals, VatBreakdownCheck = vatBreakdowns, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments, AccountingVatCheck = accountingVat };
     }
 }
