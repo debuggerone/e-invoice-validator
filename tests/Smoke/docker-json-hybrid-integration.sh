@@ -15,6 +15,9 @@ chmod 644 "$work/api-key"
 cleanup() { status=$?; if [ "$status" -ne 0 ]; then docker logs "$name" 2>&1 || true; fi; docker rm -f "$name" > /dev/null 2>&1 || true; }
 trap cleanup EXIT
 cp /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf "$tools/font.ttf"
+# These are ephemeral CI fixtures. Permit the non-root container user to read
+# the package and execute the provisioned tools; mounts remain read-only.
+chmod -R a+rX "$rules" "$tools"
 docker build -t einvoice-docker-hybrid-test .
 docker run -d --name "$name" --read-only --tmpfs /tmp:rw,noexec,nosuid,size=512m --cap-drop ALL --security-opt no-new-privileges \
   -p 127.0.0.1:15879:8080 -v "$rules:/rules:ro" -v "$tools:/tools:ro" -v "$work/api-key:/run/secrets/einvoice_api_key:ro" \
