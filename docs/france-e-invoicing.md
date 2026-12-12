@@ -380,6 +380,8 @@ For BR-FR-09, an unmarked nine-digit legal identifier is likewise not automatica
 
 Nested SIREN or SIRET identifier content is not interpreted as a scalar identifier. Such fields leave the affected check incomplete, including a SIRET-to-SIREN comparison that depends on a nested or unmarked legal identifier. Independently malformed scalar identifiers remain reportable.
 
+A missing or ambiguous invoice document type leaves type-dependent business rules incomplete. It does not by itself suppress separately assessable party identifier violations; ambiguous CII transaction containers remain incomplete.
+
 To include these checks in the composite, pass `addressedToChorusPro: true` and the buyer directory evidence. The CLI uses `--chorus-pro` together with `--buyer-listed` or `--buyer-not-listed`; omitting the buyer evidence leaves the relevant check incomplete.
 
 `FrenchSingleTaxableEntity15Supplement.CheckWithAssociation` checks CO-13 through CO-15 using separately authenticated directory membership and association evidence. The association binds the SHA-256 of the invoice bytes, the declared entity SIREN, the representative VAT ID and whether that VAT ID represents the entity. Missing or mismatched association evidence leaves CO-15 incomplete; a bound negative association is a violation. The existing `Check` overload remains available and leaves the association incomplete. The invoice composite accepts the evidence in `businessContext.SingleTaxableEntityAssociation`; CLI `--business-context` JSON uses `singleTaxableEntityAssociation` with `inputSha256`, `entitySiren`, `representativeVatId` and `representsEntity`. Callers must authenticate these facts independently.
