@@ -41,6 +41,10 @@ public static class FrenchInvoice15InvoicePeriodSupplement
             var endFields = periods[0].Elements(isCii ? ram + "EndDateTime" : cbc + "EndDate").Take(2).ToArray();
             if (startFields.Length == 0 && endFields.Length == 0)
             {
+                // UBL also maps BT-8 to InvoicePeriod. The supplied 1.5 mapping
+                // does not resolve whether a code-only aggregate uses BG-14;
+                // the published 1.4 assertion explicitly permits that case.
+                if (!isCii && periods[0].Elements(cbc + "DescriptionCode").Any()) return Incomplete();
                 var position = (IXmlLineInfo)periods[0];
                 return new(true, [new Issue("france-invoice-1.5", "error", "An invoice period requires a start or end date.", "BR-CO-19")
                 {

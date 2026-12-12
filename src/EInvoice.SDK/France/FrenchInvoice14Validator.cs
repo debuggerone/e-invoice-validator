@@ -16,6 +16,8 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? ItemAttributeCheck { get; init; }
     /// <summary>Selected checks of supporting-document references.</summary>
     public FrenchInvoice15BusinessResult? SupportingReferenceCheck { get; init; }
+    /// <summary>Selected checks of header invoice periods.</summary>
+    public FrenchInvoice15BusinessResult? InvoicePeriodCheck { get; init; }
     /// <summary>The selected checks do not establish complete French 1.4 conformance.</summary>
     public bool Full14CoverageEstablished => false;
 }
@@ -32,18 +34,20 @@ public sealed class FrenchInvoice14Validator
         if (package.Standard != "france-invoice" || package.Version != "1.4.0.04" || !package.IsAuthenticatedSnapshot)
             throw new ArgumentException("An authenticated published French invoice 1.4.0.04 package is required.", nameof(package));
         this.package = package;
-        this.validator = validator ?? new Validator(new SaxonSchematron());
+        var limits = validator?.InputLimits ?? FrenchInvoiceIntakePolicy.DefaultInvoiceXmlLimits;
+        this.validator = validator ?? new Validator(new SaxonSchematron(40_000_000, limits), null, limits);
     }
 
     public FrenchInvoice14Result Check(byte[] xml)
     {
         ArgumentNullException.ThrowIfNull(xml);
         // Bound the allocation before capturing the bytes shared by both checks.
-        if (xml.Length > FrenchBoundedXml.Limits.MaxBytes)
+        if (xml.Length > validator.InputLimits.MaxBytes)
         {
             var issue = new Issue("france-invoice-1.4", "information", "Invoice exceeds the input byte limit.");
             return new("incomplete", package.ManifestSha256, null, new Result([issue], false), new(false, []));
         }
+        using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
         var snapshot = (byte[])xml.Clone();
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
         var baseline = package.Registry.Validate(snapshot, package.Version, validator);
@@ -64,13 +68,17 @@ public sealed class FrenchInvoice14Validator
         var supporting = baseline.Profile is null
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Supporting-reference checks require a matching baseline profile.")])
             : FrenchInvoice14SupportingReferenceSupplement.Check(snapshot);
+        var period = baseline.Profile is null
+            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Invoice-period checks require a matching baseline profile.")])
+            : FrenchInvoice14InvoicePeriodSupplement.Check(snapshot);
         var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" && i.Severity == "error") ||
             priorReferences.Issues.Any(i => i.Rule == "BR-55" && i.Severity == "error") ||
             delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error") ||
             attributes.Issues.Any(i => i.Rule == "BR-54" && i.Severity == "error") ||
-            supporting.Issues.Any(i => i.Rule == "BR-52" && i.Severity == "error");
+            supporting.Issues.Any(i => i.Rule == "BR-52" && i.Severity == "error") ||
+            period.Issues.Any(i => i.Rule is "BR-29" or "BR-CO-19" && i.Severity == "error");
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
-            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete ? "valid" : "incomplete";
-        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting };
+            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete ? "valid" : "incomplete";
+        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period };
     }
 }
