@@ -230,7 +230,7 @@ jobs:
           set -euo pipefail
           rules="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
           tools="$GITHUB_WORKSPACE/var/dependencies/hybrid"
-          tests/Smoke/docker-json-hybrid-integration.sh "$rules" 2026-08-31 "$tools" "$GITHUB_WORKSPACE/var/runtime/hybrid/invoice.json"
+          tests/Smoke/docker-json-hybrid-integration.sh "$rules" 2026-08-31 "$tools" "$GITHUB_WORKSPACE/var/runtime/hybrid/invoice.json" XRECHNUNG
       - name: Save reviewed public dependencies
         if: ${{ always() && steps.public_dependencies.outcome == 'success' }}
         uses: ./.github/actions/save-public-dependencies

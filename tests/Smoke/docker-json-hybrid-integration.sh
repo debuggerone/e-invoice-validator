@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Exercise the packaged Docker API with an already provisioned CII invoice and tools.
 set -euo pipefail
-if [ "$#" -ne 4 ]; then echo 'Usage: docker-json-hybrid-integration.sh <rules> <version> <tools> <invoice.json>' >&2; exit 64; fi
+if [ "$#" -ne 5 ]; then echo 'Usage: docker-json-hybrid-integration.sh <rules> <version> <tools> <invoice.json> <profile>' >&2; exit 64; fi
 rules=$1
 version=$2
 tools=$3
 invoice=$4
+profile_query=$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$5")
 name="einvoice-hybrid-test-${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
 work="${GITHUB_WORKSPACE:?}/var/runtime/docker-hybrid"
 mkdir -p "$work"
@@ -29,7 +30,7 @@ done
 [ "$ready" = true ]
 for kind in xml pdf; do
   endpoint=issue-xml
-  [ "$kind" != pdf ] || endpoint='issue-pdf?profile=XRECHNUNG'
+  [ "$kind" != pdf ] || endpoint="issue-pdf?profile=$profile_query"
   status=$(curl -sS -o "$work/issued.$kind" -w '%{http_code}' -H 'Authorization: Bearer synthetic-docker-test' \
     -H 'Content-Type: application/json' --data-binary "@$invoice" "http://127.0.0.1:15879/v1/invoices/$endpoint")
   if [ "$status" != 200 ]; then cat "$work/issued.$kind" >&2; exit 1; fi
