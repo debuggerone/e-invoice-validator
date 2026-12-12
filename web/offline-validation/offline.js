@@ -17,6 +17,7 @@ document.getElementById('inspect').addEventListener('click', async () => {
       result.textContent = 'Rejected: document type declarations and entities are not supported.';
       return;
     }
+    // Parse as detached XML only; invoice nodes must never be inserted into the page.
     const xml = new DOMParser().parseFromString(text, 'application/xml');
     if (xml.querySelector('parsererror') || xml.documentElement.localName === 'parsererror') {
       result.textContent = 'Rejected: the XML is not well formed.';

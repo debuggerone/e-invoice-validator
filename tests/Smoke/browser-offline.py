@@ -27,6 +27,20 @@ try:
         picker.set_input_files({'name': 'invoice.xml', 'mimeType': 'application/xml', 'buffer': b'<!DOCTYPE Invoice><Invoice/>'})
         page.locator('#inspect').click()
         page.get_by_text('Rejected:', exact=False).wait_for()
+        # XML is parsed in a detached XML document, never inserted as HTML.
+        # Active content and external references must remain inert.
+        payload = b'''<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+            xmlns:svg="http://www.w3.org/2000/svg" xmlns:html="http://www.w3.org/1999/xhtml">
+            <html:script>window.invoiceXssExecuted = true</html:script>
+            <svg:svg onload="window.invoiceXssExecuted = true"/>
+            <html:img src="https://invoice-xss.invalid/tracker" onerror="window.invoiceXssExecuted = true"/>
+        </Invoice>'''
+        picker.set_input_files({'name': 'active-content.xml', 'mimeType': 'application/xml', 'buffer': payload})
+        page.locator('#inspect').click()
+        page.get_by_text('Incomplete:', exact=False).wait_for()
+        page.wait_for_timeout(300)
+        assert page.evaluate('window.invoiceXssExecuted === undefined')
+        assert page.locator('#result').locator('script, svg, img').count() == 0
         assert all(url.startswith(origin + '/') for url in requests), requests
         browser.close()
 finally:
