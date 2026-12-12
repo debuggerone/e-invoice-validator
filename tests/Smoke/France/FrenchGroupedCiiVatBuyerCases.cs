@@ -111,6 +111,22 @@ internal static class FrenchGroupedCiiVatBuyerCases
             XNode.DeepEquals(additionalLineAgreement.Element(ram + "EffectiveNetProductTradePrice"), additionalLineOutput.Element(ram + "EffectiveNetProductTradePrice")) &&
             additionalLineOutput.Elements().Last().Name == ram + "EffectiveNetProductTradePrice",
             "Grouped CII detail retains ultimate customer reference and effective net price");
+        var headerPeriodSource = new XDocument(source);
+        var periodSettlement = headerPeriodSource.Descendants(ram + "ApplicableHeaderTradeSettlement").Single();
+        periodSettlement.Elements(ram + "BillingSpecifiedPeriod").Remove();
+        periodSettlement.Element(ram + "SpecifiedTradeSettlementHeaderMonetarySummation")!.AddBeforeSelf(
+            new XElement(ram + "BillingSpecifiedPeriod", new XElement(ram + "Description", "Service period")));
+        var headerPeriodBytes = Encoding.UTF8.GetBytes(headerPeriodSource.ToString(SaveOptions.DisableFormatting));
+        var headerPeriodContext = new FrenchGroupedHeaderReferenceContext15(Convert.ToHexString(SHA256.HashData(headerPeriodBytes)), new Dictionary<string, bool>())
+        { CiiBillingPeriodByInvoice = new Dictionary<string, bool> { ["INV-1"] = true } };
+        var includedPeriod = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(headerPeriodBytes, headerPeriodContext).Single();
+        var includedPeriodXml = XDocument.Parse(Encoding.UTF8.GetString(includedPeriod.Xml)).Descendants(ram + "ApplicableHeaderTradeSettlement").Single();
+        var excludedPeriod = FrenchGroupedUnitInvoiceBuilder15.CreateWithHeaderReferenceContext(headerPeriodBytes, headerPeriodContext with
+        { CiiBillingPeriodByInvoice = new Dictionary<string, bool> { ["INV-1"] = false } }).Single();
+        check(XNode.DeepEquals(periodSettlement.Element(ram + "BillingSpecifiedPeriod"), includedPeriodXml.Element(ram + "BillingSpecifiedPeriod")) &&
+            !XDocument.Parse(Encoding.UTF8.GetString(excludedPeriod.Xml)).Descendants(ram + "ApplicableHeaderTradeSettlement").Single().Elements(ram + "BillingSpecifiedPeriod").Any() &&
+            !FrenchGroupedMappingResultBuilder15.CreateUnits(headerPeriodBytes).Complete,
+            "Grouped CII header period retains complete allocated content or is excluded");
         var duplicate = new XDocument(source);
         var buyerVat = duplicate.Descendants(ram + "BuyerTradeParty").Single().Element(ram + "SpecifiedTaxRegistration")!;
         buyerVat.AddAfterSelf(new XElement(buyerVat));
