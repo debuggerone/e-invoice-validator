@@ -44,7 +44,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE> [--payment-date=YYYY-MM-DD] [--context=PATH]");
     output.WriteLine("  einvoice france-cdar-1.5-check <message.xml> <--public-platform|--other-recipient>");
-    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH] [--transport-evidence=PATH] [--anomaly-evidence=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--reason-lists=PATH --reason-lists-sha256=SHA256]");
+    output.WriteLine("  einvoice france-cdar-1.4 <prepared-package> <message.xml> [--invoice-evidence=PATH] [--transport-evidence=PATH] [--anomaly-evidence=PATH] [--codelists=PATH --codelists-sha256=SHA256] [--reason-lists=PATH --reason-lists-sha256=SHA256] [--transition-evidence=PATH --transition-policy=PATH]");
     output.WriteLine("  einvoice france-cdar-reporting-periods <message.xml> <periods.json>");
     output.WriteLine("  einvoice france-reporting-1.5-create <10.1|10.2|10.3|10.4> <request.json> <report.xml> [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-reporting-1.5-check <report.xml> [--control-date=YYYY-MM-DD]");
@@ -1933,13 +1933,14 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "selected-french-extensions-only", extensions }));
         return 0;
     }
-    if (args.Length is >= 3 and <= 10 && args[0] == "france-cdar-1.4")
+    if (args.Length is >= 3 and <= 12 && args[0] == "france-cdar-1.4")
     {
         FrenchCdar14InvoiceEvidence? evidence = null;
         FrenchCdar14FlowEvidence? flowEvidence = null;
         FrenchCdar14AnomalyEvidence? anomalyEvidence = null;
         string? codeListPath = null, codeListHash = null;
         string? reasonListPath = null, reasonListHash = null;
+        string? transitionEvidencePath = null, transitionPolicyPath = null;
         foreach (var option in args.Skip(3))
         {
             if (option.StartsWith("--invoice-evidence=", StringComparison.Ordinal) && option.Length > "--invoice-evidence=".Length && evidence is null)
@@ -1974,14 +1975,28 @@ try
                 reasonListPath = option["--reason-lists=".Length..];
             else if (option.StartsWith("--reason-lists-sha256=", StringComparison.Ordinal) && option.Length > "--reason-lists-sha256=".Length && reasonListHash is null)
                 reasonListHash = option["--reason-lists-sha256=".Length..];
+            else if (option.StartsWith("--transition-evidence=", StringComparison.Ordinal) && option.Length > "--transition-evidence=".Length && transitionEvidencePath is null)
+                transitionEvidencePath = option["--transition-evidence=".Length..];
+            else if (option.StartsWith("--transition-policy=", StringComparison.Ordinal) && option.Length > "--transition-policy=".Length && transitionPolicyPath is null)
+                transitionPolicyPath = option["--transition-policy=".Length..];
             else return Usage();
         }
         if ((codeListPath is null) != (codeListHash is null)) return Usage();
         if ((reasonListPath is null) != (reasonListHash is null)) return Usage();
+        if ((transitionEvidencePath is null) != (transitionPolicyPath is null)) return Usage();
         var codeLists = codeListPath is null ? null : FrenchReporting14CodeLists.Load(ReadInput(codeListPath, 16_000_000), codeListHash!);
         var reasonLists = reasonListPath is null ? null : FrenchCdar14ReasonLists.Load(ReadInput(reasonListPath, 16_000_000), reasonListHash!);
         var package = PortableRulePackage.LoadWithTrustedManifestHash(args[1], FrenchCdar14Validator.ManifestSha256);
-        var result = FrenchCdar14Validator.Check(ReadInput(args[2]), package, new Validator(new SaxonSchematron()), evidence, flowEvidence, anomalyEvidence, codeLists, reasonLists);
+        var cdarXml = ReadInput(args[2]);
+        var result = FrenchCdar14Validator.Check(cdarXml, package, new Validator(new SaxonSchematron()), evidence, flowEvidence, anomalyEvidence, codeLists, reasonLists);
+        if (transitionEvidencePath is not null)
+        {
+            var transitionEvidence = JsonSerializer.Deserialize<FrenchCdarTransitionEvidence15>(ReadCdarContextJson(transitionEvidencePath), CdarContextOptions())
+                ?? throw new InvalidDataException("Missing CDAR transition evidence.");
+            var transitionPolicy = JsonSerializer.Deserialize<FrenchCdarTransitionPolicy15>(ReadCdarContextJson(transitionPolicyPath!), CdarContextOptions())
+                ?? throw new InvalidDataException("Missing CDAR transition policy.");
+            result = FrenchCdar15Transitions.Apply14(result, cdarXml, transitionEvidence, transitionPolicy);
+        }
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

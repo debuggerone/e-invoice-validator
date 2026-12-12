@@ -28,6 +28,31 @@ public static class FrenchCdar15Transitions
         "urn.cpro.gouv.fr:1p0:CDV:ereportingF10", "urn.cpro.gouv.fr:1p0:CDV:annuaire", "urn.cpro.gouv.fr:1p0:CDV:messageCDV"
     };
 
+    /// <summary>Applies an authenticated caller-supplied transition policy to an existing 1.4 result.</summary>
+    public static FrenchCdar14Result Apply14(FrenchCdar14Result result, byte[] xml,
+        FrenchCdarTransitionEvidence15? evidence, FrenchCdarTransitionPolicy15? policy, XmlInputLimits? limits = null)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(xml);
+        using var limitScope = FrenchBoundedXml.UseLimits(limits ?? new XmlInputLimits());
+        var matches = string.Equals(result.InputSha256, Convert.ToHexString(SHA256.HashData(xml)), StringComparison.OrdinalIgnoreCase);
+        var transition = Check(xml, matches ? evidence : null, policy);
+        var error = transition.Issues.FirstOrDefault(issue => issue.Severity == "error");
+        var combined = transition.Issues.Concat(result.Issues).Take(1001).ToArray();
+        if (combined.Length > 1000)
+        {
+            var retained = combined.Take(999).ToList();
+            var priorError = result.Issues.FirstOrDefault(issue => issue.Severity == "error");
+            if (priorError is not null && !retained.Contains(priorError)) retained[^1] = priorError;
+            if (error is not null && !retained.Contains(error)) retained[^2] = error;
+            retained.Add(new Issue("france-cdar-transition", "information", "Combined diagnostics were truncated at 1000 entries."));
+            combined = retained.ToArray();
+        }
+        var outcome = result.Outcome == "rejected" || error is not null ? "rejected" :
+            transition.Complete ? result.Outcome : "incomplete";
+        return result with { Outcome = outcome, Issues = Array.AsReadOnly(combined) };
+    }
+
     /// <summary>Adds selected transition findings to an existing composite result.</summary>
     public static French15CompositeResult Apply(French15CompositeResult result, byte[] xml, FrenchStatusSubject? subject,
         FrenchCdarTransitionEvidence15? evidence, FrenchCdarTransitionPolicy15? policy, XmlInputLimits? limits = null)

@@ -23,6 +23,12 @@ internal static class FrenchCdarTransitionCases
             !stale.Complete && !stale.Issues.Any(i => i.Severity == "error"),
             "Caller-authenticated transition policies require exact reference history and message binding");
         var baseline = new French15CompositeResult("incomplete", "baseline", []);
+        var baseline14 = new FrenchCdar14Result("incomplete", "baseline", Convert.ToHexString(SHA256.HashData(xml)), []);
+        var integrated14 = FrenchCdar15Transitions.Apply14(baseline14, xml, evidence, policy);
+        var mismatched14 = FrenchCdar15Transitions.Apply14(baseline14 with { InputSha256 = new string('0', 64) }, xml, evidence, policy);
+        check(integrated14.Outcome == "rejected" && integrated14.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error") &&
+            mismatched14.Outcome == "incomplete" && !mismatched14.Issues.Any(i => i.Severity == "error"),
+            "French 1.4 CDAR applies caller transition policy only to its bound message");
         var integrated = FrenchCdar15Transitions.Apply(baseline, xml, FrenchStatusSubject.Invoice, evidence, policy);
         var wrongSubject = FrenchCdar15Transitions.Apply(baseline, xml, FrenchStatusSubject.DirectoryData, evidence, policy);
         check(integrated.Outcome == "rejected" && integrated.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error") &&
