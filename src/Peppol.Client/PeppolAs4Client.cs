@@ -15,6 +15,7 @@ public sealed class PeppolAs4Client
     private readonly OpenPeppolCodeLists _codeLists;
     private readonly PeppolBillingValidation _billing;
     private readonly PeppolSelfBillingValidation? _selfBilling;
+    private readonly PeppolXRechnungValidation? _xrechnung;
     private readonly PeppolResponseRules? _responses;
     private readonly PeppolReportingRules? _reporting;
     private readonly Participant? _reportingAuthority;
@@ -37,6 +38,13 @@ public sealed class PeppolAs4Client
         string billingRulePackageRoot, PeppolStatisticsJournal? statistics, string? responseRulePackageRoot,
         string? reportingRulePackageRoot, Participant? reportingAuthority, Func<Message, Endpoint, bool>? satisfiesEndpointPolicy,
         string? selfBillingRulePackageRoot)
+        : this(discovery, transport, outbox, codeListDirectory, billingRulePackageRoot, statistics, responseRulePackageRoot,
+            reportingRulePackageRoot, reportingAuthority, satisfiesEndpointPolicy, selfBillingRulePackageRoot, null) { }
+
+    public PeppolAs4Client(IDiscovery discovery, As4Transport transport, PersistentOutbox outbox, string codeListDirectory,
+        string billingRulePackageRoot, PeppolStatisticsJournal? statistics, string? responseRulePackageRoot,
+        string? reportingRulePackageRoot, Participant? reportingAuthority, Func<Message, Endpoint, bool>? satisfiesEndpointPolicy,
+        string? selfBillingRulePackageRoot, PeppolXRechnungValidation? xrechnung)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
         if (!transport.RetainsSignals)
@@ -48,6 +56,7 @@ public sealed class PeppolAs4Client
         _codeLists = OpenPeppolCodeLists.Load(codeListDirectory);
         _billing = new PeppolBillingValidation(billingRulePackageRoot);
         _selfBilling = selfBillingRulePackageRoot is null ? null : new PeppolSelfBillingValidation(selfBillingRulePackageRoot);
+        _xrechnung = xrechnung;
         _responses = responseRulePackageRoot is null ? null : new PeppolResponseRules(responseRulePackageRoot);
         _reporting = reportingRulePackageRoot is null ? null : new PeppolReportingRules(reportingRulePackageRoot);
         _reportingAuthority = reportingAuthority;
@@ -125,6 +134,11 @@ public sealed class PeppolAs4Client
                 throw new InvalidOperationException("Pinned Self-Billing rules are required for sending self-billing documents.");
             if (!_selfBilling.Validate(message).IsValid)
                 throw new InvalidDataException("Self-billing document failed the configured rules.");
+        }
+        if (PeppolXRechnungValidation.Applies(message.Capability))
+        {
+            if (_xrechnung is null) throw new InvalidOperationException("Pinned XRechnung rules are required for sending XRechnung documents.");
+            if (!_xrechnung.Validate(message).IsValid) throw new InvalidDataException("XRechnung document failed the configured rules.");
         }
         var responseKind = PeppolResponseRulesProfile.Kind(message.Capability);
         if (responseKind != 0)
