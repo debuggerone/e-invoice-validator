@@ -86,7 +86,6 @@ public static class FrenchInvoice15RoutingSupplement
             XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
             XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
             string? type;
-            bool b2bNote;
             XElement? seller, buyer;
             bool ciiDocument, sellerAmbiguous, buyerAmbiguous;
             static (XElement? Element, bool Ambiguous) Unique(IEnumerable<XElement> candidates)
@@ -101,7 +100,6 @@ public static class FrenchInvoice15RoutingSupplement
                 var (typeElement, multipleTypes) = Unique(document?.Elements(ram + "TypeCode") ?? []);
                 if (multipleDocuments || multipleTypes || typeElement?.HasElements == true) return Incomplete();
                 type = (string?)typeElement;
-                b2bNote = (document?.Elements(ram + "IncludedNote") ?? []).Any(n => (string?)n.Element(ram + "SubjectCode") == "BAR" && (string?)n.Element(ram + "Content") == "B2B");
                 var (transaction, multipleTransactions) = Unique(root.Elements(cii + "SupplyChainTradeTransaction"));
                 var (agreement, multipleAgreements) = Unique(transaction?.Elements(ram + "ApplicableHeaderTradeAgreement") ?? []);
                 (seller, sellerAmbiguous) = Unique(agreement?.Elements(ram + "SellerTradeParty") ?? []);
@@ -115,7 +113,6 @@ public static class FrenchInvoice15RoutingSupplement
                 var (typeElement, multipleTypes) = Unique(root.Elements(cbc + (root.Name.LocalName == "Invoice" ? "InvoiceTypeCode" : "CreditNoteTypeCode")));
                 if (multipleTypes || typeElement?.HasElements == true) return Incomplete();
                 type = (string?)typeElement;
-                b2bNote = root.Elements(cbc + "Note").Any(n => n.Value == "#BAR#B2B");
                 var (supplier, multipleSuppliers) = Unique(root.Elements(cac + "AccountingSupplierParty"));
                 var (customer, multipleCustomers) = Unique(root.Elements(cac + "AccountingCustomerParty"));
                 (seller, sellerAmbiguous) = Unique(supplier?.Elements(cac + "Party") ?? []);
@@ -124,8 +121,9 @@ public static class FrenchInvoice15RoutingSupplement
                 buyerAmbiguous |= multipleCustomers;
             }
             else throw new InvalidDataException("Unsupported invoice syntax.");
-            if (!b2bNote && processedAsB2B is null) return Incomplete();
-            if (!b2bNote && processedAsB2B == false) return new(true, []);
+            var b2b = FrenchInvoice15B2bContext.Resolve(root, processedAsB2B);
+            if (b2b is null) return Incomplete();
+            if (b2b == false) return new(true, []);
             if (string.IsNullOrWhiteSpace(type) || !FrenchInvoice15IdentitySupplement.IsSupportedDocumentType(type)) return Incomplete();
             var selfBilled = SelfBillingTypes.Contains(type);
             if (selfBilled ? sellerAmbiguous : buyerAmbiguous) return Incomplete();
