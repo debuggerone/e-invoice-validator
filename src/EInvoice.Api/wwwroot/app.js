@@ -43,6 +43,7 @@ form.addEventListener('submit', async event => {
   };
   const party = prefix => ({ name: text(`${prefix}Name`), vatIdentifier: text(`${prefix}Vat`),
     electronicAddress: text(`${prefix}Endpoint`), electronicAddressScheme: text(`${prefix}Scheme`),
+    contactName: text(`${prefix}ContactName`), contactTelephone: text(`${prefix}ContactTelephone`), contactEmail: text(`${prefix}ContactEmail`),
     address: { street: text(`${prefix}Street`), postalCode: text(`${prefix}Postal`),
       city: text(`${prefix}City`), countryCode: text(`${prefix}Country`) } });
   status.textContent = words.working;
@@ -52,7 +53,8 @@ form.addEventListener('submit', async event => {
   try {
     const invoice = { version: '2', invoice: { invoiceNumber: text('number'), issueDate: text('issueDate'),
       dueDate: text('dueDate'), invoiceTypeCode: text('documentType'), currencyCode: text('currency'), buyerReference: text('buyerReference'),
-      seller: party('seller'), buyer: party('buyer'), invoiceLines: Array.from(lines.children, (line, index) => {
+      seller: party('seller'), buyer: party('buyer'), paymentTerms: text('paymentTerms'), paymentReference: text('paymentReference'),
+      payment: text('paymentMeans') || text('paymentAccount') ? { meansCode: text('paymentMeans'), accountIdentifier: text('paymentAccount') } : undefined, invoiceLines: Array.from(lines.children, (line, index) => {
         const field = name => line.querySelector(`[name="${name}"]`).value.trim();
         return { id: String(index + 1), itemName: field('item'), quantity: number(field('quantity')),
           unitCode: field('unit'), netUnitPrice: number(field('price')),

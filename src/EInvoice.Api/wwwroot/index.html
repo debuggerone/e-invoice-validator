@@ -27,12 +27,20 @@
         <label><span data-text="street"></span><input name="sellerStreet"></label><label><span data-text="postalCode"></span><input name="sellerPostal"></label>
         <label><span data-text="city"></span><input name="sellerCity"></label><label><span data-text="country"></span><input name="sellerCountry" value="DE" pattern="[A-Z]{2}" required></label>
         <label><span data-text="electronicAddress"></span><input name="sellerEndpoint"></label><label><span data-text="addressScheme"></span><input name="sellerScheme"></label>
+        <label><span data-text="contactName"></span><input name="sellerContactName"></label><label><span data-text="contactTelephone"></span><input name="sellerContactTelephone"></label>
+        <label><span data-text="contactEmail"></span><input name="sellerContactEmail" type="email"></label>
       </div></fieldset>
       <fieldset><legend data-text="buyer"></legend><div class="grid">
         <label><span data-text="name"></span><input name="buyerName" required></label><label><span data-text="vatIdentifier"></span><input name="buyerVat"></label>
         <label><span data-text="street"></span><input name="buyerStreet"></label><label><span data-text="postalCode"></span><input name="buyerPostal"></label>
         <label><span data-text="city"></span><input name="buyerCity"></label><label><span data-text="country"></span><input name="buyerCountry" value="DE" pattern="[A-Z]{2}" required></label>
         <label><span data-text="electronicAddress"></span><input name="buyerEndpoint"></label><label><span data-text="addressScheme"></span><input name="buyerScheme"></label>
+      </div></fieldset>
+      <fieldset><legend data-text="payment"></legend><div class="grid">
+        <label><span data-text="paymentMeans"></span><input name="paymentMeans" value="58"></label>
+        <label><span data-text="paymentAccount"></span><input name="paymentAccount"></label>
+        <label><span data-text="paymentReference"></span><input name="paymentReference"></label>
+        <label><span data-text="paymentTerms"></span><input name="paymentTerms"></label>
       </div></fieldset>
       <section aria-labelledby="lines-title"><h2 id="lines-title" data-text="lines"></h2><div id="invoice-lines"></div><button type="button" class="secondary" id="add-line" data-text="addLine"></button></section>
       <template id="line-template"><fieldset class="invoice-line"><legend data-text="line"></legend><div class="grid">

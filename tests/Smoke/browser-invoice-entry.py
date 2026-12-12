@@ -26,6 +26,8 @@ try:
             page.locator('[name=issueDate]').fill('2026-12-01')
             page.locator('[name=sellerName]').fill('Seller')
             page.locator('[name=buyerName]').fill('Buyer')
+            page.locator('[name=sellerContactEmail]').fill('invoice@example.invalid')
+            page.locator('[name=paymentAccount]').fill('DE89370400440532013000')
             page.locator('[name=documentType]').select_option('381')
             page.locator('#add-line').click()
             for index in range(2):
@@ -38,6 +40,8 @@ try:
             assert len(seen) == 1 and 'format=xrechnung-ubl-creditnote' in seen[0][0]
             assert seen[0][1]['invoice']['invoiceTypeCode'] == '381'
             assert len(seen[0][1]['invoice']['invoiceLines']) == 2
+            assert seen[0][1]['invoice']['seller']['contactEmail'] == 'invoice@example.invalid'
+            assert seen[0][1]['invoice']['payment']['accountIdentifier'] == 'DE89370400440532013000'
             assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
             page.locator('#language').select_option('de')
             page.get_by_text('Rechnung erstellen', exact=True).wait_for()
