@@ -1004,7 +1004,18 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 var generatedDelivery = line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray();
                 if (originalDelivery.Length > 1 || generatedDelivery.Length != 1)
                     throw new InvalidDataException("A source line delivery is ambiguous.");
-                if (originalDelivery.Length == 1) generatedDelivery[0].ReplaceWith(new XElement(originalDelivery[0]));
+                if (originalDelivery.Length == 1)
+                {
+                    var copy = new XElement(originalDelivery[0]);
+                    var deliveryPartyFields = new HashSet<XName> { ram + "ShipToTradeParty", ram + "UltimateShipToTradeParty", ram + "DespatchAdviceReferencedDocument", ram + "ReceivingAdviceReferencedDocument", ram + "DeliveryNoteReferencedDocument" };
+                    if (inverse && copy.Elements().Any(element => deliveryPartyFields.Contains(element.Name)))
+                    {
+                        if (inverseLineFacts is null || !inverseLineFacts.TryGetValue(Id(original), out var includeDelivery))
+                            throw new InvalidDataException("The inverse line's delivery parties and references require source-bound allocation.");
+                        if (!includeDelivery) copy.Elements().Where(element => deliveryPartyFields.Contains(element.Name)).Remove();
+                    }
+                    generatedDelivery[0].ReplaceWith(copy);
+                }
                 var originalSettlement = original.Elements(ram + "SpecifiedLineTradeSettlement").SingleOrDefault();
                 var generatedSettlement = line.Elements(ram + "SpecifiedLineTradeSettlement").Single();
                 var sourceTotals = originalSettlement?.Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray() ?? [];
@@ -1156,7 +1167,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 var additionalPartyNames = new HashSet<XName> { cbc + "UUID", cac + "PricingReference", cac + "OriginatorParty", cac + "PaymentTerms", cac + "DeliveryTerms", cac + "ItemPriceExtension" };
                 var partyReferenceNames = new HashSet<XName> { cac + "OrderLineReference", cac + "DespatchLineReference", cac + "ReceiptLineReference" };
                 if (target.Name.LocalName == "CreditNote") partyReferenceNames.Add(cac + "DiscrepancyResponse");
-                var hasPartyFields = original.Elements().Any(element => partyScalarNames.Contains(element.Name) || partyReferenceNames.Contains(element.Name) || additionalPartyNames.Contains(element.Name));
+                var hasPartyFields = original.Elements().Any(element => partyScalarNames.Contains(element.Name) || partyReferenceNames.Contains(element.Name) || additionalPartyNames.Contains(element.Name) || element.Name == cac + "Delivery");
                 var copyPartyFields = !inverse;
                 if (inverse && hasPartyFields && (inverseLineFacts is null || !inverseLineFacts.TryGetValue(Id(original), out copyPartyFields)))
                     throw new InvalidDataException("The inverse line's party-specific fields require source-bound allocation.");
@@ -1213,7 +1224,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                 }
                 var deliveries = original.Elements(cac + "Delivery").Take(2).ToArray();
                 if (deliveries.Length > 1) throw new InvalidDataException("A source line delivery is ambiguous.");
-                if (deliveries.Length == 1)
+                if (deliveries.Length == 1 && (!inverse || copyPartyFields))
                 {
                     var next = line.Elements().FirstOrDefault(element => element.Name == cac + "AllowanceCharge" || element.Name == cac + "Item" || element.Name == cac + "Price");
                     if (next is null) line.Add(new XElement(deliveries[0])); else next.AddBeforeSelf(new XElement(deliveries[0]));
