@@ -28,3 +28,6 @@ ArchitecturesInstallIn64BitMode=x64compatible
 #endif
 [Files]
 Source: "{#Stage}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Icons]
+Name: "{autoprograms}\E-Invoice\E-Invoice Reader"; Filename: "{app}\einvoice-server.cmd"; WorkingDir: "{app}"

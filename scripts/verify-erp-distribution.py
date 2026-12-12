@@ -51,6 +51,8 @@ def verify(directory, rid, expected_version=None, expected_commit=None):
                 raise ValueError('Installer is not a Windows executable')
     suffix = '.exe' if rid == 'win-x64' else ''
     required = {'cli/EInvoice.Cli' + suffix, 'worker/EInvoice.Validation.Worker' + suffix,
+                'api/EInvoice.Api' + suffix, 'api/wwwroot/index.html', 'api/wwwroot/app.js',
+                'einvoice-server.cmd' if rid == 'win-x64' else 'einvoice-server',
                 'schemas/invoice-input-v1.schema.json', 'schemas/invoice-batch-v1.schema.json',
                 'schemas/existing-pdf-input-v1.schema.json', 'schemas/offline-assets-v1.schema.json', 'schemas/offline-runtime-v1.schema.json', 'dependency-sbom.cdx.json',
                 'docs/openapi-erp-v1.yaml',
