@@ -13,6 +13,7 @@ internal static class CliIsolation
     internal static bool Applies(string[] args) => args.Length > 0 && (args[0] switch
     {
         "issue-xml" => args.Length == 5,
+        "issue-xml-v2" => args.Length == 6 || args.Length == 7 && args[6] == "--calculate",
         "issue-xml-batch" => args.Length == 5 || (args.Length == 6 && args[5] == "--large-input"),
         "inspect" => args.Length == 3 && args[2] == "--large-input",
         "convert" => args.Length is 5 or 6 && args.Skip(4).Contains("--large-input", StringComparer.Ordinal),
@@ -37,14 +38,14 @@ internal static class CliIsolation
             if (args.Length < 6) return false;
             return args[4] switch
             {
-                "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "compare-pdf" or "extract-pdf" => args[5] == "-",
+                "issue-xml" or "issue-xml-v2" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "compare-pdf" or "extract-pdf" => args[5] == "-",
                 "render-html" => args.Length > 6 && args[6] == "-",
                 _ => false
             };
         }
         return args[0] switch
         {
-            "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" => args.Length > 3 && args[3] == "-",
+            "issue-xml" or "issue-xml-v2" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" => args.Length > 3 && args[3] == "-",
             "compare-pdf" or "extract-pdf" => args.Length > 1 && args[1] == "-",
             "render-html" => args.Length > 2 && args[2] == "-",
             _ => false
@@ -59,14 +60,14 @@ internal static class CliIsolation
         if (args[0] == "offline" && args.Length > 4)
             return args[4] switch
             {
-                "issue-xml" or "issue-pdf" when args.Length > 6 => (6, false),
+                "issue-xml" or "issue-xml-v2" or "issue-pdf" when args.Length > 6 => (6, false),
                 "issue-xml-batch" when args.Length > 6 => (6, true),
                 "issue-existing-pdf" or "embed-pdf" when args.Length > 7 => (7, false),
                 _ => (-1, false)
             };
         return args[0] switch
         {
-            "issue-xml" or "issue-pdf" when args.Length > 4 => (4, false),
+            "issue-xml" or "issue-xml-v2" or "issue-pdf" when args.Length > 4 => (4, false),
             "issue-xml-batch" when args.Length > 4 => (4, true),
             "issue-existing-pdf" or "embed-pdf" when args.Length > 5 => (5, false),
             _ => (-1, false)

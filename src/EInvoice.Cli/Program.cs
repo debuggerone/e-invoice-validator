@@ -30,6 +30,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy] [--large-input]");
     output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml> [--large-input] [--manifest-sha256=SHA256]");
     output.WriteLine("  einvoice issue-xml <rule-package-root> <rule-version> <invoice.json|-> <output.xml|->");
+    output.WriteLine("  einvoice issue-xml-v2 <rule-package-root> <rule-version> <invoice.json|-> <output.xml|-> <format> [--calculate]");
     output.WriteLine("  einvoice issue-pdf <rule-package-root> <rule-version> <invoice.json|-> <output.pdf|-> <profile> <icc> <font> <qpdf> <verapdf> <work-directory> [--culture=NAME] [--design=Classic|Modern|Compact]");
     output.WriteLine("  einvoice issue-existing-pdf <rule-package-root> <rule-version> <invoice.json|-> <source.pdf> <output.pdf|-> <profile> <icc> <ghostscript> <qpdf> <verapdf> <pdftotext> <work-directory>");
     output.WriteLine("  einvoice embed-pdf <rule-package-root> <rule-version> <invoice.json|-> <template.pdf> <output.pdf|-> <profile> <qpdf> <verapdf> <work-directory>");
@@ -91,7 +92,7 @@ static bool IsIssuanceCommand(string[] arguments)
 {
     if (arguments.Length == 0) return false;
     var command = arguments[0] == "offline" && arguments.Length > 4 ? arguments[4] : arguments[0];
-    return command is "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf";
+    return command is "issue-xml" or "issue-xml-v2" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf";
 }
 
 static int IssuanceUsage()
@@ -1817,7 +1818,7 @@ try
         Console.Error.WriteLine(issued.Diagnostic);
         return issued.ExitCode;
     }
-    if ((args.Length == 5 && args[0] == "issue-xml") || (args.Length is >= 11 and <= 13 && args[0] == "issue-pdf") ||
+    if ((args.Length == 5 && args[0] == "issue-xml") || ((args.Length == 6 || args.Length == 7 && args[6] == "--calculate") && args[0] == "issue-xml-v2") || (args.Length is >= 11 and <= 13 && args[0] == "issue-pdf") ||
         (args.Length == 13 && args[0] == "issue-existing-pdf") || (args.Length == 10 && args[0] == "embed-pdf"))
     {
         var json = args[3] == "-" ? await ReadStandardInputAsync(InvoiceJson.MaximumBytes) : ReadInput(args[3], InvoiceJson.MaximumBytes);
@@ -1835,6 +1836,8 @@ try
         byte[] fingerprint;
         if (!shared) fingerprint = CliIdempotency.Fingerprint(args, outputIndex, json, assets);
         else if (args[0] == "issue-xml") fingerprint = SharedIssuanceIdempotency.Fingerprint(context!, "issue-xml", [], json);
+        else if (args[0] == "issue-xml-v2") fingerprint = SharedIssuanceIdempotency.Fingerprint(context!,
+            "issue-v2/" + args[5] + "/" + (args.Length == 7 ? "calculate" : "preserve"), [], json);
         else if (args[0] == "issue-pdf")
         {
             var selection = CliPresentation(args);
@@ -1852,7 +1855,10 @@ try
         var worker = ValidationWorker();
         if (string.IsNullOrWhiteSpace(worker) || !Path.IsPathFullyQualified(worker) || !File.Exists(worker))
             throw new InvalidDataException("EINVOICE_VALIDATION_WORKER must identify an available absolute worker executable.");
-        var xml = InvoiceJson.PrepareXml(InvoiceJson.Read(json));
+        var input = args[0] == "issue-xml-v2"
+            ? InvoiceJsonV2.SelectFormat(InvoiceJsonV2.Read(json), args[5], args.Length == 7)
+            : InvoiceJson.Read(json);
+        var xml = InvoiceJson.PrepareXml(input);
         var result = await CliValidateIssuanceAsync(worker, args[1], args[2], xml, context);
         if (!result.IsValid)
         {
@@ -3041,9 +3047,9 @@ catch (EInvoice.SDK.Persistence.IdempotencyConflictException)
     Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "rejected", error = "idempotency-conflict" }));
     return 2;
 }
-catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException || (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "render-html" or "provision-offline" or "offline" or "doctor") && (ex is InvalidOperationException or OverflowException or NullReferenceException or OperationCanceledException)))
+catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex is UnauthorizedAccessException || ex is ArgumentException || ex is CryptographicException || ex is JsonException || ex is System.Xml.XmlException || ex is System.Xml.Schema.XmlSchemaException || (args.Length > 0 && (args[0] is "issue-xml" or "issue-xml-v2" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "render-html" or "provision-offline" or "offline" or "doctor") && (ex is InvalidOperationException or OverflowException or NullReferenceException or OperationCanceledException)))
 {
-    if (args.Length > 0 && (args[0] is "issue-xml" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "render-html" or "provision-offline" or "offline" or "doctor"))
+    if (args.Length > 0 && (args[0] is "issue-xml" or "issue-xml-v2" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "issue-xml-batch" or "compare-pdf" or "extract-pdf" or "render-html" or "provision-offline" or "offline" or "doctor"))
     {
         Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name, message = ex.Message }));
         return 3;

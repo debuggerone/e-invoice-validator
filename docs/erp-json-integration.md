@@ -86,3 +86,5 @@ Currently supported format names are `xrechnung-ubl`, `xrechnung-ubl-creditnote`
 `xrechnung-cii` and `zugferd-en16931`. The bearer token, request bounds, trusted
 validation and idempotency settings are shared with the v1 issuance endpoint.
 The format and calculation choice are included in the idempotency identity.
+
+For the CLI, `einvoice issue-xml-v2 <rule-package-root> <rule-version> <invoice.json> <output.xml> <format> [--calculate]` uses the same named formats and isolated validation. The corresponding `offline` command accepts the input, output, format and optional calculation flag after `issue-xml-v2`.
