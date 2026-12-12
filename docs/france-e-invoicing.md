@@ -244,6 +244,8 @@ The 1.4 entry point independently checks populated message-recipient roles (CDV-
 
 The 1.4 reason table marks `CONTACT_ACHTR` for B2G refusal, but the pinned stylesheet's B2G refusal assertion omits it. For the narrowly identifiable single-reason case with sender matricule `9999`, the entry point retains that particular historical assertion as information. An authenticated, identifier-matched invoice fact stating `isB2g: false` independently rejects the B2G-only reason, including for an explicitly coded detail; `isB2g: true` or absent evidence leaves the source conflict informational. The matricule alone does not authenticate the invoice's B2G context. Other reasons and findings are unaffected.
 
+For `AUTRE`, `RETRAIT_MAN_SERV`, `ST_CT_NON_DECLAR`, `SUPPR_COMP_AVOIR`, `TRANSF_PMNT_REGIE` and `CONTACT_ACHTR`, the 1.4 reason table requires an explanatory lifecycle note. The supplement reports an omission only when no detail for that reference contains a possible note; it does not establish that a supplied note explains the reason.
+
 The 1.4 CDV-CL-11 characteristic-code list is marked as needing completion, although the pinned stylesheet treats it as exhaustive. For recognized 1.4 invoice profiles, the entry point retains that historical unlisted-code diagnostic as information. The separate public-platform G7.12 amount-code check can still reject an independently established amount-code violation.
 
 It also independently checks a supplied, unambiguous requested-action code against the seven codes in the 1.4 action table (CDV-CL-10), retaining violations if the historical stylesheet cannot complete.

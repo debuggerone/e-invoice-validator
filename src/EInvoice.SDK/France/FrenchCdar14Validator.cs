@@ -62,6 +62,8 @@ public static class FrenchCdar14Validator
     private static readonly HashSet<string> RequestedActions = new(StringComparer.Ordinal) { "NOA", "PIN", "NIN", "CNF", "CNP", "CNA", "OTH" };
     private static readonly HashSet<string> B2gOnlyRefusalReasons = new(StringComparer.Ordinal)
         { "RETRAIT_MAN_SERV", "ST_CT_NON_DECLAR", "SUPPR_COMP_AVOIR", "TRANSF_PMNT_REGIE", "CONTACT_ACHTR", "AUTRE", "COORD_BANC_ERR", "LIVR_INCOMP" };
+    private static readonly HashSet<string> ReasonsRequiringNotes = new(StringComparer.Ordinal)
+        { "RETRAIT_MAN_SERV", "ST_CT_NON_DECLAR", "SUPPR_COMP_AVOIR", "TRANSF_PMNT_REGIE", "CONTACT_ACHTR", "AUTRE" };
     private static readonly HashSet<string> TransmissionStatusCodes = new(StringComparer.Ordinal) { "10", "51", "43", "8", "48" };
     private static readonly HashSet<string> ProcessingStatusCodes = new(StringComparer.Ordinal) { "45", "39", "37", "50", "49", "47", "46", "1", "5" };
     private static readonly IReadOnlyDictionary<(string Type, string Status), string> KnownStandardStatuses =
@@ -484,6 +486,14 @@ public static class FrenchCdar14Validator
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
+                        if (invoiceProfile && details.SelectMany(d => d.Elements(Ram + "ReasonCode"))
+                            .Any(r => !r.HasElements && ReasonsRequiringNotes.Contains(r.Value)))
+                        {
+                            // A note on another detail may explain the same event;
+                            // only establish absence across the entire reference.
+                            RequiredValue(details.SelectMany(d => d.Elements(Ram + "IncludedNote")).Elements(Ram + "Content"),
+                                "BR-FR-CDV-CL-09", "This lifecycle reason requires an explanatory note.");
+                        }
                         if (invoiceProfile)
                         {
                             void CheckStatus(IEnumerable<XElement> candidates)
