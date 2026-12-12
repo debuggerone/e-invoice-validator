@@ -25,6 +25,10 @@ public sealed record FrenchGroupedHeaderReferenceContext15(string InputSha256, I
     public IReadOnlyDictionary<string, bool>? InverseHeaderFieldsByInvoice { get; init; }
     /// <summary>For inverse units, authenticated applicability of source payment, payee and due-date fields.</summary>
     public IReadOnlyDictionary<string, bool>? InversePaymentFieldsByInvoice { get; init; }
+    /// <summary>Per-occurrence inverse decisions keyed by invoice; cannot be combined with coarse inverse decisions for that invoice.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>? InverseFieldFactsByInvoice { get; init; }
+    /// <summary>Per-occurrence applicability of source header prior-invoice references, keyed by invoice and zero-based source position.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>>? HeaderReferenceOccurrencesByInvoice { get; init; }
 }
 
 /// <summary>Builds selected-field unit invoice XML from multi-seller or bidirectional source groups.</summary>
@@ -104,6 +108,21 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         }
         var inverseHeaderFacts = InverseFacts(referenceContext?.InverseHeaderFieldsByInvoice);
         var inversePaymentFacts = InverseFacts(referenceContext?.InversePaymentFieldsByInvoice);
+        var referenceAllocation = FrenchGroupedReportingHeaderReferences15.Allocate(root, sourceHash, views, referenceContext);
+        var fineFacts = new Dictionary<string, IReadOnlyList<FrenchGroupedInverseFieldFact15>>(StringComparer.Ordinal);
+        if (referenceContext?.InverseFieldFactsByInvoice is { } suppliedFineFacts)
+        {
+            if (suppliedFineFacts.Count > 10000) throw new InvalidDataException("Too many inverse field allocations.");
+            var sourceId = SourceInvoiceId(root, cii);
+            foreach (var entry in suppliedFineFacts)
+            {
+                if (multi || string.IsNullOrWhiteSpace(entry.Key) || entry.Key == sourceId || !viewIds.Contains(entry.Key) ||
+                    entry.Value is null || entry.Value.Count > 100000 || inverseLineFacts.ContainsKey(entry.Key) ||
+                    inverseHeaderFacts.ContainsKey(entry.Key) || inversePaymentFacts.ContainsKey(entry.Key))
+                    throw new InvalidDataException("A fine-grained inverse allocation is ambiguous or conflicts with a coarse allocation.");
+                fineFacts.Add(entry.Key, entry.Value.ToArray());
+            }
+        }
         var allocation = ReadPrincipalAdjustments(root, views, cii);
         var output = new List<FrenchGroupedUnitInvoice15>(views.Count);
         foreach (var view in views)
@@ -154,18 +173,29 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             };
             var xml = InvoiceXml.Write(document);
             var selectedSource = selectionsByInvoice[view.InvoiceId];
-            xml = RestoreInvariantHeaderFields(xml, snapshot, cii, limits);
-            xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
+            var sharedSource = snapshot;
+            var lineSource = selectedSource.Xml;
+            inverseLineFacts.TryGetValue(view.InvoiceId, out var lineFacts);
             bool? headerFact = inverseHeaderFacts.TryGetValue(view.InvoiceId, out var includeHeader) ? includeHeader : null;
             bool? paymentFact = inversePaymentFacts.TryGetValue(view.InvoiceId, out var includePayment) ? includePayment : null;
-            xml = RestoreSharedHeaderReferences(xml, snapshot, view, multi, cii, limits, headerFact);
-            if (referenceFacts is not null && referenceFacts.TryGetValue(view.InvoiceId, out var applies) && applies)
-                xml = RestoreApplicableHeaderReference(xml, snapshot, cii, limits);
-            inverseLineFacts.TryGetValue(view.InvoiceId, out var lineFacts);
-            xml = RestoreSelectedLineFields(xml, selectedSource.Xml, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits, lineFacts);
+            if (fineFacts.TryGetValue(view.InvoiceId, out var fieldFacts))
+            {
+                var selected = FrenchGroupedInverseFieldSelection15.Select(snapshot, selectedSource.Xml, cii, fieldFacts, limits);
+                sharedSource = selected.SharedSource;
+                lineSource = selected.LineSource;
+                lineFacts = selected.LineDecisions;
+                headerFact = true;
+                paymentFact = true;
+            }
+            xml = RestoreInvariantHeaderFields(xml, snapshot, cii, limits);
+            xml = RestoreGroupParties(xml, snapshot, view, multi, cii, limits);
+            xml = RestoreSharedHeaderReferences(xml, sharedSource, view, multi, cii, limits, headerFact);
+            if (referenceAllocation.SelectedByInvoice.TryGetValue(view.InvoiceId, out var selectedReferences) && selectedReferences.Count != 0)
+                xml = RestoreApplicableHeaderReference(xml, snapshot, cii, limits, selectedReferences);
+            xml = RestoreSelectedLineFields(xml, lineSource, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits, lineFacts);
             xml = RestoreSelectedTaxBreakdowns(xml, selectedSource.Xml, view, !multi && view.InvoiceId != SourceInvoiceId(root, cii), cii, limits);
             xml = RestoreSellerTaxRepresentative(xml, snapshot, cii, view.Seller, limits);
-            xml = RestoreSharedPaymentFields(xml, snapshot, view, multi, cii, limits, paymentFact);
+            xml = RestoreSharedPaymentFields(xml, sharedSource, view, multi, cii, limits, paymentFact);
             if (principal) xml = RestorePrincipalAdjustments(xml, allocation!.Elements, cii, limits);
             if (xml.Length > limits.MaxBytes) throw new InvalidDataException("The selected unit invoice exceeds its output limit.");
             if (schema is not null)
@@ -190,7 +220,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
     }
 
     // Copy a source header prior reference only when caller-authenticated applicability is explicit.
-    private static byte[] RestoreApplicableHeaderReference(byte[] generated, byte[] source, bool cii, XmlInputLimits limits)
+    private static byte[] RestoreApplicableHeaderReference(byte[] generated, byte[] source, bool cii, XmlInputLimits limits, IReadOnlyList<int> selectedReferences)
     {
         XNamespace rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
         XNamespace ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
@@ -201,20 +231,20 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         var targetContainer = cii ? target.Elements(rsm + "SupplyChainTradeTransaction").Elements(ram + "ApplicableHeaderTradeSettlement").Single() : target;
         var name = cii ? ram + "InvoiceReferencedDocument" : cac + "BillingReference";
         var references = sourceContainer.Elements(name).Take(10001).ToArray();
-        if (references.Length is 0 or > 10000 || targetContainer.Elements(name).Any())
-            throw new InvalidDataException("Applicable header prior references are missing, exceed the limit or conflict with a group reference.");
+        if (references.Length is 0 or > 10000 || selectedReferences.Any(index => index < 0 || index >= references.Length))
+            throw new InvalidDataException("Applicable header prior references are missing or exceed the limit.");
         if (cii)
         {
             var following = new HashSet<string>(StringComparer.Ordinal) { "ProFormaInvoiceReferencedDocument", "LetterOfCreditReferencedDocument", "FactoringAgreementReferencedDocument", "FactoringListReferencedDocument", "PayableSpecifiedTradeAccountingAccount", "ReceivableSpecifiedTradeAccountingAccount", "PurchaseSpecifiedTradeAccountingAccount", "SalesSpecifiedTradeAccountingAccount", "SpecifiedTradeSettlementFinancialCard", "SpecifiedAdvancePayment", "UltimatePayeeTradeParty" };
             var next = targetContainer.Elements().FirstOrDefault(element => element.Name.Namespace == ram && following.Contains(element.Name.LocalName));
-            foreach (var reference in references) if (next is null) targetContainer.Add(new XElement(reference)); else next.AddBeforeSelf(new XElement(reference));
+            foreach (var index in selectedReferences) if (next is null) targetContainer.Add(new XElement(references[index])); else next.AddBeforeSelf(new XElement(references[index]));
         }
         else
         {
             var following = new HashSet<string>(StringComparer.Ordinal) { "DespatchDocumentReference", "ReceiptDocumentReference", "OriginatorDocumentReference", "ContractDocumentReference", "AdditionalDocumentReference", "ProjectReference", "Signature", "AccountingSupplierParty", "AccountingCustomerParty", "PayeeParty", "TaxRepresentativeParty", "Delivery", "PaymentMeans", "TaxTotal", "LegalMonetaryTotal", "InvoiceLine", "CreditNoteLine" };
             var next = target.Elements().FirstOrDefault(element => element.Name.Namespace == cac && following.Contains(element.Name.LocalName));
             if (next is null) throw new InvalidDataException("No unambiguous UBL reference insertion point exists.");
-            foreach (var reference in references) next.AddBeforeSelf(new XElement(reference));
+            foreach (var index in selectedReferences) next.AddBeforeSelf(new XElement(references[index]));
         }
         return FrenchReporting15DocumentBuilder.SerializeBounded(target, limits);
     }
@@ -381,6 +411,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             if (copies.Length == 1) target.Elements(cbc + "ID").Single().AddAfterSelf(new XElement(copies[0]));
             var sourceDeliveries = original.Elements(cac + "Delivery").Take(2).ToArray();
             if (sourceDeliveries.Length > 1) throw new InvalidDataException("The shared header delivery is ambiguous.");
+            if (sourceDeliveries.Length == 0) target.Elements(cac + "Delivery").Remove();
             if (sourceDeliveries.Length == 1)
             {
                 var targetDeliveries = target.Elements(cac + "Delivery").Take(2).ToArray();
@@ -593,27 +624,36 @@ public static class FrenchGroupedUnitInvoiceBuilder15
             var next = to.Elements().FirstOrDefault(element => element.Name == ram + "ApplicableTradeTax" || element.Name == ram + "BillingSpecifiedPeriod" || element.Name == ram + "SpecifiedTradeAllowanceCharge" || element.Name == ram + "SpecifiedTradePaymentTerms" || element.Name == ram + "SpecifiedTradeSettlementHeaderMonetarySummation");
             foreach (var payment in payments) if (next is null) to.Add(new XElement(payment)); else next.AddBeforeSelf(new XElement(payment));
             var terms = from.Elements(ram + "SpecifiedTradePaymentTerms").ToArray();
+            to.Elements(ram + "SpecifiedTradePaymentTerms").Remove();
             if (terms.Length > 0)
             {
-                to.Elements(ram + "SpecifiedTradePaymentTerms").Remove();
                 var before = to.Element(ram + "SpecifiedTradeSettlementHeaderMonetarySummation");
                 foreach (var term in terms) if (before is null) to.Add(new XElement(term)); else before.AddBeforeSelf(new XElement(term));
             }
         }
         else
         {
+            var dueDates = original.Elements(cbc + "DueDate").Take(2).ToArray();
+            if (dueDates.Length > 1 || dueDates.Any(date => date.HasElements)) throw new InvalidDataException("The source payment due date is ambiguous.");
+            target.Elements(cbc + "DueDate").Remove();
+            if (dueDates.Length == 1)
+            {
+                var before = target.Elements().FirstOrDefault(element => element.Name == cbc + "InvoiceTypeCode" || element.Name == cbc + "CreditNoteTypeCode" ||
+                    element.Name == cbc + "TaxPointDate" || element.Name == cbc + "DocumentCurrencyCode" || element.Name.Namespace == cac);
+                if (before is null) target.Add(new XElement(dueDates[0])); else before.AddBeforeSelf(new XElement(dueDates[0]));
+            }
             var payees = original.Elements(cac + "PayeeParty").Take(2).ToArray();
             if (payees.Length > 1) throw new InvalidDataException("The source payee is ambiguous.");
+            target.Elements(cac + "PayeeParty").Remove();
             if (payees.Length == 1)
             {
-                target.Elements(cac + "PayeeParty").Remove();
                 target.Elements(cac + "AccountingCustomerParty").Single().AddAfterSelf(new XElement(payees[0]));
             }
             foreach (var name in new[] { cac + "PaymentMeans", cac + "PaymentTerms" })
             {
                 var fields = original.Elements(name).ToArray();
-                if (fields.Length == 0) continue;
                 target.Elements(name).Remove();
+                if (fields.Length == 0) continue;
                 var following = name == cac + "PaymentMeans"
                     ? new HashSet<XName> { cac + "PaymentTerms", cac + "AllowanceCharge", cac + "TaxTotal", cac + "LegalMonetaryTotal", cac + "InvoiceLine", cac + "CreditNoteLine" }
                     : new HashSet<XName> { cac + "AllowanceCharge", cac + "TaxTotal", cac + "LegalMonetaryTotal", cac + "InvoiceLine", cac + "CreditNoteLine" };
@@ -706,6 +746,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
         foreach (var line in outputLines)
         {
             if (!selected.TryGetValue(Id(line), out var original)) throw new InvalidDataException("A generated line cannot be bound to the source selection.");
+            FrenchGroupedInverseFieldSelection15.RequireSupportedLine(original, cii);
             foreach (var attribute in original.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration))
             {
                 var existing = line.Attribute(attribute.Name);
@@ -792,9 +833,13 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     generatedSettlement.Add(new XElement(reference));
                 }
                 var fromAgreement = original.Elements(ram + "SpecifiedLineTradeAgreement").Single();
-                var partyReferenceNames = new HashSet<XName> { ram + "BuyerOrderReferencedDocument", ram + "SellerOrderReferencedDocument", ram + "ContractReferencedDocument" };
+                var partyReferenceNames = new HashSet<XName> { ram + "BuyerReference", ram + "BuyerRequisitionerTradeParty", ram + "ApplicableTradeDeliveryTerms",
+                    ram + "SellerOrderReferencedDocument", ram + "BuyerOrderReferencedDocument", ram + "QuotationReferencedDocument", ram + "ContractReferencedDocument",
+                    ram + "DemandForecastReferencedDocument", ram + "PromotionalDealReferencedDocument", ram + "AdditionalReferencedDocument" };
+                var accountNames = new HashSet<XName> { ram + "PayableSpecifiedTradeAccountingAccount", ram + "ReceivableSpecifiedTradeAccountingAccount",
+                    ram + "PurchaseSpecifiedTradeAccountingAccount", ram + "SalesSpecifiedTradeAccountingAccount", ram + "SpecifiedTradeSettlementFinancialCard" };
                 var hasPartyFields = fromAgreement.Elements().Any(e => partyReferenceNames.Contains(e.Name)) ||
-                    (originalSettlement?.Elements(ram + "ReceivableSpecifiedTradeAccountingAccount").Any() ?? false);
+                    (originalSettlement?.Elements().Any(e => accountNames.Contains(e.Name)) ?? false);
                 var copyPartyFields = !inverse;
                 if (inverse && hasPartyFields && (inverseLineFacts is null || !inverseLineFacts.TryGetValue(Id(original), out copyPartyFields)))
                     throw new InvalidDataException("The inverse line's party-specific fields require source-bound allocation.");
@@ -804,7 +849,7 @@ public static class FrenchGroupedUnitInvoiceBuilder15
                     var references = fromAgreement.Elements().Where(e => partyReferenceNames.Contains(e.Name)).ToArray();
                     var anchor = toAgreement.Elements().FirstOrDefault();
                     foreach (var reference in references) if (anchor is null) toAgreement.Add(new XElement(reference)); else anchor.AddBeforeSelf(new XElement(reference));
-                    foreach (var account in originalSettlement?.Elements(ram + "ReceivableSpecifiedTradeAccountingAccount") ?? []) generatedSettlement.Add(new XElement(account));
+                    foreach (var account in originalSettlement?.Elements().Where(e => accountNames.Contains(e.Name)) ?? []) generatedSettlement.Add(new XElement(account));
                 }
             }
             else

@@ -1,0 +1,136 @@
+// Applies caller-authenticated, source-bound inverse-unit field decisions.
+using System.Xml.Linq;
+using EInvoice.Validation;
+
+namespace EInvoice.SDK.France;
+
+/// <summary>Applicability of one captured inverse-unit field occurrence.</summary>
+/// <param name="Scope">Exactly "header", "payment" or "line".</param>
+/// <param name="LineId">Source DETAIL line ID for line scope; null otherwise.</param>
+/// <param name="Field">The source XML element local name in its documented scope.</param>
+/// <param name="Occurrence">Zero-based occurrence of that field within its source parent.</param>
+/// <param name="Applies">Whether this exact source occurrence applies to the inverse unit.</param>
+public sealed record FrenchGroupedInverseFieldFact15(string Scope, string? LineId, string Field, int Occurrence, bool Applies);
+
+internal static class FrenchGroupedInverseFieldSelection15
+{
+    private static readonly XNamespace Cii = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+    private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    private static readonly XNamespace Cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+    private static readonly XNamespace Cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
+    private static readonly HashSet<XName> CiiAgreementFields =
+    [Ram + "BuyerReference", Ram + "BuyerRequisitionerTradeParty", Ram + "ApplicableTradeDeliveryTerms", Ram + "SellerOrderReferencedDocument",
+     Ram + "BuyerOrderReferencedDocument", Ram + "QuotationReferencedDocument", Ram + "ContractReferencedDocument", Ram + "DemandForecastReferencedDocument",
+     Ram + "PromotionalDealReferencedDocument", Ram + "AdditionalReferencedDocument"];
+    private static readonly HashSet<XName> CiiAccountFields =
+    [Ram + "PayableSpecifiedTradeAccountingAccount", Ram + "ReceivableSpecifiedTradeAccountingAccount", Ram + "PurchaseSpecifiedTradeAccountingAccount",
+     Ram + "SalesSpecifiedTradeAccountingAccount", Ram + "SpecifiedTradeSettlementFinancialCard"];
+
+    internal static void RequireSupportedLine(XElement line, bool cii)
+    {
+        static void Known(XElement parent, HashSet<XName> supported)
+        {
+            if (parent.Elements().Any(element => !supported.Contains(element.Name)))
+                throw new InvalidDataException("A selected grouped line has unsupported source fields.");
+        }
+        if (cii)
+        {
+            Known(line, [Ram + "AssociatedDocumentLineDocument", Ram + "SpecifiedTradeProduct", Ram + "SpecifiedLineTradeAgreement", Ram + "SpecifiedLineTradeDelivery", Ram + "SpecifiedLineTradeSettlement"]);
+            var agreement = line.Elements(Ram + "SpecifiedLineTradeAgreement").Single();
+            var agreementSupported = new HashSet<XName>(CiiAgreementFields) { Ram + "GrossPriceProductTradePrice", Ram + "NetPriceProductTradePrice", Ram + "ItemSellerTradeParty" };
+            Known(agreement, agreementSupported);
+            var settlement = line.Elements(Ram + "SpecifiedLineTradeSettlement").Single();
+            var settlementSupported = new HashSet<XName>(CiiAccountFields) { Ram + "ApplicableTradeTax", Ram + "BillingSpecifiedPeriod", Ram + "SpecifiedTradeAllowanceCharge",
+                Ram + "SpecifiedTradeSettlementLineMonetarySummation", Ram + "InvoiceReferencedDocument", Ram + "AdditionalReferencedDocument" };
+            Known(settlement, settlementSupported);
+        }
+        else
+        {
+            var supported = new HashSet<XName> { Cbc + "ID", Cbc + "Note", Cbc + "InvoicedQuantity", Cbc + "CreditedQuantity", Cbc + "LineExtensionAmount",
+                Cbc + "TaxPointDate", Cbc + "AccountingCostCode", Cbc + "AccountingCost", Cbc + "PaymentPurposeCode", Cbc + "FreeOfChargeIndicator", Cac + "InvoicePeriod",
+                Cac + "OrderLineReference", Cac + "DespatchLineReference", Cac + "ReceiptLineReference", Cac + "BillingReference", Cac + "DocumentReference", Cac + "Delivery",
+                Cac + "AllowanceCharge", Cac + "TaxTotal", Cac + "WithholdingTaxTotal", Cac + "Item", Cac + "Price" };
+            if (line.Name == Cac + "CreditNoteLine") supported.Add(Cac + "DiscrepancyResponse");
+            Known(line, supported);
+        }
+    }
+
+    internal sealed record Selection(byte[] SharedSource, byte[] LineSource, IReadOnlyDictionary<string, bool> LineDecisions);
+
+    internal static Selection Select(byte[] source, byte[] selection, bool cii, IReadOnlyList<FrenchGroupedInverseFieldFact15> supplied, XmlInputLimits limits)
+    {
+        var facts = new Dictionary<(string Scope, string? LineId, string Field, int Occurrence), bool>();
+        foreach (var fact in supplied)
+        {
+            if (fact is null || fact.Scope is not ("header" or "payment" or "line") || string.IsNullOrWhiteSpace(fact.Field) ||
+                fact.Occurrence < 0 || (fact.Scope == "line" ? string.IsNullOrWhiteSpace(fact.LineId) : fact.LineId is not null) ||
+                !facts.TryAdd((fact.Scope, fact.LineId, fact.Field, fact.Occurrence), fact.Applies))
+                throw new InvalidDataException("An inverse field decision is invalid or duplicated.");
+        }
+        var seen = new HashSet<(string Scope, string? LineId, string Field, int Occurrence)>();
+        var shared = FrenchBoundedXml.Load(source);
+        var lines = FrenchBoundedXml.Load(selection);
+        var lineDecisions = new Dictionary<string, bool>(StringComparer.Ordinal);
+        void Filter(XElement parent, string scope, string? lineId, HashSet<XName> names, bool keepEmptyDelivery = false)
+        {
+            var counts = new Dictionary<XName, int>();
+            foreach (var element in parent.Elements().Where(element => names.Contains(element.Name)).ToArray())
+            {
+                if (keepEmptyDelivery && element.Name == Ram + "ApplicableHeaderTradeDelivery" && !element.HasElements &&
+                    !element.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration)) continue;
+                counts.TryGetValue(element.Name, out var index);
+                counts[element.Name] = index + 1;
+                var key = (scope, lineId, element.Name.LocalName, index);
+                if (!facts.TryGetValue(key, out var applies) || !seen.Add(key))
+                    throw new InvalidDataException("A captured inverse field lacks a unique allocation decision.");
+                if (applies) continue;
+                if (keepEmptyDelivery && element.Name == Ram + "ApplicableHeaderTradeDelivery")
+                {
+                    element.RemoveNodes();
+                    foreach (var attribute in element.Attributes().Where(attribute => !attribute.IsNamespaceDeclaration).ToArray()) attribute.Remove();
+                }
+                else element.Remove();
+            }
+        }
+        if (cii)
+        {
+            var document = shared.Elements(Cii + "ExchangedDocument").Single();
+            var transaction = shared.Elements(Cii + "SupplyChainTradeTransaction").Single();
+            var agreement = transaction.Elements(Ram + "ApplicableHeaderTradeAgreement").Single();
+            var settlement = transaction.Elements(Ram + "ApplicableHeaderTradeSettlement").Single();
+            Filter(document, "header", null, [Ram + "IncludedNote", Ram + "CopyIndicator"]);
+            Filter(agreement, "header", null, [Ram + "BuyerReference", Ram + "SellerOrderReferencedDocument", Ram + "BuyerOrderReferencedDocument", Ram + "ContractReferencedDocument", Ram + "AdditionalReferencedDocument", Ram + "SpecifiedProcuringProject"]);
+            Filter(transaction, "header", null, [Ram + "ApplicableHeaderTradeDelivery"], keepEmptyDelivery: true);
+            Filter(settlement, "payment", null, [Ram + "CreditorReferenceID", Ram + "PaymentReference", Ram + "PayeeTradeParty", Ram + "SpecifiedTradeSettlementPaymentMeans", Ram + "SpecifiedTradePaymentTerms"]);
+            foreach (var line in lines.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "IncludedSupplyChainTradeLineItem"))
+            {
+                var ids = line.Elements(Ram + "AssociatedDocumentLineDocument").Elements(Ram + "LineID").Take(2).ToArray();
+                if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !lineDecisions.TryAdd(ids[0].Value, true))
+                    throw new InvalidDataException("A selected inverse line is ambiguous.");
+                RequireSupportedLine(line, true);
+                var lineAgreement = line.Elements(Ram + "SpecifiedLineTradeAgreement").Single();
+                Filter(lineAgreement, "line", ids[0].Value, CiiAgreementFields);
+                var lineSettlement = line.Elements(Ram + "SpecifiedLineTradeSettlement").Single();
+                Filter(lineSettlement, "line", ids[0].Value, CiiAccountFields);
+            }
+        }
+        else
+        {
+            Filter(shared, "header", null, [Cbc + "Note", Cbc + "AccountingCost", Cbc + "BuyerReference", Cbc + "CopyIndicator", Cac + "Delivery", Cac + "OrderReference", Cac + "DespatchDocumentReference", Cac + "ReceiptDocumentReference", Cac + "OriginatorDocumentReference", Cac + "ContractDocumentReference", Cac + "AdditionalDocumentReference", Cac + "ProjectReference"]);
+            Filter(shared, "payment", null, [Cbc + "DueDate", Cac + "PayeeParty", Cac + "PaymentMeans", Cac + "PaymentTerms"]);
+            var lineName = lines.Name.LocalName == "Invoice" ? Cac + "InvoiceLine" : Cac + "CreditNoteLine";
+            foreach (var line in lines.Elements(lineName))
+            {
+                var ids = line.Elements(Cbc + "ID").Take(2).ToArray();
+                if (ids.Length != 1 || ids[0].HasElements || string.IsNullOrWhiteSpace(ids[0].Value) || !lineDecisions.TryAdd(ids[0].Value, true))
+                    throw new InvalidDataException("A selected inverse line is ambiguous.");
+                RequireSupportedLine(line, false);
+                var names = new HashSet<XName> { Cbc + "AccountingCostCode", Cbc + "AccountingCost", Cbc + "PaymentPurposeCode", Cac + "OrderLineReference", Cac + "DespatchLineReference", Cac + "ReceiptLineReference" };
+                if (lineName == Cac + "CreditNoteLine") names.Add(Cac + "DiscrepancyResponse");
+                Filter(line, "line", ids[0].Value, names);
+            }
+        }
+        if (seen.Count != facts.Count) throw new InvalidDataException("An inverse field decision does not match the captured source and selected lines.");
+        return new(FrenchReporting15DocumentBuilder.SerializeBounded(shared, limits), FrenchReporting15DocumentBuilder.SerializeBounded(lines, limits), lineDecisions);
+    }
+}
