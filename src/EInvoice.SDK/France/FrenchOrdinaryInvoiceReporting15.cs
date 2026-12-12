@@ -519,12 +519,12 @@ public static class FrenchOrdinaryInvoiceReporting15
             if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT") continue;
             foreach (var amount in tax.Elements().Where(field => field.Name == Ram + "BasisAmount" || field.Name == Ram + "CalculatedAmount"))
             {
-                var currency = amount.Attribute("currencyID");
-                if (currency is null) continue;
-                // Only the currency is representable by the invoice-level currency;
-                // removing it must not hide other amount metadata from projection.
+                // Other metadata is not representable even when the optional
+                // currency attribute is absent and no reader adaptation is needed.
                 if (amount.HasElements || amount.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "currencyID"))
                     throw new InvalidDataException("A CII VAT breakdown amount contains metadata that cannot be projected losslessly.");
+                var currency = amount.Attribute("currencyID");
+                if (currency is null) continue;
                 if (string.IsNullOrWhiteSpace(currency.Value) || !string.Equals(currency.Value, currencies[0].Value, StringComparison.Ordinal))
                     throw new InvalidDataException("A CII VAT breakdown amount currency does not match the invoice currency.");
                 currency.Remove();
