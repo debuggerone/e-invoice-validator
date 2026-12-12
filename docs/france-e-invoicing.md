@@ -332,6 +332,8 @@ For 1.4 G7.08, when an unambiguous message sender or recipient identifies the pu
 
 For 1.4 G7.32, an identified public-platform message about an F1, F10, lifecycle-message or directory business object requires message recipients with roles and qualified identifiers. The check requires a unique compatible reference profile and object type and excludes unreadable-flow status 501; ambiguous or unsupported subject combinations remain incomplete.
 
+For those non-invoice business-object references, the 1.4 check also applies P1.18 to populated characteristic amounts, G1.24 to supplied VAT rates and G7.12 to amount codes. It does not apply the amount-code list to characteristics without a populated amount; mixed or duplicate values remain incomplete.
+
 For a single reference identified as a transport flow by profile `urn.cpro.gouv.fr:1p0:CDV:flux` and object type `303`, G7.32 also checks that a message emitted by the identified public platform does not populate recipient roles or identifiers. Ambiguous sender, subject or mixed-content recipient fields remain incomplete.
 
 For 1.4 G7.14, identified public-platform references with object types 303, 305 or 306 use their mapped flow, lifecycle-message or directory profiles. Type 304 can mean F1 or reporting flows 8, 9 and 10; selecting F1 or F10 requires hash- and object-identifier-bound subject facts, and F10 additionally requires `reportingFlowNumber: 10`. Unsupported or ambiguous type-304 subjects remain incomplete. Unreadable status 501 is checked only as an explicitly typed flow, not inferred to be an ordinary business object.
