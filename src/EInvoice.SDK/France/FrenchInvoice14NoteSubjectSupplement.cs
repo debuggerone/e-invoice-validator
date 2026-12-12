@@ -4,7 +4,7 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.France;
 
-/// <summary>Checks published 1.4 required and unique invoice note subjects, not the meaning of note text.</summary>
+/// <summary>Checks published 1.4 required and unique invoice note subjects and text presence, not text meaning.</summary>
 public static class FrenchInvoice14NoteSubjectSupplement
 {
     public static FrenchInvoice15BusinessResult Check(byte[] xml)
@@ -35,6 +35,7 @@ public static class FrenchInvoice14NoteSubjectSupplement
             if (notes.Length > 10000) return Incomplete();
             string[] subjects = ["PMT", "PMD", "AAB", "TXD"];
             var counts = subjects.ToDictionary(code => code, _ => 0, StringComparer.Ordinal);
+            var missingContent = new HashSet<string>(StringComparer.Ordinal);
             var unknown = false;
             foreach (var note in notes)
             {
@@ -42,7 +43,17 @@ public static class FrenchInvoice14NoteSubjectSupplement
                 {
                     var codes = note.Elements(ram + "SubjectCode").Take(2).ToArray();
                     if (codes.Length > 1 || codes.Any(code => code.HasElements)) { unknown = true; continue; }
-                    if (codes.Length == 1 && counts.ContainsKey(codes[0].Value)) counts[codes[0].Value]++;
+                    if (codes.Length == 1 && counts.ContainsKey(codes[0].Value))
+                    {
+                        var subject = codes[0].Value;
+                        counts[subject]++;
+                        if (subject != "TXD")
+                        {
+                            var content = note.Elements(ram + "Content").Take(2).ToArray();
+                            if (content.Length > 1 || content.Any(text => text.HasElements)) unknown = true;
+                            else if (content.Length == 0 || string.IsNullOrWhiteSpace(content[0].Value)) missingContent.Add(subject);
+                        }
+                    }
                 }
                 else
                 {
@@ -57,6 +68,16 @@ public static class FrenchInvoice14NoteSubjectSupplement
                         {
                             counts[subject]++;
                             index += marker.Length;
+                            if (subject != "TXD")
+                            {
+                                var end = note.Value.Length;
+                                foreach (var other in subjects)
+                                {
+                                    var next = note.Value.IndexOf("#" + other + "#", index, StringComparison.Ordinal);
+                                    if (next >= 0 && next < end) end = next;
+                                }
+                                if (string.IsNullOrWhiteSpace(note.Value[index..end])) missingContent.Add(subject);
+                            }
                         }
                     }
                 }
@@ -64,6 +85,8 @@ public static class FrenchInvoice14NoteSubjectSupplement
             var issues = new List<Issue>();
             if (!unknown && subjects.Take(3).Any(subject => counts[subject] == 0))
                 issues.Add(new Issue("france-invoice-1.4", "error", "Invoice notes require subjects PMT, PMD and AAB.", "BR-FR-05"));
+            if (missingContent.Count > 0)
+                issues.Add(new Issue("france-invoice-1.4", "error", "A required invoice note has no text.", "BR-FR-05"));
             if (subjects.Any(subject => counts[subject] > 1))
                 issues.Add(new Issue("france-invoice-1.4", "error", "Invoice note subjects PMT, PMD, AAB and TXD must each be unique.", "BR-FR-06"));
             if (unknown) issues.Add(new Issue("france-invoice-1.4", "information", "Some invoice note subjects are ambiguous."));
