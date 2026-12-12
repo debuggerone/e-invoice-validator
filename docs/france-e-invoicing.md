@@ -780,3 +780,5 @@ Grouped reporting checks adjustment indicator structure and attributes before pr
 The grouped invoice-to-report converter applies the same period-field check to header periods as to detail periods; unrepresentable source descriptions and completion dates remain explicit incomplete outcomes.
 
 Grouped reporting checks selected detail quantities, price bases, unit prices and line amounts for unsupported metadata and explicit currency conflicts before projection. Such inputs return an incomplete outcome instead of silently dropping unit metadata or relabeling amounts.
+
+Grouped reporting rejects selected price metadata and CII effective or net-price adjustments when the report projection has no corresponding field; it retains the supported gross and net price amounts, bases and gross-price adjustments subject to the existing exact-conversion checks.

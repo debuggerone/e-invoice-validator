@@ -105,6 +105,7 @@ public static class FrenchGroupedInvoiceReporting15
                     EnsureMappedProductFields(rawLines[index], cii);
                     EnsureMappedLinePeriods(rawLines[index], cii);
                     EnsureMappedLineNumberMetadata(rawLines[index], cii);
+                    EnsureMappedLinePrices(rawLines[index], cii);
                 }
             }
             IReadOnlyList<FrenchReportingView15> views = cii
@@ -121,6 +122,26 @@ public static class FrenchGroupedInvoiceReporting15
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
+        }
+    }
+
+    private static void EnsureMappedLinePrices(XElement line, bool cii)
+    {
+        XNamespace cac = "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2";
+        var agreement = cii ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Single() : null;
+        if (agreement?.Elements(Ram + "EffectiveNetProductTradePrice").Any() == true)
+            throw new InvalidDataException("A selected grouped line effective price cannot be projected into the report.");
+        var prices = cii ? agreement!.Elements().Where(element => element.Name == Ram + "GrossPriceProductTradePrice" || element.Name == Ram + "NetPriceProductTradePrice") : line.Elements(cac + "Price");
+        foreach (var price in prices)
+        {
+            var allowed = cii ? new HashSet<XName> { Ram + "ChargeAmount", Ram + "BasisQuantity", Ram + "AppliedTradeAllowanceCharge" } :
+                new HashSet<XName> { Cbc + "PriceAmount", Cbc + "BaseQuantity", cac + "AllowanceCharge" };
+            if (price.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
+                price.Elements().Any(field => !allowed.Contains(field.Name)) ||
+                price.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
+                throw new InvalidDataException("A selected grouped line price contains fields that cannot be projected into the report.");
+            if (cii && price.Name == Ram + "NetPriceProductTradePrice" && price.Elements(Ram + "AppliedTradeAllowanceCharge").Any())
+                throw new InvalidDataException("A selected grouped net price adjustment cannot be projected into the report.");
         }
     }
 
