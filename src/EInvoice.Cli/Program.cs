@@ -73,7 +73,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--large-input]");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
 output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive|--seller-directory-evidence=PATH] [--buyer-siren-active|--buyer-siren-inactive|--buyer-directory-evidence=PATH] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH | --note-meanings-evidence=PATH] [--required-note-content=PATH | --required-note-content-evidence=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--price-change-evidence=PATH] [--adjustment-meaning-evidence=PATH] [--effective-price-evidence=PATH] [--typed-price-vat-evidence=PATH] [--vat-breakdown-evidence=PATH] [--vat-inclusive-adjustments=PATH] [--vat-inclusive-total=PATH] [--accounting-vat-evidence=PATH] [--vat-category-evidence=PATH] [--card-date-evidence=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
-    output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--transport-evidence=PATH] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--invoice-evidence=PATH] [--reporting-periods=PATH] [--status-subject=SUBJECT] [--reference-context=PATH] [--platform-context=PATH] [--sender-public-platform|--sender-not-public-platform] [--reason-evidence=PATH] [--timestamp-cet|--timestamp-not-cet|--status-time-cet|--status-time-not-cet] [--status-time-context=PATH] [--paris-timestamps=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
+    output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--transport-evidence=PATH] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--invoice-evidence=PATH] [--reporting-periods=PATH] [--status-subject=SUBJECT] [--reference-context=PATH] [--platform-context=PATH] [--sender-public-platform|--sender-not-public-platform] [--reason-evidence=PATH] [--timestamp-cet|--timestamp-not-cet|--status-time-cet|--status-time-not-cet] [--status-time-context=PATH] [--transition-evidence=PATH --transition-policy=PATH] [--paris-timestamps=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-schema-check <schema-package> <descriptor-sha256> <document.xml> [--large-input]");
     output.WriteLine("  einvoice france-codelist-check <descriptor.json> <descriptor-sha256> <document.xml> [--rejected-emission|--rejected-reception]");
     output.WriteLine("  einvoice rules-sign <rule-package-root> <private-key.pem> <signature-file>");
@@ -985,7 +985,8 @@ static byte[] ReadCdarContextJson(string path)
     }
     Check(document.RootElement);
     if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("CDAR context must be an object.");
-    if (document.RootElement.TryGetProperty("references", out var references) && references.ValueKind == JsonValueKind.Object)
+    foreach (var property in new[] { "references", "priorByReference" })
+    if (document.RootElement.TryGetProperty(property, out var references) && references.ValueKind == JsonValueKind.Object)
         foreach (var item in references.EnumerateObject())
             if (!int.TryParse(item.Name, NumberStyles.None, CultureInfo.InvariantCulture, out var position) || position <= 0 ||
                 item.Name != position.ToString(CultureInfo.InvariantCulture)) throw new InvalidDataException("Invalid CDAR reference position.");
@@ -2296,7 +2297,7 @@ try
     if (args.Length >= 4 && args[0] == "france-1.5-cdar" &&
         (args[3] is "--public-platform" or "--other-recipient"))
     {
-        string? file = null, sbdh = null, sellerId = null, sellerIdsPath = null, invoiceDatesPath = null, codeListPath = null, codeListHash = null, periodsPath = null, publicKeyPath = null, signaturePath = null, manifestHash = null, schemaPath = null, schemaHash = null, reasonEvidencePath = null, transportPath = null, invoiceEvidencePath = null, parisTimePath = null, referencePath = null, platformPath = null, statusTimePath = null;
+        string? file = null, sbdh = null, sellerId = null, sellerIdsPath = null, invoiceDatesPath = null, codeListPath = null, codeListHash = null, periodsPath = null, publicKeyPath = null, signaturePath = null, manifestHash = null, schemaPath = null, schemaHash = null, reasonEvidencePath = null, transportPath = null, invoiceEvidencePath = null, parisTimePath = null, referencePath = null, platformPath = null, statusTimePath = null, transitionEvidencePath = null, transitionPolicyPath = null;
         DateOnly? schemaDate = null;
         bool? rejectedAtEmission = null, isB2g = null, timestampIsCet = null, emittedByPublicPlatform = null;
         FrenchStatusSubject? statusSubject = null;
@@ -2313,6 +2314,8 @@ try
             else if (option.StartsWith("--invoice-evidence=", StringComparison.Ordinal) && invoiceEvidencePath is null && option.Length > "--invoice-evidence=".Length) invoiceEvidencePath = option["--invoice-evidence=".Length..];
             else if (option.StartsWith("--paris-timestamps=", StringComparison.Ordinal) && parisTimePath is null && option.Length > "--paris-timestamps=".Length) parisTimePath = option["--paris-timestamps=".Length..];
             else if (option.StartsWith("--status-time-context=", StringComparison.Ordinal) && statusTimePath is null && option.Length > "--status-time-context=".Length) statusTimePath = option["--status-time-context=".Length..];
+            else if (option.StartsWith("--transition-evidence=", StringComparison.Ordinal) && transitionEvidencePath is null && option.Length > "--transition-evidence=".Length) transitionEvidencePath = option["--transition-evidence=".Length..];
+            else if (option.StartsWith("--transition-policy=", StringComparison.Ordinal) && transitionPolicyPath is null && option.Length > "--transition-policy=".Length) transitionPolicyPath = option["--transition-policy=".Length..];
             else if (option.StartsWith("--reporting-periods=", StringComparison.Ordinal) && periodsPath is null) periodsPath = option[20..];
             else if (option.StartsWith("--reason-evidence=", StringComparison.Ordinal) && reasonEvidencePath is null && option.Length > 18) reasonEvidencePath = option[18..];
             else if (option.StartsWith("--reference-context=", StringComparison.Ordinal) && referencePath is null && option.Length > "--reference-context=".Length) referencePath = option["--reference-context=".Length..];
@@ -2368,7 +2371,7 @@ try
             }
             else return Usage();
         }
-        if ((codeListPath is null) != (codeListHash is null) || (publicKeyPath is null) != (signaturePath is null) || (schemaPath is null) != (schemaHash is null) || (schemaDate is not null && schemaPath is null) || (rejectedAtEmission is not null && codeListPath is null) || (sellerId is not null && sellerIdsPath is not null) || (transportPath is not null && (file is not null || sbdh is not null)) || (invoiceEvidencePath is not null && (invoiceDatesPath is not null || sellerId is not null || sellerIdsPath is not null)) || ((referencePath is not null || platformPath is not null) && statusSubject is null)) return Usage();
+        if ((transitionEvidencePath is null) != (transitionPolicyPath is null) || (codeListPath is null) != (codeListHash is null) || (publicKeyPath is null) != (signaturePath is null) || (schemaPath is null) != (schemaHash is null) || (schemaDate is not null && schemaPath is null) || (rejectedAtEmission is not null && codeListPath is null) || (sellerId is not null && sellerIdsPath is not null) || (transportPath is not null && (file is not null || sbdh is not null)) || (invoiceEvidencePath is not null && (invoiceDatesPath is not null || sellerId is not null || sellerIdsPath is not null)) || ((referencePath is not null || platformPath is not null) && statusSubject is null)) return Usage();
         var codeLists = codeListPath is null ? null : French15CodeLists.Load(ReadInput(codeListPath), codeListHash!);
         var limits = largeInput ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
         var validator = new French15CompositeValidator(LoadFrenchPackage(args[1], publicKeyPath, signaturePath, manifestHash), null, limits);
@@ -2388,6 +2391,14 @@ try
         var result = schema is null
             ? validator.CheckCdarWithStatusTime(xml, args[3] == "--public-platform", referenceContext, platformContext, statusTime, reasonEvidence, timestampIsCet, file, sbdh, sellerId, codeLists, rejectedAtEmission, dates, sellers, periods, isB2g, statusSubject, emittedByPublicPlatform, transportEvidence, invoiceEvidence, parisEvidence)
             : validator.CheckCdarWithSchemaAndStatusTime(xml, args[3] == "--public-platform", schema, referenceContext, platformContext, statusTime, reasonEvidence, timestampIsCet, file, sbdh, sellerId, codeLists, rejectedAtEmission, dates, sellers, periods, isB2g, statusSubject, emittedByPublicPlatform, transportEvidence, invoiceEvidence, parisEvidence);
+        if (transitionEvidencePath is not null)
+        {
+            var transitionEvidence = JsonSerializer.Deserialize<FrenchCdarTransitionEvidence15>(ReadCdarContextJson(transitionEvidencePath), CdarContextOptions())
+                ?? throw new InvalidDataException("Missing CDAR transition evidence.");
+            var transitionPolicy = JsonSerializer.Deserialize<FrenchCdarTransitionPolicy15>(ReadCdarContextJson(transitionPolicyPath!), CdarContextOptions())
+                ?? throw new InvalidDataException("Missing CDAR transition policy.");
+            result = FrenchCdar15Transitions.Apply(result, xml, statusSubject, transitionEvidence, transitionPolicy, limits);
+        }
         Console.WriteLine(JsonSerializer.Serialize(result));
         return result.Outcome == "rejected" ? 2 : 3;
     }

@@ -23,6 +23,27 @@ public static class FrenchCdar15Transitions
     private static readonly XNamespace Rsm = "urn:un:unece:uncefact:data:standard:CrossDomainAcknowledgementAndResponse:100";
     private static readonly XNamespace Ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
 
+    /// <summary>Adds selected transition findings to an existing composite result.</summary>
+    public static French15CompositeResult Apply(French15CompositeResult result, byte[] xml, FrenchStatusSubject? subject,
+        FrenchCdarTransitionEvidence15? evidence, FrenchCdarTransitionPolicy15? policy, XmlInputLimits? limits = null)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        using var limitScope = FrenchBoundedXml.UseLimits(limits ?? new XmlInputLimits());
+        var transition = Check(xml, subject is null or FrenchStatusSubject.Invoice ? evidence : null, policy);
+        var error = transition.Issues.FirstOrDefault(i => i.Severity == "error");
+        var combined = transition.Issues.Concat(result.Issues).Take(1001).ToArray();
+        if (combined.Length > 1000)
+        {
+            var retained = combined.Take(999).ToList();
+            var existingError = result.Outcome == "rejected" ? result.Issues.FirstOrDefault(i => i.Severity == "error") : null;
+            if (existingError is not null && !retained.Contains(existingError)) retained[^1] = existingError;
+            if (error is not null && !retained.Contains(error)) retained[^2] = error;
+            retained.Add(new Issue("france-cdar-transition", "information", "Combined diagnostics were truncated at 1000 entries."));
+            combined = retained.ToArray();
+        }
+        return result with { Outcome = error is not null ? "rejected" : result.Outcome, Issues = Array.AsReadOnly(combined) };
+    }
+
     /// <remarks>The caller authenticates the policy and history. No built-in transition table or full lifecycle conformance is asserted.</remarks>
     public static FrenchCdar15SupplementResult Check(byte[] xml, FrenchCdarTransitionEvidence15? evidence, FrenchCdarTransitionPolicy15? policy)
     {

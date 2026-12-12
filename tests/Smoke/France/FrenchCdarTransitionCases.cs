@@ -22,6 +22,12 @@ internal static class FrenchCdarTransitionCases
             !mismatch.Complete && !mismatch.Issues.Any(i => i.Severity == "error") &&
             !stale.Complete && !stale.Issues.Any(i => i.Severity == "error"),
             "Caller-authenticated transition policies require exact reference history and message binding");
+        var baseline = new French15CompositeResult("incomplete", "baseline", []);
+        var integrated = FrenchCdar15Transitions.Apply(baseline, xml, FrenchStatusSubject.Invoice, evidence, policy);
+        var wrongSubject = FrenchCdar15Transitions.Apply(baseline, xml, FrenchStatusSubject.DirectoryData, evidence, policy);
+        check(integrated.Outcome == "rejected" && integrated.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error") &&
+            wrongSubject.Outcome == "incomplete" && !wrongSubject.Issues.Any(i => i.Severity == "error"),
+            "The composite retains transition violations and does not apply invoice history to a different subject");
         var unknown = FrenchCdar15Transitions.Check(xml, evidence with { PriorByReference = new Dictionary<int, FrenchCdarPriorStatus15>
         { [1] = new("INV-1", "200"), [2] = new("INV-2", "unknown") } }, policy);
         check(!unknown.Complete && unknown.Issues.Any(i => i.Rule == "FRANCE-CDAR-TRANSITION" && i.Severity == "error"),

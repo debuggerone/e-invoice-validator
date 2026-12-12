@@ -9,6 +9,8 @@ public sealed record FrenchCdar15Context
     public FrenchCdarPlatformEvidence15? Platform { get; init; }
     public FrenchCdarStatusTime15Evidence? StatusTime { get; init; }
     public FrenchCdar15ReasonEvidence? Reasons { get; init; }
+    public FrenchCdarTransitionEvidence15? TransitionEvidence { get; init; }
+    public FrenchCdarTransitionPolicy15? TransitionPolicy { get; init; }
     public bool? TimestampIsCet { get; init; }
     public string? OriginalFileName { get; init; }
     public string? SbdhInstanceId { get; init; }
@@ -34,16 +36,20 @@ public static class FrenchCdar15EntryPoint
     {
         ArgumentNullException.ThrowIfNull(validator);
         ArgumentNullException.ThrowIfNull(context);
-        if (context.Schema is { } schema)
-            return validator.CheckCdarWithSchemaAndStatusTime(xml, context.AddressedToPublicPlatform, schema,
+        ArgumentNullException.ThrowIfNull(xml);
+        var snapshot = xml.Length > validator.InputLimits.MaxBytes ? xml : (byte[])xml.Clone();
+        var result = context.Schema is { } schema
+            ? validator.CheckCdarWithSchemaAndStatusTime(snapshot, context.AddressedToPublicPlatform, schema,
+                context.Reference, context.Platform, context.StatusTime, context.Reasons, context.TimestampIsCet,
+                context.OriginalFileName, context.SbdhInstanceId, context.InvoiceSellerId, context.CodeLists,
+                context.RejectedAtEmission, context.InvoiceDates, context.InvoiceSellerIds, context.ReportingPeriods,
+                context.IsB2g, context.StatusSubject, context.EmittedByPublicPlatform, context.Transport, context.Invoice, context.ParisTimestamps)
+            : validator.CheckCdarWithStatusTime(snapshot, context.AddressedToPublicPlatform,
                 context.Reference, context.Platform, context.StatusTime, context.Reasons, context.TimestampIsCet,
                 context.OriginalFileName, context.SbdhInstanceId, context.InvoiceSellerId, context.CodeLists,
                 context.RejectedAtEmission, context.InvoiceDates, context.InvoiceSellerIds, context.ReportingPeriods,
                 context.IsB2g, context.StatusSubject, context.EmittedByPublicPlatform, context.Transport, context.Invoice, context.ParisTimestamps);
-        return validator.CheckCdarWithStatusTime(xml, context.AddressedToPublicPlatform,
-            context.Reference, context.Platform, context.StatusTime, context.Reasons, context.TimestampIsCet,
-            context.OriginalFileName, context.SbdhInstanceId, context.InvoiceSellerId, context.CodeLists,
-            context.RejectedAtEmission, context.InvoiceDates, context.InvoiceSellerIds, context.ReportingPeriods,
-            context.IsB2g, context.StatusSubject, context.EmittedByPublicPlatform, context.Transport, context.Invoice, context.ParisTimestamps);
+        return snapshot.Length > validator.InputLimits.MaxBytes || (context.TransitionEvidence is null && context.TransitionPolicy is null) ? result :
+            FrenchCdar15Transitions.Apply(result, snapshot, context.StatusSubject, context.TransitionEvidence, context.TransitionPolicy, validator.InputLimits);
     }
 }
