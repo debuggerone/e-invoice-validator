@@ -271,6 +271,8 @@ public static class FrenchCdar14Validator
                     }
                     Required(document, Ram + "IssueDateTime", "BR-FR-CDV-04", "A lifecycle issue timestamp group is required.");
                     Required(document, Ram + "SenderTradeParty", "BR-FR-CDV-05", "A lifecycle sender is required.");
+                    if (invoiceProfile)
+                        Required(document, Ram + "IssuerTradeParty", "AFNOR-1.4-CARDINALITY-MDG-16", "A lifecycle issuer group is required by the 1.4 mapping.");
                     foreach (var sender in document.Elements(Ram + "SenderTradeParty"))
                     {
                         RequiredValue(sender.Elements(Ram + "RoleCode"), "BR-FR-CDV-06", "A lifecycle sender role is required.");
@@ -332,6 +334,11 @@ public static class FrenchCdar14Validator
                 }
                 foreach (var acknowledgement in root.Elements(Rsm + "AcknowledgementDocument"))
                 {
+                    if (invoiceProfile)
+                    {
+                        Required(acknowledgement, Ram + "MultipleReferencesIndicator", "AFNOR-1.4-CARDINALITY-MDG-30", "A multiple-reference indicator group is required by the 1.4 mapping.");
+                        Required(acknowledgement, Ram + "IssueDateTime", "AFNOR-1.4-CARDINALITY-MDG-31", "A status timestamp group is required by the 1.4 mapping.");
+                    }
                     var messageTypes = acknowledgement.Elements(Ram + "TypeCode").Take(2).ToArray();
                     if (messageTypes.Length <= 1 && !messageTypes.Any(t => t.HasElements) &&
                         (messageTypes.Length == 0 || messageTypes[0].Value is not ("23" or "305")) && issues.Count < 999)
