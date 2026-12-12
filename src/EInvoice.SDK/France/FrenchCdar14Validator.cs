@@ -1176,6 +1176,25 @@ public static class FrenchCdar14Validator
                                     !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID")))) && issues.Count < 999)
                                     issues.Add(new Issue("france-cdar-1.4", "error", "Each public-platform business-object recipient requires a qualified identifier.", "FR-PPF-G7-32"));
                             }
+                            foreach (var characteristic in details.SelectMany(d => d.Elements(Ram + "SpecifiedDocumentCharacteristic")))
+                            {
+                                var amounts = characteristic.Elements(Ram + "ValueAmount").Take(2).ToArray();
+                                var rates = characteristic.Elements(Ram + "ValuePercent").Take(2).ToArray();
+                                var amountCodes = characteristic.Elements(Ram + "TypeCode").Take(2).ToArray();
+                                if (rates.Length == 1 && !rates[0].HasElements && !ValidPublicVatRate(rates[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform VAT rate is not permitted.", "FR-PPF-G1-24"));
+                                if (amounts.Length == 1 && !amounts[0].HasElements && !string.IsNullOrWhiteSpace(amounts[0].Value))
+                                {
+                                    if (rates.Length <= 1 && !rates.Any(r => r.HasElements) &&
+                                        (rates.Length == 0 || string.IsNullOrWhiteSpace(rates[0].Value)) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform amount requires an applicable VAT rate.", "FR-PPF-P1-18"));
+                                    // MDT-207 also represents non-amount data;
+                                    // only apply G7.12 to a populated amount.
+                                    if (amountCodes.Length == 1 && !amountCodes[0].HasElements && !string.IsNullOrWhiteSpace(amountCodes[0].Value) &&
+                                        !PublicAmountTypes.Contains(amountCodes[0].Value) && issues.Count < 999)
+                                        issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform amount code is not permitted.", "FR-PPF-G7-12"));
+                                }
+                            }
                         }
                         var publicRejection = statuses.Length == 1 && !statuses[0].HasElements && PublicBusinessRejectionStatuses.Contains(statuses[0].Value) ||
                             details.Any(d =>
