@@ -334,3 +334,6 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceTaxSubtotal))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceTotals))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceXml))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchTransactionReporting15Context))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchPaymentReporting15Context))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReporting15EntryPoints))]
