@@ -91,6 +91,15 @@ internal static class JsonCases
         check(ublTarget.Document.Id == "INV-1" && ublTarget.Document.Lines.Single().UnitPrice == 90m &&
             ublTarget.Calculate && ciiTarget.Document.Syntax == InvoiceSyntax.CrossIndustryInvoice && !ciiTarget.Calculate,
             "JSON v2 maps business data to explicit targets and leaves calculation opt-in");
+        var booked = InvoiceJsonV2.Read(Bytes("""{"version":"2","invoice":{"invoiceNumber":"INV-2","invoiceTypeCode":"380","payment":{"meansCode":"30","accountIdentifier":"DE123"},"vatBreakdown":[{"categoryCode":"S","rate":19,"taxableAmount":180,"taxAmount":34.2}],"totals":{"netAmount":180,"vatAmount":34.2,"grossAmount":214.2,"payableAmount":214.2},"invoiceLines":[{"id":"1","quantity":2,"netUnitPrice":90,"netAmount":180,"vatCategoryCode":"S","vatRate":19}]}}"""));
+        var bookedTarget = InvoiceJsonV2.SelectTarget(booked, InvoiceSyntax.UblInvoice);
+        check(bookedTarget.Document.Totals?.PayableAmount == 214.2m && bookedTarget.Document.TaxSubtotals.Single().TaxAmount == 34.2m &&
+            bookedTarget.Document.Payment?.AccountId == "DE123" && bookedTarget.Document.Lines.Single().NetAmount == 180m,
+            "JSON v2 preserves supplied invoice amounts and payment information");
+        var bookedCalculationRejected = false;
+        try { _ = InvoiceJson.PrepareXml(InvoiceJsonV2.SelectTarget(booked, InvoiceSyntax.UblInvoice, calculate: true)); }
+        catch (ArgumentException) { bookedCalculationRejected = true; }
+        check(bookedCalculationRejected, "JSON v2 calculation does not overwrite supplied booked amounts");
         var v2Rejected = 0;
         foreach (var invalid in new[] {
             """{"version":"2","invoice":{"invoiceNumber":"a","invoiceNumber":"b"}}""",
@@ -108,6 +117,6 @@ internal static class JsonCases
         try { _ = ExistingPdfJson.Read(Bytes(envelope.Replace("\"pdf\":\"JVBERg==\"", "\"pdf\":\"JVBERg==\",\"pdf\":\"JVBERg==\"", StringComparison.Ordinal))); }
         catch (JsonException) { duplicateEnvelope = true; }
         check(duplicateEnvelope, "Existing PDF envelope rejects duplicate PDF properties");
-        return 17;
+        return 19;
     }
 }

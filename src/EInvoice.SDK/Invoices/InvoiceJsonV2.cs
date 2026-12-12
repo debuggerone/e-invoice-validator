@@ -10,11 +10,23 @@ public sealed record InvoiceJsonV2Input(string Version, InvoiceJsonV2Document In
 public sealed record InvoiceJsonV2Document(
     string? InvoiceNumber, DateOnly? IssueDate, DateOnly? DueDate, string? InvoiceTypeCode,
     string? CurrencyCode, string? BuyerReference, InvoiceJsonV2Party? Seller,
-    InvoiceJsonV2Party? Buyer, IReadOnlyList<InvoiceJsonV2Line>? InvoiceLines);
+    InvoiceJsonV2Party? Buyer, IReadOnlyList<InvoiceJsonV2Line>? InvoiceLines,
+    DateOnly? DeliveryDate = null, DateOnly? TaxPointDate = null, DateOnly? PeriodStart = null,
+    DateOnly? PeriodEnd = null, string? PurchaseOrderReference = null, string? ContractReference = null,
+    string? PreviousInvoiceNumber = null, DateOnly? PreviousInvoiceDate = null, string? Note = null,
+    string? PaymentTerms = null, string? PaymentReference = null, InvoiceJsonV2Payment? Payment = null,
+    IReadOnlyList<InvoiceJsonV2Tax>? VatBreakdown = null, InvoiceJsonV2Totals? Totals = null);
 public sealed record InvoiceJsonV2Party(string? Name, string? VatIdentifier, InvoiceJsonV2Address? Address);
 public sealed record InvoiceJsonV2Address(string? Street, string? PostalCode, string? City, string? CountryCode);
 public sealed record InvoiceJsonV2Line(string? Id, string? ItemName, decimal? Quantity, string? UnitCode,
-    decimal? NetUnitPrice, string? VatCategoryCode, decimal? VatRate, decimal? NetAmount);
+    decimal? NetUnitPrice, string? VatCategoryCode, decimal? VatRate, decimal? NetAmount,
+    decimal? PriceBaseQuantity = null, string? Description = null);
+public sealed record InvoiceJsonV2Payment(string? MeansCode, string? AccountIdentifier, string? FinancialInstitutionIdentifier);
+public sealed record InvoiceJsonV2Tax(string? CategoryCode, decimal? Rate, decimal? TaxableAmount,
+    decimal? TaxAmount, string? ExemptionReasonCode, string? ExemptionReason);
+public sealed record InvoiceJsonV2Totals(decimal? LineNetAmount, decimal? NetAmount, decimal? VatAmount,
+    decimal? GrossAmount, decimal? AllowanceAmount, decimal? ChargeAmount, decimal? PaidAmount,
+    decimal? RoundingAmount, decimal? PayableAmount);
 
 /// <summary>Version 2 parsing and explicit target selection; profile validation remains mandatory.</summary>
 public static class InvoiceJsonV2
@@ -37,8 +49,8 @@ public static class InvoiceJsonV2
             ?? throw new JsonException("An invoice input is required.");
         if (input.Version != "2" || input.Invoice is null)
             throw new JsonException("Unsupported contract version or missing invoice.");
-        if (input.Invoice.InvoiceLines?.Any(line => line is null) == true)
-            throw new JsonException("Invoice lines must not contain null objects.");
+        if (input.Invoice.InvoiceLines?.Any(line => line is null) == true || input.Invoice.VatBreakdown?.Any(tax => tax is null) == true)
+            throw new JsonException("Invoice collections must not contain null objects.");
         return input;
     }
 
@@ -56,12 +68,28 @@ public static class InvoiceJsonV2
             Syntax = syntax, CustomizationId = customizationId, ProcessId = processId,
             Id = invoice.InvoiceNumber, IssueDate = invoice.IssueDate, DueDate = invoice.DueDate,
             TypeCode = invoice.InvoiceTypeCode, CurrencyCode = invoice.CurrencyCode,
-            BuyerReference = invoice.BuyerReference,
+            BuyerReference = invoice.BuyerReference, DeliveryDate = invoice.DeliveryDate,
+            TaxPointDate = invoice.TaxPointDate, PeriodStart = invoice.PeriodStart, PeriodEnd = invoice.PeriodEnd,
+            PurchaseOrderReference = invoice.PurchaseOrderReference, ContractReference = invoice.ContractReference,
+            ReferencedInvoiceId = invoice.PreviousInvoiceNumber, ReferencedInvoiceDate = invoice.PreviousInvoiceDate,
+            Note = invoice.Note, PaymentTerms = invoice.PaymentTerms, PaymentReference = invoice.PaymentReference,
+            Payment = invoice.Payment is null ? null : new InvoicePayment(invoice.Payment.MeansCode,
+                invoice.Payment.AccountIdentifier, invoice.Payment.FinancialInstitutionIdentifier),
+            TaxSubtotals = invoice.VatBreakdown?.Select(tax => tax is null
+                ? throw new ArgumentException("VAT breakdown must not contain null objects.", nameof(input))
+                : new InvoiceTaxSubtotal(tax.CategoryCode, tax.Rate, tax.TaxableAmount, tax.TaxAmount,
+                    tax.CategoryCode is null ? null : "VAT", tax.ExemptionReasonCode, tax.ExemptionReason)).ToArray()
+                ?? Array.Empty<InvoiceTaxSubtotal>(),
+            Totals = invoice.Totals is null ? null : new InvoiceTotals(invoice.Totals.LineNetAmount,
+                invoice.Totals.NetAmount, invoice.Totals.VatAmount, invoice.Totals.GrossAmount,
+                invoice.Totals.AllowanceAmount, invoice.Totals.ChargeAmount, invoice.Totals.PaidAmount,
+                invoice.Totals.RoundingAmount, invoice.Totals.PayableAmount),
             Seller = MapParty(invoice.Seller), Buyer = MapParty(invoice.Buyer),
             Lines = invoice.InvoiceLines?.Select(line => line is null
                 ? throw new ArgumentException("Invoice lines must not contain null objects.", nameof(input))
                 : new InvoiceLine(line.Id, line.ItemName, line.Quantity, line.UnitCode, line.NetUnitPrice,
-                    line.NetAmount, line.VatCategoryCode, line.VatRate, line.VatCategoryCode is null ? null : "VAT")).ToArray()
+                    line.NetAmount, line.VatCategoryCode, line.VatRate, line.VatCategoryCode is null ? null : "VAT",
+                    PriceBaseQuantity: line.PriceBaseQuantity, ItemDetail: line.Description)).ToArray()
                 ?? Array.Empty<InvoiceLine>()
         }, calculate);
     }
