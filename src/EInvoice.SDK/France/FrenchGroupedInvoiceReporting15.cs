@@ -100,6 +100,7 @@ public static class FrenchGroupedInvoiceReporting15
                     }
                     _ = FrenchOrdinaryInvoiceReporting15.LineDelivery(rawLines[index], cii);
                     EnsureMappedAdjustmentFields(rawLines[index], cii);
+                    EnsureMappedLineNotes(rawLines[index], cii);
                 }
             }
             IReadOnlyList<FrenchReportingView15> views = cii
@@ -116,6 +117,26 @@ public static class FrenchGroupedInvoiceReporting15
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
             return Incomplete("The grouped invoice could not be mapped: " + ex.Message);
+        }
+    }
+
+    private static void EnsureMappedLineNotes(XElement line, bool cii)
+    {
+        var notes = cii ? line.Elements(Ram + "AssociatedDocumentLineDocument").Elements(Ram + "IncludedNote") : line.Elements(Cbc + "Note");
+        foreach (var note in notes)
+        {
+            if (note.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration))
+                throw new InvalidDataException("A selected grouped line note has attributes that cannot be projected into the report.");
+            if (!cii)
+            {
+                if (note.HasElements) throw new InvalidDataException("A selected grouped line note contains unsupported content.");
+                continue;
+            }
+            if (note.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)) ||
+                note.Elements().Any(element => element.Name != Ram + "Content" && element.Name != Ram + "SubjectCode") ||
+                note.Elements().GroupBy(element => element.Name).Any(group => group.Count() > 1) ||
+                note.Elements().Any(element => element.HasElements || element.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration)))
+                throw new InvalidDataException("A selected grouped line note contains fields that cannot be projected into the report.");
         }
     }
 
