@@ -120,6 +120,10 @@ public sealed class QpdfAttachmentExtractor
         if (effective <= TimeSpan.Zero || effective > timeout)
             throw new ArgumentOutOfRangeException(nameof(budget));
         var start = HybridPdfProcess.Command(executable, effective, limits.MaxPdfBytes);
+        // PDF tools must use the private operation directory for temporary files.
+        start.Environment["TMPDIR"] = workDirectory;
+        start.Environment["TMP"] = workDirectory;
+        start.Environment["TEMP"] = workDirectory;
         foreach (var arg in arguments)
             start.ArgumentList.Add(arg);
         using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start qpdf.");
