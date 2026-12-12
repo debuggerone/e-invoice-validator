@@ -229,8 +229,10 @@ public static class FrenchOrdinaryInvoiceReporting15
         var codes = root.Elements(Cii + "SupplyChainTradeTransaction")
             .Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "ApplicableTradeTax")
             .SelectMany(tax => tax.Elements(Ram + "DueDateTypeCode")).ToArray();
-        if (codes.Any(code => code.HasElements || code.Value is not ("5" or "29" or "72")))
-            throw new InvalidDataException("An invoice VAT due-date code is invalid or unsupported.");
+        // The reporting due-date field carries the mapped code only, so source
+        // attributes cannot be discarded during CII code normalization.
+        if (codes.Any(code => code.HasElements || code.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || code.Value is not ("5" or "29" or "72")))
+            throw new InvalidDataException("An invoice VAT due-date code or its metadata is invalid or unsupported.");
         if (codes.Select(code => code.Value is "5" or "29" ? "3" : "432").Distinct(StringComparer.Ordinal).Skip(1).Any())
             throw new InvalidDataException("Invoice VAT due-date codes cannot be mapped to a single reporting value.");
     }
