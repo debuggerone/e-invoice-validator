@@ -227,6 +227,9 @@ public static class FrenchCdar14Validator
                     foreach (var recipient in recipients)
                     {
                         var roles = recipient.Elements(Ram + "RoleCode").Take(2).ToArray();
+                        if (invoiceProfile && roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) &&
+                            roles[0].Value != "DFH" && !ProcessingSenderRoles.Contains(roles[0].Value) && issues.Count < 999)
+                            issues.Add(new Issue("france-cdar-1.4", "error", "The lifecycle recipient role is not in the 1.4 role list.", "BR-FR-CDV-CL-04"));
                         if (roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) && roles[0].Value is not ("WK" or "DFH"))
                             RequiredValue(recipient.Elements(Ram + "URIUniversalCommunication").Elements(Ram + "URIID"), "BR-FR-CDV-08", "A non-platform lifecycle recipient requires an electronic address.");
                     }
@@ -356,6 +359,23 @@ public static class FrenchCdar14Validator
                         if (referenceRequiresReason || detailRequiresReason)
                             RequiredValue(details.SelectMany(d => d.Elements(Ram + "ReasonCode")), "BR-FR-CDV-15", "This lifecycle status requires a reason code.");
                         if (statuses.Length != 1 || statuses[0].HasElements || string.IsNullOrWhiteSpace(statuses[0].Value) || statuses[0].Value == "501") continue;
+                        var referencedTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (invoiceProfile && referencedTypes.Length == 1 && !referencedTypes[0].HasElements && InvoiceTypes.Contains(referencedTypes[0].Value))
+                        {
+                            foreach (var issuer in reference.Elements(Ram + "IssuerTradeParty"))
+                            {
+                                var roles = issuer.Elements(Ram + "RoleCode").Take(2).ToArray();
+                                if (roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) && roles[0].Value != "SE" && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The referenced invoice issuer role must be SE.", "BR-FR-CDV-CL-07"));
+                            }
+                            foreach (var recipient in reference.Elements(Ram + "RecipientTradeParty"))
+                            {
+                                var roles = recipient.Elements(Ram + "RoleCode").Take(2).ToArray();
+                                if (roles.Length == 1 && !roles[0].HasElements && !string.IsNullOrWhiteSpace(roles[0].Value) &&
+                                    roles[0].Value != "DFH" && !ProcessingSenderRoles.Contains(roles[0].Value) && issues.Count < 999)
+                                    issues.Add(new Issue("france-cdar-1.4", "error", "The referenced invoice recipient role is not in the 1.4 role list.", "BR-FR-CDV-CL-08"));
+                            }
+                        }
                         if (publicProfile)
                         {
                             var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();

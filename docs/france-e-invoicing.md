@@ -240,6 +240,8 @@ When a single scalar referenced type is supplied, the 1.4 entry point also check
 
 For single scalar reference and detail status codes, the entry point independently checks the complete list embedded in the pinned 1.4 stylesheet (CDV-CL-06). That list includes codes for objects other than invoices; this check does not claim that it is an exhaustive or invoice-specific status catalog.
 
+The 1.4 entry point independently checks populated message-recipient roles (CDV-CL-04) and, for an unambiguous non-501 invoice reference, populated referenced issuer and recipient roles (CDV-CL-07 and CDV-CL-08). The 1.4 CDV-CL-04 text omits DFH while the pinned stylesheet and public-platform profile use it; this supplement does not reject DFH under that conflicting rule.
+
 For the 1.4 public-platform invoice profile, the supplement also applies the mapped requirements for a message name (MDT-5), sender identifier (MDT-19), a single reference (MDG-32), its receipt timestamp group (MDG-34) and its reference profile (MDT-97). These are selected field checks, not a complete platform validation.
 
 When a 1.4 public-platform invoice reference has an unambiguous listed invoice type and a status other than 501, the supplement checks that MDT-97 identifies the invoice profile (G7.14) and the multiple-reference indicator is false (P1.14). Unreadable flows and conflicting or ambiguous object context do not establish those checks.
