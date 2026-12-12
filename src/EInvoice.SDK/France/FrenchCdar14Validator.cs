@@ -674,6 +674,8 @@ public static class FrenchCdar14Validator
                                 }
                                 if (!anomalyPositionsBound || !boundAnomalies!.TryGetValue((referenceIndex + 1, eventIndex + 1), out var publicEvent) ||
                                     publicEvent.ReasonCode != eventReasons[0].Value || publicEvent.PublicPlatformEventStatus != statuses[0].Value ||
+                                    // Event evidence must not contradict the current sender or event binding.
+                                    publicEvent.IsPublicPlatformEventEmitter == false || publicEvent.IsCurrentPublicPlatformEvent == false ||
                                     publicEvent.IsPublicPlatformFunctionalRejection != true || publicEvent.PublicPlatformFlow is not int flow ||
                                     !PublicRejectionReasons.TryGetValue(flow, out var selection))
                                 {
