@@ -71,11 +71,11 @@ public static class FrenchPaymentReporting15Validator
             if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) throw new InvalidDataException();
             var snapshot = (byte[])xml.Clone();
             var digest = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
-            if (currencyEvidence is not null && (currencyEvidence.CurrencyByGroup is null || currencyEvidence.CurrencyByGroup.Count > 10000 ||
-                !string.Equals(currencyEvidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase))) throw new InvalidDataException();
+            var invalidCurrencyEvidence = currencyEvidence is not null && (currencyEvidence.CurrencyByGroup is null || currencyEvidence.CurrencyByGroup.Count > 10000 ||
+                !string.Equals(currencyEvidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase));
             var root = FrenchBoundedXml.Load(snapshot);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException();
-            var complete = true;
+            var complete = !invalidCurrencyEvidence;
             void Add(string rule, string message)
             {
                 if (issues.Count >= 1000) throw new InvalidDataException();
@@ -86,7 +86,12 @@ public static class FrenchPaymentReporting15Validator
 
             var paymentReport = One(root, "PaymentsReport", true)!;
             var groups = paymentReport.Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
-            if (groups.Length is 0 or > 10000 || currencyEvidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true) throw new InvalidDataException();
+            if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+            if (!invalidCurrencyEvidence && currencyEvidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true)
+            {
+                invalidCurrencyEvidence = true;
+                complete = false;
+            }
             void AssessField(Action check)
             {
                 try { check(); }
@@ -128,6 +133,7 @@ public static class FrenchPaymentReporting15Validator
                         });
                         AssessField(() =>
                         {
+                            if (invalidCurrencyEvidence) { complete = false; return; }
                             var currency = One(subtotal, "CurrencyCode", false);
                             var declaredCurrency = currency is null ? null : Value(currency);
                             string? suppliedCurrency = null;
