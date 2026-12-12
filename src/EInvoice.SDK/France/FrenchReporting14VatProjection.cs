@@ -23,7 +23,10 @@ public static class FrenchReporting14VatProjection
         ArgumentNullException.ThrowIfNull(invoiceXml);
         var snapshot = (byte[])invoiceXml.Clone();
         var parsed = InvoiceXml.Read(snapshot);
-        if (!parsed.Succeeded || parsed.Document is null || parsed.UnsupportedPaths.Count != 0 || parsed.Document.Extensions.Count != 0)
+        var unsupported = FrenchUnsupportedInvoiceFields.Collect(parsed, "france-invoice-reporting-1.4");
+        if (unsupported.Count != 0)
+            return new(false, [], unsupported);
+        if (!parsed.Succeeded || parsed.Document is null)
             return Incomplete("The source invoice contains unreadable or unsupported data; VAT projection cannot be established.");
         var taxes = parsed.Document.TaxSubtotals;
         if (taxes.Count is 0 or > 10000)

@@ -14,6 +14,21 @@ internal static class FrenchOrdinaryMapCoverageCases
         XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
         var cii = invoice.Syntax == InvoiceSyntax.CrossIndustryInvoice;
         static byte[] Bytes(XDocument doc) => Encoding.UTF8.GetBytes(doc.ToString(SaveOptions.DisableFormatting));
+        if (!cii)
+        {
+            var unsupportedSource = XDocument.Parse(Encoding.UTF8.GetString(InvoiceXml.Write(invoice)));
+            unsupportedSource.Root!.Add(new XElement(cbc + "DocumentDescription", "private-field-value"));
+            var unsupportedBytes = Bytes(unsupportedSource);
+            var ordinary = FrenchOrdinaryInvoiceReporting15.Create(unsupportedBytes, context);
+            var projection14 = FrenchReporting14VatProjection.Create(unsupportedBytes);
+            check(!ordinary.Complete && ordinary.Document is null && ordinary.Issues.Any(issue =>
+                    issue.Rule == "BR-FR-MAP-UNSUPPORTED" && issue.Location == "/Invoice/DocumentDescription" &&
+                    !issue.Message.Contains("private-field-value", StringComparison.Ordinal)),
+                "Ordinary reporting identifies an unsupported invoice path without exposing its value");
+            check(!projection14.Complete && projection14.TaxSubTotals.Count == 0 && projection14.Issues.Any(issue =>
+                    issue.Rule == "BR-FR-MAP-UNSUPPORTED" && issue.Location == "/Invoice/DocumentDescription"),
+                "French 1.4 VAT projection identifies an unsupported invoice path");
+        }
         var notesSource = XDocument.Parse(Encoding.UTF8.GetString(InvoiceXml.Write(invoice)));
         var line = notesSource.Descendants(cii ? ram + "IncludedSupplyChainTradeLineItem" : cac + "InvoiceLine").Single();
         if (cii)
