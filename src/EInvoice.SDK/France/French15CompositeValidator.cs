@@ -167,7 +167,7 @@ public sealed class French15CompositeValidator
         var processType = FrenchInvoice15ProcessTypeSupplement.Check(xml);
         var dueDate = FrenchInvoice15DueDateSupplement.Check(xml);
         var accountingCurrency = FrenchInvoice15AccountingCurrencySupplement.CheckWithEvidence(xml, context?.AccountingVat);
-        var accountingVatPresence = FrenchInvoice15AccountingVatPresence.Check(xml);
+        var accountingVatPresence = FrenchInvoice15AccountingVatPresence.CheckWithEvidence(xml, context?.AccountingVat);
         var paidProcess = businessContext?.PaidPaymentEvidence is { } paidEvidence
             ? FrenchInvoice15PaidProcessSupplement.CheckWithEvidence(xml, paidEvidence, actualPaymentDate)
             : FrenchInvoice15PaidProcessSupplement.Check(xml, actualPaymentDate);

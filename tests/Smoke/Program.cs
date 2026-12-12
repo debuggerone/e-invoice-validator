@@ -897,6 +897,7 @@ try
         SmokeCases.France.FrenchDepositPaymentCases.Run(CheckFrench, emptyInvoicePackage);
         SmokeCases.France.FrenchPaidPaymentCases.Run(CheckFrench, emptyInvoicePackage);
         SmokeCases.France.FrenchAccountingVatPresenceCases.Run(CheckFrench, emptyInvoicePackage);
+        SmokeCases.France.FrenchAccountingVatEvidenceCases.Run(CheckFrench, emptyInvoicePackage);
         var invoiceSchemaComposite = new EInvoice.SDK.France.French15CompositeValidator(emptyInvoicePackage, null, new XmlInputLimits(), validator);
         var invoiceWrongSchema = invoiceSchemaComposite.CheckInvoice(Encoding.UTF8.GetBytes(cdar), false, null);
         CheckFrench(!invoiceWrongSchema.SelectedSchemaChecked && invoiceWrongSchema.Issues.Any(i => i.Stage == "schema-selection") && invoiceWrongSchema.InputSha256?.Length == 64,
