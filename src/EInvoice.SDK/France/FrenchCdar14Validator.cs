@@ -1145,6 +1145,19 @@ public static class FrenchCdar14Validator
                         var publicContext = messageDocuments.Length == 1 && messageParties.Any(IsIdentifiedPublicPlatform);
                         var businessProfiles = reference.Elements(Ram + "ReferenceTypeCode").Take(2).ToArray();
                         var businessTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                        if (publicContext && !invoiceProfile && businessTypes.Length <= 1 && !businessTypes.Any(t => t.HasElements))
+                        {
+                            // G7.15 includes four non-invoice object types and
+                            // the invoice types from G1.01. BR-FR-04 additionally
+                            // includes 262, so retain that source conflict.
+                            if ((businessTypes.Length == 0 || string.IsNullOrWhiteSpace(businessTypes[0].Value)) && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "A public-platform reference requires an object type.", "AFNOR-1.4-CARDINALITY-MDT-91"));
+                            else if (businessTypes.Length == 1 && businessTypes[0].Value == "262" && unavailableLists.Add("public-invoice-type-262-conflict") && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "information", "G1.01 omits invoice type 262 while BR-FR-04 includes it.", "FR-PPF-G7-15"));
+                            else if (businessTypes.Length == 1 && !InvoiceTypes.Contains(businessTypes[0].Value) &&
+                                businessTypes[0].Value is not ("303" or "304" or "305" or "306") && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "The public-platform reference object type is not listed by G7.15 or the invoice rule.", "FR-PPF-G7-15"));
+                        }
                         var messageSenders = messageDocuments.Elements(Ram + "SenderTradeParty").Take(2).ToArray();
                         if (messageDocuments.Length == 1 && acknowledgements.Length == 1 && references.Length == 1 &&
                             messageSenders.Length == 1 && IsIdentifiedPublicPlatform(messageSenders[0]) &&
