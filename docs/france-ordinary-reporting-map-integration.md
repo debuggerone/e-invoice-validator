@@ -1,0 +1,7 @@
+# Ordinary invoice reporting projection
+
+`FrenchOrdinaryInvoiceReporting15.Create` maps repeated, individually validated UBL and CII line notes to separate reporting notes, retaining their subjects, order and text subject to the existing MAP-18 length limit. It checks seller and buyer MAP-16 identifiers independently, using the caller-selected reporting schemes and source VAT or country and legal name where required. The caller authenticates scheme selection; it is not inferred from nationality or a directory.
+
+The ordinary converter reports separate incomplete findings when a header delivery name or location identifier, document adjustment base/rate/reason, or line adjustment base/rate/reason/tax details cannot fit in the reporting target. A dated header reference requires its reporting identifier. MAP-11 excludes a line location identifier only when a delivery country is present; a second or third line-delivery address line and a line delivery date remain unrepresentable. A source or output schema can be selected separately; neither the older published reporting schema nor a successful selected-field projection establishes full coverage of the newer field list.
+
+The source's date-specific MAP-13 transition and target profiles are not fully resolved. The converter does not infer a transition date from the invoice or from schema availability. Synthetic cases are registered with the ordinary reporting smoke cases and have not been run.
