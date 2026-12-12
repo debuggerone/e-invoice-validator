@@ -731,7 +731,7 @@ public static class FrenchReporting14VatConstruction
         return true;
     }
 
-    private static bool TryExactUnitPrice(decimal amount, decimal basis, out decimal unitPrice)
+    internal static bool TryExactUnitPrice(decimal amount, decimal basis, out decimal unitPrice)
     {
         unitPrice = 0m;
         if (basis <= 0m || amount < 0m) return false;

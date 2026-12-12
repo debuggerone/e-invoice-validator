@@ -18,6 +18,11 @@ internal static class FrenchOrdinaryReportingCases
             !FrenchReporting14VatConstruction.PriceMatches(differentPrice, expectedPrice) &&
             !FrenchReporting14VatConstruction.PriceMatches(roundedPrice, expectedPrice),
             "French 1.4 prices compare decimal values exactly without accepting rounded values");
+        check(FrenchReporting14VatConstruction.TryExactUnitPrice(10m, 2m, out var netUnit) && netUnit == 5m &&
+            FrenchReporting14VatConstruction.TryExactUnitPrice(24m, 4m, out var grossUnit) && grossUnit == 6m &&
+            !FrenchReporting14VatConstruction.TryExactUnitPrice(1m, 3m, out _) &&
+            !FrenchReporting14VatConstruction.TryExactUnitPrice(10m, 0m, out _),
+            "French 1.4 net and gross unit prices use their own exact bases without rounding");
         var seller = new InvoiceParty("Seller", VatId: "FR123", CountryCode: "FR", CompanyId: "123456789", CompanyScheme: "0002");
         var buyer = new InvoiceParty("Buyer", VatId: "FR987", CountryCode: "FR", CompanyId: "987654321", CompanyScheme: "0002");
         var context = new FrenchOrdinaryInvoiceReporting15Context(envelope, VatExemptionDescriptions: new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" });
