@@ -233,15 +233,18 @@ public static class FrenchChorusPro15Supplement
             }
             else return Incomplete();
             var allIdentifiers = identifiers.ToArray();
-            var routing = allIdentifiers.Where(i => (string?)i.Attribute("schemeID") == "0224").Select(i => i.Value).ToArray();
-            var siret = allIdentifiers.Where(i => (string?)i.Attribute("schemeID") == "0009").Select(i => i.Value).ToArray();
+            var routingAmbiguous = allIdentifiers.Any(i => (string?)i.Attribute("schemeID") == "0224" && i.HasElements);
+            var siretAmbiguous = allIdentifiers.Any(i => (string?)i.Attribute("schemeID") == "0009" && i.HasElements);
+            var routing = allIdentifiers.Where(i => (string?)i.Attribute("schemeID") == "0224" && !i.HasElements).Select(i => i.Value).ToArray();
+            var siret = allIdentifiers.Where(i => (string?)i.Attribute("schemeID") == "0009" && !i.HasElements).Select(i => i.Value).ToArray();
             var legalIds = legalIdentifiers.ToArray();
             var suppliedSirenValid = buyerSiren is null || (buyerSiren.Length == 9 && buyerSiren.All(c => c is >= '0' and <= '9'));
             var sirens = legalIds.Where(i => !i.HasElements && !string.IsNullOrWhiteSpace(i.Value) &&
                 ((string?)i.Attribute("schemeID") == "0002" || (buyerSiren is not null && suppliedSirenValid && i.Attribute("schemeID") is null && i.Value == buyerSiren)))
                 .Select(i => i.Value).ToArray();
-            var sirenBound = sirens.Length == 1 && suppliedSirenValid && (buyerSiren is null || sirens[0] == buyerSiren);
-            var complete = routing.Length <= 1 && siret.Length <= 1 && sirenBound && !typeMissingOrAmbiguous && !buyerIdentityAmbiguous && !endpointAmbiguous;
+            var sirenBound = !legalIds.Any(i => i.HasElements && ((string?)i.Attribute("schemeID") == "0002" ||
+                (buyerSiren is not null && i.Attribute("schemeID") is null))) && sirens.Length == 1 && suppliedSirenValid && (buyerSiren is null || sirens[0] == buyerSiren);
+            var complete = !routingAmbiguous && !siretAmbiguous && routing.Length <= 1 && siret.Length <= 1 && sirenBound && !typeMissingOrAmbiguous && !buyerIdentityAmbiguous && !endpointAmbiguous;
             var issues = new List<Issue>();
             void Add(string rule, string message) => issues.Add(new Issue("france-chorus-pro-1.5", "error", message, rule));
             if (ignoredThirdParty)
@@ -297,7 +300,7 @@ public static class FrenchChorusPro15Supplement
                     party.Elements(Cac + "PartyLegalEntity").SelectMany(o => o.Elements(Cbc + "CompanyID"))).ToArray();
                 var unmarkedLegal = legalIds.Any(id => !string.IsNullOrWhiteSpace(id.Value) && id.Attribute("schemeID") is null);
                 var sirens = legalIds.Where(id => (string?)id.Attribute("schemeID") == "0002" && !string.IsNullOrWhiteSpace(id.Value)).ToArray();
-                if (rule == "BR-FR-CPRO-18" && !buyerIdentityAmbiguous && processIds.Any(id => id.Value is "S3" or "S5" or "S6") &&
+                if (rule == "BR-FR-CPRO-18" && !buyerIdentityAmbiguous && !siretAmbiguous && processIds.Any(id => id.Value is "S3" or "S5" or "S6") &&
                     privateIds.Any(id => (string?)id.Attribute("schemeID") == "0009" && !string.IsNullOrWhiteSpace(id.Value) && siret.Contains(id.Value, StringComparer.Ordinal)))
                     Add("BR-FR-CPRO-45", "The seller agent's SIRET must differ from the buyer's SIRET.");
                 if (rule == "BR-FR-CPRO-18" && processIds.Any(id => id.Value is "S3" or "S5" or "S6") &&
@@ -340,7 +343,7 @@ public static class FrenchChorusPro15Supplement
                 Add("BR-FR-CPRO-21", "The billing process requires a seller agent.");
             if (processIds.Any(id => id.Value == "S3"))
             {
-                if (buyerIdentityAmbiguous || siret.Length != 1 || directoryEvidence is null || directoryEvidence.BuyerSiret != siret[0] || directoryEvidence.BuyerIsPublic is null)
+                if (buyerIdentityAmbiguous || siretAmbiguous || siret.Length != 1 || string.IsNullOrWhiteSpace(siret[0]) || directoryEvidence is null || directoryEvidence.BuyerSiret != siret[0] || directoryEvidence.BuyerIsPublic is null)
                 {
                     complete = false;
                     issues.Add(new Issue("france-chorus-pro-1.5", "information", "Public status evidence for the exact buyer SIRET was not supplied.", "BR-FR-CPRO-23"));
@@ -451,7 +454,7 @@ public static class FrenchChorusPro15Supplement
             }
             else if (!buyerSiretPresent)
                 Add("BR-FR-CPRO-10", "A public buyer private identifier with SIRET scheme 0009 is required.");
-            if (buyerIdentityAmbiguous || directoryEvidence is null || directoryEvidence.AllowedServiceCodes is null || siret.Length != 1 ||
+            if (buyerIdentityAmbiguous || siretAmbiguous || directoryEvidence is null || directoryEvidence.AllowedServiceCodes is null || siret.Length != 1 || string.IsNullOrWhiteSpace(siret[0]) ||
                 siret[0] != directoryEvidence.BuyerSiret)
             {
                 complete = false;
@@ -461,11 +464,11 @@ public static class FrenchChorusPro15Supplement
             {
                 var service = routing.Where(value => !string.IsNullOrWhiteSpace(value)).ToArray();
                 var hasOrder = purchaseOrderIds.Any(id => !string.IsNullOrWhiteSpace(id.Value));
-                if (directoryEvidence.RequiresServiceCode && (service.Length == 0 || !service.Any(directoryEvidence.AllowedServiceCodes.Contains)))
+                if (directoryEvidence.RequiresServiceCode && !routingAmbiguous && (service.Length == 0 || !service.Any(directoryEvidence.AllowedServiceCodes.Contains)))
                     Add("BR-FR-CPRO-11", "The buyer requires a service code listed for its SIRET.");
                 if (directoryEvidence.RequiresPurchaseOrder && !hasOrder)
                     Add("BR-FR-CPRO-12", "The buyer requires a purchase order reference.");
-                if (directoryEvidence.RequiresServiceCodeOrPurchaseOrder && service.Length == 0 && !hasOrder)
+                if (directoryEvidence.RequiresServiceCodeOrPurchaseOrder && !routingAmbiguous && service.Length == 0 && !hasOrder)
                     Add("BR-FR-CPRO-13", "The buyer requires a service code or purchase order reference.");
             }
             if (contractIds.Any(id => id.Value.Count(c => !char.IsLowSurrogate(c)) > 50))
@@ -481,14 +484,14 @@ public static class FrenchChorusPro15Supplement
             if (!string.IsNullOrWhiteSpace(endpoint))
             {
                 if (sirenBound && (endpoint.Length < 9 || endpoint[..9] != sirens[0])) Add("BR-FR-CPRO-55", "The endpoint must begin with the buyer SIREN.");
-                if (siret.Length <= 1 && (endpoint.Length < 24 || siret.Length != 1 || endpoint.Substring(10, 14) != siret[0])) Add("BR-FR-CPRO-56", "The endpoint must include the buyer SIRET in the specified position.");
+                if (!siretAmbiguous && siret.Length <= 1 && (endpoint.Length < 24 || siret.Length != 1 || endpoint.Substring(10, 14) != siret[0])) Add("BR-FR-CPRO-56", "The endpoint must include the buyer SIRET in the specified position.");
                 var endpointRouting = endpoint.Length > 24 ? endpoint.Length > 25 ? endpoint[25..] : "" : null;
-                if (routing.Length == 1 && (string.IsNullOrWhiteSpace(routing[0]) || endpointRouting is null ||
+                if (!routingAmbiguous && routing.Length == 1 && (string.IsNullOrWhiteSpace(routing[0]) || endpointRouting is null ||
                     endpoint.Length < 26 || endpoint[9] != '_' || endpoint[24] != '_' || endpointRouting != routing[0]))
                     Add("BR-FR-CPRO-53", "The endpoint must use the SIREN_SIRET_routing format and match the buyer routing code.");
-                if (routing.Length <= 1 && endpoint.Length > 24 && (routing.Length != 1 || string.IsNullOrWhiteSpace(routing[0]) || endpointRouting != routing[0])) Add("BR-FR-CPRO-57", "The endpoint suffix must match the buyer routing code.");
+                if (!routingAmbiguous && routing.Length <= 1 && endpoint.Length > 24 && (routing.Length != 1 || string.IsNullOrWhiteSpace(routing[0]) || endpointRouting != routing[0])) Add("BR-FR-CPRO-57", "The endpoint suffix must match the buyer routing code.");
             }
-            if (routing.Length > 1 || siret.Length > 1 || !sirenBound)
+            if (routingAmbiguous || siretAmbiguous || routing.Length > 1 || siret.Length > 1 || !sirenBound)
                 issues.Add(new Issue("france-chorus-pro-1.5", "information", "The buyer SIREN is missing or ambiguous, or the routing code or SIRET is ambiguous."));
             if (endpointListedInDirectory is null && !string.IsNullOrWhiteSpace(endpoint))
             {
