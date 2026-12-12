@@ -786,3 +786,5 @@ Grouped reporting rejects selected price metadata and CII effective or net-price
 Grouped reporting checks header delivery containers and nested party and address fields before projection; unrepresentable source fields or metadata leave conversion incomplete. The mapped header delivery date remains handled separately by the grouped reader.
 
 Grouped reporting requires each projected header tax breakdown to be explicitly identified as VAT, checks its amounts against the invoice currency, and rejects unmapped breakdown-level fields before projection. An absent, conflicting or non-VAT type remains incomplete; the converter does not infer a VAT classification.
+
+Grouped reporting additionally checks nested VAT-category and scheme fields and scalar metadata before projection, and leaves unrepresentable source content incomplete.
