@@ -12,6 +12,8 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? PriorReferenceCheck { get; init; }
     /// <summary>Selected checks of deliver-to address countries.</summary>
     public FrenchInvoice15BusinessResult? DeliveryAddressCheck { get; init; }
+    /// <summary>Selected checks of item attribute names and values.</summary>
+    public FrenchInvoice15BusinessResult? ItemAttributeCheck { get; init; }
     /// <summary>The selected checks do not establish complete French 1.4 conformance.</summary>
     public bool Full14CoverageEstablished => false;
 }
@@ -54,11 +56,15 @@ public sealed class FrenchInvoice14Validator
         var delivery = baseline.Profile is null
             ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Delivery-address checks require a matching baseline profile.")])
             : FrenchInvoice14DeliveryAddressSupplement.Check(snapshot);
+        var attributes = baseline.Profile is null
+            ? new FrenchInvoice15BusinessResult(false, [new Issue("france-invoice-1.4", "information", "Item-attribute checks require a matching baseline profile.")])
+            : FrenchInvoice14ItemAttributeSupplement.Check(snapshot);
         var independentFailure = party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" && i.Severity == "error") ||
             priorReferences.Issues.Any(i => i.Rule == "BR-55" && i.Severity == "error") ||
-            delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error");
+            delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error") ||
+            attributes.Issues.Any(i => i.Rule == "BR-54" && i.Severity == "error");
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
-            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete ? "valid" : "incomplete";
-        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery };
+            baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete ? "valid" : "incomplete";
+        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes };
     }
 }
