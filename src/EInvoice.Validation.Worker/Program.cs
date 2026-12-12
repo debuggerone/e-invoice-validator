@@ -62,7 +62,10 @@ try
     var engine = new SaxonSchematron(40_000_000, inputLimits);
     if (string.Equals(Environment.GetEnvironmentVariable("EINVOICE_PREWARM_RULES"), "true", StringComparison.OrdinalIgnoreCase))
         registry.Prewarm(engine);
-    var result = registry.Validate(xml, request.Version, new Validator(engine, null, inputLimits));
+    var validator = new Validator(engine, null, inputLimits);
+    var result = request.FrenchOperation is null
+        ? registry.Validate(xml, request.Version, validator)
+        : FrenchWorker.Execute(request, package, xml, inputLimits, validator);
     await JsonSerializer.SerializeAsync(output, new ValidationWorkerResponse(result, null)
         { ManifestSha256 = request.ExpectedManifestSha256 is null ? null : package.ManifestSha256,
           EngineIdentity = request.ExpectedEngineIdentity is null ? null : ValidationEngineIdentity.Current });
