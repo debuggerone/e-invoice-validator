@@ -28,10 +28,15 @@ internal static class FrenchReporting14TaxCoherence
                 var currencies = group.Elements(invoice ? "CurrencyCode" : "TransactionsCurrency").Take(2).ToArray();
                 var totals = invoice ? group.Elements("MonetaryTotal").Take(2).ToArray() : [group];
                 var subtotals = group.Elements(invoice ? "TaxSubTotal" : "TaxSubtotal").Take(10001).ToArray();
-                if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value) || totals.Length != 1 || subtotals.Length is 0 or > 10000)
+                if (totals.Length != 1 || subtotals.Length is 0 or > 10000)
                 { complete = false; continue; }
+                // The annex's taxable-base sum does not depend on the invoice
+                // currency; retain that finding even when currency is ambiguous.
                 CheckSum("TaxExclusiveAmount", "TaxableAmount", true);
-                if (currencies[0].Value == "EUR") CheckSum(invoice ? "TaxAmount" : "TaxTotal", invoice ? "TaxAmount" : "TaxTotal", false);
+                if (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value))
+                    complete = false;
+                else if (currencies[0].Value == "EUR")
+                    CheckSum(invoice ? "TaxAmount" : "TaxTotal", invoice ? "TaxAmount" : "TaxTotal", false);
                 if (examined > 10000 || issues.Count >= 998) { complete = false; break; }
                 void CheckSum(string totalName, string subtotalName, bool net)
                 {
@@ -47,7 +52,13 @@ internal static class FrenchReporting14TaxCoherence
                     }
                     var difference = Math.Abs(total - sum);
                     if (difference <= 0.01m) return;
-                    if (net && currencies[0].Value != "EUR")
+                    if (net && (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currencies[0].Value)))
+                    {
+                        // The stylesheet's currency-dependent tolerance is unresolved.
+                        complete = false;
+                        issues.Add(new Issue("france-reporting-1.4", "information", "The net total differs from taxable bases by more than the annex tolerance; currency is needed to reconcile the stylesheet.", "FR-PPF-G1-53"));
+                    }
+                    else if (net && currencies[0].Value != "EUR")
                         issues.Add(new Issue("france-reporting-1.4", "error", "The net total differs from taxable bases by more than one cent.", "FR-PPF-G1-53"));
                     else if (difference <= 0.01m * subtotals.Length)
                     {
