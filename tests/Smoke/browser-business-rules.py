@@ -24,24 +24,27 @@ try:
         base = Path(temp)
         schema = base / 'schema'
         rules = base / 'rules'
+        source = base / 'source'
         schema.mkdir()
-        rules.mkdir()
+        source.mkdir()
         xsd = b'''<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" elementFormDefault="qualified"><xs:element name="Invoice"><xs:complexType><xs:sequence><xs:any namespace="##other" minOccurs="0" maxOccurs="unbounded" processContents="lax"/></xs:sequence></xs:complexType></xs:element></xs:schema>'''
         (schema / 'invoice.xsd').write_bytes(xsd)
         descriptor = {'Manifest': {'Assets': [{'Path': 'invoice.xsd', 'Sha256': hash_bytes(xsd)}]}, 'Entry': 'invoice.xsd',
                       'RootName': 'Invoice', 'RootNamespace': 'urn:oasis:names:specification:ubl:schema:xsd:Invoice-2'}
         schema_bytes = json.dumps(descriptor).encode()
         (schema / 'schema-definition.json').write_bytes(schema_bytes)
-        xslt = base / 'rules.xsl'
+        xslt = source / 'rules.xsl'
         xslt.write_text('''<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output><xsl:if test="//*[local-name()='Note']='bad'"><svrl:failed-assert id="TEST-1" flag="fatal"><svrl:text>Bad invoice</svrl:text></svrl:failed-assert></xsl:if></svrl:schematron-output></xsl:template></xsl:stylesheet>''')
-        sef = rules / 'rules-00.sef.json'
-        subprocess.run([str(web / 'node_modules/.bin/xslt3'), '-xsl:' + str(xslt), '-export:' + str(sef), '-nogo'], check=True)
-        rule_descriptor = {'schemaVersion': 1, 'schemaDescriptorSha256': hash_bytes(schema_bytes),
-                           'profiles': [{'rootName': 'Invoice', 'rootNamespace': descriptor['RootNamespace'],
-                                         'documentIdentifier': 'urn:fixture', 'processIdentifier': 'urn:process'}],
-                           'stylesheets': [{'path': sef.name, 'sha256': hash_bytes(sef.read_bytes())}]}
-        rule_bytes = json.dumps(rule_descriptor).encode()
-        (rules / 'browser-rules.json').write_bytes(rule_bytes)
+        source_manifest = {'schemaVersion': 1, 'standard': 'fixture', 'version': '1',
+                           'artifacts': {'rules': {'path': 'rules.xsl', 'sha256': hash_bytes(xslt.read_bytes())}},
+                           'profiles': {'invoice': {'syntax': 'UblInvoice', 'documentIdentifiers': ['urn:fixture'],
+                                       'processIdentifiers': ['urn:process'],
+                                       'steps': [{'type': 'xslt', 'artifact': 'rules', 'resultFormat': 'svrl'}]}}}
+        manifest_bytes = json.dumps(source_manifest).encode()
+        (source / 'manifest.json').write_bytes(manifest_bytes)
+        subprocess.run(['python3', str(root / 'scripts/prepare-browser-rule-package.py'), str(source), 'invoice',
+                        hash_bytes(manifest_bytes), hash_bytes(schema_bytes), str(rules)], check=True)
+        rule_bytes = (rules / 'browser-rules.json').read_bytes()
         invoice = lambda note: f'<Invoice xmlns="{descriptor["RootNamespace"]}" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cbc:CustomizationID>urn:fixture</cbc:CustomizationID><cbc:ProfileID>urn:process</cbc:ProfileID><cbc:Note>{note}</cbc:Note></Invoice>'.encode()
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch()
