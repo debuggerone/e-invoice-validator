@@ -35,9 +35,16 @@ public static class FrenchVatCategory15Supplement
             var structureAmbiguous = false;
             XName category;
             var isCii = root.Name == cii + "CrossIndustryInvoice";
-            var profiles = isCii
-                ? root.Elements(cii + "ExchangedDocumentContext").Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Elements(ram + "ID").Take(2).ToArray()
-                : root.Elements(cbc + "CustomizationID").Take(2).ToArray();
+            XElement[] profiles;
+            if (isCii)
+            {
+                var contexts = root.Elements(cii + "ExchangedDocumentContext").Take(2).ToArray();
+                var guidelines = contexts.Elements(ram + "GuidelineSpecifiedDocumentContextParameter").Take(2).ToArray();
+                profiles = contexts.Length == 1 && guidelines.Length == 1
+                    ? guidelines[0].Elements(ram + "ID").Take(2).ToArray()
+                    : [];
+            }
+            else profiles = root.Elements(cbc + "CustomizationID").Take(2).ToArray();
             var coreOnlyProfile = profiles.Length == 1 && !profiles[0].HasElements &&
                 (profiles[0].Value == "urn:cen.eu:en16931:2017" ||
                  (isCii && profiles[0].Value is ("urn:factur-x.eu:1p0:basicwl" or "urn:cen.eu:en16931:2017#compliant#urn:factur-x.eu:1p0:basic")));
