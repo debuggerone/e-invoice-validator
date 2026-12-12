@@ -536,6 +536,12 @@ public static class FrenchOrdinaryInvoiceReporting15
             : root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine");
         foreach (var line in lines)
         {
+            var priceValues = cii
+                ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements()
+                    .Where(price => price.Name == Ram + "GrossPriceProductTradePrice" || price.Name == Ram + "NetPriceProductTradePrice")
+                    .Elements().Where(field => field.Name == Ram + "ChargeAmount" || field.Name == Ram + "BasisQuantity")
+                : line.Elements(Cac + "Price").Elements().Where(field => field.Name == Cbc + "PriceAmount" || field.Name == Cbc + "BaseQuantity");
+            foreach (var field in priceValues) FrenchReportingExactDecimal.Parse(field.Value);
             if (cii)
             {
                 // Flow 10.1 has one net/gross price pair and no typed-price
@@ -618,8 +624,9 @@ public static class FrenchOrdinaryInvoiceReporting15
                 (cii && (flags[0].Elements().Count() != 1 || flags[0].Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)))) ||
                 indicators[0].HasElements || indicators[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||
                 amounts.Length != 1 || amounts[0].HasElements || amounts[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "currencyID") ||
-                !decimal.TryParse(amounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var value))
+                !decimal.TryParse(amounts[0].Value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out _))
                 throw new InvalidDataException("A price adjustment is missing or invalid.");
+            var value = FrenchReportingExactDecimal.Parse(amounts[0].Value);
             var indicator = indicators[0].Value.Trim();
             if (indicator is not ("true" or "false" or "1" or "0")) throw new InvalidDataException("A price adjustment indicator is invalid.");
             var currency = (string?)amounts[0].Attribute("currencyID");
@@ -641,7 +648,7 @@ public static class FrenchOrdinaryInvoiceReporting15
                         documentCurrencies[0].HasElements || basisCurrency != documentCurrencies[0].Value.Trim() ||
                         (grossBasis is not null && grossBasis != basisValue))
                         throw new InvalidDataException("A UBL gross price basis is ambiguous or has another currency.");
-                    grossBasis = basisValue;
+                    grossBasis = FrenchReportingExactDecimal.Parse(basis.Value);
                 }
             }
             (indicator is "true" or "1" ? charges : allowances).Add(value);

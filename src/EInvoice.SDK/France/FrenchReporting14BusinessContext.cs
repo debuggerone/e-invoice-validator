@@ -21,6 +21,7 @@ internal static class FrenchReporting14BusinessContext
         var complete = true;
         var weeeUnresolved = false;
         var b2cUnresolved = false;
+        var b2cAggregateConfirmed = false;
         try
         {
             var bound = evidence?.ByGroup is { Count: <= 10000 } && string.Equals(evidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase);
@@ -54,9 +55,9 @@ internal static class FrenchReporting14BusinessContext
                     }
                     else if (group.Name == XName.Get("Transactions") && fact.Market == "b2c")
                     {
-                        // G6.07's listed invoice-field mapping does not resolve its aggregate scope.
-                        complete = false;
-                        b2cUnresolved = true;
+                        // The exception says those invoice mentions are not required
+                        // for B2C reporting; no aggregate field mapping is inferred.
+                        b2cAggregateConfirmed = true;
                     }
                     if (group.Name != XName.Get("Invoice"))
                     {
@@ -82,7 +83,7 @@ internal static class FrenchReporting14BusinessContext
                         { complete = false; weeeUnresolved = true; continue; }
                         if (item.ConcernsWeee == false)
                         {
-                            if (item.NoteIdentifiesWeee is not null) { complete = false; weeeUnresolved = true; }
+                            if (item.NoteIdentifiesWeee == true) { complete = false; weeeUnresolved = true; }
                             continue;
                         }
                         var comments = lines[lineIndex].Elements("Note").Elements("Comment").Take(10001).ToArray();
@@ -104,6 +105,7 @@ internal static class FrenchReporting14BusinessContext
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { complete = false; }
         if (weeeUnresolved) issues.Add(new Issue("france-reporting-1.4", "information", "DEEE note applicability or meaning cannot be established from the supplied facts and 1.4 rule.", "FR-PPF-G6-06"));
         if (b2cUnresolved) issues.Add(new Issue("france-reporting-1.4", "information", "The B2C exception and its invoice-field mapping cannot be fully resolved for this group.", "FR-PPF-G6-07"));
+        if (b2cAggregateConfirmed) issues.Add(new Issue("france-reporting-1.4", "information", "The authenticated B2C aggregate qualifies for the G6.07 exception; no invoice-field mapping was inferred.", "FR-PPF-G6-07"));
         if (!complete) issues.Add(new Issue("france-reporting-1.4", "information", "Some reporting business context is missing, contradictory or not bound to this report."));
         return new(complete, issues.AsReadOnly());
     }
