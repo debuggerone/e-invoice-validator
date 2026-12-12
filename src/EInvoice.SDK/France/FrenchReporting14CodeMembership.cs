@@ -61,7 +61,7 @@ internal static class FrenchReporting14CodeMembership
             {
                 if (++count > 10000 || issues.Count >= 998) { complete = false; return; }
                 if (string.IsNullOrWhiteSpace(value)) issues.Add(new Issue("france-reporting-1.4", "error", "A present reporting code must not be empty.", rule));
-                else if (lists?.HasList(list) != true) complete = false;
+                else if (lists?.HasList(list) != true || !lists.IsComplete(list)) complete = false;
                 else if (!lists.Contains(list, value)) issues.Add(new Issue("france-reporting-1.4", "error", "A reporting code is not in the authenticated 1.4 list.", rule));
             }
             void CheckNote(XElement note, string subjectName, string contentName, bool header)

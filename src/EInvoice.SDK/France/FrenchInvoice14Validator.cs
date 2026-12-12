@@ -36,7 +36,7 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? DocumentAdjustmentCheck { get; init; }
     /// <summary>Selected checks of accounting-currency VAT-total presence.</summary>
     public FrenchInvoice15BusinessResult? AccountingVatCheck { get; init; }
-    /// <summary>Selected checks of billing framework presence.</summary>
+    /// <summary>Selected checks of billing framework presence and compatibility.</summary>
     public FrenchInvoice15BusinessResult? ProcessCheck { get; init; }
     /// <summary>Selected checks of invoice line periods.</summary>
     public FrenchInvoice15BusinessResult? LinePeriodCheck { get; init; }
@@ -194,7 +194,7 @@ public sealed class FrenchInvoice14Validator
             lineAdjustments.Issues.Any(i => i.Rule is "BR-41" or "BR-42" or "BR-43" or "BR-44" or "BR-FREXT-BR-44" or "BR-FXEXT-BR-44" && i.Severity == "error") ||
             documentAdjustments.Issues.Any(i => i.Rule is "BR-31" or "BR-32" or "BR-33" or "BR-36" or "BR-37" or "BR-38" or "BR-FREXT-BR-38" or "BR-FXEXT-BR-38" && i.Severity == "error") ||
             accountingVat.Issues.Any(i => i.Rule == "BR-53" && i.Severity == "error") ||
-            process.Issues.Any(i => i.Rule == "BR-FR-08" && i.Severity == "error") ||
+            process.Issues.Any(i => i.Rule is "BR-FR-08" or "BR-FR-CO-08" && i.Severity == "error") ||
             linePeriods.Issues.Any(i => i.Rule is "BR-CO-20" or "BR-30" && i.Severity == "error") ||
             payableTerms.Issues.Any(i => i.Rule == "BR-CO-25" && i.Severity == "error") ||
             cards.Issues.Any(i => i.Rule == "BR-51" && i.Severity == "error") ||
