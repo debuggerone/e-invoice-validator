@@ -788,3 +788,5 @@ Grouped reporting checks header delivery containers and nested party and address
 Grouped reporting requires each projected header tax breakdown to be explicitly identified as VAT, checks its amounts against the invoice currency, and rejects unmapped breakdown-level fields before projection. An absent, conflicting or non-VAT type remains incomplete; the converter does not infer a VAT classification.
 
 Grouped reporting additionally checks nested VAT-category and scheme fields and scalar metadata before projection, and leaves unrepresentable source content incomplete.
+
+Grouped reporting requires `HeaderDeliveryByInvoice` when a source-bound view contains header delivery data. The caller authenticates an applicability decision for every derived invoice; only groups marked true receive that delivery. The context's source hash binds these decisions to the invoice, and missing, extra or inconsistent decisions leave conversion incomplete. `CreateFromViews` callers remain responsible for authenticating the supplied view contents.
