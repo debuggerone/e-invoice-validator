@@ -64,6 +64,7 @@ public static class FrenchInvoice15CreditReference
             var lines = cii ? (transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? []).ToArray() :
                 root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine").ToArray();
             int relevant = 0;
+            var unknownSubtype = false;
             foreach (var line in lines)
             {
                 string? subtype;
@@ -93,11 +94,12 @@ public static class FrenchInvoice15CreditReference
                     subtype = Value(One(grouped.SingleOrDefault(), Cbc + "DocumentStatusCode"));
                     prior = other.ToArray();
                 }
-                if (subtype is not null && subtype != "DETAIL") continue;
+                if (subtype is "GROUP" or "INFORMATION") continue;
+                if (subtype is not (null or "DETAIL")) { unknownSubtype = true; continue; }
                 relevant++;
                 if (!prior.Any(HasReference)) return Failure("BR-FR-CO-05", "A credit document needs a dated preceding invoice at header level or on each relevant detail line.");
             }
-            return relevant == 0 ? Incomplete() : new(true, []);
+            return relevant == 0 || unknownSubtype ? Incomplete() : new(true, []);
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException) { return Incomplete(); }
     }
