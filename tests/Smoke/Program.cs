@@ -585,6 +585,22 @@ Check(smallHybridLimits.MaxPdfBytes == 1024 && smallHybridLimits.MaxAttachmentBy
       frenchHybridLimits.MaxPdfBytes == 100_000_000 && frenchHybridLimits.MaxTotalAttachmentBytes == 100_000_000 &&
       frenchHybridLimits.InvoiceXmlLimits.MaxNodes == XmlInputLimits.HardMaxNodes,
     "API hybrid extraction propagates lowered and French-sized limits to attachments and invoice XML");
+var cgroupFixture = Directory.CreateDirectory(Path.Combine("var", "tests", "model-cgroup-" + Guid.NewGuid().ToString("N"))).FullName;
+try
+{
+    var child = Directory.CreateDirectory(Path.Combine(cgroupFixture, "child")).FullName;
+    var membership = Path.Combine(cgroupFixture, "membership");
+    File.WriteAllText(membership, "0::/child\n");
+    File.WriteAllText(Path.Combine(child, "memory.max"), "max");
+    File.WriteAllText(Path.Combine(cgroupFixture, "memory.max"), "1000000000");
+    var inherited = ApiModelIsolation.HasFiniteMemoryLimit(membership, cgroupFixture);
+    File.WriteAllText(Path.Combine(cgroupFixture, "memory.max"), "max");
+    var unlimited = ApiModelIsolation.HasFiniteMemoryLimit(membership, cgroupFixture);
+    File.WriteAllText(membership, "0::/../../outside\n");
+    Check(inherited && !unlimited && !ApiModelIsolation.HasFiniteMemoryLimit(membership, cgroupFixture),
+        "Large model admission requires a finite cgroup limit and rejects paths outside the hierarchy");
+}
+finally { Directory.Delete(cgroupFixture, true); }
 const string supportingBudgetXml = """<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"><cac:AdditionalDocumentReference><cbc:ID>one</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AQI=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference><cac:AdditionalDocumentReference><cbc:ID>two</cbc:ID><cac:Attachment><cbc:EmbeddedDocumentBinaryObject>AwQ=</cbc:EmbeddedDocumentBinaryObject></cac:Attachment></cac:AdditionalDocumentReference></Invoice>""";
 var smallAttachmentBudget = InvoiceXml.Read(Encoding.UTF8.GetBytes(supportingBudgetXml), new InvoiceReadLimits(10000, 10000, 2, 3));
 var exactAttachmentBudget = InvoiceXml.Read(Encoding.UTF8.GetBytes(supportingBudgetXml), new InvoiceReadLimits(10000, 10000, 2, 4));

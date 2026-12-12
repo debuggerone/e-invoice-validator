@@ -39,14 +39,14 @@ internal static class CliIdempotency
     }
 
     internal static async Task<CliIssueArtifact> ExecuteAsync(byte[] fingerprint, Func<Task<CliIssueArtifact>> produce, bool cachePartialBatch = false, bool shared = false,
-        Action? checkContext = null)
+        Action? checkContext = null, int maximumContentBytes = FileIssuanceIdempotency.DefaultMaximumContentBytes)
     {
         var path = Environment.GetEnvironmentVariable("EINVOICE_IDEMPOTENCY_PATH");
         var key = Environment.GetEnvironmentVariable("EINVOICE_IDEMPOTENCY_KEY");
         if (key is null) return await produce().ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(path) || string.IsNullOrWhiteSpace(key))
             throw new ArgumentException("Both idempotency path and key are required.");
-        var store = new FileIssuanceIdempotency(path);
+        var store = new FileIssuanceIdempotency(path, 40_000_000, maximumContentBytes);
         CliIssueArtifact? failed = null;
         if (shared)
         {
@@ -68,7 +68,7 @@ internal static class CliIdempotency
                 return null;
             }
             var diagnostic = Encoding.UTF8.GetBytes(result.Diagnostic);
-            if (diagnostic.Length > 4_000_000 || (long)result.Output.Length + diagnostic.Length + 8 > 55_000_000)
+            if (diagnostic.Length > 4_000_000 || (long)result.Output.Length + diagnostic.Length + 8 > store.MaximumContentBytes)
                 throw new InvalidDataException("Idempotent response exceeds the storage limit.");
             var envelope = new byte[8 + diagnostic.Length + result.Output.Length];
             BinaryPrimitives.WriteInt32BigEndian(envelope.AsSpan(0, 4), result.ExitCode);

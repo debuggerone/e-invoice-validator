@@ -85,18 +85,18 @@ public static class SharedIssuanceIdempotency
         var stored = await store.ExecuteCheckedAsync(key, "shared-issuance-v1", fingerprint, async token =>
         {
             var artifact = await issue(token).ConfigureAwait(false);
-            return artifact is null ? null : Encode(artifact);
+            return artifact is null ? null : Encode(artifact, store.MaximumContentBytes);
         }, checkContext, cancellationToken).ConfigureAwait(false);
         return (stored.Content is null ? null : Decode(stored.Content), stored.Replayed);
     }
 
-    private static byte[] Encode(SharedIssuanceArtifact artifact)
+    private static byte[] Encode(SharedIssuanceArtifact artifact, int maximumContentBytes)
     {
         ArgumentNullException.ThrowIfNull(artifact.Content);
         ArgumentNullException.ThrowIfNull(artifact.Diagnostic);
         var diagnostic = Encoding.UTF8.GetBytes(artifact.Diagnostic);
         if (artifact.ExitCode is not (0 or 2 or 3) || diagnostic.Length > MaxDiagnostic ||
-            (long)artifact.Content.Length + diagnostic.Length + 12 > 55_000_000)
+            (long)artifact.Content.Length + diagnostic.Length + 12 > maximumContentBytes)
             throw new InvalidDataException("Shared issuance result exceeds its limits.");
         var bytes = new byte[12 + diagnostic.Length + artifact.Content.Length];
         Magic.CopyTo(bytes, 0);

@@ -12,7 +12,7 @@ public static partial class InvoiceXml
         return result.Any(x => x is not null) ? result : Array.Empty<string?>();
     }
 
-    private static void ValidateSupportingDocuments(IReadOnlyList<InvoiceSupportingDocument> documents)
+    private static void ValidateSupportingDocuments(IReadOnlyList<InvoiceSupportingDocument> documents, InvoiceReadLimits? limits = null)
     {
         if (documents is null || documents.Any(x => x is null))
             throw new ArgumentException("Supporting documents must not be null.");
@@ -23,7 +23,8 @@ public static partial class InvoiceXml
                 throw new ArgumentException("Supporting document field exceeds the character limit.");
             if (doc.Content is { } content)
             {
-                if (content.Length > MaxSupportingDocumentBytes || (total += content.Length) > MaxSupportingDocumentTotalBytes)
+                if (content.Length > (limits?.MaxSupportingDocumentBytes ?? MaxSupportingDocumentBytes) ||
+                    (total += content.Length) > (limits?.MaxSupportingDocumentTotalBytes ?? MaxSupportingDocumentTotalBytes))
                     throw new ArgumentException("Supporting documents exceed the byte limit.");
                 if (string.IsNullOrWhiteSpace(doc.MimeType) || string.IsNullOrWhiteSpace(doc.FileName))
                     throw new ArgumentException("Embedded supporting documents require a MIME type and filename.");

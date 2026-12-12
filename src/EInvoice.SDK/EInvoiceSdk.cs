@@ -48,6 +48,9 @@ public sealed class EInvoiceSdk
 
     public byte[] Write(InvoiceDocument document) => InvoiceXml.Write(document);
 
+    /// <summary>Writes an invoice under explicit XML and supporting-document limits.</summary>
+    public byte[] Write(InvoiceDocument document, InvoiceReadLimits limits) => InvoiceXml.Write(document, limits);
+
     /// <summary>Renders invoice XML for reading and printing; this does not validate business rules.</summary>
     public InvoiceHtmlResult RenderHtml(byte[] xml, CultureInfo? culture = null) => InvoiceHtmlRenderer.RenderXml(xml, culture);
 
@@ -56,6 +59,10 @@ public sealed class EInvoiceSdk
 
     public InvoiceConversionResult Convert(byte[] xml, InvoiceSyntax targetSyntax, bool allowLossy = false) =>
         InvoiceConverter.Convert(xml, targetSyntax, allowLossy);
+
+    /// <summary>Converts under explicit XML and attachment limits.</summary>
+    public InvoiceConversionResult Convert(byte[] xml, InvoiceSyntax targetSyntax, bool allowLossy, InvoiceReadLimits limits) =>
+        InvoiceConverter.Convert(xml, targetSyntax, allowLossy, limits);
 
     /// <summary>Calculate amounts from quantities, prices and explicit adjustments before profile validation.</summary>
     public InvoiceDocument Calculate(InvoiceDocument document) => InvoiceCalculator.Calculate(document);

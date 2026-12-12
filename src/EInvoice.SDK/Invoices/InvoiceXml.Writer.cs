@@ -6,7 +6,16 @@ namespace EInvoice.SDK.Invoices;
 
 public static partial class InvoiceXml
 {
-    public static byte[] Write(InvoiceDocument document)
+    public static byte[] Write(InvoiceDocument document) => WriteCore(document, null);
+
+    /// <summary>Writes XML under explicit output and supporting-document byte limits.</summary>
+    public static byte[] Write(InvoiceDocument document, InvoiceReadLimits limits)
+    {
+        ValidateLimits(limits);
+        return WriteCore(document, limits);
+    }
+
+    private static byte[] WriteCore(InvoiceDocument document, InvoiceReadLimits? limits)
     {
         ArgumentNullException.ThrowIfNull(document);
         if (document.Extensions is null || document.Extensions.Any(x => x is null))
@@ -21,7 +30,7 @@ public static partial class InvoiceXml
             (document.TaxSubtotals.Any(x => x.HasIndividualTaxPoint && (x.TaxPointDate != document.TaxPointDate || x.TaxPointDateCode != document.TaxPointDateCode)) ||
              document.Lines.Any(x => x.HasSeparateGrossPriceBase && (x.GrossPriceBaseQuantity != x.PriceBaseQuantity || x.GrossPriceBaseUnitCode != x.PriceBaseUnitCode))))
             throw new ArgumentException("UBL cannot represent different tax points or gross price bases.", nameof(document));
-        ValidateSupportingDocuments(document.SupportingDocuments);
+        ValidateSupportingDocuments(document.SupportingDocuments, limits);
         if (document.AdditionalPayments is null || document.AdditionalPayments.Any(x => x is null))
             throw new ArgumentException("Additional payment instructions must not be null.", nameof(document));
         if ((document.Syntax is InvoiceSyntax.UblInvoice or InvoiceSyntax.UblCreditNote) &&
@@ -105,8 +114,31 @@ public static partial class InvoiceXml
         };
         if (document.Extensions.Count > 0)
             ApplyCiiExtensions(root, document.Extensions);
-        return System.Text.Encoding.UTF8.GetBytes(new XDocument(new XDeclaration("1.0", "utf-8", null), root)
-            .ToString(SaveOptions.DisableFormatting));
+        var output = new XDocument(new XDeclaration("1.0", "utf-8", null), root);
+        if (limits is null) return System.Text.Encoding.UTF8.GetBytes(output.ToString(SaveOptions.DisableFormatting));
+        using var stream = new BoundedInvoiceOutput(limits.MaxBytes);
+        using (var writer = XmlWriter.Create(stream, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false), OmitXmlDeclaration = true, CloseOutput = false }))
+            output.Save(writer);
+        return stream.ToArray();
+    }
+
+    private sealed class BoundedInvoiceOutput(int maximum) : MemoryStream
+    {
+        public override void Write(byte[] buffer, int offset, int count)
+        {
+            if (count > maximum - Length) throw new InvalidDataException("Invoice XML exceeds the output byte limit.");
+            base.Write(buffer, offset, count);
+        }
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            if (buffer.Length > maximum - Length) throw new InvalidDataException("Invoice XML exceeds the output byte limit.");
+            base.Write(buffer);
+        }
+        public override void WriteByte(byte value)
+        {
+            if (Length >= maximum) throw new InvalidDataException("Invoice XML exceeds the output byte limit.");
+            base.WriteByte(value);
+        }
     }
 
     private static string? EncodeLegacyNote(string? content, string? subject) => content is null ? null : subject is null ? content : "#" + subject + "#" + content;

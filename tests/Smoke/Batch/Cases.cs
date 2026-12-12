@@ -189,6 +189,36 @@ internal static class Cases
         var jsonResults = await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => Task.FromResult(new Result(Array.Empty<Issue>(), true)));
         if (jsonResults.Count != 2 || jsonResults[0].Xml is null || jsonResults[1].Outcome != "rejected" || jsonResults[1].Xml is not null)
             throw new Exception("JSON batch did not isolate the invalid document.");
+        var validBytes = Encoding.UTF8.GetBytes(validJson);
+        var modelLimits = new EInvoice.SDK.Invoices.InvoiceReadLimits(100_000, 100_000, 100_000, 100_000);
+        var preparedXml = EInvoice.SDK.Invoices.InvoiceJson.PrepareXml(EInvoice.SDK.Invoices.InvoiceJson.Read(validBytes, validBytes.Length), modelLimits);
+        var batchLimits = new BatchValidationOptions { MaximumJsonDocumentBytes = validBytes.Length, MaximumBatchJsonBytes = batchJson.Length,
+            MaximumBatchXmlBytes = preparedXml.Length, MaximumDocumentBytes = preparedXml.Length, MaximumQueuedBytes = preparedXml.Length,
+            InvoiceProcessingLimits = modelLimits };
+        var exactBatch = await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => Task.FromResult(new Result([], true)), batchLimits);
+        var shortDocument = await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => Task.FromResult(new Result([], true)),
+            batchLimits with { MaximumJsonDocumentBytes = validBytes.Length - 1 });
+        var shortOutput = await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => Task.FromResult(new Result([], true)),
+            batchLimits with { MaximumBatchXmlBytes = preparedXml.Length - 1 });
+        var validationCalls = 0;
+        var shortQueue = await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => { validationCalls++; return Task.FromResult(new Result([], true)); },
+            batchLimits with { MaximumQueuedBytes = preparedXml.Length - 1 });
+        if (exactBatch[0].Xml is null || shortDocument[0].Outcome != "rejected" || shortOutput[0].Outcome != "incomplete" ||
+            shortQueue[0].Outcome != "incomplete" || validationCalls != 0)
+            throw new Exception("Configured JSON batch document and prepared XML boundaries were not enforced.");
+        var configuredSdk = new EInvoiceSdk(new ProfileRuleRegistry([]), new Validator(new SaxonSchematron(), null, new XmlInputLimits(100_000, 100_000)));
+        var configuredIssuer = new InvoiceBatchIssuer(configuredSdk, batchLimits);
+        var sdkExact = await configuredIssuer.IssueAsync([new("exact", "a", validBytes, "v1")]);
+        var sdkShort = await new InvoiceBatchIssuer(configuredSdk, batchLimits with { MaximumJsonDocumentBytes = validBytes.Length - 1 })
+            .IssueAsync([new("over", "a", validBytes, "v1")]);
+        if (sdkExact[0].Status != BatchDocumentStatus.Completed || sdkShort[0].Status != BatchDocumentStatus.Rejected)
+            throw new Exception("SDK JSON batch issuance did not use its configured per-document bound.");
+        try
+        {
+            await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => Task.FromResult(new Result([], true)), batchLimits with { MaximumBatchJsonBytes = batchJson.Length - 1 });
+            throw new Exception("JSON batch exceeded its configured input limit.");
+        }
+        catch (ArgumentException) { }
         var failedValidation = await JsonInvoiceBatch.IssueAsync(batchJson, (_, _) => throw new InvalidOperationException("Unavailable validator"));
         if (failedValidation[0].Outcome != "incomplete" || failedValidation[0].Xml is not null)
             throw new Exception("JSON batch misreported a validator failure as a document rejection.");

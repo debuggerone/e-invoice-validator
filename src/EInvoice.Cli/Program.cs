@@ -20,20 +20,20 @@ static int Usage(int exitCode = 64)
 {
     var output = exitCode == 0 ? Console.Out : Console.Error;
     output.WriteLine("Usage:");
-    output.WriteLine("  einvoice inspect <invoice.xml>");
+    output.WriteLine("  einvoice inspect <invoice.xml> [--large-input]");
     output.WriteLine("  einvoice edifact-read <invoice|order|raw> <source.edi>");
     output.WriteLine("  einvoice edifact-directory-check <D96A|D22A> <directory.zip> <source.edi> [--external <list.json> <sha256>]...");
     output.WriteLine("  einvoice edifact-eancom-check <source.edi>");
     output.WriteLine("  einvoice edifact-write <invoice|order|raw> <request.json> <output.edi>");
     output.WriteLine("  einvoice edifact-from-xml <source.xml> <envelope.json> <output.edi> [--allow-lossy]");
     output.WriteLine("  einvoice edifact-to-xml <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.edi> <output.xml> [--allow-lossy]");
-    output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy]");
+    output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy] [--large-input]");
     output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml> [--large-input] [--manifest-sha256=SHA256]");
     output.WriteLine("  einvoice issue-xml <rule-package-root> <rule-version> <invoice.json|-> <output.xml|->");
     output.WriteLine("  einvoice issue-pdf <rule-package-root> <rule-version> <invoice.json|-> <output.pdf|-> <profile> <icc> <font> <qpdf> <verapdf> <work-directory> [--culture=NAME] [--design=Classic|Modern|Compact]");
     output.WriteLine("  einvoice issue-existing-pdf <rule-package-root> <rule-version> <invoice.json|-> <source.pdf> <output.pdf|-> <profile> <icc> <ghostscript> <qpdf> <verapdf> <pdftotext> <work-directory>");
     output.WriteLine("  einvoice embed-pdf <rule-package-root> <rule-version> <invoice.json|-> <template.pdf> <output.pdf|-> <profile> <qpdf> <verapdf> <work-directory>");
-    output.WriteLine("  einvoice issue-xml-batch <rule-package-root> <rule-version> <batch.json|-> <output.json|->");
+    output.WriteLine("  einvoice issue-xml-batch <rule-package-root> <rule-version> <batch.json|-> <output.json|-> [--large-input]");
     output.WriteLine("  einvoice compare-pdf <invoice.pdf|-> <culture> <qpdf> <verapdf> <pdftotext> <work-directory> [3a|3b|3u] [factur-x|germany]");
     output.WriteLine("  einvoice extract-pdf <invoice.pdf|-> <invoice.xml|-> <qpdf> <verapdf> <work-directory> [3a|3b|3u] [factur-x|germany]");
     output.WriteLine("  einvoice render-html <xml|pdf> <input|-> <output.html|-> [culture] [3a|3b|3u] [factur-x|germany]");
@@ -1515,7 +1515,7 @@ static HybridInvoicePresentation CliPresentation(string[] args)
     }
     return HybridInvoicePresentation.Resolve(culture, design);
 }
-static IsolatedValidator IssuanceValidator(string worker, string packageRoot, SharedIssuanceContext? context = null)
+static IsolatedValidator IssuanceValidator(string worker, string packageRoot, SharedIssuanceContext? context = null, XmlInputLimits? inputLimits = null)
 {
     var trust = IssuanceTrust(packageRoot);
     if (context is not null)
@@ -1525,20 +1525,20 @@ static IsolatedValidator IssuanceValidator(string worker, string packageRoot, Sh
     }
     return new IsolatedValidator(new ValidationWorkerOptions(worker, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000)
     { RuleTrustPublicKey = trust.PublicKey, RuleTrustSignature = trust.Signature,
-      ExpectedManifestSha256 = context?.ManifestSha256, ExpectedEngineIdentity = context?.EngineIdentity });
+      ExpectedManifestSha256 = context?.ManifestSha256, ExpectedEngineIdentity = context?.EngineIdentity, InputLimits = inputLimits ?? new XmlInputLimits() });
 }
 static async Task<Result> CliValidateIssuanceAsync(string worker, string packageRoot, string version, byte[] xml,
-    SharedIssuanceContext? context, CancellationToken token = default)
+    SharedIssuanceContext? context, CancellationToken token = default, XmlInputLimits? inputLimits = null)
 {
     if (context is not null && context.ActivationAuthorizationSha256.Length != 0)
     {
         var captured = CliSharedCapture(packageRoot, version);
         if (captured.Context != context || captured.Active is null) throw new InvalidOperationException("Shared activation changed.");
         var pinned = captured.Active.CreateIsolated(new ValidationWorkerOptions(worker, [], TimeSpan.FromSeconds(30), 1_000_000_000, 512_000_000)
-        { ExpectedManifestSha256 = context.ManifestSha256, ExpectedEngineIdentity = context.EngineIdentity });
+        { ExpectedManifestSha256 = context.ManifestSha256, ExpectedEngineIdentity = context.EngineIdentity, InputLimits = inputLimits ?? new XmlInputLimits() });
         return await pinned.ValidateAsync(xml, token);
     }
-    return await IssuanceValidator(worker, packageRoot, context).ValidateAsync(xml, Path.GetFullPath(packageRoot), version, token);
+    return await IssuanceValidator(worker, packageRoot, context, inputLimits).ValidateAsync(xml, Path.GetFullPath(packageRoot), version, token);
 }
 static string Outcome(Result result) => result.Outcome;
 static int ValidationExit(Result result) => result.Outcome switch { "valid" => 0, "rejected" => 2, _ => 3 };
@@ -1682,31 +1682,42 @@ try
         Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "valid" }));
         return 0;
     }
-    if (args.Length == 5 && args[0] == "issue-xml-batch")
+    if ((args.Length == 5 || args.Length == 6 && args[5] == "--large-input") && args[0] == "issue-xml-batch")
     {
-        var batch = args[3] == "-" ? await ReadStandardInputAsync(40_000_000) : ReadInput(args[3]);
+        var large = args.Length == 6;
+        var inputLimit = large ? XmlInputLimits.HardMaxBytes : 40_000_000;
+        var batch = args[3] == "-" ? await ReadStandardInputAsync(inputLimit) : ReadInput(args[3], inputLimit);
+        var inputLimits = large ? FrenchInvoiceIntakePolicy.DefaultInvoiceXmlLimits : new XmlInputLimits();
+        var batchLimits = large ? new BatchValidationOptions { MaximumDocumentBytes = inputLimit, MaximumJsonDocumentBytes = inputLimit,
+            MaximumBatchJsonBytes = inputLimit, MaximumBatchXmlBytes = inputLimit, InvoiceProcessingLimits = new InvoiceReadLimits(inputLimit, inputLimit, inputLimit, inputLimit) }
+            : new BatchValidationOptions();
+        var maximumStoredContent = FileIssuanceIdempotency.DefaultMaximumContentBytes;
+        var storeSetting = Environment.GetEnvironmentVariable("EINVOICE_MAX_IDEMPOTENCY_CONTENT_BYTES");
+        if (storeSetting is not null && (!large || !int.TryParse(storeSetting, out maximumStoredContent) || maximumStoredContent is < 1 or > FileIssuanceIdempotency.HardMaximumContentBytes))
+            throw new ArgumentException("Invalid idempotency content limit or large batch setting.");
         var shared = CliIdempotency.SharedEnabled();
         var activated = CliSharedRules.ActivationConfigured();
         if (activated && !shared && Environment.GetEnvironmentVariable("EINVOICE_IDEMPOTENCY_KEY") is not null)
             throw new InvalidOperationException("Activated issuance with an idempotency key requires shared-v1 mode.");
         var context = shared || activated ? CliSharedContext(args[1], args[2]) : null;
-        var fingerprint = shared ? SharedIssuanceIdempotency.Fingerprint(context!, "issue-xml-batch", [], batch) : CliIdempotency.Fingerprint(args, 4, batch);
+        var fingerprint = shared ? SharedIssuanceIdempotency.Fingerprint(context!, "issue-xml-batch",
+            large ? ["large-input:100000000:100000000"] : [], batch) : CliIdempotency.Fingerprint(args, 4, batch);
         var issued = await CliIdempotency.ExecuteAsync(fingerprint, async () =>
         {
             var worker = ValidationWorker();
             if (string.IsNullOrWhiteSpace(worker) || !Path.IsPathFullyQualified(worker) || !File.Exists(worker))
                 throw new InvalidDataException("EINVOICE_VALIDATION_WORKER must identify an available absolute worker executable.");
-            var validator = context?.ActivationAuthorizationSha256.Length > 0 ? null : IssuanceValidator(worker, args[1], context);
+            var validator = context?.ActivationAuthorizationSha256.Length > 0 ? null : IssuanceValidator(worker, args[1], context, inputLimits);
             var results = await JsonInvoiceBatch.IssueAsync(batch, (xml, token) => validator is null
-                ? CliValidateIssuanceAsync(worker, args[1], args[2], xml, context, token)
-                : validator.ValidateAsync(xml, Path.GetFullPath(args[1]), args[2], token));
+                ? CliValidateIssuanceAsync(worker, args[1], args[2], xml, context, token, inputLimits)
+                : validator.ValidateAsync(xml, Path.GetFullPath(args[1]), args[2], token), batchLimits);
             var output = JsonSerializer.SerializeToUtf8Bytes(new { documents = results }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
             var outcome = results.Any(x => x.Outcome == "incomplete") ? "incomplete" : results.Any(x => x.Outcome == "rejected") ? "rejected" : "valid";
             return new CliIssueArtifact(output, JsonSerializer.Serialize(new { outcome, count = results.Count }), outcome == "valid" ? 0 : outcome == "rejected" ? 2 : 3);
         }, cachePartialBatch: true, shared: shared, checkContext: shared ? () =>
         {
             if (CliSharedContext(args[1], args[2]) != context) throw new InvalidOperationException("Shared validation context changed.");
-        } : null);
+        } : null, maximumContentBytes: maximumStoredContent);
         if (activated && !shared && CliSharedContext(args[1], args[2]) != context)
             throw new InvalidOperationException("The active validation authorization changed.");
         if (args[4] == "-") await Console.OpenStandardOutput().WriteAsync(issued.Output!);
@@ -2485,22 +2496,27 @@ try
         return 0;
     }
 
-    if (args.Length == 2 && args[0] == "inspect")
+    if ((args.Length == 2 || args.Length == 3 && args[2] == "--large-input") && args[0] == "inspect")
     {
-        var result = InvoiceXml.Read(ReadInput(args[1]));
+        var large = args.Length == 3;
+        var result = large ? InvoiceXml.Read(ReadInput(args[1], XmlInputLimits.HardMaxBytes), FrenchInvoiceIntakePolicy.DefaultInvoiceReadLimits)
+            : InvoiceXml.Read(ReadInput(args[1]));
         Console.WriteLine(JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true }));
         return result.Document is null ? 2 : 0;
     }
 
-    if ((args.Length == 4 || args.Length == 5) && args[0] == "convert")
+    if (args.Length is >= 4 and <= 6 && args[0] == "convert")
     {
         if (!Enum.GetNames<InvoiceSyntax>().Contains(args[1], StringComparer.OrdinalIgnoreCase) ||
             !Enum.TryParse<InvoiceSyntax>(args[1], ignoreCase: true, out var syntax))
             return Usage();
-        var allowLossy = args.Length == 5 && args[4] == "--allow-lossy";
-        if (args.Length == 5 && !allowLossy)
+        var options = args.Skip(4).ToArray();
+        if (options.Any(option => option is not ("--allow-lossy" or "--large-input")) || options.Distinct(StringComparer.Ordinal).Count() != options.Length)
             return Usage();
-        var converted = EInvoice.SDK.Invoices.InvoiceConverter.Convert(ReadInput(args[2]), syntax, allowLossy);
+        var allowLossy = options.Contains("--allow-lossy", StringComparer.Ordinal);
+        var large = options.Contains("--large-input", StringComparer.Ordinal);
+        var converted = large ? EInvoice.SDK.Invoices.InvoiceConverter.Convert(ReadInput(args[2], XmlInputLimits.HardMaxBytes), syntax, allowLossy, FrenchInvoiceIntakePolicy.DefaultInvoiceReadLimits)
+            : EInvoice.SDK.Invoices.InvoiceConverter.Convert(ReadInput(args[2]), syntax, allowLossy);
         if (!converted.Succeeded)
         {
             Console.Error.WriteLine(JsonSerializer.Serialize(new

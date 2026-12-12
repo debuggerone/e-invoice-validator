@@ -56,6 +56,25 @@ internal static class PersistenceCases
             else Directory.CreateDirectory(idempotencyPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             var first = new FileIssuanceIdempotency(idempotencyPath);
             var restarted = new FileIssuanceIdempotency(idempotencyPath);
+            var smallStorePath = Path.Combine(root, "small-idempotency");
+            if (OperatingSystem.IsWindows()) Directory.CreateDirectory(smallStorePath);
+            else Directory.CreateDirectory(smallStorePath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            var smallStore = new FileIssuanceIdempotency(smallStorePath, 4, 3);
+            var exactStored = await smallStore.ExecuteAsync("bounded", "xml", [1, 2, 3, 4], _ => Task.FromResult<byte[]?>([1, 2, 3]));
+            var exactReplay = await smallStore.ExecuteAsync("bounded", "xml", [1, 2, 3, 4], _ => throw new Exception("Replay reran issuance."));
+            if (exactStored.Content?.Length != 3 || !exactReplay.Replayed) throw new Exception("Configured idempotency boundary was not replayed.");
+            try
+            {
+                await smallStore.ExecuteAsync("too-large-input", "xml", [1, 2, 3, 4, 5], _ => Task.FromResult<byte[]?>([1]));
+                throw new Exception("Idempotency input exceeded its configured limit.");
+            }
+            catch (ArgumentException) { }
+            try
+            {
+                await smallStore.ExecuteAsync("too-large-output", "xml", [1], _ => Task.FromResult<byte[]?>([1, 2, 3, 4]));
+                throw new Exception("Idempotency output exceeded its configured limit.");
+            }
+            catch (InvalidDataException) { }
             var calls = 0;
             async Task<byte[]?> Issue(CancellationToken token)
             {
@@ -99,6 +118,17 @@ internal static class PersistenceCases
             var sharedStore = new FileIssuanceIdempotency(sharedPath);
             var context = new SharedIssuanceContext("v1", new string('a', 64), "unsigned", "engine-1", "sdk-1");
             var requestHash = SharedIssuanceIdempotency.Fingerprint(context, "issue-pdf", ["profile", "de-DE", "Modern"], [1, 2], [3]);
+            var boundedShared = new FileIssuanceIdempotency(sharedPath, 64, 20);
+            var boundedArtifact = await SharedIssuanceIdempotency.ExecuteAsync(boundedShared, "bounded-shared", requestHash,
+                _ => Task.FromResult<SharedIssuanceArtifact?>(new([1, 2, 3, 4, 5, 6], "{}", 0)), _ => Task.CompletedTask);
+            if (boundedArtifact.Artifact?.Content.Length != 6) throw new Exception("Shared idempotency rejected its exact configured boundary.");
+            try
+            {
+                await SharedIssuanceIdempotency.ExecuteAsync(boundedShared, "bounded-shared-over", requestHash,
+                    _ => Task.FromResult<SharedIssuanceArtifact?>(new([1, 2, 3, 4, 5, 6, 7], "{}", 0)), _ => Task.CompletedTask);
+                throw new Exception("Shared idempotency exceeded its configured limit.");
+            }
+            catch (InvalidDataException) { }
             var issuedCount = 0;
             Task<SharedIssuanceArtifact?> Produce(CancellationToken _) { issuedCount++; return Task.FromResult<SharedIssuanceArtifact?>(new([4, 5], "diagnostic", 0)); }
             Task CheckContext(CancellationToken _) => Task.CompletedTask;

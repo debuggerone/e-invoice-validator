@@ -13,7 +13,10 @@ internal static class CliIsolation
     private const int MaxStdout = 60_000_000, MaxStderr = 4_000_000;
     internal static bool Applies(string[] args) => args.Length > 0 && (args[0] switch
     {
-        "issue-xml" or "issue-xml-batch" => args.Length == 5,
+        "issue-xml" => args.Length == 5,
+        "issue-xml-batch" => args.Length == 5 || (args.Length == 6 && args[5] == "--large-input"),
+        "inspect" => args.Length == 3 && args[2] == "--large-input",
+        "convert" => args.Length is 5 or 6 && args.Skip(4).Contains("--large-input", StringComparer.Ordinal),
         "issue-pdf" => args.Length is >= 11 and <= 13,
         "issue-existing-pdf" => args.Length == 13,
         "embed-pdf" => args.Length == 10,
@@ -167,7 +170,7 @@ internal static class CliIsolation
             // The processing child does not inherit application credentials or runtime injection variables.
             start.Environment.Clear();
             foreach (var name in new[] { "PATH", "SystemRoot", "WINDIR", "TEMP", "TMP", "TMPDIR", "DOTNET_ROOT", "DOTNET_ROOT_X64", "DOTNET_ROOT_X86", "JAVA_HOME", "LD_LIBRARY_PATH", "LANG", "LC_ALL",
-                "EINVOICE_VALIDATION_WORKER", "EINVOICE_RULE_PUBLIC_KEY_PATH", "EINVOICE_RULE_SIGNATURE_PATH", "EINVOICE_STDIN_TIMEOUT_SECONDS", "EINVOICE_HYBRID_LIMITER", "EINVOICE_IDEMPOTENCY_PATH", "EINVOICE_IDEMPOTENCY_KEY", "EINVOICE_IDEMPOTENCY_MODE",
+                "EINVOICE_VALIDATION_WORKER", "EINVOICE_RULE_PUBLIC_KEY_PATH", "EINVOICE_RULE_SIGNATURE_PATH", "EINVOICE_STDIN_TIMEOUT_SECONDS", "EINVOICE_HYBRID_LIMITER", "EINVOICE_IDEMPOTENCY_PATH", "EINVOICE_IDEMPOTENCY_KEY", "EINVOICE_IDEMPOTENCY_MODE", "EINVOICE_MAX_IDEMPOTENCY_CONTENT_BYTES",
                 "EINVOICE_ACTIVATION_SCOPE", "EINVOICE_ACTIVATION_METADATA_PATH", "EINVOICE_ACTIVATION_SIGNATURE_PATH", "EINVOICE_ACTIVATION_KEY_PATH", "EINVOICE_ACTIVATION_STATE_PATH",
                 "EINVOICE_QPDF_PATH", "EINVOICE_VERAPDF_PATH", "EINVOICE_GHOSTSCRIPT_PATH", "EINVOICE_PDFTOTEXT_PATH", "EINVOICE_HYBRID_ICC_PATH", "EINVOICE_HYBRID_FONT_PATH", "EINVOICE_HYBRID_WORK_PATH" })
             {
@@ -192,7 +195,9 @@ internal static class CliIsolation
             }
             if (UsesStandardInput(args)) _ = PumpInput();
             else child.StandardInput.Close();
-            var stdout = ReadBoundedAsync(process.StandardOutput.BaseStream, MaxStdout, deadline.Token);
+            var largeBatch = (args[0] == "issue-xml-batch" || args[0] == "offline" && args.Length > 4 && args[4] == "issue-xml-batch") && args[^1] == "--large-input";
+            var largeInspect = args[0] == "inspect" && args.Length == 3 && args[2] == "--large-input";
+            var stdout = ReadBoundedAsync(process.StandardOutput.BaseStream, largeBatch || largeInspect ? 150_000_000 : MaxStdout, deadline.Token);
             var stderr = ReadBoundedAsync(process.StandardError.BaseStream, MaxStderr, deadline.Token);
             var exited = process.WaitForExitAsync(deadline.Token);
             var pending = new List<Task> { stdout, stderr, exited };
