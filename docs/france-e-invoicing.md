@@ -833,3 +833,5 @@ Grouped reporting requires `HeaderNoteOccurrencesByInvoice` when source-bound vi
 Grouped reporting requires `HeaderDueDateByInvoice` for a captured payment due date. Each group must have a source-hash-bound applicability decision; excluded due dates do not appear in its report. Missing or inconsistent decisions leave conversion incomplete, and `CreateFromViews` callers authenticate their view contents.
 
 Conflicting or nested CDAR sender identifiers do not establish B2G identity for refusal-list selection; independently authenticated context remains necessary.
+
+Selected CII reporting accepts explicit unit-price currencies when they match the uniquely identified invoice currency; ambiguous or conflicting currencies remain incomplete.

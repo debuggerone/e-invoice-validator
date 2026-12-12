@@ -510,6 +510,25 @@ public static class FrenchOrdinaryInvoiceReporting15
             : root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine");
         foreach (var line in lines)
         {
+            if (cii)
+            {
+                // The neutral reader does not retain CII price currencies. A price
+                // in the invoice currency remains representable in the report.
+                var priceAmounts = line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements()
+                    .Where(price => price.Name == Ram + "GrossPriceProductTradePrice" || price.Name == Ram + "NetPriceProductTradePrice")
+                    .Elements(Ram + "ChargeAmount");
+                foreach (var amount in priceAmounts)
+                {
+                    var currency = amount.Attribute("currencyID");
+                    if (currency is null) continue;
+                    var invoiceCurrencies = root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement")
+                        .Elements(Ram + "InvoiceCurrencyCode").Take(2).ToArray();
+                    if (invoiceCurrencies.Length != 1 || invoiceCurrencies[0].HasElements || string.IsNullOrWhiteSpace(currency.Value) ||
+                        !string.Equals(invoiceCurrencies[0].Value, currency.Value, StringComparison.Ordinal))
+                        throw new InvalidDataException("A CII unit-price currency does not match the invoice currency.");
+                    currency.Remove();
+                }
+            }
             PriceAdjustments(line, cii, root);
             var adjustments = cii
                 ? line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements(Ram + "GrossPriceProductTradePrice").Elements(Ram + "AppliedTradeAllowanceCharge")
