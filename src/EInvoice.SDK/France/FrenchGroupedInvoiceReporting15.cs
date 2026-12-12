@@ -130,16 +130,29 @@ public static class FrenchGroupedInvoiceReporting15
         var lineAdjustments = cii
             ? line.Elements(Ram + "SpecifiedLineTradeSettlement").Elements(Ram + "SpecifiedTradeAllowanceCharge")
             : line.Elements(cac + "AllowanceCharge");
+        var root = line.Ancestors().Last();
+        var currencyFields = cii
+            ? root.Elements(Cii + "SupplyChainTradeTransaction").Elements(Ram + "ApplicableHeaderTradeSettlement").Elements(Ram + "InvoiceCurrencyCode").Take(2).ToArray()
+            : root.Elements(Cbc + "DocumentCurrencyCode").Take(2).ToArray();
+        if (currencyFields.Length != 1 || currencyFields[0].HasElements || string.IsNullOrWhiteSpace(currencyFields[0].Value))
+            throw new InvalidDataException("The grouped invoice currency is ambiguous.");
+        var currency = currencyFields[0].Value;
         void Check(IEnumerable<XElement> adjustments, bool price)
         {
             var allowed = cii ? new HashSet<XName> { Ram + "ChargeIndicator", Ram + "ActualAmount" } :
                 price ? new HashSet<XName> { Cbc + "ChargeIndicator", Cbc + "Amount", Cbc + "BaseAmount" } :
                 new HashSet<XName> { Cbc + "ChargeIndicator", Cbc + "Amount" };
             foreach (var adjustment in adjustments)
+            {
                 if (adjustment.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) ||
                     adjustment.Elements().Any(field => !allowed.Contains(field.Name)) ||
                     adjustment.Nodes().OfType<XText>().Any(text => !string.IsNullOrWhiteSpace(text.Value)))
                     throw new InvalidDataException("A selected grouped line adjustment contains fields that cannot be projected into the report.");
+                foreach (var amount in adjustment.Elements().Where(field => field.Name == Ram + "ActualAmount" || field.Name == Cbc + "Amount" || field.Name == Cbc + "BaseAmount"))
+                    if (amount.HasElements || amount.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "currencyID") ||
+                        (amount.Attribute("currencyID") is { } amountCurrency && amountCurrency.Value != currency))
+                        throw new InvalidDataException("A selected grouped line adjustment has an unsupported or conflicting amount currency.");
+            }
         }
         Check(priceAdjustments, true);
         Check(lineAdjustments, false);
