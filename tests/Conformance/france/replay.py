@@ -36,6 +36,7 @@ for case, rule in (
     ('missing-sender-role', 'BR-FR-CDV-06'),
     ('invalid-recipient-role', 'BR-FR-CDV-CL-04'),
     ('invalid-invoice-status', 'BR-FR-CDV-CL-06'),
+    ('invalid-status-sender', 'AFNOR-1.4-CDAR-ACTORS'),
 ):
     variant = ET.parse(positive)
     root = variant.getroot()
@@ -51,8 +52,10 @@ for case, rule in (
         sender.remove(sender.find(ram + 'RoleCode'))
     elif case == 'invalid-recipient-role':
         doc.find(ram + 'RecipientTradeParty').find(ram + 'RoleCode').text = 'INVALID'
-    else:
+    elif case == 'invalid-invoice-status':
         reference.find(ram + 'ProcessConditionCode').text = 'INVALID'
+    else:
+        doc.find(ram + 'SenderTradeParty').find(ram + 'RoleCode').text = 'SE'
     case_path = work / (case + '.xml')
     variant.write(case_path, encoding='utf-8', xml_declaration=True)
     result = run_cli(['dotnet', str(cli), 'france-cdar-1.4', str(package), str(case_path)], capture_output=True, timeout=90)

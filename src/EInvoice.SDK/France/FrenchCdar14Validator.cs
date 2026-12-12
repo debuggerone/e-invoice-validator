@@ -851,6 +851,21 @@ public static class FrenchCdar14Validator
                             }
                         }
                         RequiredValue(statuses, "BR-FR-CDV-12", "A lifecycle reference status is required.");
+                        // The supplied 1.4 actors table specifies WK as message
+                        // sender for peer invoice statuses 200 through 203. It
+                        // does not establish a historical detail's sender.
+                        if (invoiceProfile && !publicProfile && statuses.Length == 1 && !statuses[0].HasElements &&
+                            statuses[0].Value is "200" or "201" or "202" or "203")
+                        {
+                            var objectTypes = reference.Elements(Ram + "TypeCode").Take(2).ToArray();
+                            var messages = root.Elements(Rsm + "ExchangedDocument").Take(2).ToArray();
+                            var senders = messages.Elements(Ram + "SenderTradeParty").Take(2).ToArray();
+                            var senderRoles = senders.Elements(Ram + "RoleCode").Take(2).ToArray();
+                            if (objectTypes.Length == 1 && !objectTypes[0].HasElements && InvoiceTypes.Contains(objectTypes[0].Value) &&
+                                messages.Length == 1 && senders.Length == 1 && senderRoles.Length == 1 && !senderRoles[0].HasElements &&
+                                !string.IsNullOrWhiteSpace(senderRoles[0].Value) && senderRoles[0].Value != "WK" && issues.Count < 999)
+                                issues.Add(new Issue("france-cdar-1.4", "error", "This peer invoice status requires a platform sender role WK.", "AFNOR-1.4-CDAR-ACTORS"));
+                        }
                         if (publicProfile && statuses.Length == 1 && !statuses[0].HasElements && statuses[0].Value == "501")
                             RequiredValue(acknowledgement.Elements(Ram + "Name"), "FR-PPF-G7-22", "An unreadable flow requires its file name in the acknowledgement.");
                         var details = reference.Elements(Ram + "SpecifiedDocumentStatus").ToArray();
