@@ -63,6 +63,15 @@ internal static class FrenchChorusScopeCases
                 "Ambiguous endpoints cannot be associated with directory membership evidence");
         }
         var directory = new FrenchChorusDirectoryEvidence("12345678900001", true, false, false, new HashSet<string> { "SERVICE" });
+        var boundInvoice = Bytes(ublBuyer);
+        var boundHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(boundInvoice)).ToLowerInvariant();
+        var chorusContext = new FrenchInvoice14ExternalEvidence(boundHash)
+        { ChorusPro = new FrenchInvoice14ChorusEvidence(null, null, directory) };
+        var missingBuyer = FrenchInvoice14Validator.CheckChorus(boundInvoice, boundHash, chorusContext);
+        var mismatchedContext = FrenchInvoice14Validator.CheckChorus(boundInvoice, boundHash, chorusContext with { InputSha256 = new string('0', 64) });
+        check(missingBuyer is not null && missingBuyer.Issues.Any(i => i.Rule == "BR-FR-CPRO-10" && i.Severity == "error") &&
+            mismatchedContext is { Complete: false } && !mismatchedContext.Issues.Any(i => i.Severity == "error"),
+            "French 1.4 composite applies explicitly selected Chorus checks only to the bound invoice");
         string ChorusBuyer(string service, string endpoint) => ublBuyer.Replace("</Invoice>",
             "<cac:AccountingCustomerParty><cac:Party><cbc:EndpointID>" + endpoint + "</cbc:EndpointID>" +
             "<cac:PartyIdentification><cbc:ID schemeID=\"0009\">12345678900001</cbc:ID></cac:PartyIdentification>" +

@@ -36,6 +36,9 @@ public sealed record FrenchInvoice14PartyEvidence(bool? ProcessedAsB2B, bool? Ex
     public string? BuyerSiren { get; init; }
 }
 
+/// <summary>Explicitly requested supplemental Chorus Pro checks and caller-authenticated directory facts.</summary>
+public sealed record FrenchInvoice14ChorusEvidence(bool? BuyerEndpointListed, string? BuyerSiren, FrenchChorusDirectoryEvidence? Directory);
+
 /// <summary>Caller-authenticated external facts bound to the exact invoice bytes.</summary>
 public sealed record FrenchInvoice14ExternalEvidence(string InputSha256)
 {
@@ -48,6 +51,8 @@ public sealed record FrenchInvoice14ExternalEvidence(string InputSha256)
     public FrenchInvoice14UblNoteEvidence? UblNoteSections { get; init; }
     public FrenchInvoice14EntityDirectoryEvidence? EntityDirectory { get; init; }
     public FrenchInvoice14FranchiseEvidence? Franchise { get; init; }
+    /// <summary>When provided, request separate Chorus Pro checks for this exact invoice.</summary>
+    public FrenchInvoice14ChorusEvidence? ChorusPro { get; init; }
 }
 
 /// <summary>Selected independent 1.4 context rule results; full conformance is not claimed.</summary>

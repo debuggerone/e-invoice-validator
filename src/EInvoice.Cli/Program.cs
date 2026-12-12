@@ -75,7 +75,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice france-multiseller-1.5-check <invoice.xml> [--group-gross=PATH]");
     output.WriteLine("  einvoice france-grouped-invoice-to-report-1.5 <invoice.xml> <context.json> [--source-schema=DIR --source-schema-sha256=SHA256] [--target-schema=DIR --target-schema-sha256=SHA256]");
     output.WriteLine("  einvoice france-invoice-to-report-1.5 <invoice.xml> <context.json> [--source-schema=DIR --source-schema-sha256=SHA256] [--target-schema=DIR --target-schema-sha256=SHA256]");
-    output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--large-input]");
+    output.WriteLine("  einvoice france-chorus-pro-1.5-check <invoice.xml> <--directory-listed|--directory-not-listed|--directory-unknown> [--directory-evidence=<json>] [--buyer-siren=<siren>] [--large-input]");
     output.WriteLine("  einvoice france-multiseller-1.5-view <invoice.xml> [--group-gross=PATH] [--large-input]");
 output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-international|--other-processing> [--large-input] [--b2b|--not-b2b] [--expect-statuses|--no-statuses] [--seller-siren-active|--seller-siren-inactive|--seller-directory-evidence=PATH] [--buyer-siren-active|--buyer-siren-inactive|--buyer-directory-evidence=PATH] [--seller-listed|--seller-not-listed] [--seller-franchise|--seller-not-franchise] [--chorus-pro [--buyer-listed|--buyer-not-listed] [--chorus-buyer-siren=SIREN] [--chorus-directory=PATH]] [--codelists=PATH --codelists-sha256=SHA256] [--group-gross=PATH] [--note-meanings=PATH | --note-meanings-evidence=PATH] [--required-note-content=PATH | --required-note-content-evidence=PATH] [--business-context=PATH] [--delivery-sirens=PATH] [--currency-precision=CODE:DIGITS] [--currency-precision-list=PATH --currency-precision-sha256=SHA256] [--vat-inclusive-lines=PATH] [--price-change-evidence=PATH] [--adjustment-meaning-evidence=PATH] [--effective-price-evidence=PATH] [--typed-price-vat-evidence=PATH] [--vat-breakdown-evidence=PATH] [--vat-inclusive-adjustments=PATH] [--vat-inclusive-total=PATH] [--accounting-vat-evidence=PATH] [--vat-category-evidence=PATH] [--card-date-evidence=PATH] [--invoice-date=YYYY-MM-DD] [--validation-date=YYYY-MM-DD] [--actual-payment-date=YYYY-MM-DD] [--duplicate|--not-duplicate] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
     output.WriteLine("  einvoice france-1.5-cdar <historical-package> <message.xml> <--public-platform|--other-recipient> [--large-input] [--file=NAME] [--sbdh=ID] [--transport-evidence=PATH] [--seller-id=ID|--seller-ids=PATH] [--invoice-dates=PATH] [--invoice-evidence=PATH] [--reporting-periods=PATH] [--status-subject=SUBJECT] [--reference-context=PATH] [--platform-context=PATH] [--sender-public-platform|--sender-not-public-platform] [--reason-evidence=PATH] [--timestamp-cet|--timestamp-not-cet|--status-time-cet|--status-time-not-cet] [--status-time-context=PATH] [--transition-evidence=PATH --transition-policy=PATH] [--paris-timestamps=PATH] [--b2g|--not-b2g] [--codelists=PATH --codelists-sha256=SHA256] [--rejected-emission|--rejected-reception] [--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE] [--schema=DIR --schema-sha256=SHA256 [--schema-date=YYYY-MM-DD]]");
@@ -2703,12 +2703,26 @@ try
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "supplemental-rules-only", Complete = complete, Issues = issues }));
         return !complete ? 3 : issues.Length > 0 ? 2 : 0;
     }
-    if ((args.Length == 3 || (args.Length == 4 && args[3] == "--large-input")) && args[0] == "france-chorus-pro-1.5-check" &&
+    if (args.Length >= 3 && args[0] == "france-chorus-pro-1.5-check" &&
         (args[2] is "--directory-listed" or "--directory-not-listed" or "--directory-unknown"))
     {
         bool? listed = args[2] switch { "--directory-listed" => true, "--directory-not-listed" => false, _ => null };
-        var limits = args.Length == 4 ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
-        var result = FrenchChorusPro15Supplement.Check(ReadInput(args[1], limits.MaxBytes), listed, null, null, limits);
+        string? buyerSiren = null;
+        FrenchChorusDirectoryEvidence? directoryEvidence = null;
+        var large = false;
+        foreach (var option in args.Skip(3))
+        {
+            if (option == "--large-input" && !large) large = true;
+            else if (option.StartsWith("--buyer-siren=", StringComparison.Ordinal) && buyerSiren is null)
+                buyerSiren = option["--buyer-siren=".Length..];
+            else if (option.StartsWith("--directory-evidence=", StringComparison.Ordinal) && directoryEvidence is null)
+                directoryEvidence = JsonSerializer.Deserialize<FrenchChorusDirectoryEvidence>(
+                    ReadCdarContextJson(option["--directory-evidence=".Length..]), CdarContextOptions())
+                    ?? throw new InvalidDataException("Missing Chorus directory evidence.");
+            else return Usage();
+        }
+        var limits = large ? new XmlInputLimits(100_000_000, 100_000_000) : new XmlInputLimits();
+        var result = FrenchChorusPro15Supplement.Check(ReadInput(args[1], limits.MaxBytes), listed, buyerSiren, directoryEvidence, limits);
         Console.WriteLine(JsonSerializer.Serialize(new { scope = "supplemental-rules-only", result.Complete, result.Issues }));
         return result.Issues.Any(i => i.Severity == "error" && i.Rule == "BR-FR-CPRO-19") ? 2 :
             !result.Complete ? 3 : result.Issues.Any(i => i.Severity == "error") ? 2 : 0;

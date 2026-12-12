@@ -284,6 +284,16 @@ if [ "$status" -ne 2 ]; then
 fi
 printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert not d["Complete"] and any(i.get("Rule") == "BR-FR-CPRO-19" for i in d["Issues"])'
 
+cat > var/ci/cli-context/chorus-buyer.xml <<'XML'
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"><cac:AccountingCustomerParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="0009">12345678900001</cbc:ID></cac:PartyIdentification><cac:PartyIdentification><cbc:ID schemeID="0224">SERVICE</cbc:ID></cac:PartyIdentification></cac:Party></cac:AccountingCustomerParty></Invoice>
+XML
+cat > var/ci/cli-context/chorus-directory.json <<'JSON'
+{"buyerSiret":"12345678900001","requiresServiceCode":true,"requiresPurchaseOrder":false,"requiresServiceCodeOrPurchaseOrder":false,"allowedServiceCodes":["OTHER"]}
+JSON
+status=0
+output=$(dotnet run --project src/EInvoice.Cli --no-build -- france-chorus-pro-1.5-check var/ci/cli-context/chorus-buyer.xml --directory-unknown --directory-evidence=var/ci/cli-context/chorus-directory.json 2>/dev/null) || status=$?
+printf '%s' "$output" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert any(i.get("Rule") == "BR-FR-CPRO-11" and i["Severity"] == "error" for i in d["Issues"])'
+
 printf '%s' '<Report><TransactionsReport><Invoice><ID>INV-1</ID></Invoice></TransactionsReport></Report>' > var/ci/cli-context/numbering-report.xml
 numbering_hash=$(sha256sum var/ci/cli-context/numbering-report.xml | cut -d ' ' -f 1)
 printf '{"inputSha256":"%s","byGroup":{"0":{"isMandated":true,"agentRoot":"AGENT-","statutoryNumberingCompliant":true}}}' "$numbering_hash" > var/ci/cli-context/numbering-context.json

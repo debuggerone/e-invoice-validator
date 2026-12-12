@@ -94,6 +94,8 @@ public sealed record FrenchInvoice14Result(string Outcome, string BaselineManife
     public FrenchInvoice15BusinessResult? FranchiseCheck { get; init; }
     /// <summary>BR-FR-CO-06 advance-payment date applicability and evidence.</summary>
     public FrenchInvoice15BusinessResult? AdvancePaymentCheck { get; init; }
+    /// <summary>Separately selected Chorus Pro checks; these are not part of the authenticated 1.4 ruleset.</summary>
+    public FrenchChorusPro15Result? ChorusProCheck { get; init; }
     /// <summary>The selected checks do not establish complete French 1.4 conformance.</summary>
     public bool Full14CoverageEstablished => false;
 }
@@ -132,6 +134,7 @@ public sealed class FrenchInvoice14Validator
         using var limitScope = FrenchBoundedXml.UseLimits(validator.InputLimits);
         var snapshot = (byte[])xml.Clone();
         var hash = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
+        var chorus = CheckChorus(snapshot, hash, externalEvidence);
         var baseline = package.Registry.Validate(snapshot, package.Version, validator);
         // A missing registered identity means this package did not select a rule set
         // for the input; never turn that mismatch into a supplemental rejection.
@@ -281,7 +284,7 @@ public sealed class FrenchInvoice14Validator
                 : FrenchInvoice15DepositPaymentSupplement.Check(snapshot, null, null);
         advance = new FrenchInvoice15BusinessResult(advance.Complete,
             advance.Issues.Select(issue => issue with { Stage = "france-invoice-1.4" }).ToArray());
-        var independentFailure = routing.Issues.Any(i => i.Severity == "error" && i.Rule is "BR-FR-21" or "BR-FR-22") || advance.Issues.Any(i => i.Rule == "BR-FR-CO-06" && i.Severity == "error") || party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" or "BR-CL-14" && i.Severity == "error") ||
+        var independentFailure = (chorus?.Issues.Any(i => i.Severity == "error") ?? false) || routing.Issues.Any(i => i.Severity == "error" && i.Rule is "BR-FR-21" or "BR-FR-22") || advance.Issues.Any(i => i.Rule == "BR-FR-CO-06" && i.Severity == "error") || party.Issues.Any(i => i.Rule is "BR-06" or "BR-07" or "BR-08" or "BR-09" or "BR-10" or "BR-11" or "BR-18" or "BR-19" or "BR-20" or "BR-56" or "BR-CL-14" && i.Severity == "error") ||
             priorReferences.Issues.Any(i => i.Rule == "BR-55" && i.Severity == "error") ||
             delivery.Issues.Any(i => i.Rule == "BR-57" && i.Severity == "error") ||
             attributes.Issues.Any(i => i.Rule is "BR-54" or "BR-FR-27" or "BR-FR-28" && i.Severity == "error") ||
@@ -325,6 +328,15 @@ public sealed class FrenchInvoice14Validator
                 i.Rule is "BR-FR-07" or "BR-FR-10" or "BR-FR-11" or "BR-FR-12" or "BR-FR-13" or "BR-FR-21" or "BR-FR-22" or "BR-FR-14" or "BR-FR-CO-01" or "BR-FR-CO-02" or "BR-FR-CO-06" or "BR-FR-CO-13" or "BR-FR-CO-16" or "BR-FR-CO-17"));
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
             baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete && lineNetGroups.Complete && lineNetFormat.Complete && lineVatRates.Complete && grossPrice.Complete && priceAllowance.Complete && totals.Complete && netTotal.Complete && grossTotal.Complete && vatBreakdowns.Complete && vatExemptionCodes.Complete && vatAmount.Complete && vatReasonProhibition.Complete && payment.Complete && sellerIdentifier.Complete && lineAdjustments.Complete && documentAdjustments.Complete && accountingVat.Complete && process.Complete && linePeriods.Complete && payableTerms.Complete && payableCalculation.Complete && cards.Complete && notes.Complete && schemes.Complete && objects.Complete && rebate.Complete && correction.Complete && credit.Complete && euroAccounting.Complete && paidProcess.Complete && dueDate.Complete && partyIdentifiers.Complete && routing.Complete && franchise.Complete && advance.Complete && (external?.Complete ?? true) ? "valid" : "incomplete";
-        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, LineNetFormatCheck = lineNetFormat, LineNetGroupCheck = lineNetGroups, LineVatRateCheck = lineVatRates, GrossPriceCheck = grossPrice, PriceAllowanceCheck = priceAllowance, TotalsCheck = totals, NetTotalCheck = netTotal, GrossTotalCheck = grossTotal, VatBreakdownCheck = vatBreakdowns, VatExemptionCodeCheck = vatExemptionCodes, VatAmountCheck = vatAmount, VatReasonProhibitionCheck = vatReasonProhibition, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments, AccountingVatCheck = accountingVat, ProcessCheck = process, LinePeriodCheck = linePeriods, PayableTermsCheck = payableTerms, PayableCalculationCheck = payableCalculation, CardCheck = cards, NoteSubjectCheck = notes, IdentifierSchemeCheck = schemes, ObjectReferenceCheck = objects, RebateReferenceCheck = rebate, CorrectionReferenceCheck = correction, CreditReferenceCheck = credit, EuroAccountingCheck = euroAccounting, PaidProcessCheck = paidProcess, DueDateCheck = dueDate, PartyIdentifierCheck = partyIdentifiers, RoutingCheck = routing, FranchiseCheck = franchise, AdvancePaymentCheck = advance, ExternalContextCheck = external };
+        if (outcome == "valid" && chorus is { Complete: false }) outcome = "incomplete";
+        return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines, LineNetFormatCheck = lineNetFormat, LineNetGroupCheck = lineNetGroups, LineVatRateCheck = lineVatRates, GrossPriceCheck = grossPrice, PriceAllowanceCheck = priceAllowance, TotalsCheck = totals, NetTotalCheck = netTotal, GrossTotalCheck = grossTotal, VatBreakdownCheck = vatBreakdowns, VatExemptionCodeCheck = vatExemptionCodes, VatAmountCheck = vatAmount, VatReasonProhibitionCheck = vatReasonProhibition, PaymentCheck = payment, SellerIdentifierCheck = sellerIdentifier, LineAdjustmentCheck = lineAdjustments, DocumentAdjustmentCheck = documentAdjustments, AccountingVatCheck = accountingVat, ProcessCheck = process, LinePeriodCheck = linePeriods, PayableTermsCheck = payableTerms, PayableCalculationCheck = payableCalculation, CardCheck = cards, NoteSubjectCheck = notes, IdentifierSchemeCheck = schemes, ObjectReferenceCheck = objects, RebateReferenceCheck = rebate, CorrectionReferenceCheck = correction, CreditReferenceCheck = credit, EuroAccountingCheck = euroAccounting, PaidProcessCheck = paidProcess, DueDateCheck = dueDate, PartyIdentifierCheck = partyIdentifiers, RoutingCheck = routing, FranchiseCheck = franchise, AdvancePaymentCheck = advance, ExternalContextCheck = external, ChorusProCheck = chorus };
+    }
+
+    internal static FrenchChorusPro15Result? CheckChorus(byte[] invoice, string inputHash, FrenchInvoice14ExternalEvidence? context)
+    {
+        if (context?.ChorusPro is not { } chorus) return null;
+        if (!string.Equals(context.InputSha256, inputHash, StringComparison.OrdinalIgnoreCase))
+            return new(false, [new Issue("france-chorus-pro", "information", "Chorus Pro evidence is not bound to this invoice.")]);
+        return FrenchChorusPro15Supplement.Check(invoice, chorus.BuyerEndpointListed, chorus.BuyerSiren, chorus.Directory);
     }
 }
