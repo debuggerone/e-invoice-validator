@@ -498,6 +498,24 @@ async ValueTask<object?> AuthorizeInvoices(EndpointFilterInvocationContext conte
 
 var invoices = app.MapGroup("/v1/invoices").AddEndpointFilter(AuthorizeInvoices);
 var invoicesV2 = app.MapGroup("/v2/invoices").AddEndpointFilter(AuthorizeInvoices);
+var apiV2 = app.MapGroup("/v2").AddEndpointFilter(AuthorizeInvoices);
+apiV2.MapGet("/formats", () => Results.Ok(new[]
+{
+    new { id = "xrechnung-ubl", syntax = "UBL Invoice", profile = "XRechnung" },
+    new { id = "xrechnung-ubl-creditnote", syntax = "UBL CreditNote", profile = "XRechnung" },
+    new { id = "xrechnung-cii", syntax = "CII", profile = "XRechnung" },
+    new { id = "zugferd-en16931", syntax = "CII", profile = "ZUGFeRD EN 16931" }
+}));
+apiV2.MapGet("/profiles", () => Results.Ok(new[]
+{
+    new { id = "xrechnung", specificationId = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0", processId = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0" },
+    new { id = "zugferd-en16931", specificationId = "urn:cen.eu:en16931:2017", processId = (string?)null }
+}));
+apiV2.MapGet("/schemas/invoice", () =>
+{
+    var schema = Path.Combine(AppContext.BaseDirectory, "schemas", "invoice-input-v2.schema.json");
+    return File.Exists(schema) ? Results.File(schema, "application/schema+json") : Results.NotFound();
+});
 
 SharedIssuanceContext CaptureSharedContext()
 {

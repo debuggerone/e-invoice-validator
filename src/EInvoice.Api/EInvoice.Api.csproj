@@ -2,5 +2,6 @@
   <ItemGroup>
     <ProjectReference Include="../EInvoice.SDK/EInvoice.SDK.csproj" />
     <ProjectReference Include="../EInvoice.Edifact/EInvoice.Edifact.csproj" />
+    <Content Include="../../schemas/invoice-input-v2.schema.json" Link="schemas/invoice-input-v2.schema.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

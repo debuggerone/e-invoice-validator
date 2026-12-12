@@ -207,6 +207,14 @@ grep -q 'id="invoice-form"' "$scratch/ui.html"
 status=$(curl -sS -o "$scratch/ui-en.json" -w '%{http_code}' "http://127.0.0.1:$port/locales/en.json")
 [ "$status" = 200 ]
 python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["generate"]' "$scratch/ui-en.json"
+status=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/v2/formats")
+[ "$status" = 401 ]
+status=$(curl -sS -o "$scratch/v2-formats.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' "http://127.0.0.1:$port/v2/formats")
+[ "$status" = 200 ]
+python3 -c 'import json,sys; assert {x["id"] for x in json.load(open(sys.argv[1]))} >= {"xrechnung-ubl", "xrechnung-ubl-creditnote", "xrechnung-cii", "zugferd-en16931"}' "$scratch/v2-formats.json"
+status=$(curl -sS -o "$scratch/v2-schema.json" -w '%{http_code}' -H 'Authorization: Bearer synthetic-integration-test' "http://127.0.0.1:$port/v2/schemas/invoice")
+[ "$status" = 200 ]
+python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["properties"]["version"]["const"] == "2"' "$scratch/v2-schema.json"
 # Version 2 uses the same authentication and rejects unsupported output formats.
 status=$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data-binary '{"version":"2","invoice":{}}' "http://127.0.0.1:$port/v2/invoices?format=xrechnung-ubl")
 [ "$status" = 401 ]
