@@ -1,6 +1,7 @@
 // Adds version-specific VAT breakdowns to an explicitly supplied 1.4 report template.
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using EInvoice.SDK.Invoices;
@@ -175,13 +176,17 @@ public static class FrenchReporting14VatConstruction
             // and transformations that this selected-field path does not infer.
             var sellerCompany = parsed.Document.Seller?.CompanyId;
             var sellerScheme = parsed.Document.Seller?.CompanyScheme;
-            if (string.IsNullOrWhiteSpace(sellerCompany) || sellerScheme is not ("0002" or "0223" or "0228" or "0229"))
+            if (string.IsNullOrWhiteSpace(sellerCompany) || sellerScheme is not ("0002" or "0223" or "0227" or "0228" or "0229"))
                 return Incomplete("The source seller legal identifier or its supported scheme is missing or ambiguous.");
             // In 1.4, scheme 0223 identifies the intra-EU VAT number. Require
             // the explicitly sourced VAT ID to agree; EU membership remains an
             // external fact and is not inferred from a partial country list.
             if (sellerScheme == "0223" && (sellerCountry == "FR" || parsed.Document.Seller?.VatId != sellerCompany))
                 return Incomplete("The seller's 0223 identifier is inconsistent with its source VAT identifier or country.");
+            // G2.19 defines 0227 as country plus the first 16 name characters.
+            // Country membership outside the EU remains an external fact.
+            if (sellerScheme == "0227" && !MatchesOutsideEuIdentifier(sellerCompany, sellerCountry, parsed.Document.Seller?.Name))
+                return Incomplete("The seller's 0227 identifier does not match its source country and legal name.");
             var sellerCompanyIds = sellerNodes[0].Elements("CompanyId").Take(2).ToArray();
             var mappedSellerCompany = new XElement("CompanyId", new XAttribute("schemeId", sellerScheme), sellerCompany);
             if (sellerCompanyIds.Length > 1 || (sellerCompanyIds.Length == 1 && !XNode.DeepEquals(sellerCompanyIds[0], mappedSellerCompany)))
@@ -260,10 +265,12 @@ public static class FrenchReporting14VatConstruction
                     return Incomplete("The buyer legal identifier is missing or ambiguous.");
                 if (!string.IsNullOrWhiteSpace(buyerCompany))
                 {
-                    if (buyerScheme is not ("0002" or "0223" or "0228" or "0229"))
+                    if (buyerScheme is not ("0002" or "0223" or "0227" or "0228" or "0229"))
                         return Incomplete("The buyer legal identifier scheme is unsupported or ambiguous.");
                     if (buyerScheme == "0223" && (buyerCountry == "FR" || parsed.Document.Buyer?.VatId != buyerCompany))
                         return Incomplete("The buyer's 0223 identifier is inconsistent with its source VAT identifier or country.");
+                    if (buyerScheme == "0227" && !MatchesOutsideEuIdentifier(buyerCompany, buyerCountry, parsed.Document.Buyer?.Name))
+                        return Incomplete("The buyer's 0227 identifier does not match its source country and legal name.");
                     var mappedBuyerCompany = new XElement("CompanyId", new XAttribute("schemeId", buyerScheme), buyerCompany);
                     if (buyerCompanyIds.Length == 1 && !XNode.DeepEquals(buyerCompanyIds[0], mappedBuyerCompany))
                         return Incomplete("The template buyer company identifier conflicts with the source or contains unsupported data.");
@@ -628,6 +635,15 @@ public static class FrenchReporting14VatConstruction
         {
             return Incomplete("The source-bound report could not be constructed without ambiguity.");
         }
+    }
+
+    private static bool MatchesOutsideEuIdentifier(string identifier, string? country, string? legalName)
+    {
+        if (country is not { Length: 2 } || country == "FR" || country.Any(character => character is < 'A' or > 'Z') ||
+            string.IsNullOrWhiteSpace(legalName)) return false;
+        // Count Unicode scalar values so a supplementary character is not split.
+        var namePrefix = string.Concat(legalName.EnumerateRunes().Take(16).Select(rune => rune.ToString()));
+        return string.Equals(identifier, country + namePrefix, StringComparison.Ordinal);
     }
 
     private static FrenchReporting14VatConstructionResult Incomplete(string message) =>
