@@ -339,3 +339,4 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchReporting15EntryPoints))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchCdar15Context))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchCdar15EntryPoint))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.France.FrenchInvoice15ApiContext))]

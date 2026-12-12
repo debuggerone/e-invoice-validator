@@ -197,6 +197,50 @@ if (!string.IsNullOrWhiteSpace(frenchPackageRoot))
         FrenchArtifacts = new(cdarDir, cdarHash, reportDir, reportHash, codePath, codeHash)
     });
 }
+// Invoice validation has an independently signed package and worker admission queue.
+IsolatedValidator? frenchInvoiceWorker = null;
+string? frenchInvoiceRoot = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_PACKAGE_PATH");
+string? frenchInvoiceVersion = null;
+bool frenchInvoiceSchemaConfigured = false;
+if (!string.IsNullOrWhiteSpace(frenchInvoiceRoot))
+{
+    var keyPath = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_PUBLIC_KEY_PATH");
+    var signaturePath = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_SIGNATURE_PATH");
+    if (isolatedOptions is null || !Path.IsPathFullyQualified(frenchInvoiceRoot) ||
+        string.IsNullOrWhiteSpace(keyPath) || !Path.IsPathFullyQualified(keyPath) ||
+        string.IsNullOrWhiteSpace(signaturePath) || !Path.IsPathFullyQualified(signaturePath))
+        throw new InvalidOperationException("French invoice validation requires an isolated worker and a signed package configuration.");
+    var root = Path.GetFullPath(frenchInvoiceRoot);
+    var keyRelative = Path.GetRelativePath(root, keyPath);
+    if (!Path.IsPathRooted(keyRelative) && keyRelative != ".." && !keyRelative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+        throw new InvalidOperationException("French invoice trust key must be outside the package.");
+    using var rsa = RSA.Create();
+    rsa.ImportFromPem(Encoding.UTF8.GetString(SignedRuleTrust.ReadProtectedFile(keyPath, 16384)));
+    var key = rsa.ExportSubjectPublicKeyInfo();
+    var signature = SignedRuleTrust.ReadProtectedFile(signaturePath, 8192);
+    var package = new SignedRuleTrust(key, signature).LoadWithIdentity(root);
+    if (package.Standard != "france-invoice" || package.Version is not ("1.4.0.04" or "1.5-partial-facturx-1.10.0"))
+        throw new InvalidOperationException("Unsupported French invoice baseline.");
+    frenchInvoiceVersion = package.Version;
+    var schemaDir = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_SCHEMA_DIR");
+    var schemaHash = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_SCHEMA_SHA256");
+    var codePath = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_CODELIST_PATH");
+    var codeHash = Environment.GetEnvironmentVariable("EINVOICE_FRANCE_INVOICE_CODELIST_SHA256");
+    bool InvalidInvoicePair(string? path, string? hash) => (path is null) != (hash is null) ||
+        path is not null && (string.IsNullOrWhiteSpace(path) || path.Length > 1024 || Path.IsPathRooted(path) ||
+        Path.GetRelativePath(root, Path.GetFullPath(path, root)).StartsWith("..", StringComparison.Ordinal) ||
+        hash!.Length != 64 || hash!.Any(c => !char.IsAsciiHexDigit(c)));
+    if (InvalidInvoicePair(schemaDir, schemaHash) || InvalidInvoicePair(codePath, codeHash))
+        throw new InvalidOperationException("French invoice artifact paths must be relative to the signed package root and paired with SHA-256 identities.");
+    frenchInvoiceSchemaConfigured = schemaDir is not null;
+    frenchInvoiceWorker = new IsolatedValidator(isolatedOptions with
+    {
+        RuleTrustPublicKey = Convert.ToBase64String(key), RuleTrustSignature = Convert.ToBase64String(signature),
+        ExpectedManifestSha256 = package.ManifestSha256, ExpectedEngineIdentity = ValidationEngineIdentity.Current,
+        ExpectedFrenchAssemblyId = typeof(EInvoice.SDK.France.FrenchCdar15EntryPoint).Assembly.ManifestModule.ModuleVersionId.ToString("D"),
+        FrenchArtifacts = new(schemaDir, schemaHash, null, null, codePath, codeHash)
+    });
+}
 var activationScope = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_SCOPE");
 var activationMetadataPath = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_METADATA_PATH");
 var activationSignaturePath = Environment.GetEnvironmentVariable("EINVOICE_ACTIVATION_SIGNATURE_PATH");
@@ -738,8 +782,11 @@ invoices.MapPost("/inspect", async (HttpRequest request, CancellationToken cance
 
 invoices.MapPost("/france/{operation}", async (HttpRequest request, string operation, CancellationToken cancellationToken) =>
 {
-    if (operation is not ("cdar" or "transaction-reporting" or "payment-reporting")) return Results.NotFound();
-    if (frenchWorker is null) return Results.Problem(statusCode: 503, title: "French isolated validation is not configured.");
+    if (operation is not ("invoice" or "cdar" or "transaction-reporting" or "payment-reporting")) return Results.NotFound();
+    var selectedWorker = operation == "invoice" ? frenchInvoiceWorker : frenchWorker;
+    var selectedRoot = operation == "invoice" ? frenchInvoiceRoot : frenchPackageRoot;
+    var selectedVersion = operation == "invoice" ? frenchInvoiceVersion : frenchVersion;
+    if (selectedWorker is null) return Results.Problem(statusCode: 503, title: "French isolated validation is not configured.");
     if (!request.HasJsonContentType()) return Results.Problem(statusCode: 415, title: "Expected application/json.");
     var input = await ReadBoundedAsync(request, cancellationToken, ApiLimits.MaxRequestBytes);
     if (input.Error is not null) return ProblemFor(input.Error);
@@ -756,6 +803,8 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
         foreach (var field in context.EnumerateObject())
             if (field.Name.Equals("schema", StringComparison.OrdinalIgnoreCase) || field.Name.Equals("codeLists", StringComparison.OrdinalIgnoreCase) || field.Name.Equals("inputLimits", StringComparison.OrdinalIgnoreCase))
                 return Results.BadRequest(new { error = "Artifacts and resource limits are configured by the host." });
+        if (operation == "invoice" && (!context.TryGetProperty("processedAsB2CInternational", out var processing) || processing.ValueKind is not (JsonValueKind.True or JsonValueKind.False)))
+            return Results.BadRequest(new { error = "Invoice processing context is required." });
         if (operation == "cdar" && (!context.TryGetProperty("addressedToPublicPlatform", out var recipient) || recipient.ValueKind is not (JsonValueKind.True or JsonValueKind.False)))
             return Results.BadRequest(new { error = "CDAR recipient context is required." });
         DateOnly? controlDate = null, schemaDate = null;
@@ -764,14 +813,14 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
             if (control.ValueKind != JsonValueKind.String || !DateOnly.TryParseExact(control.GetString(), "yyyy-MM-dd", out var parsed)) return Results.BadRequest(new { error = "Invalid control date." });
             controlDate = parsed;
         }
-        if (operation != "cdar" && controlDate is null) return Results.BadRequest(new { error = "Control date is required." });
-        if (operation == "cdar" && controlDate is not null) return Results.BadRequest(new { error = "Control date is only applicable to reporting." });
+        if ((operation is "transaction-reporting" or "payment-reporting") && controlDate is null) return Results.BadRequest(new { error = "Control date is required." });
+        if ((operation is "invoice" or "cdar") && controlDate is not null) return Results.BadRequest(new { error = "Control date applies only to reporting." });
         if (root.TryGetProperty("schemaDate", out var schemaValue))
         {
             if (schemaValue.ValueKind != JsonValueKind.String || !DateOnly.TryParseExact(schemaValue.GetString(), "yyyy-MM-dd", out var parsed)) return Results.BadRequest(new { error = "Invalid schema date." });
             schemaDate = parsed;
         }
-        if (schemaDate is not null && !(operation == "cdar" ? frenchCdarSchemaConfigured : frenchReportingSchemaConfigured))
+        if (schemaDate is not null && !(operation == "invoice" ? frenchInvoiceSchemaConfigured : operation == "cdar" ? frenchCdarSchemaConfigured : frenchReportingSchemaConfigured))
             return Results.BadRequest(new { error = "Schema date requires a configured schema." });
         var metadata = JsonSerializer.Serialize(new { controlDate, schemaDate, context }, new JsonSerializerOptions(JsonSerializerDefaults.Web));
         if (Encoding.UTF8.GetByteCount(metadata) > 8192) return Results.Problem(statusCode: 413, title: "French context exceeds byte limit.");
@@ -783,13 +832,14 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
         };
         _ = operation switch
         {
-            "cdar" => (object?)context.Deserialize<EInvoice.SDK.France.FrenchCdar15Context>(contextOptions),
+            "invoice" => (object?)context.Deserialize<EInvoice.SDK.France.FrenchInvoice15ApiContext>(contextOptions),
+            "cdar" => context.Deserialize<EInvoice.SDK.France.FrenchCdar15Context>(contextOptions),
             "transaction-reporting" => context.Deserialize<EInvoice.SDK.France.FrenchTransactionReporting15Context>(contextOptions),
             _ => context.Deserialize<EInvoice.SDK.France.FrenchPaymentReporting15Context>(contextOptions)
         } ?? throw new JsonException("Missing French context.");
         var xml = xmlProperty.GetBytesFromBase64();
-        if (xml.Length > frenchWorker.InputLimits.MaxBytes) return Results.Problem(statusCode: 413, title: "XML input exceeds byte limit.");
-        var result = await frenchWorker.ValidateFrenchAsync(xml, frenchPackageRoot!, frenchVersion!, operation, metadata, cancellationToken);
+        if (xml.Length > selectedWorker.InputLimits.MaxBytes) return Results.Problem(statusCode: 413, title: "XML input exceeds byte limit.");
+        var result = await selectedWorker.ValidateFrenchAsync(xml, selectedRoot!, selectedVersion!, operation, metadata, cancellationToken);
         if (result.SupplementaryResult is not { } supplementary) return Results.Problem(statusCode: 503, title: "French isolated validation did not complete.");
         return Results.Ok(supplementary);
     }
