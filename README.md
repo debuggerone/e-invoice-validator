@@ -28,6 +28,16 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 The project aims to provide a universal, embeddable e-invoicing engine for ERP vendors, accounting software developers, enterprise applications and electronic invoicing service providers. A shared implementation exposes invoice generation, validation, conversion and transport capabilities through native .NET APIs, a standalone CLI and HTTP interfaces. Local, offline and self-hosted deployment remain first-class use cases; hosted services and external transport providers are optional integration targets. Production readiness is established through reproducible conformance evidence, independent interoperability testing and external security review.
 
+## Docker REST API
+
+The validated Docker image is available as `ghcr.io/debuggerone/e-invoice-validator:0.6.0`. Send the existing JSON v1 invoice model to the API to receive XRechnung XML or a ZUGFeRD hybrid PDF. The API returns the generated file to the caller.
+
+```sh
+docker pull ghcr.io/debuggerone/e-invoice-validator:0.6.0
+```
+
+[Docker and JSON integration guide](docs/erp-json-integration.md#docker-api-json-in-invoice-out) · [Rule package setup](docs/rule-package-updates.md) · [Hybrid PDF dependencies](docs/hybrid-pdf-dependencies.md#docker-compose) · [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48961474660)
+
 ## Try it with an XRechnung
 
 You need Git, Python 3, the .NET SDK version in [global.json](global.json) and the .NET 10 runtime for the default application target. Set `EInvoiceTargetFramework=net11.0` to build and run the applications and tests on .NET 11. These Bash commands fetch the pinned CEN and KoSIT packages, verify their hashes and prepare the XRechnung rules. The downloaded files live under `var/`.
@@ -160,4 +170,4 @@ For local browser-only XML inspection, see [offline browser inspection](docs/bro
 
 ### Website source
 
-The bilingual static website is maintained in [`website/`](website/). To preview it locally, run `python3 -m http.server 8080 --directory website` and open `http://localhost:8080/`. It does not receive invoice data. The Pages workflow is started manually for a separately authorized publication.
+The [English and German website](https://debuggerone.github.io/e-invoice-validator/) introduces the platform and Docker API. Its source is maintained in [`website/`](website/). To preview it locally, run `python3 -m http.server 8080 --directory website` and open `http://localhost:8080/`. The website does not receive invoice data.

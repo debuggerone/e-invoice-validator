@@ -63,12 +63,6 @@ To share a key between the CLI and HTTP API, explicitly set `EINVOICE_IDEMPOTENC
 
 The verified package and any active authorization are rechecked under the store lock before replay and before committing a newly issued output. Validation workers must confirm the expected manifest and engine identities; an older worker that cannot confirm them fails closed. Activated deployments must provide the CLI with the current `EINVOICE_ACTIVATION_SCOPE`, `EINVOICE_ACTIVATION_METADATA_PATH`, `EINVOICE_ACTIVATION_SIGNATURE_PATH`, `EINVOICE_ACTIVATION_KEY_PATH` and `EINVOICE_ACTIVATION_STATE_PATH`, as well as the signed rule trust settings. The CLI restores only the already authorized journal entry and does not advance the activation state. CLI and API must use the same valid authorization, package and authority; expired, superseded or mismatched contexts cannot replay. Protect the activation journal and trust files as described in [api.md](api.md). Shared mode does not authenticate unsigned rule packages and does not turn local process isolation into a filesystem or network sandbox.
 
-## Distribution and 32-bit integration
-
-The [distribution instructions](erp-distribution.md) describe self-contained portable staging, checksum and SBOM requirements, the Windows installer and silent installation. Rule packages and PDF tools remain independently provisioned where their redistribution terms are not established. The packaging and installer inputs have not yet undergone the shared post-integration verification or release signing.
-
-On 64-bit Windows, a 32-bit legacy application can start the 64-bit CLI as a separate process and exchange UTF-8 files or standard streams. This does not require loading a 64-bit library in the 32-bit process. The packaging script can attempt a `win-x86` build for investigation, but that combination and SaxonCS support must be verified on an actual 32-bit Windows system before it is offered. No 32-bit interoperability result is claimed.
-
 ## Reading invoice XML in an existing system
 
 Send the original XML to `POST /v1/invoices/inspect` with an XML content type
@@ -83,6 +77,7 @@ no new invoicing standard is required.
 
 ## Docker API: JSON in, invoice out
 
+The published image is `ghcr.io/debuggerone/e-invoice-validator:0.6.0`.
 The API uses the existing JSON-v1 contract; no additional e-invoicing standard
 is introduced. Start the Docker service with a separately provisioned rule
 package and bearer key as described in [API deployment](api.md). Supply the
