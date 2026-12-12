@@ -11,7 +11,11 @@ public sealed record FrenchCdarPartyCombination(string Status, string SenderRole
 
 /// <summary>Caller-authenticated roles for an exact one-based historical reference and detail.</summary>
 public sealed record FrenchCdarPartyEvent(int Reference, int Detail, string InvoiceReference,
-    string Status, string SenderRole, string? RecipientRole);
+    string Status, string SenderRole, string? RecipientRole)
+{
+    /// <summary>All authenticated recipient roles for an event with multiple recipients.</summary>
+    public IReadOnlyList<string>? RecipientRoles { get; init; }
+}
 
 /// <summary>A complete caller-authenticated policy bound to the exact CDAR message.</summary>
 public sealed record FrenchCdarPartyPolicy(string InputSha256, string PolicyId, string Version,
@@ -61,8 +65,8 @@ public static class FrenchCdarPartyPolicyChecks
             var acknowledgements = root.Elements(Rsm + "AcknowledgementDocument").Take(2).ToArray();
             if (documents.Length != 1 || acknowledgements.Length != 1) throw new InvalidDataException();
             var senders = documents[0].Elements(Ram + "SenderTradeParty").Take(2).ToArray();
-            var recipients = documents[0].Elements(Ram + "RecipientTradeParty").Take(2).ToArray();
-            if (senders.Length != 1 || recipients.Length > 1) throw new InvalidDataException();
+            var recipients = documents[0].Elements(Ram + "RecipientTradeParty").Take(10001).ToArray();
+            if (senders.Length != 1 || recipients.Length > 10000) throw new InvalidDataException();
             static string? Role(XElement party)
             {
                 var roles = party.Elements(Ram + "RoleCode").Take(2).ToArray();
@@ -71,8 +75,9 @@ public static class FrenchCdarPartyPolicyChecks
                     !string.IsNullOrWhiteSpace(roles[0].Value) ? roles[0].Value : null;
             }
             var sender = Role(senders[0]);
-            var recipient = recipients.Length == 0 ? null : Role(recipients[0]);
-            if (sender is null || (recipients.Length == 1 && recipient is null)) throw new InvalidDataException();
+            var recipientRoles = recipients.Select(Role).ToArray();
+            if (sender is null || recipientRoles.Any(role => role is null)) throw new InvalidDataException();
+            var roleCombinations = recipientRoles.Length == 0 ? new string?[] { null } : recipientRoles;
             var references = acknowledgements[0].Elements(Ram + "ReferenceReferencedDocument").Take(10001).ToArray();
             if (references.Length is 0 or > 10000) throw new InvalidDataException();
             var examinedDetails = 0;
@@ -83,7 +88,7 @@ public static class FrenchCdarPartyPolicyChecks
                 if (types.Length != 1 || types[0].HasElements || !FrenchInvoice15IdentitySupplement.IsSupportedDocumentType(types[0].Value) ||
                     statuses.Length != 1 || statuses[0].HasElements || !InvoiceStatuses.Contains(statuses[0].Value))
                 { Unknown(); continue; }
-                if (!allowed.Contains((statuses[0].Value, sender, recipient)))
+                if (roleCombinations.Any(recipient => !allowed.Contains((statuses[0].Value, sender, recipient))))
                 {
                     if (findings.Count < 999) findings.Add(new Issue("france-cdar-party-policy", "error",
                         "The sender and recipient roles are not allowed for this status by the supplied policy.", "CDAR-STATUS-PARTIES")
@@ -104,7 +109,14 @@ public static class FrenchCdarPartyPolicyChecks
                         matches[0].InvoiceReference != ids[0].Value || matches[0].Status != detailStatuses[0].Value)
                     { Unknown(); continue; }
                     usedEvents.Add(position);
-                    if (!allowed.Contains((matches[0].Status, matches[0].SenderRole, matches[0].RecipientRole)))
+                    var historicalRoles = matches[0].RecipientRoles;
+                    if (historicalRoles is { Count: > 10000 } ||
+                        (historicalRoles is not null && historicalRoles.Any(string.IsNullOrWhiteSpace)) ||
+                        (historicalRoles is not null && matches[0].RecipientRole is not null))
+                    { Unknown(); continue; }
+                    IEnumerable<string?> historicalRecipients = historicalRoles is null
+                        ? [matches[0].RecipientRole] : historicalRoles.Count == 0 ? [null] : historicalRoles;
+                    if (historicalRecipients.Any(role => !allowed.Contains((matches[0].Status, matches[0].SenderRole, role))))
                     {
                         if (findings.Count < 999) findings.Add(new Issue("france-cdar-party-policy", "error",
                             "The authenticated historical event roles are not allowed for its status by the supplied policy.", "CDAR-STATUS-PARTIES")

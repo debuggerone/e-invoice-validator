@@ -28,6 +28,15 @@ internal static class FrenchCdarTransitionCases
             deniedParties.Issues.Any(i => i.Rule == "CDAR-STATUS-PARTIES" && i.Severity == "error") &&
             !staleParties.Complete && !staleParties.Issues.Any(i => i.Severity == "error"),
             "CDAR status-specific party policy is applied only to the exact bound message");
+        var multiPartyXml = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(partiesXml).Replace("</r:ExchangedDocument>",
+            "<a:RecipientTradeParty><a:RoleCode>DFH</a:RoleCode></a:RecipientTradeParty></r:ExchangedDocument>"));
+        var multiPolicy = partyPolicy with { InputSha256 = Convert.ToHexString(SHA256.HashData(multiPartyXml)),
+            AllowedCombinations = [new("210", "SE", "BY"), new("210", "SE", "DFH")] };
+        var multiAllowed = FrenchCdarPartyPolicyChecks.Check(multiPartyXml, multiPolicy);
+        var multiDenied = FrenchCdarPartyPolicyChecks.Check(multiPartyXml, multiPolicy with
+        { AllowedCombinations = [new("210", "SE", "BY")] });
+        check(multiAllowed.Complete && multiAllowed.Issues.Count == 0 && multiDenied.Issues.Any(i => i.Severity == "error"),
+            "CDAR party policy checks every recipient when a status has multiple recipients");
         var historicalXml = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(partiesXml)
             .Replace("<a:TypeCode>380</a:TypeCode>", "<a:IssuerAssignedID>INV-1</a:IssuerAssignedID><a:TypeCode>380</a:TypeCode>")
             .Replace("</a:ReferenceReferencedDocument>", "<a:SpecifiedDocumentStatus><a:ProcessConditionCode>200</a:ProcessConditionCode></a:SpecifiedDocumentStatus></a:ReferenceReferencedDocument>"));
