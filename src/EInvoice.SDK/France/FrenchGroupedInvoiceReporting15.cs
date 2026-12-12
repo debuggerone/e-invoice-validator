@@ -30,6 +30,8 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     public IReadOnlyDictionary<string, bool>? HeaderDeliveryByInvoice { get; init; }
     /// <summary>Authenticated applicability of captured header billing periods to each group, bound to the source hash.</summary>
     public IReadOnlyDictionary<string, bool>? HeaderBillingPeriodByInvoice { get; init; }
+    /// <summary>Per-occurrence applicability of captured header notes for each group, bound to the source hash.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<int, bool>>? HeaderNoteOccurrencesByInvoice { get; init; }
     /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -456,6 +458,26 @@ public static class FrenchGroupedInvoiceReporting15
             return Incomplete("Source-bound header billing period applicability is required for every invoice group.");
         if (!hasPeriod && periodFacts is not null)
             return Incomplete("Header billing period allocation was supplied without a period.");
+        if (views.Any(view => view.Notes is null || view.Notes.Count > 10000))
+            return Incomplete("The source-bound header notes are missing or exceed the limit.");
+        var noteFacts = new Dictionary<string, IReadOnlyDictionary<int, bool>>(StringComparer.Ordinal);
+        var suppliedNotes = context.HeaderNoteOccurrencesByInvoice;
+        var hasNotes = views.Any(view => view.Notes.Count != 0);
+        if (hasNotes && (suppliedNotes is null || suppliedNotes.Count != views.Count))
+            return Incomplete("Source-bound header note decisions are required for every invoice group.");
+        if (!hasNotes && suppliedNotes is not null)
+            return Incomplete("Header note allocation was supplied without source notes.");
+        long noteCount = 0;
+        if (suppliedNotes is not null)
+        {
+            foreach (var view in views)
+            {
+                if (!suppliedNotes.TryGetValue(view.InvoiceId, out var supplied) || supplied is null || supplied.Count != view.Notes.Count ||
+                    (noteCount += supplied.Count) > 100000 || supplied.Keys.Any(index => index < 0 || index >= view.Notes.Count))
+                    return Incomplete("Header note occurrence decisions are incomplete or do not match the source-bound views.");
+                noteFacts.Add(view.InvoiceId, new Dictionary<int, bool>(supplied));
+            }
+        }
         var documents = new List<FrenchGroupedInvoiceFlow10Document>();
         var transmissionIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var view in views)
@@ -504,6 +526,7 @@ public static class FrenchGroupedInvoiceReporting15
                 Delivery = deliveryFacts is not null && deliveryFacts[view.InvoiceId] ? view.Delivery : null,
                 BillingPeriodStart = periodFacts is not null && periodFacts[view.InvoiceId] ? view.BillingPeriodStart : null,
                 BillingPeriodEnd = periodFacts is not null && periodFacts[view.InvoiceId] ? view.BillingPeriodEnd : null,
+                Notes = suppliedNotes is null ? [] : Array.AsReadOnly(view.Notes.Where((note, index) => noteFacts[view.InvoiceId][index]).ToArray()),
                 SellerTaxRepresentative = allocation?.SellerTaxRepresentative ?? view.SellerTaxRepresentative,
                 VatExemptionDescriptions = context.VatExemptionDescriptions
             };
