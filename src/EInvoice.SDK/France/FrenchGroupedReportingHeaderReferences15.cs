@@ -85,6 +85,8 @@ internal static class FrenchGroupedReportingHeaderReferences15
     internal static IReadOnlyList<FrenchReportingView15> Apply(XElement root, string hash, IReadOnlyList<FrenchReportingView15> views,
         FrenchGroupedHeaderReferenceContext15? context)
     {
+        if (context?.GroupFieldFactsByInvoice is not null)
+            throw new InvalidDataException("Multi-seller unit occurrence decisions cannot be projected directly into flow 10.1.");
         var allocation = Allocate(root, hash, views, context);
         var selectedIndexes = allocation.SelectedByInvoice.Values.SelectMany(indexes => indexes).Distinct().ToArray();
         if (selectedIndexes.Length == 0) return views;

@@ -59,16 +59,16 @@ public static class FrenchBidirectional15UblReader
         return ReadMultiSeller(xml, groupGrossAmounts);
     }
 
-    internal static IReadOnlyList<FrenchReportingView15> ReadForUnit(byte[] xml, IReadOnlyDictionary<string, string>? groupGrossAmounts, bool multiSeller, XmlInputLimits inputLimits)
+    internal static IReadOnlyList<FrenchReportingView15> ReadForUnit(byte[] xml, IReadOnlyDictionary<string, string>? groupGrossAmounts, bool multiSeller, XmlInputLimits inputLimits, bool preserveDeliveryXml = false)
     {
         using var limitScope = FrenchBoundedXml.UseLimits(inputLimits);
         if (xml.Length > inputLimits.MaxBytes) throw new InvalidDataException("XML input exceeds the byte limit.");
         var gross = groupGrossAmounts is null ? new Dictionary<string, string>(StringComparer.Ordinal) : new Dictionary<string, string>(groupGrossAmounts, StringComparer.Ordinal);
-        try { return ReadCore((byte[])xml.Clone(), gross, multiSeller, true); }
+        try { return ReadCore((byte[])xml.Clone(), gross, multiSeller, true, preserveDeliveryXml); }
         catch (Exception ex) when (ex is InvalidOperationException or OverflowException) { throw new InvalidDataException("Grouped UBL data is incomplete or ambiguous.", ex); }
     }
 
-    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, bool multiSeller, bool deriveMissingGross = false)
+    private static IReadOnlyList<FrenchReportingView15> ReadCore(byte[] xml, IReadOnlyDictionary<string, string> groupGrossAmounts, bool multiSeller, bool deriveMissingGross = false, bool preserveDeliveryXml = false)
     {
         if (groupGrossAmounts.Count > 10_000) throw new InvalidDataException("Too many supplied group amounts.");
         var root = FrenchBoundedXml.Load(xml);
@@ -106,7 +106,13 @@ public static class FrenchBidirectional15UblReader
         }
         var billingPeriodStart = PeriodDate(root, Cbc + "StartDate");
         var billingPeriodEnd = PeriodDate(root, Cbc + "EndDate");
-        var deliveryNode = root.Elements(Cac + "Delivery").SingleOrDefault();
+        XElement? ViewDelivery(XElement parent)
+        {
+            var deliveries = parent.Elements(Cac + "Delivery");
+            // Repeated deliveries are restored from raw XML in the unit builder. The reporting view holds one.
+            return preserveDeliveryXml && deliveries.Skip(1).Any() ? null : deliveries.SingleOrDefault();
+        }
+        var deliveryNode = ViewDelivery(root);
         FrenchReportingDelivery15? delivery = null;
         if (deliveryNode is not null)
         {
@@ -234,7 +240,7 @@ public static class FrenchBidirectional15UblReader
                 var standardItem = product.Elements(Cac + "StandardItemIdentification").SelectMany(x => x.Elements(Cbc + "ID")).SingleOrDefault();
                 var lineCharges = new List<decimal>();
                 var lineAllowances = new List<decimal>();
-                var lineDeliveryNode = line.Elements(Cac + "Delivery").SingleOrDefault();
+                var lineDeliveryNode = ViewDelivery(line);
                 var lineParty = lineDeliveryNode?.Elements(Cac + "DeliveryParty").SingleOrDefault();
                 var lineLocation = lineDeliveryNode?.Element(Cac + "DeliveryLocation")?.Elements(Cbc + "ID").SingleOrDefault();
                 var lineAddress = lineDeliveryNode?.Element(Cac + "DeliveryLocation")?.Elements(Cac + "Address").SingleOrDefault();
