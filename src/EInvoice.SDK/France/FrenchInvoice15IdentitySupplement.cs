@@ -67,6 +67,9 @@ public static class FrenchInvoice15IdentitySupplement
             if (typeValues.Length > 1 || processValues.Length > 1 || identifierValues.Length > 1 || dateValues.Length > 1 || profileValues.Length > 1 || currencyValues.Length > 1 || typeValues.Any(x => x.HasElements) || processValues.Any(x => x.HasElements) || identifierValues.Any(x => x.HasElements) || dateValues.Any(x => x.HasElements) || profileValues.Any(x => x.HasElements) || currencyValues.Any(x => x.HasElements))
             {
                 var independent = identifierCheck.Issues.Concat(typeCheck.Issues).ToList();
+                if (!issueStructureAmbiguous && (dateValues.Length == 0 ||
+                    (dateValues.Length == 1 && !dateValues[0].HasElements && string.IsNullOrWhiteSpace(dateValues[0].Value))))
+                    independent.Add(new Issue("france-invoice-1.5", "error", "An invoice issue date is required.", "BR-03"));
                 if (!issueStructureAmbiguous && dateValues.Length == 1 && FrenchInvoice15DateSupplement.TryReadYear(dateValues[0], root.Name == cii + "CrossIndustryInvoice", out var issueYear) &&
                     issueYear is (< 2000 or > 2099))
                     independent.Add(new Issue("france-invoice-1.5", "error", "Invoice issue year must be between 2000 and 2099.", "BR-FR-03"));
@@ -83,7 +86,7 @@ public static class FrenchInvoice15IdentitySupplement
                 issues.Add(new Issue("france-invoice-1.5", "error", "An invoice currency is required.", "BR-05"));
             if (identifierValues.Length == 0 || string.IsNullOrWhiteSpace(identifierValues[0].Value))
                 issues.Add(new Issue("france-invoice-1.5", "error", "An invoice number is required.", "BR-02"));
-            if (dateValues.Length == 0 || string.IsNullOrWhiteSpace(dateValues[0].Value))
+            if (!issueStructureAmbiguous && (dateValues.Length == 0 || string.IsNullOrWhiteSpace(dateValues[0].Value)))
                 issues.Add(new Issue("france-invoice-1.5", "error", "An invoice issue date is required.", "BR-03"));
             if (dateValues.Length == 1 && !string.IsNullOrWhiteSpace(dateValues[0].Value))
             {
