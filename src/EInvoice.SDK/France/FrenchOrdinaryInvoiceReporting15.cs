@@ -546,8 +546,19 @@ public static class FrenchOrdinaryInvoiceReporting15
     {
         if (root.Name != XName.Get("Invoice", "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2") &&
             root.Name != XName.Get("CreditNote", "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2")) return;
+        var currencies = root.Elements(Cbc + "DocumentCurrencyCode").Take(2).ToArray();
         foreach (var subtotal in root.Elements(Cac + "TaxTotal").Elements(Cac + "TaxSubtotal"))
         {
+            foreach (var amount in subtotal.Elements().Where(field => field.Name == Cbc + "TaxableAmount" || field.Name == Cbc + "TaxAmount"))
+            {
+                // The neutral reader retains only the decimal, so a specified
+                // currency must agree with the reporting invoice currency.
+                if (amount.HasElements || amount.Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "currencyID"))
+                    throw new InvalidDataException("A UBL VAT breakdown amount contains metadata that cannot be projected losslessly.");
+                if (amount.Attribute("currencyID") is { } currency &&
+                    (currencies.Length != 1 || currencies[0].HasElements || string.IsNullOrWhiteSpace(currency.Value) || currency.Value != currencies[0].Value))
+                    throw new InvalidDataException("A UBL VAT breakdown amount currency does not match the invoice currency.");
+            }
             // The invoice reader selects one category. Do not silently drop
             // additional classifications when projecting to a reporting subtotal.
             if (subtotal.Elements(Cac + "TaxCategory").Skip(1).Any())
