@@ -247,6 +247,8 @@ public sealed class FrenchReporting14Package
             var checkedDeclarant = FrenchReporting15Declarant.Check(snapshot, controlDate.Value, declarantEvidence);
             declarant = new(checkedDeclarant.Complete, checkedDeclarant.Issues.Select(i => i with { Stage = "france-reporting-1.4" }).ToArray());
         }
+        // Preserve a decisive error even when combined diagnostics are truncated.
+        var supplemental = xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).ToArray();
         try
         {
             var engine = new SaxonSchematron(40_000_000, limits);
@@ -254,15 +256,17 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
+            var issues = supplemental.Take(998).ToList();
+            var decisive = supplemental.FirstOrDefault(i => i.Severity == "error");
+            var truncated = supplemental.Length > 998;
+            var processed = 0;
             XElement? taxRoot = null;
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
-                if (issues.Count >= 999)
-                {
-                    issues.Add(new Issue("france-reporting-1.4", "information", "Rule diagnostics exceeded the output limit."));
-                    return new(issues.Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false, issues.AsReadOnly());
-                }
+                // Once truncation already preserves a decisive error, further
+                // output cannot change the outcome; limit reconciliation work.
+                if (truncated && decisive is not null) break;
+                if (++processed > 10000) { truncated = true; break; }
                 var flag = ((string?)item.Attribute("flag") ?? (string?)item.Attribute("role") ?? "").ToLowerInvariant();
                 var severity = flag is "warning" or "warn" ? "warning" : flag is "information" or "info" ? "information" : "error";
                 var message = item.Element(svrl + "text")?.Value ?? item.Value;
@@ -335,15 +339,25 @@ public sealed class FrenchReporting14Package
                         message = "The original stylesheet reports a G1.55 failure, but exact decimal arithmetic is within the annex tolerance. " + message;
                     }
                 }
-                issues.Add(new Issue("france-reporting-1.4", severity, message, rule)
-                    { Location = (string?)item.Attribute("location"), Test = (string?)item.Attribute("test") });
+                var issue = new Issue("france-reporting-1.4", severity, message, rule)
+                    { Location = (string?)item.Attribute("location"), Test = (string?)item.Attribute("test") };
+                if (issue.Severity == "error") decisive ??= issue;
+                if (issues.Count < 998) issues.Add(issue);
+                else truncated = true;
             }
-            return new(issues.Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, true, issues.AsReadOnly());
+            if (decisive is not null && !issues.Contains(decisive)) issues.Add(decisive);
+            if (truncated) issues.Add(new Issue("france-reporting-1.4", "information", "Combined diagnostics were truncated at 1000 entries."));
+            return new(decisive is not null ? "rejected" : "incomplete", digest, true, !truncated, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(foreign.Issues).Concat(margin.Issues).Concat(invoiceDuplicates.Issues).Concat(numbering.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(codeMembership.Issues).Concat(legalFields.Issues).Concat(mandatoryFields.Issues).Concat(controlDates.Issues).Concat(calendarDates.Issues).Concat(transmissionNames.Issues).Concat(semanticText.Issues).Concat(ratePositions.Issues).Concat(taxCoherence.Issues).Concat(exemptions.Issues).Concat(references.Issues).Concat(creation.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. foreign.Issues, .. margin.Issues, .. invoiceDuplicates.Issues, .. numbering.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. codeMembership.Issues, .. legalFields.Issues, .. mandatoryFields.Issues, .. controlDates.Issues, .. calendarDates.Issues, .. transmissionNames.Issues, .. semanticText.Issues, .. ratePositions.Issues, .. taxCoherence.Issues, .. exemptions.Issues, .. references.Issues, .. creation.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            var issues = supplemental.Take(998).ToList();
+            var decisive = supplemental.FirstOrDefault(i => i.Severity == "error");
+            if (decisive is not null && !issues.Contains(decisive)) issues.Add(decisive);
+            if (supplemental.Length > 998)
+                issues.Add(new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed; combined diagnostics were truncated at 1000 entries."));
+            else issues.Add(new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed."));
+            return new(decisive is not null ? "rejected" : "incomplete", digest, true, false, issues.AsReadOnly());
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.

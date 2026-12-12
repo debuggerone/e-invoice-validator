@@ -21,6 +21,8 @@ internal static class FrenchReporting14SemanticText
             var documents = root.Elements("ReportDocument").Take(2).ToArray();
             if (documents.Length != 1) throw new InvalidDataException();
             CheckFields(documents.Elements("Name"), "TT-2", 150);
+            CheckFields(documents.Elements("Sender").Elements("URIUniversalCommunication").Elements("URIID"), "TT-11", 125, required: true);
+            CheckFields(documents.Elements("Issuer").Elements("URIUniversalCommunication").Elements("URIID"), "TT-16", 125, required: true);
             var reports = root.Elements("TransactionsReport").Take(2).ToArray();
             if (reports.Length > 1) throw new InvalidDataException();
             if (reports.Length == 1)
@@ -44,6 +46,12 @@ internal static class FrenchReporting14SemanticText
             void CheckLocation(IEnumerable<XElement> locations, bool line)
             {
                 CheckFields(locations.Elements("LineOne"), line ? "TT-303" : "TT-103", 255);
+                if (!line)
+                {
+                    CheckFields(locations.Elements("LineTwo"), "TT-104", 255);
+                    CheckFields(locations.Elements("LineThree"), "TT-105", 255);
+                    CheckFields(locations.Elements("CountrySubentity"), "TT-108", 255);
+                }
                 CheckFields(locations.Elements("CityName"), line ? "TT-304" : "TT-106", 255);
                 CheckFields(locations.Elements("PostalZone"), line ? "TT-305" : "TT-107", 10);
                 if (line) CheckFields(locations.Elements("CountrySubentity"), "TT-306", 255);
