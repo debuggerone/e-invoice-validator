@@ -58,6 +58,29 @@ public static class FrenchInvoice14LineSupplement
                 var products = line.Elements(isCii ? ram + "SpecifiedTradeProduct" : cac + "Item").Take(2).ToArray();
                 Require(idParents, isCii ? ram + "LineID" : cbc + "ID", "BR-21", "An invoice line requires an identifier.");
                 Require(products, isCii ? ram + "Name" : cbc + "Name", "BR-25", "An invoice line requires an item name.");
+                // Only the EN 16931 baseline is handled here: extended CTC rules
+                // depend on whether a line participates in calculations.
+                if (profile == "urn:cen.eu:en16931:2017")
+                {
+                    var deliveries = isCii ? line.Elements(ram + "SpecifiedLineTradeDelivery").Take(2).ToArray() : [line];
+                    var quantityName = isCii ? ram + "BilledQuantity" : cbc + (root.Name.LocalName == "Invoice" ? "InvoicedQuantity" : "CreditedQuantity");
+                    Require(deliveries, quantityName, "BR-22", "An invoice line requires an invoiced quantity.");
+                    var quantities = deliveries.Elements(quantityName).Take(2).ToArray();
+                    if (deliveries.Length > 1 || quantities.Length > 1 || quantities.Any(quantity => quantity.HasElements)) complete = false;
+                    else if (quantities.Length == 0 || string.IsNullOrWhiteSpace((string?)quantities[0].Attribute("unitCode")))
+                    {
+                        if (issues.Count >= 1000) complete = false;
+                        else issues.Add(new Issue("france-invoice-1.4", "error", "An invoice line quantity requires a unit code.", "BR-23"));
+                    }
+                    var settlements = isCii ? line.Elements(ram + "SpecifiedLineTradeSettlement").Take(2).ToArray() : [line];
+                    var sums = isCii ? settlements.Elements(ram + "SpecifiedTradeSettlementLineMonetarySummation").Take(2).ToArray() : settlements;
+                    if (settlements.Length > 1) complete = false;
+                    else Require(sums, isCii ? ram + "LineTotalAmount" : cbc + "LineExtensionAmount", "BR-24", "An invoice line requires a net amount.");
+                    var agreements = isCii ? line.Elements(ram + "SpecifiedLineTradeAgreement").Take(2).ToArray() : [line];
+                    var prices = agreements.Elements(isCii ? ram + "NetPriceProductTradePrice" : cac + "Price").Take(2).ToArray();
+                    if (agreements.Length > 1) complete = false;
+                    else Require(prices, isCii ? ram + "ChargeAmount" : cbc + "PriceAmount", "BR-26", "An invoice line requires an item net price.");
+                }
             }
             if (!complete) issues.Add(new Issue("france-invoice-1.4", "information", "Some invoice line fields could not be assessed unambiguously."));
             return new(complete, issues.AsReadOnly());

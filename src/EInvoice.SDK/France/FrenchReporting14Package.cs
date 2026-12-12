@@ -119,7 +119,18 @@ public sealed class FrenchReporting14Package
         FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
         FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
         FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
-        FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence)
+        FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence) =>
+        Check(xml, inputLimits, paymentCurrencyEvidence, taxCurrencyEvidence, invoiceEvidence, vatOptionEvidence, controlDate, declarantEvidence,
+            registrationEvidence, invoiceHistory, transmissionHistory, codeLists, ecoNoteEvidence, legalFieldsEvidence, deliveryEvidence, null);
+
+    /// <summary>Also checks delivery-date obligations using authenticated periodic-invoice facts.</summary>
+    public FrenchReporting14PackageResult Check(byte[] xml, XmlInputLimits? inputLimits, FrenchReportingTaxCurrencyEvidence? paymentCurrencyEvidence,
+        FrenchReportingTaxCurrencyEvidence? taxCurrencyEvidence, FrenchReportingInvoiceContextEvidence? invoiceEvidence,
+        FrenchReportingVatOptionEvidence? vatOptionEvidence, DateOnly? controlDate, FrenchReportingDeclarantEvidence? declarantEvidence,
+        FrenchReportingRegistrationEvidence? registrationEvidence, FrenchReporting14InvoiceHistory? invoiceHistory,
+        FrenchReporting14TransmissionHistory? transmissionHistory, French15CodeLists? codeLists, FrenchReportingEcoNoteEvidence? ecoNoteEvidence,
+        FrenchReportingLegalFieldsEvidence? legalFieldsEvidence, FrenchReportingDeliveryEvidence? deliveryEvidence,
+        FrenchReporting14DeliveryTimingEvidence? deliveryTimingEvidence)
     {
         ArgumentNullException.ThrowIfNull(xml);
         var limits = inputLimits ?? new XmlInputLimits();
@@ -143,6 +154,7 @@ public sealed class FrenchReporting14Package
         var noteSubjects = CheckInvoiceNotes(snapshot, limits, codeLists, ecoNoteEvidence);
         var legalFields = CheckLegalFields(snapshot, limits, controlDate, legalFieldsEvidence);
         var delivery = CheckDeliveryAddress(snapshot, limits, controlDate, deliveryEvidence);
+        var deliveryTiming = FrenchReporting14DeliveryTimingCheck.Check(snapshot, digest, limits, deliveryTimingEvidence);
         // The 1.4 annex gives G6.26 an explicit start date and requires INSEE evidence.
         FrenchReporting15Result declarant;
         if (controlDate is null)
@@ -160,7 +172,7 @@ public sealed class FrenchReporting14Package
             var report = engine.EvaluateSnapshot(snapshot, stylesheetPath, new Dictionary<string, byte[]> { [stylesheetUri] = stylesheet });
             XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
             if (report.Root?.Name != svrl + "schematron-output") throw new InvalidDataException("Invalid SVRL output.");
-            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(delivery.Issues).Concat(declarant.Issues));
+            var issues = new List<Issue>(xsd.Issues.Concat(currency.Issues).Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues));
             foreach (var item in report.Descendants().Where(x => x.Name == svrl + "failed-assert" || x.Name == svrl + "successful-report"))
             {
                 if (issues.Count >= 999)
@@ -177,8 +189,8 @@ public sealed class FrenchReporting14Package
         }
         catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
         {
-            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(delivery.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
-                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. invoiceDuplicates.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. legalFields.Issues, .. delivery.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
+            return new(currency.Issues.Concat(taxCurrency.Issues).Concat(context.Issues).Concat(registration.Issues).Concat(invoiceDuplicates.Issues).Concat(transmissionDuplicates.Issues).Concat(noteSubjects.Issues).Concat(legalFields.Issues).Concat(delivery.Issues).Concat(deliveryTiming.Issues).Concat(declarant.Issues).Any(i => i.Severity == "error") ? "rejected" : "incomplete", digest, true, false,
+                [.. xsd.Issues, .. currency.Issues, .. taxCurrency.Issues, .. context.Issues, .. registration.Issues, .. invoiceDuplicates.Issues, .. transmissionDuplicates.Issues, .. noteSubjects.Issues, .. legalFields.Issues, .. delivery.Issues, .. deliveryTiming.Issues, .. declarant.Issues, new Issue("france-reporting-1.4", "information", "The pinned reporting stylesheet could not be executed.")]);
         }
     }
     // CurrencyCode is optional in the 1.4 XSD, so its absence cannot prove EUR.

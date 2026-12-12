@@ -88,7 +88,7 @@ public sealed class FrenchInvoice14Validator
             supporting.Issues.Any(i => i.Rule == "BR-52" && i.Severity == "error") ||
             period.Issues.Any(i => i.Rule is "BR-29" or "BR-CO-19" && i.Severity == "error") ||
             header.Issues.Any(i => i.Rule is "BR-02" or "BR-03" or "BR-04" or "BR-05" && i.Severity == "error") ||
-            lines.Issues.Any(i => i.Rule is "BR-16" or "BR-21" or "BR-25" && i.Severity == "error");
+            lines.Issues.Any(i => i.Rule is "BR-16" or "BR-21" or "BR-22" or "BR-23" or "BR-24" or "BR-25" or "BR-26" && i.Severity == "error");
         var outcome = baseline.Outcome == "rejected" || independentFailure ? "rejected" :
             baseline.Outcome == "valid" && party.Complete && priorReferences.Complete && delivery.Complete && attributes.Complete && supporting.Complete && period.Complete && header.Complete && lines.Complete ? "valid" : "incomplete";
         return new FrenchInvoice14Result(outcome, package.ManifestSha256, hash, baseline, party) { PriorReferenceCheck = priorReferences, DeliveryAddressCheck = delivery, ItemAttributeCheck = attributes, SupportingReferenceCheck = supporting, InvoicePeriodCheck = period, HeaderCheck = header, LineCheck = lines };
