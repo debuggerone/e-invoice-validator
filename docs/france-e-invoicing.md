@@ -720,3 +720,5 @@ CII inverse detail lines require source-bound line allocation for ship-to and ul
 UBL inverse detail `Delivery` aggregates likewise require the source-bound line decision, or a per-occurrence line fact; the aggregate is copied intact only when allocated.
 
 Grouped CII units preserve the complete EXTENDED header billing period, including description, start, end and completion dates, instead of reconstructing only dates. Multi-seller callers must supply `CiiBillingPeriodByInvoice`, bound to the exact source hash, with a decision for every group. Inverse units use the existing coarse payment or per-occurrence payment decisions. An excluded period is removed from the generated unit, including any period synthesized from the reporting view. Target profile constraints still apply.
+
+Grouped UBL detail lines retain repeated `InvoicePeriod` aggregates in source order when the grouped reader can interpret their modeled dates unambiguously. Their nested content is copied intact.
