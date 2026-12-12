@@ -250,6 +250,8 @@ For the supplied AFNOR 1.5 material, the invoice CDAR supplement checks G7.12's 
 
 For public-platform invoice CDAR refusal events, the supplied 1.5 material's G7.39 restricts reasons for S6 invoices. The caller can provide `invoiceBillingFramework` in each hash-bound reason event; the supplement checks the three permitted S6 reasons and retains an established violation in the composite outcome. Missing, unbound or unrecognized framework evidence leaves this check incomplete. The caller must authenticate the framework against the referenced invoice.
 
+For public-platform CDAR exchanges, the composite checks a characteristic's supplied measurement unit against the `unit` list in the caller's trusted code-list descriptor (G7.30 in the supplied 1.5 material). A missing unit or list, or mixed-content measurement, leaves that check incomplete; this does not establish schema validity or complete lifecycle conformance.
+
 For an invoice lifecycle message addressed to that platform, G7.32 and G7.55 also require an identified recipient using role `DFH` and platform identifier `0238:0000`. The irreceivable-flow status `501` is handled separately.
 
 Attachments in lifecycle messages sent to the public platform are reported under G7.49, even though the underlying CDAR schema allows them.

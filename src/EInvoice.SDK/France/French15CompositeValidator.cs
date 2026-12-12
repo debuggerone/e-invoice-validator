@@ -533,6 +533,7 @@ public sealed class French15CompositeValidator
             var cardinality = !subjectReady ? null : FrenchCdar15Cardinality.Check(xml, addressedToPublicPlatform || emittedByPublicPlatform == true);
             var publicPartyIdentifiers = !subjectReady ? null : FrenchCdar15PartyIdentifiers.Check(xml, codeLists);
             var paris = !subjectReady ? null : FrenchCdar15TimestampContext.Check(xml, addressedToPublicPlatform || emittedByPublicPlatform == true, parisTimestampEvidence);
+            var unitCodes = subjectReady && (addressedToPublicPlatform || emittedByPublicPlatform == true) ? FrenchCdarPublicUnitCodes.Check(xml, codeLists) : null;
             var contextConflict = reportingPeriods is not null && (!subjectReady || !reportingSubject) ?
                 new FrenchCdar15SupplementResult(false, [new Issue("france-cdar-1.5", "information", "Reporting-period evidence cannot be applied without a matching reporting subject.", "FR-PPF-G7-35")]) : null;
             var statusTimeConflict = statusTimeEvidence is null ? null : new FrenchCdar15SupplementResult(false,
@@ -541,7 +542,7 @@ public sealed class French15CompositeValidator
                 (notes?.Issues ?? [], notes?.Complete ?? false), (reportingResult?.Issues ?? [], reportingResult?.Complete ?? false),
                 (referenceResult?.Issues ?? [], referenceResult?.Complete ?? false), (partyResult?.Issues ?? [], partyResult?.Complete ?? false),
                 (cardinality?.Issues ?? [], cardinality?.Complete ?? false), (publicPartyIdentifiers?.Issues ?? [], publicPartyIdentifiers?.Complete ?? false),
-                (paris?.Issues ?? [], paris?.Complete ?? false), (contextConflict?.Issues ?? [], contextConflict?.Complete ?? false), (statusTimeConflict?.Issues ?? [], statusTimeConflict?.Complete ?? false)]) with
+                (paris?.Issues ?? [], paris?.Complete ?? false), (unitCodes?.Issues ?? [], unitCodes?.Complete ?? false), (contextConflict?.Issues ?? [], contextConflict?.Complete ?? false), (statusTimeConflict?.Issues ?? [], statusTimeConflict?.Complete ?? false)]) with
             {
                 CodeListDescriptorSha256 = codeLists?.DescriptorSha256,
                 InputSha256 = inputSha256
@@ -558,6 +559,7 @@ public sealed class French15CompositeValidator
         var (timestamp, publicExchangeContext) = FrenchCdar15StatusTimeEvidence.CheckForComposite(xml, statusTimeEvidence,
             addressedToPublicPlatform, emittedByPublicPlatform, timestampIsCet, parisTimestampEvidence);
         var publicExchange = publicExchangeContext == true;
+        var publicUnitCodes = publicExchange ? FrenchCdarPublicUnitCodes.Check(xml, codeLists) : null;
         var cdarCardinality = FrenchCdar15Cardinality.Check(xml, publicExchange);
         var parisTimestamps = FrenchCdar15TimestampContext.CheckWithoutStatusBasis(xml, publicExchange, parisTimestampEvidence);
         var partyIdentifiers = FrenchCdar15PartyIdentifiers.Check(xml, codeLists);
@@ -582,7 +584,7 @@ public sealed class French15CompositeValidator
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-04") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-05") &&
             !MatchesRule(i.Rule, "BR-FR-CDV-CL-06") && !MatchesRule(i.Rule, "BR-FR-CDV-CL-11") &&
             !(codes?.Complete == true && MatchesRule(i.Rule, "BR-FR-CDV-CL-09")));
-        return Combine(historical, [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (publicNotes?.Issues ?? [], publicNotes?.Complete ?? false), (additional.Issues, additional.Complete), (cdarCardinality.Issues, cdarCardinality.Complete), (timestamp.Issues, timestamp.Complete), (parisTimestamps.Issues, parisTimestamps.Complete), (partyIdentifiers.Issues, partyIdentifiers.Complete), (publicParties.Issues, publicParties.Complete), (publicIssuer.Issues, publicIssuer.Complete), (reference.Issues, reference.Complete),
+        return Combine(historical, [(platformProfile?.Issues ?? [], platformProfile?.Complete ?? false), (publicNotes?.Issues ?? [], publicNotes?.Complete ?? false), (additional.Issues, additional.Complete), (cdarCardinality.Issues, cdarCardinality.Complete), (timestamp.Issues, timestamp.Complete), (parisTimestamps.Issues, parisTimestamps.Complete), (publicUnitCodes?.Issues ?? [], publicUnitCodes?.Complete ?? false), (partyIdentifiers.Issues, partyIdentifiers.Complete), (publicParties.Issues, publicParties.Complete), (publicIssuer.Issues, publicIssuer.Complete), (reference.Issues, reference.Complete),
             (seller?.Issues ?? [], seller?.Complete ?? false), (codes?.Issues ?? [], codes?.Complete ?? false),
             (dates?.Issues ?? [], dates?.Complete ?? false), (invoiceFacts?.Issues ?? [], invoiceFacts?.Complete ?? false),
             (referenceContext?.Issues ?? [], referenceContext?.Complete ?? false), (platformContext?.Issues ?? [], platformContext?.Complete ?? false),
