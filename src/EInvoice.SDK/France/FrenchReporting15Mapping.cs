@@ -64,7 +64,7 @@ public static class FrenchReporting15Mapping
         IReadOnlyDictionary<string, string>? verifiedDescriptions = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(category);
-        if (category == "E" && code == "VATEX-FR-FRANCHISE") return new("Z", null, null);
+        if (category == "E" && code == FrenchInvoice15VatExemptionMapping.FranchiseCode) return new("Z", null, null);
         var hasCode = !string.IsNullOrWhiteSpace(code);
         var hasReason = !string.IsNullOrWhiteSpace(reason);
         if (hasCode && !hasReason)

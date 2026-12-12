@@ -31,14 +31,14 @@ public static partial class FrenchTransactionReporting15Validator
                 {
                     if (++examined > 100000 || issues.Count >= 998) { complete = false; break; }
                     var categories = subtotal.Elements("TaxCategory").Take(2).ToArray();
-                    var codes = categories.Length == 1 ? categories[0].Elements("Code").Take(2).ToArray() : Array.Empty<XElement>();
-                    if (codes.Length != 1 || codes[0].HasElements || string.IsNullOrWhiteSpace(codes[0].Value)) { complete = false; continue; }
-                    if (!IsReportingVatCategory(codes[0].Value))
+                    if (categories.Length != 1) { complete = false; continue; }
+                    if (!FrenchInvoice15VatExemptionMapping.TryCode(categories[0], "Code", out var category) || string.IsNullOrWhiteSpace(category?.Value))
+                        complete = false;
+                    else if (!IsReportingVatCategory(category.Value))
                         issues.Add(new Issue("france-reporting-1.5", "error", "The invoice VAT category is not permitted.", "FR-PPF-G2-31"));
-                    if (codes[0].Value == "E") exempt = true;
-                    var reasons = categories[0].Elements("TaxExemptionReasonCode").Take(2).ToArray();
-                    if (reasons.Length > 1 || reasons.Any(x => x.HasElements)) { complete = false; continue; }
-                    if (reasons.Length == 1 && reasons[0].Value == "VATEX-FR-CNWVAT")
+                    else if (category.Value == "E") exempt = true;
+                    if (!FrenchInvoice15VatExemptionMapping.TryCode(categories[0], "TaxExemptionReasonCode", out var reason)) complete = false;
+                    else if (reason?.Value == FrenchInvoice15VatExemptionMapping.CreditOnlyCode)
                     {
                         var types = invoice.Elements("TypeCode").Take(2).ToArray();
                         if (types.Length != 1 || types[0].HasElements || string.IsNullOrWhiteSpace(types[0].Value)) complete = false;

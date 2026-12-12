@@ -58,17 +58,25 @@ public static class French15CodeListChecks
                 }
                 return types[0].Value == "VAT";
             }
-            bool IsUblVat(XElement tax)
+            bool IsMappedVat(XElement tax, bool isCii)
             {
-                var relevant = tax.Elements(Cbc + "ID").Any() || tax.Elements(Cbc + "TaxExemptionReasonCode").Any();
-                var schemes = tax.Elements(Cac + "TaxScheme").Take(2).ToArray();
-                if (schemes.Length == 0) return true;
-                if (schemes.Length != 1 || !schemes[0].Elements(Cbc + "ID").Any())
+                if (FrenchInvoice15VatExemptionMapping.TryMappedVat(tax, isCii, out var isVat)) return isVat;
+                if (tax.Elements(isCii ? Ram + "CategoryCode" : Cbc + "ID").Any() ||
+                    tax.Elements(isCii ? Ram + "ExemptionReasonCode" : Cbc + "TaxExemptionReasonCode").Any())
+                    unavailableContexts.Add("tax type for VAT code lists");
+                return false;
+            }
+            void AddExemptions(IEnumerable<XElement> taxes, XName name)
+            {
+                foreach (var tax in taxes)
                 {
-                    if (relevant) unavailableContexts.Add("tax type for VAT code lists");
-                    return false;
+                    if (!FrenchInvoice15VatExemptionMapping.TryCode(tax, name, out var code))
+                    {
+                        unavailableContexts.Add("unambiguous VAT exemption code");
+                        Add("vatExemption", tax.Elements(name).Where(field => !field.HasElements));
+                    }
+                    else if (code is not null) items.Add(("vatExemption", code, code.Value));
                 }
-                return IsVat(schemes[0].Elements(Cbc + "ID"), relevant);
             }
             if (root.Name == Cii + "CrossIndustryInvoice")
             {
@@ -178,9 +186,9 @@ public static class French15CodeListChecks
                 var allTaxes = (settlement?.Elements(Ram + "ApplicableTradeTax") ?? [])
                     .Concat((settlement?.Elements(Ram + "SpecifiedTradeAllowanceCharge") ?? []).SelectMany(a => a.Elements(Ram + "CategoryTradeTax")))
                     .Concat((transaction?.Elements(Ram + "IncludedSupplyChainTradeLineItem") ?? []).SelectMany(l => l.Elements(Ram + "SpecifiedLineTradeSettlement")).SelectMany(s => s.Elements(Ram + "ApplicableTradeTax")));
-                var taxes = allTaxes.Where(t => IsVat(t.Elements(Ram + "TypeCode"), t.Elements(Ram + "CategoryCode").Any() || t.Elements(Ram + "ExemptionReasonCode").Any()));
+                var taxes = allTaxes.Where(t => IsMappedVat(t, true));
                 Add("vatCategory", taxes.SelectMany(t => t.Elements(Ram + "CategoryCode")));
-                Add("vatExemption", taxes.SelectMany(t => t.Elements(Ram + "ExemptionReasonCode")));
+                AddExemptions(taxes, Ram + "ExemptionReasonCode");
                 Add("taxDueDateTypeCii", (settlement?.Elements(Ram + "ApplicableTradeTax") ?? [])
                     .Where(t => IsVat(t.Elements(Ram + "TypeCode"), t.Elements(Ram + "DueDateTypeCode").Any())).SelectMany(t => t.Elements(Ram + "DueDateTypeCode")));
                 Add("taxType", allTaxes.SelectMany(t => t.Elements(Ram + "TypeCode")));
@@ -274,9 +282,9 @@ public static class French15CodeListChecks
                 var allTaxes = root.Elements(Cac + "TaxTotal").SelectMany(t => t.Elements(Cac + "TaxSubtotal")).SelectMany(t => t.Elements(Cac + "TaxCategory"))
                     .Concat(root.Elements(Cac + "AllowanceCharge").SelectMany(a => a.Elements(Cac + "TaxCategory")))
                     .Concat(root.Elements().Where(e => e.Name == Cac + "InvoiceLine" || e.Name == Cac + "CreditNoteLine").SelectMany(l => l.Elements(Cac + "Item")).SelectMany(i => i.Elements(Cac + "ClassifiedTaxCategory")));
-                var taxes = allTaxes.Where(IsUblVat);
+                var taxes = allTaxes.Where(t => IsMappedVat(t, false));
                 Add("vatCategory", taxes.SelectMany(t => t.Elements(Cbc + "ID")));
-                Add("vatExemption", taxes.SelectMany(t => t.Elements(Cbc + "TaxExemptionReasonCode")));
+                AddExemptions(taxes, Cbc + "TaxExemptionReasonCode");
                 Add("taxType", allTaxes.SelectMany(t => t.Elements(Cac + "TaxScheme")).SelectMany(t => t.Elements(Cbc + "ID")));
             }
             else if (root.Name == Cdar + "CrossDomainAcknowledgementAndResponse")
