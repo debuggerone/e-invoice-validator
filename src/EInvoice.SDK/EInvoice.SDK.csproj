@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>EInvoice.Validator.SDK</PackageId>
-    <Description>Compatible invoice SDK umbrella, including French and hybrid PDF integrations.</Description>
+    <Description>Build, validate, convert and process electronic invoices with an integrated .NET SDK, hybrid PDF and Peppol components.</Description>
     <PackageTags>e-invoice;invoice;ubl;cii;zugferd;peppol;json</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
     <RepositoryUrl>https://github.com/debuggerone/e-invoice-validator</RepositoryUrl>

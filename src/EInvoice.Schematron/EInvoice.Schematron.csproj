@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Bounded SaxonCS Schematron execution for trusted rule assets.</Description></PropertyGroup>
+  <PropertyGroup><Description>Run trusted Schematron business rules with the SaxonCS engine and detailed validation diagnostics.</Description></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Validation.Abstractions/EInvoice.Validation.Abstractions.csproj" />
     <PackageReference Include="SaxonCS-HE" Version="13.1.0" />

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Selected French invoice, lifecycle, and reporting checks; coverage is partial.</Description>
+    <Description>Build French electronic invoicing workflows with invoice checks, lifecycle messages and transaction and payment reporting.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Hybrid PDF invoice readers, writers, and external validation adapters.</Description>
+    <Description>Create and process hybrid PDF invoices with XML embedding, extraction and PDF validation integrations.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />

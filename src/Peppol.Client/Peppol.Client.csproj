@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Description>Send and receive Peppol business documents with AS4 transport, validation, message tracking and response handling.</Description></PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="peppol-g3-authorities.json" LogicalName="Peppol.G3Authorities" />
     <ProjectReference Include="../Peppol.Core/Peppol.Core.csproj" />

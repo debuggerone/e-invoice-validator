@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Explicit standard, jurisdiction and rule-version registration for trusted validation packages.</Description></PropertyGroup>
+  <PropertyGroup><Description>Organize invoice standards, jurisdictions, profiles and rule versions with an extensible .NET registry.</Description></PropertyGroup>
   <ItemGroup><ProjectReference Include="../EInvoice.Validation/EInvoice.Validation.csproj" /></ItemGroup>
 </Project>

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>French hybrid invoice and readable-PDF integration.</Description>
+    <Description>Integrate readable and hybrid PDF invoices with French electronic invoice validation.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Countries.France/EInvoice.Countries.France.csproj" />

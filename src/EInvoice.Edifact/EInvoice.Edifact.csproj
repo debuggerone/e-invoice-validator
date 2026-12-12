@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Description>Read, generate and convert EDIFACT INVOIC and ORDERS messages for electronic invoice and purchasing workflows.</Description></PropertyGroup>
   <PropertyGroup><PackageId>EInvoice.Edifact</PackageId></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />

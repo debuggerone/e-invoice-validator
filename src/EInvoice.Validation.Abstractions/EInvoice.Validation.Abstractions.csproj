@@ -1,4 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Shared bounded XML validation contracts and diagnostics.</Description></PropertyGroup>
+  <PropertyGroup><Description>Build invoice validation integrations with shared diagnostics, input limits and extensible validation contracts.</Description></PropertyGroup>
   <ItemGroup><Compile Include="../EInvoice.Validation/XmlInputLimits.cs" Link="XmlInputLimits.cs" /></ItemGroup>
 </Project>

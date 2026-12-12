@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Description>Validate electronic invoices with trusted, versioned rule packages, XML schemas and Schematron diagnostics for .NET applications.</Description></PropertyGroup>
   <ItemGroup>
     <Compile Remove="Validator.cs;ValidationTelemetry.cs;XmlInputLimits.cs;SaxonSchematron.cs" />
     <ProjectReference Include="../EInvoice.Validation.Abstractions/EInvoice.Validation.Abstractions.csproj" />

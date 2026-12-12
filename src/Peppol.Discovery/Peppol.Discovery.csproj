@@ -1,1 +1,2 @@
-<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../Peppol.Core/Peppol.Core.csproj"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><Description>Discover Peppol endpoints and manage service metadata with SMP and SML integration for .NET.</Description></PropertyGroup><ItemGroup><ProjectReference Include="../Peppol.Core/Peppol.Core.csproj"/></ItemGroup></Project>

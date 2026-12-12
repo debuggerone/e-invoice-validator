@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Shared invoice model, arithmetic, and format adapter contracts.</Description>
+    <Description>Build electronic invoicing integrations on a shared invoice model with calculation and format adapter contracts.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Validation.Abstractions/EInvoice.Validation.Abstractions.csproj" />

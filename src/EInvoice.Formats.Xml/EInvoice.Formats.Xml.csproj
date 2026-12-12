@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Bounded UBL invoice, UBL credit note and CII reading, writing and conversion.</Description></PropertyGroup>
+  <PropertyGroup><Description>Read, write and convert UBL invoices, UBL credit notes and CII documents with a shared .NET invoice model.</Description></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Core/EInvoice.Core.csproj" />
     <Compile Include="../EInvoice.SDK/Invoices/InvoiceXml*.cs;../EInvoice.SDK/Invoices/InvoiceConverter.cs" Link="Invoices/%(Filename)%(Extension)" />
