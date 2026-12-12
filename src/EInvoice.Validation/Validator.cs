@@ -250,7 +250,9 @@ public sealed class Validator
                     if (schematron is IBoundedSchematron snapshotEngine)
                         report = snapshotEngine.EvaluateForValidationSnapshot(xml, stylesheets[index], snapshots[index], diagnosticLimits.MaxCount - issues.Count + 1);
                     else if (schematron is ISnapshotSchematron snapshotProvider)
-                        report = snapshotProvider.EvaluateSnapshot(xml, stylesheets[index], snapshots[index].ToDictionary(p => p.Key, p => (byte[])p.Value.Clone(), StringComparer.Ordinal));
+                        // Custom providers receive private copies so they cannot alter the
+                        // schema-validated input or the assets used by subsequent layers.
+                        report = snapshotProvider.EvaluateSnapshot((byte[])xml.Clone(), stylesheets[index], snapshots[index].ToDictionary(p => p.Key, p => (byte[])p.Value.Clone(), StringComparer.Ordinal));
                     else
                         throw new InvalidOperationException("Snapshot stylesheet execution required");
                 }
@@ -262,10 +264,10 @@ public sealed class Validator
                 {
                     if (schematron is not IVerifiedSchematron verified)
                         throw new InvalidOperationException("Verified stylesheet execution required");
-                    report = verified.Evaluate(xml, stylesheets[index], stylesheetAssets[index]);
+                    report = verified.Evaluate((byte[])xml.Clone(), stylesheets[index], stylesheetAssets[index]);
                 }
                 else
-                    report = schematron.Evaluate(xml, stylesheets[index]);
+                    report = schematron.Evaluate((byte[])xml.Clone(), stylesheets[index]);
             }
             catch (Exception e) when (e is not (OutOfMemoryException or OperationCanceledException or StackOverflowException))
             {
