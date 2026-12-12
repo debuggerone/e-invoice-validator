@@ -774,3 +774,5 @@ Grouped reporting also reports unsupported top-level product fields on selected 
 Allocated inverse UBL payment terms on the header or a detail line reverse their payment, settlement-discount and penalty amounts, while retaining percentages, dates, currency attributes and other metadata. Unsupported or ambiguous monetary leaves stop mapping.
 
 Grouped reporting rejects selected line-period descriptions, completion dates and other fields or period attributes that do not map to the reporting start and end dates; these source details are no longer silently omitted by this projection.
+
+Grouped reporting checks adjustment indicator structure and attributes before projection; unsupported indicator metadata or mixed content leaves conversion incomplete.
