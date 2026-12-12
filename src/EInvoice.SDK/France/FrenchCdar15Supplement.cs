@@ -757,10 +757,10 @@ public static class FrenchCdar15Supplement
             {
                 if (recipients.Length == 0)
                     Add("FR-PPF-G7-32", "An invoice lifecycle message requires an identified recipient and role.", recipient ?? root);
-                foreach (var item in recipientRoles.Where(p => !p.Ambiguous))
+                foreach (var item in recipientRoles)
                 {
                     var ids = item.Party.Elements(Ram + "GlobalID").Where(id => !string.IsNullOrWhiteSpace((string?)id.Attribute("schemeID"))).ToArray();
-                    if (string.IsNullOrWhiteSpace(item.Role))
+                    if (!item.Ambiguous && string.IsNullOrWhiteSpace(item.Role))
                         Add("FR-PPF-G7-32", "Each public-platform invoice recipient requires an identifier, scheme and role.", item.Party);
                     else if (!ids.Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value)))
                     {

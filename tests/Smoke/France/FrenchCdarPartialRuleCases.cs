@@ -71,10 +71,16 @@ internal static class FrenchCdarPartialRuleCases
             !Has(recipientResult, "FR-PPF-G7-55", "error") && !Has(recipientResult, "FR-PPF-G7-32", "error"),
             "Nested recipient identifier is not treated as a missing or different platform identifier");
         var badRecipientRoles = Supplement(message.Replace("<a:RoleCode>DFH</a:RoleCode>", "<a:RoleCode>BAD1</a:RoleCode><a:RoleCode>BAD2</a:RoleCode>"));
-        var mixedRecipientRoles = Supplement(message.Replace("<a:RoleCode>DFH</a:RoleCode>", "<a:RoleCode>BAD1</a:RoleCode><a:RoleCode>DFH</a:RoleCode>"));
+        var mixedRecipient = message.Replace("<a:RoleCode>DFH</a:RoleCode>", "<a:RoleCode>BAD1</a:RoleCode><a:RoleCode>DFH</a:RoleCode>");
+        var mixedRecipientRoles = Supplement(mixedRecipient);
         check(!badRecipientRoles.Complete && Has(badRecipientRoles, "BR-FR-CDV-CL-04", "error") &&
             !mixedRecipientRoles.Complete && !Has(mixedRecipientRoles, "BR-FR-CDV-CL-04", "error"),
             "Recipient roles retain an independent error only when all ambiguous candidates are outside the list and platform conflict");
+        var identifiedRecipient = Supplement(mixedRecipient, true);
+        var unidentifiedRecipient = Supplement(mixedRecipient.Replace("<a:GlobalID schemeID=\"0238\">0000</a:GlobalID>", ""), true);
+        check(!identifiedRecipient.Complete && !Has(identifiedRecipient, "FR-PPF-G7-32", "error") &&
+            !unidentifiedRecipient.Complete && Has(unidentifiedRecipient, "FR-PPF-G7-32", "error"),
+            "Ambiguous recipient roles do not imply a missing role or hide a missing identifier");
 
         const string time = "<a:IssueDateTime><u:DateTimeString format=\"204\">20261210123000</u:DateTimeString></a:IssueDateTime>";
         var badTime = "<a:IssueDateTime><u:DateTimeString format=\"204\">bad</u:DateTimeString></a:IssueDateTime>";
