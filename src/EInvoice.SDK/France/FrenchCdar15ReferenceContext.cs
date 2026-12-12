@@ -73,6 +73,11 @@ public static class FrenchCdar15ReferenceContext
                 var unreadableFlow = statusKnown && (subject is FrenchStatusSubject.TransportFlow or FrenchStatusSubject.Invoice) && statuses[0].Value == "501";
                 if (ids.Length > 1 || ids.Any(id => id.HasElements)) complete = false;
                 else if (!idValid) Add(unreadableFlow ? "FR-PPF-G7-22" : "FR-PPF-G7-23", "A referenced object identifier is required.");
+                var reporting = subject is FrenchStatusSubject.EReportingIn or FrenchStatusSubject.EReportingRe;
+                // The transmission-ID limit is independent of the status and of
+                // caller-supplied reference facts.
+                if (reporting && idValid && CharacterCount(ids[0].Value) > 50)
+                    Add("FR-PPF-G7-34", "The reporting transmission identifier exceeds 50 characters.");
                 if (!idValid) facts = null;
                 if (!statusKnown) { complete = false; continue; }
                 if (idValid && (facts is null || string.IsNullOrWhiteSpace(facts.Identifier))) { complete = false; facts = null; }
@@ -83,13 +88,6 @@ public static class FrenchCdar15ReferenceContext
                     complete = false;
                 }
 
-                var reporting = subject is FrenchStatusSubject.EReportingIn or FrenchStatusSubject.EReportingRe;
-                if (reporting && idValid)
-                {
-                    var length = 0;
-                    foreach (var _ in ids[0].Value.EnumerateRunes()) length++;
-                    if (length > 50) Add("FR-PPF-G7-34", "The reporting transmission identifier exceeds 50 characters.");
-                }
                 if (!unreadableFlow && subject is (FrenchStatusSubject.Invoice or FrenchStatusSubject.MandatoryInvoiceData or FrenchStatusSubject.EReportingIn or FrenchStatusSubject.EReportingRe or FrenchStatusSubject.LifecycleMessage))
                 {
                     var groups = reference.Elements(Ram + "FormattedIssueDateTime").Take(2).ToArray();
