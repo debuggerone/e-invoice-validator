@@ -26,14 +26,23 @@ internal static class FrenchGroupedReportingCases
             [second.InvoiceId] = envelope with { TransmissionId = "REPORT-2" }
         };
         var context = new FrenchGroupedInvoiceReporting15Context(hash, envelopes);
+        FrenchGroupedHeaderReferenceCases.Run(check, source, first, second, context);
         var rawWithoutGross = FrenchGroupedInvoiceReporting15.Create(source, context);
         check(!rawWithoutGross.Complete && rawWithoutGross.Documents.Count == 0,
             "Incomplete grouped UBL source conversion produces no documents");
         var mapped = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context);
         check(mapped.Complete && !mapped.FullCoverageEstablished && mapped.Documents.Count == 2 &&
             mapped.Documents.Select(d => d.InvoiceId).SequenceEqual(new[] { first.InvoiceId, second.InvoiceId }) &&
-            mapped.Documents.All(d => d.SourceSha256 == hash && !d.Document.FullCoverageEstablished),
+            mapped.Documents.All(d => d.SourceSha256 == hash && !d.Document.FullCoverageEstablished) &&
+            mapped.Issues.Any(issue => issue.Message.Contains("item details and identifiers", StringComparison.Ordinal)) &&
+            mapped.Issues.Any(issue => issue.Message.Contains("party address and endpoint", StringComparison.Ordinal)),
             "Grouped views produce separately enveloped source-bound reporting documents");
+        var noReferences = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context with
+        { HeaderReferences = new FrenchGroupedHeaderReferenceContext15(hash, new Dictionary<string, bool>()) });
+        var inventedReference = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context with
+        { HeaderReferences = new FrenchGroupedHeaderReferenceContext15(hash, new Dictionary<string, bool> { [first.InvoiceId] = true }) });
+        check(noReferences.Complete && !inventedReference.Complete && inventedReference.Documents.Count == 0,
+            "An empty reference allocation is permitted only when no source header reference is claimed");
         var mismatchedTaxTag = FrenchGroupedInvoiceReporting15.CreateFromViews(source,
             [first, second with { TaxBreakdowns = first.TaxBreakdowns }], context);
         check(!mismatchedTaxTag.Complete && mismatchedTaxTag.Documents.Count == 0,
@@ -98,6 +107,19 @@ internal static class FrenchGroupedReportingCases
         var resolved = FrenchGroupedInvoiceReporting15.CreateFromViews(source, allocatedViews, context with { AllocationsByInvoice = allocations });
         check(!none.Complete && none.Documents.Count == 0 && resolved.Complete && resolved.Documents.Count == 2,
             "Grouped header allocation must be explicitly supplied for every affected group");
+        var adjustedFirst = allocatedViews[0] with { TaxBreakdowns = allocatedViews[0].TaxBreakdowns.Select(tax => tax with { TaxableAmount = 18m }).ToArray() };
+        var adjustedAllocations = new Dictionary<string, FrenchGroupedInvoiceAllocation15>
+        {
+            [first.InvoiceId] = new(true, [new(false, 3m, "S", 20m), new(true, 1m, "S", 20m)]),
+            [second.InvoiceId] = new(true, [])
+        };
+        var adjusted = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [adjustedFirst, allocatedViews[1]], context with { AllocationsByInvoice = adjustedAllocations });
+        var adjustedInvoice = adjusted.Documents.Count == 2 ? System.Xml.Linq.XDocument.Parse(Encoding.UTF8.GetString(adjusted.Documents[0].Document.Xml)).Descendants("Invoice").Single() : null;
+        var untouchedInvoice = adjusted.Documents.Count == 2 ? System.Xml.Linq.XDocument.Parse(Encoding.UTF8.GetString(adjusted.Documents[1].Document.Xml)).Descendants("Invoice").Single() : null;
+        check(adjusted.Complete && (string?)adjustedInvoice?.Element("MonetaryTotal")?.Element("TaxExclusiveAmount") == "18" &&
+            (string?)untouchedInvoice?.Element("MonetaryTotal")?.Element("TaxExclusiveAmount") == "20" &&
+            adjustedInvoice!.Elements("AllowanceCharge").Select(element => (string?)element.Attribute("ChargeIndicator")).SequenceEqual(new[] { "false", "true" }),
+            "Grouped flow 10.1 applies each allocated allowance and charge to that group's tax-exclusive total");
     }
     private static FrenchExchangeSchemaValidator CreateSchema(bool invoice, string? profile, string? process, bool cii = false)
     {

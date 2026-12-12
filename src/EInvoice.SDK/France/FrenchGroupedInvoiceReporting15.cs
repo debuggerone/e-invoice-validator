@@ -24,6 +24,8 @@ public sealed record FrenchGroupedInvoiceReporting15Context(string SourceSha256,
     public IReadOnlyDictionary<string, FrenchGroupedReportingPartySchemes15>? PartySchemesByInvoice { get; init; }
     /// <summary>Authenticated VAT-on-debits facts keyed by derived invoice ID and bound to the grouped source.</summary>
     public IReadOnlyDictionary<string, FrenchInvoice15Flow1VatContext>? VatOnDebitsByInvoice { get; init; }
+    /// <summary>Authenticated applicability of captured header invoice references to each group, bound to the source bytes.</summary>
+    public FrenchGroupedHeaderReferenceContext15? HeaderReferences { get; init; }
     /// <summary>Caller-supplied assessment dates for source and target schema applicability.</summary>
     public DateOnly? SourceSchemaAssessmentDate { get; init; }
     public DateOnly? TargetSchemaAssessmentDate { get; init; }
@@ -86,7 +88,8 @@ public static class FrenchGroupedInvoiceReporting15
             if (ubl && (context.UblGroupGrossAmounts?.Count ?? 0) < views.Count &&
                 root.Elements(XName.Get("AllowanceCharge", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Any())
                 return Incomplete("Header adjustments require explicit UBL group gross amounts for reporting.");
-            return Build(hash, views, context, sourceSchema, targetSchema, cii ? "CII" : "UBL");
+            var allocatedViews = FrenchGroupedReportingHeaderReferences15.Apply(root, hash, views, context.HeaderReferences);
+            return Build(hash, allocatedViews, context, sourceSchema, targetSchema, cii ? "CII" : "UBL");
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
@@ -128,7 +131,8 @@ public static class FrenchGroupedInvoiceReporting15
                 if (!check.Complete || !check.SchemaConformant)
                     return new(false, [], check.Issues) { SourceSchemaChecked = check.Complete, SourceSchemaDescriptorSha256 = sourceSchema.DescriptorSha256 };
             }
-            return Build(hash, views, context, sourceSchema, targetSchema, cii ? "CII" : "UBL");
+            var allocatedViews = FrenchGroupedReportingHeaderReferences15.Apply(root, hash, views, context.HeaderReferences);
+            return Build(hash, allocatedViews, context, sourceSchema, targetSchema, cii ? "CII" : "UBL");
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or FormatException or OverflowException or ArgumentException or InvalidOperationException)
         {
@@ -185,12 +189,18 @@ public static class FrenchGroupedInvoiceReporting15
                     else return Incomplete("A group's VAT due-date code conflicts with its authenticated VAT-on-debits facts or source syntax.");
                 }
             }
+            var adjustments = allocation?.DocumentAdjustments ?? view.DocumentAdjustments;
+            if (adjustments is null || adjustments.Count > 10000 || adjustments.Any(adjustment => adjustment is null))
+                return Incomplete("Group document adjustments are missing or ambiguous.");
+            var taxExclusive = view.NetAmount;
+            foreach (var adjustment in adjustments)
+                taxExclusive = adjustment.IsCharge ? checked(taxExclusive + adjustment.Amount) : checked(taxExclusive - adjustment.Amount);
             var selected = view with
             {
                 Seller = SelectReportingParty(view.Seller, schemes?.SellerIdScheme),
                 Buyer = SelectReportingParty(view.Buyer, schemes?.BuyerIdScheme),
                 ProfileId = "urn.cpro.gouv.fr:1p0:ereporting", HasUnallocatedSourceHeaderData = false, VatDueDateCode = vatDueCode,
-                DocumentAdjustments = allocation?.DocumentAdjustments ?? view.DocumentAdjustments,
+                NetAmount = taxExclusive, DocumentAdjustments = adjustments,
                 SellerTaxRepresentative = allocation?.SellerTaxRepresentative ?? view.SellerTaxRepresentative,
                 VatExemptionDescriptions = context.VatExemptionDescriptions
             };
@@ -204,7 +214,19 @@ public static class FrenchGroupedInvoiceReporting15
             }
             documents.Add(new(view.InvoiceId, hash, document));
         }
-        return new(true, documents.AsReadOnly(), [new Issue("france-invoice-reporting-1.5", "information", "Selected grouped source fields were mapped; full source and reporting coverage is not established.")])
+        var issues = new List<Issue>
+        {
+            new("france-invoice-reporting-1.5", "information", "Selected grouped source fields were mapped; full source and reporting coverage is not established.")
+        };
+        if (views.SelectMany(view => view.Details).Any(detail => !string.IsNullOrWhiteSpace(detail.ItemDescription) ||
+            !string.IsNullOrWhiteSpace(detail.SellerItemId) || !string.IsNullOrWhiteSpace(detail.BuyerItemId) ||
+            !string.IsNullOrWhiteSpace(detail.StandardItemId) || !string.IsNullOrWhiteSpace(detail.StandardItemScheme)))
+            issues.Add(new Issue("france-invoice-reporting-1.5", "information", "Source item details and identifiers have no mapped flow 10.1 product fields; source preservation is incomplete."));
+        if (views.SelectMany(view => new[] { view.Seller, view.Buyer }).Any(party =>
+            !string.IsNullOrWhiteSpace(party.Street) || !string.IsNullOrWhiteSpace(party.City) || !string.IsNullOrWhiteSpace(party.PostCode) ||
+            !string.IsNullOrWhiteSpace(party.Endpoint) || !string.IsNullOrWhiteSpace(party.EndpointScheme)))
+            issues.Add(new Issue("france-invoice-reporting-1.5", "information", "Source party address and endpoint details have no mapped flow 10.1 party fields; source preservation is incomplete."));
+        return new(true, documents.AsReadOnly(), issues.AsReadOnly())
         { SourceSchemaChecked = sourceSchema is not null, SourceSchemaDescriptorSha256 = sourceSchema?.DescriptorSha256 };
     }
 
