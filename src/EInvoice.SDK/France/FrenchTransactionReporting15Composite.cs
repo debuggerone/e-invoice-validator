@@ -180,7 +180,9 @@ public static class FrenchTransactionReporting15Composite
         var creation = FrenchReporting15Creation.Check(snapshot, externalEvidence?.Creation);
         var margin = FrenchTransactionReporting15Validator.CheckMargin(snapshot, externalEvidence?.Margin);
         var timing = FrenchReporting15Supplement.CheckXmlTiming(snapshot, controlDate);
-        var transaction = FrenchTransactionReporting15Validator.Check(snapshot);
+        var boundTaxCurrencies = taxCurrencyEvidence?.CurrencyByGroup is { Count: <= 10000 } currenciesByGroup &&
+            string.Equals(taxCurrencyEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) ? currenciesByGroup : null;
+        var transaction = FrenchTransactionReporting15Validator.Check(snapshot, boundTaxCurrencies);
         var dates = FrenchTransactionReporting15Validator.CheckDates(snapshot, controlDate);
         var numbers = FrenchTransactionReporting15Validator.CheckNumbers(snapshot);
         var references = FrenchTransactionReporting15Validator.CheckReferences(snapshot);

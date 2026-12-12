@@ -22,15 +22,19 @@ public static partial class FrenchTransactionReporting15Validator
             if (xml.Length > FrenchBoundedXml.Limits.MaxBytes) throw new InvalidDataException();
             var snapshot = (byte[])xml.Clone();
             var digest = Convert.ToHexString(SHA256.HashData(snapshot)).ToLowerInvariant();
-            if (evidence is not null && (evidence.InputSha256 is null || !string.Equals(evidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase) ||
+            if (evidence is not null && (!string.Equals(evidence.InputSha256, digest, StringComparison.OrdinalIgnoreCase) ||
                 evidence.CurrencyByGroup is null || evidence.CurrencyByGroup.Count > 10000))
-                throw new InvalidDataException();
+            {
+                complete = false;
+                evidence = null;
+            }
             var root = FrenchBoundedXml.Load(snapshot);
             if (root.Name != XName.Get("Report")) throw new InvalidDataException();
             var reports = root.Elements("TransactionsReport").Take(2).ToArray();
             if (reports.Length != 1) throw new InvalidDataException();
             var groups = reports[0].Elements().Where(e => e.Name == XName.Get("Invoice") || e.Name == XName.Get("Transactions")).Take(10001).ToArray();
-            if (groups.Length is 0 or > 10000 || evidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true) throw new InvalidDataException();
+            if (groups.Length is 0 or > 10000) throw new InvalidDataException();
+            if (evidence?.CurrencyByGroup.Keys.Any(key => key < 0 || key >= groups.Length) == true) complete = false;
             for (var index = 0; index < groups.Length; index++)
             {
                 var group = groups[index];
@@ -38,10 +42,15 @@ public static partial class FrenchTransactionReporting15Validator
                 var totals = invoice ? group.Elements("MonetaryTotal").Take(2).ToArray() : new[] { group };
                 if (totals.Length != 1) { complete = false; continue; }
                 var amounts = totals[0].Elements(invoice ? "TaxAmount" : "TaxTotal").Take(2).ToArray();
-                if (amounts.Length != 1 || amounts[0].HasElements) { complete = false; continue; }
+                if (amounts.Length != 1 || amounts[0].HasElements ||
+                    amounts[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration && attribute.Name != "CurrencyCode"))
+                { complete = false; continue; }
+                if (!TryNumeric(amounts[0].Value, 2, out _)) complete = false;
                 var embedded = (string?)amounts[0].Attribute("CurrencyCode");
                 string? supplied = null;
-                evidence?.CurrencyByGroup.TryGetValue(index, out supplied);
+                if (evidence?.CurrencyByGroup.TryGetValue(index, out supplied) == true &&
+                    (supplied is not { Length: 3 } || supplied.Any(character => character is < 'A' or > 'Z')))
+                { complete = false; continue; }
                 if (embedded is not null && supplied is not null && !string.Equals(embedded, supplied, StringComparison.Ordinal)) { complete = false; continue; }
                 var currency = supplied ?? embedded;
                 if (string.IsNullOrWhiteSpace(currency)) { complete = false; continue; }

@@ -12,6 +12,8 @@ public sealed record FrenchAggregateTransaction15TaxSubtotal(decimal VatRate, de
 public sealed record FrenchAggregateTransaction15(DateOnly Date, string Currency, string Category,
     decimal TaxExclusiveAmount, decimal TaxAmount, IReadOnlyList<FrenchAggregateTransaction15TaxSubtotal> Subtotals)
 {
+    /// <summary>Caller-authenticated currency of TaxAmount, independent of TransactionsCurrency. Required for construction.</summary>
+    public string? TaxTotalCurrency { get; init; }
     public string? TaxDueDateTypeCode { get; init; }
     public int? TransactionCount { get; init; }
 }
@@ -42,6 +44,7 @@ public static class FrenchAggregateTransaction15DocumentBuilder
         var report = new XElement("TransactionsReport", new XElement("ReportPeriod",
             new XElement("StartDate", Date(envelope.PeriodStart)), new XElement("EndDate", Date(envelope.PeriodEnd))));
         var subtotalCount = 0;
+        var taxCurrencies = new Dictionary<int, string>();
         foreach (var group in transactions)
         {
             if (group is null || group.Currency is null || group.Currency.Length != 3 || group.Currency.Any(c => c is < 'A' or > 'Z') ||
@@ -50,6 +53,9 @@ public static class FrenchAggregateTransaction15DocumentBuilder
                 group.TransactionCount is < 0 or > 999999999 ||
                 group.TaxDueDateTypeCode is not null && (string.IsNullOrWhiteSpace(group.TaxDueDateTypeCode) || group.TaxDueDateTypeCode.Length > 3))
                 throw new InvalidDataException("An aggregate transaction has missing or invalid fields.");
+            if (group.TaxTotalCurrency is null)
+                throw new InvalidDataException("An explicit aggregate VAT-total currency is required (G6.23).");
+            taxCurrencies.Add(taxCurrencies.Count, group.TaxTotalCurrency);
             subtotalCount += group.Subtotals.Count;
             var item = new XElement("Transactions", new XElement("Date", Date(group.Date)), new XElement("TransactionsCurrency", group.Currency));
             if (group.TaxDueDateTypeCode is not null) item.Add(new XElement("TaxDueDateTypeCode", group.TaxDueDateTypeCode));
@@ -66,6 +72,10 @@ public static class FrenchAggregateTransaction15DocumentBuilder
             report.Add(item);
         }
         var bytes = FrenchReporting15DocumentBuilder.SerializeBounded(new XElement("Report", FrenchReporting15DocumentBuilder.CreateReportDocument(envelope), report), limits);
+        var currencyEvidence = new FrenchReportingTaxCurrencyEvidence(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)), taxCurrencies);
+        var taxCurrency = FrenchTransactionReporting15Validator.CheckTaxCurrency(bytes, currencyEvidence);
+        if (!taxCurrency.Complete || taxCurrency.Issues.Any(issue => issue.Severity == "error"))
+            throw new InvalidDataException("Each aggregate VAT total must be expressed in EUR (G6.23).");
         var timing = FrenchReporting15Supplement.CheckXmlTiming(bytes, envelope.ControlDate);
         var dates = FrenchTransactionReporting15Validator.CheckDates(bytes, envelope.ControlDate);
         var amounts = FrenchTransactionReporting15Validator.Check(bytes);
