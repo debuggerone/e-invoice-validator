@@ -442,6 +442,37 @@ public static class FrenchReporting14VatConstruction
             totals[0].ReplaceWith(mappedTotal);
             // Flux 10.1 places VAT subtotals after MonetaryTotal and before Line.
             mappedTotal.AddAfterSelf(projection.TaxSubTotals.Select(XElement.Parse));
+            // BT-146/147/148 map to 1.4 TT-69/70/71. This path accepts
+            // only per-unit source prices; it never rounds or invents a base.
+            var priceLines = parsed.Document.Lines;
+            var priceTemplates = target.Elements("Line").Take(10001).ToArray();
+            if (priceLines.Count > 10000 || priceTemplates.Length != priceLines.Count ||
+                priceLines.Any(line => line is null || string.IsNullOrWhiteSpace(line.Description)) ||
+                priceLines.Select(line => line.Description).Distinct(StringComparer.Ordinal).Count() != priceLines.Count)
+                return Incomplete("The source and template price lines cannot be bound unambiguously.");
+            for (var index = 0; index < priceLines.Count; index++)
+            {
+                var line = priceLines[index];
+                var templateLine = priceTemplates[index];
+                var products = templateLine.Elements("Product").Take(2).ToArray();
+                var names = products.Elements("Name").Take(2).ToArray();
+                var prices = templateLine.Elements("Price").Take(2).ToArray();
+                if (products.Length != 1 || names.Length != 1 || names[0].HasElements ||
+                    names[0].Attributes().Any(attribute => !attribute.IsNamespaceDeclaration) || names[0].Value != line.Description ||
+                    prices.Length > 1 || line.UnitPrice is null || line.SuppressNetPriceBase ||
+                    line.PriceBaseQuantity is not (null or 1m) || line.GrossPriceBaseQuantity is not (null or 1m) ||
+                    (line.PriceBaseUnitCode is not null && line.PriceBaseUnitCode != line.UnitCode) ||
+                    (line.GrossPriceBaseUnitCode is not null && line.GrossPriceBaseUnitCode != line.UnitCode))
+                    return Incomplete("A source price, price basis or template line binding is unsupported or ambiguous.");
+                var mappedPrice = new XElement("Price", new XElement("PriceAmount", line.UnitPrice.Value.ToString("0.############################", CultureInfo.InvariantCulture)));
+                if (line.PriceDiscountAmount is decimal discount)
+                    mappedPrice.Add(new XElement("AllowanceChargeAmount", discount.ToString("0.############################", CultureInfo.InvariantCulture)));
+                if (line.GrossUnitPrice is decimal gross)
+                    mappedPrice.Add(new XElement("AllowanceChargeBaseAmount", gross.ToString("0.############################", CultureInfo.InvariantCulture)));
+                if (prices.Length == 1 && !XNode.DeepEquals(prices[0], mappedPrice))
+                    return Incomplete("A template line price conflicts with the source or contains unsupported data.");
+                if (prices.Length == 0) products[0].AddBeforeSelf(mappedPrice);
+            }
             var bytes = FrenchReporting15DocumentBuilder.SerializeBounded(root, limits);
             var assessment = package.Check(bytes, limits);
             if (!assessment.SchemaChecked || !assessment.RulesChecked || assessment.Outcome == "rejected")
