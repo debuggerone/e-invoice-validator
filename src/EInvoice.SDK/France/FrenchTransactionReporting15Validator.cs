@@ -56,9 +56,10 @@ public static partial class FrenchTransactionReporting15Validator
                 var subtotals = group.Elements(invoice ? "TaxSubTotal" : "TaxSubtotal").Take(10001).ToArray();
                 count += subtotals.Length;
                 if (!CheckRates(group, subtotals, invoice, issues)) complete = false;
-                if (totals.Length != 1 || subtotals.Length == 0 || count > 10000) { complete = false; continue; }
+                if (subtotals.Length == 0 || count > 10000) { complete = false; continue; }
                 if (invoice && !CheckExemptions(subtotals, issues)) complete = false;
                 if (issues.Count >= 998) { complete = false; break; }
+                if (totals.Length != 1) { complete = false; continue; }
                 var currencyElements = group.Elements(invoice ? "CurrencyCode" : "TransactionsCurrency").Take(2).ToArray();
                 var currency = currencyElements.Length == 1 && !currencyElements[0].HasElements ? currencyElements[0].Value : null;
                 if (string.IsNullOrWhiteSpace(currency)) complete = false;
@@ -85,7 +86,7 @@ public static partial class FrenchTransactionReporting15Validator
         {
             complete = false;
         }
-        if (!complete) issues.Add(new Issue("france-reporting-1.5", "information", "Some reporting arithmetic could not be assessed."));
+        if (!complete) issues.Add(new Issue("france-reporting-1.5", "information", "Some reporting fields or arithmetic could not be assessed."));
         return new(complete, issues.AsReadOnly());
     }
 
@@ -231,12 +232,9 @@ public static partial class FrenchTransactionReporting15Validator
             if (codes[0].Value != "E") continue;
             var reasons = categories[0].Elements("TaxExemptionReason").Take(2).ToArray();
             var reasonCodes = categories[0].Elements("TaxExemptionReasonCode").Take(2).ToArray();
-            if (reasons.Length > 1 || reasonCodes.Length > 1 || reasons.Any(e => e.HasElements) || reasonCodes.Any(e => e.HasElements))
-            {
-                complete = false;
-                continue;
-            }
-            if (reasons.Length == 0 || reasonCodes.Length == 0 || string.IsNullOrWhiteSpace(reasons[0].Value) || string.IsNullOrWhiteSpace(reasonCodes[0].Value))
+            var (text, code) = FrenchInvoice15VatExemptionMapping.ReasonPresence(reasons, reasonCodes, requireBoth: true);
+            if (text is null || code is null) complete = false;
+            if (text == false || code == false)
                 issues.Add(new Issue("france-reporting-1.5", "error", "An exempt tax breakdown requires both a reason and a reason code.", "FR-PPF-G1-40"));
             if (issues.Count >= 998) return false;
         }

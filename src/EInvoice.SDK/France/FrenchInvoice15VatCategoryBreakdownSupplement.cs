@@ -85,13 +85,16 @@ public static class FrenchInvoice15VatCategoryBreakdownSupplement
                 {
                     if (reasonCodes.Length > 0 || reasons.Length > 0) Add(breakdown, prohibitedReasonRule, "This VAT category must not supply an exemption reason.");
                 }
-                else if (category == "E")
+                else if (category is "E" or "AE" or "K" or "G" or "O")
                 {
-                    if (reasonCodes.Length > 1 || reasons.Length > 1 || reasonCodes.Any(x => x.HasElements) || reasons.Any(x => x.HasElements)) complete = false;
-                    else if (!reasonCodes.Concat(reasons).Any(x => !string.IsNullOrWhiteSpace(x.Value))) Add(breakdown, "BR-E-10", "An exempt VAT breakdown requires an exemption reason or code.");
+                    var (text, code) = FrenchInvoice15VatExemptionMapping.ReasonPresence(reasons, reasonCodes, requireBoth: false);
+                    if (category != "E" && profile == Ctc) complete = false;
+                    else if (text is null || code is null) complete = false;
+                    else if (!text.Value && !code.Value) Add(breakdown, prefix + "10", "This VAT breakdown requires an exemption reason or code.");
+                    else if (category != "E") complete = false;
                 }
             }
-            if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some VAT breakdowns could not be assessed unambiguously."));
+            if (!complete) issues.Add(new Issue("france-invoice-1.5", "information", "Some VAT breakdowns, exemption rule applicability or category-specific reason meanings could not be assessed unambiguously."));
             return new(complete, issues.AsReadOnly());
         }
         catch (Exception ex) when (ex is XmlException or InvalidDataException or OverflowException) { return Incomplete(); }

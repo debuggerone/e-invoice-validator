@@ -144,7 +144,9 @@ public static class FrenchReporting15InvoiceFragment
                 if (string.IsNullOrWhiteSpace(taxReason)) taxReason = null;
             }
             var exemption = FrenchReporting15Mapping.MapVatExemption(tax.CategoryCode, tax.ExemptionCode, taxReason, view.VatExemptionDescriptions);
-            if (exemption.Category == "E" && (string.IsNullOrWhiteSpace(exemption.Code) || string.IsNullOrWhiteSpace(exemption.Reason)))
+            var reportedReason = string.IsNullOrEmpty(exemption.Reason) ? null : FrenchReporting15Mapping.TruncateReportingText((groupPrefix ?? "") + exemption.Reason);
+            if (exemption.Category == "E" && (string.IsNullOrWhiteSpace(exemption.Code) || reportedReason is null ||
+                reportedReason.AsSpan(groupPrefix?.Length ?? 0).Trim().IsEmpty))
                 throw new InvalidDataException("An exempt reporting tax category requires an exemption code and reason (G1.40).");
             if (!FrenchTransactionReporting15Validator.IsReportingVatCategory(exemption.Category))
                 throw new InvalidDataException("The reporting VAT category is invalid (G2.31).");
@@ -155,7 +157,7 @@ public static class FrenchReporting15InvoiceFragment
             // All permitted rates have at most two significant fractional digits. Normalize
             // decimal scale so 20.000000 is not emitted with more than five positions.
             var category = new XElement("TaxCategory", new XElement("Code", exemption.Category), new XElement("Percent", rate.ToString("0.##", CultureInfo.InvariantCulture)));
-            if (!string.IsNullOrEmpty(exemption.Reason)) category.Add(new XElement("TaxExemptionReason", FrenchReporting15Mapping.TruncateReportingText((groupPrefix ?? "") + exemption.Reason)));
+            if (reportedReason is not null) category.Add(new XElement("TaxExemptionReason", reportedReason));
             if (!string.IsNullOrEmpty(exemption.Code)) category.Add(new XElement("TaxExemptionReasonCode", exemption.Code));
             invoice.Add(new XElement("TaxSubTotal", new XElement("TaxableAmount", Amount(tax.TaxableAmount)),
                 new XElement("TaxAmount", Amount(tax.TaxAmount)), category));
