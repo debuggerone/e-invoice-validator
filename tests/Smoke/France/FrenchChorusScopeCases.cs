@@ -38,6 +38,10 @@ internal static class FrenchChorusScopeCases
             "Duplicate CII document headers do not establish an invoice type");
         var ublBuyer = ubl.Replace("xmlns:cbc=", "xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\" xmlns:cbc=");
         var buyerWithSiret = "<cac:AccountingCustomerParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID=\"0009\">12345678900001</cbc:ID></cac:PartyIdentification></cac:Party></cac:AccountingCustomerParty>";
+        var malformedBuyer = ublBuyer.Replace("</Invoice>", buyerWithSiret.Replace("12345678900001", "123ABC") + "</Invoice>");
+        var malformedBuyerResult = FrenchChorusPro15Supplement.Check(Bytes(malformedBuyer), true);
+        check(malformedBuyerResult.Issues.Any(i => i.Rule == "BR-FR-CPRO-10" && i.Severity == "error"),
+            "Chorus Pro rejects a buyer identifier that is not a 14-digit SIRET");
         var duplicateBuyer = ublBuyer.Replace("</Invoice>", "<cac:AccountingCustomerParty><cac:Party/></cac:AccountingCustomerParty>" + buyerWithSiret + "</Invoice>");
         var mixedBuyer = ublBuyer.Replace("</Invoice>", buyerWithSiret.Replace(">12345678900001</cbc:ID>", "><cbc:ID>12345678900001</cbc:ID></cbc:ID>") + "</Invoice>");
         foreach (var input in new[] { duplicateBuyer, mixedBuyer })

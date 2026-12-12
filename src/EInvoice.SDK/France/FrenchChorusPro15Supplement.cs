@@ -454,6 +454,9 @@ public static class FrenchChorusPro15Supplement
             }
             else if (!buyerSiretPresent)
                 Add("BR-FR-CPRO-10", "A public buyer private identifier with SIRET scheme 0009 is required.");
+            else if (!buyerIdentityAmbiguous && !siretAmbiguous && siret.Length == 1 &&
+                (siret[0].Length != 14 || siret[0].Any(character => character is < '0' or > '9')))
+                Add("BR-FR-CPRO-10", "A buyer SIRET must contain exactly 14 digits.");
             if (buyerIdentityAmbiguous || siretAmbiguous || directoryEvidence is null || siret.Length != 1 || string.IsNullOrWhiteSpace(siret[0]) ||
                 siret[0] != directoryEvidence.BuyerSiret)
             {
