@@ -24,6 +24,8 @@ For `france-invoice` 1.4.0.04, the loader accepts only the exact manifest bytes 
 
 For `france-cdar` 1.4.0.04, the portable loader restricts profile IDs to the two identifiers registered by the historical preparer, and checks the pinned D22B entry, all thirteen schema dependencies and the French stylesheet by their SHA-256 values. It rejects stylesheet dependencies, schema preloads and severity overrides for this baseline. This narrows the allowed package to the reviewed original assets and their registered identities; it does not establish applicability to the current edition. The manifest still requires independent hash or signature authentication, and all referenced files are captured and verified.
 
+For schema-only selection, the generated `FNFE-1.4.0.04-CDAR-D22B` descriptor is pinned by its exact SHA-256 `7974a151b3af81b19e03b2a42ff9c2e136866f5ee866c021b260aa8e58225e53`, binding the archive assertion, fourteen XSD hashes, entry, root and both registered historical profile identifiers. The loader also verifies each actual XSD and compiles its dependencies. The caller must independently authenticate the descriptor digest. Modifying the descriptor, including adding date or process restrictions, requires a separately named and independently reviewed selection; it cannot retain this pinned version label. The pinned descriptor itself does not establish a legal applicability period.
+
 French composite smoke cases use actual historical packages because synthetic assets cannot satisfy those bindings. To prepare them locally, place the pinned FNFE archive at `var/ci/france-smoke/fnfe.zip`, then run:
 
 ```sh
