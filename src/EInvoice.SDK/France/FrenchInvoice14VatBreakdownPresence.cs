@@ -65,7 +65,13 @@ public static class FrenchInvoice14VatBreakdownPresence
                 Require(categories[0], isCii ? ram + "CategoryCode" : cbc + "ID", "BR-47", "A VAT breakdown requires a category code.");
                 var codes = categories[0].Elements(isCii ? ram + "CategoryCode" : cbc + "ID").Take(2).ToArray();
                 if (codes.Length != 1 || codes[0].HasElements || string.IsNullOrWhiteSpace(codes[0].Value)) complete = false;
-                else if (codes[0].Value != "O") Require(categories[0], isCii ? ram + "RateApplicablePercent" : cbc + "Percent", "BR-48", "A VAT breakdown requires a category rate unless it is outside the scope of VAT.");
+                else
+                {
+                    // BR-48 normalizes UBL category whitespace; the CII
+                    // assertion compares the category text literally.
+                    var category = isCii ? codes[0].Value : codes[0].Value.Trim(' ', '\t', '\r', '\n');
+                    if (category != "O") Require(categories[0], isCii ? ram + "RateApplicablePercent" : cbc + "Percent", "BR-48", "A VAT breakdown requires a category rate unless it is outside the scope of VAT.");
+                }
             }
             if (vatCount == 0 && !unknownTax) issues.Add(new Issue("france-invoice-1.4", "error", "At least one VAT breakdown is required.", "BR-CO-18"));
             if (!complete) issues.Add(new Issue("france-invoice-1.4", "information", "Some VAT breakdowns could not be assessed unambiguously."));
