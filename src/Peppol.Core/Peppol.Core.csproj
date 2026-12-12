@@ -1,1 +1,5 @@
-<Project Sdk="Microsoft.NET.Sdk"/>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Build Peppol integrations with shared participant, capability, message and document routing models.</Description>
+  </PropertyGroup>
+</Project>
