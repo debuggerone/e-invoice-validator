@@ -538,6 +538,12 @@ public static class FrenchOrdinaryInvoiceReporting15
         {
             if (cii)
             {
+                // Flow 10.1 has one net/gross price pair and no typed-price
+                // slot. Do not select one group and silently discard the rest.
+                var priceGroups = line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements()
+                    .Where(price => price.Name == Ram + "GrossPriceProductTradePrice" || price.Name == Ram + "NetPriceProductTradePrice");
+                if (priceGroups.Any(price => price.Elements(Ram + "TypeCode").Any()))
+                    throw new InvalidDataException("Typed CII line prices have no lossless representation in flow 10.1.");
                 // The neutral reader does not retain CII price currencies. A price
                 // in the invoice currency remains representable in the report.
                 var priceAmounts = line.Elements(Ram + "SpecifiedLineTradeAgreement").Elements()

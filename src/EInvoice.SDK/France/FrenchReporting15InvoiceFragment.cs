@@ -281,7 +281,23 @@ public static class FrenchReporting15InvoiceFragment
     private static decimal PerUnit(decimal amount, decimal quantity)
     {
         var result = amount / quantity;
-        if (checked(result * quantity) != amount) throw new InvalidDataException("The price base cannot be converted without precision loss.");
+        // Decimal multiplication can round back to the original amount even
+        // when division was inexact. Compare the scaled integers instead.
+        static (System.Numerics.BigInteger Value, int Scale) Parts(decimal value)
+        {
+            var bits = decimal.GetBits(value);
+            var integer = (System.Numerics.BigInteger)(uint)bits[0] |
+                ((System.Numerics.BigInteger)(uint)bits[1] << 32) |
+                ((System.Numerics.BigInteger)(uint)bits[2] << 64);
+            if ((bits[3] & int.MinValue) != 0) integer = -integer;
+            return (integer, (bits[3] >> 16) & 0x7f);
+        }
+        var a = Parts(amount);
+        var q = Parts(quantity);
+        var r = Parts(result);
+        if (a.Value * System.Numerics.BigInteger.Pow(10, q.Scale + r.Scale) !=
+            q.Value * r.Value * System.Numerics.BigInteger.Pow(10, a.Scale))
+            throw new InvalidDataException("The price base cannot be converted without precision loss.");
         return result;
     }
     private static bool FitsNumber(decimal value, int fractionalDigits)
