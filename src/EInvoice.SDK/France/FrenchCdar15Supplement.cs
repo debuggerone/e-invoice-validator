@@ -711,7 +711,10 @@ public static class FrenchCdar15Supplement
                 }
                 if (!item.Ambiguous && item.Role is not null && item.Role != "DFH" && !SenderRoles.Contains(item.Role))
                     Add("BR-FR-CDV-CL-04", "The lifecycle recipient role is not permitted.", item.Party);
-                if (!item.Ambiguous && !string.IsNullOrWhiteSpace(item.Role) && item.Role is not ("WK" or "DFH"))
+                var endpointRoles = item.Party.Elements(Ram + "RoleCode").Take(10001).ToArray();
+                var endpointRequired = endpointRoles.Length is > 0 and <= 10000 && endpointRoles.All(role =>
+                    !role.HasElements && !string.IsNullOrWhiteSpace(role.Value) && role.Value is not ("WK" or "DFH"));
+                if (endpointRequired)
                 {
                     var endpointIds = item.Party.Elements(Ram + "URIUniversalCommunication")
                         .SelectMany(c => c.Elements(Ram + "URIID")).ToArray();
