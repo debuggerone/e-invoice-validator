@@ -516,6 +516,11 @@ public static class FrenchOrdinaryInvoiceReporting15
             throw new InvalidDataException("The CII invoice currency is ambiguous.");
         foreach (var tax in settlements[0].Elements(Ram + "ApplicableTradeTax"))
         {
+            // The invoice reader selects one value for each tax scalar. Preserve
+            // ambiguity as incomplete instead of dropping later source values.
+            var scalarNames = new[] { Ram + "TypeCode", Ram + "CategoryCode", Ram + "RateApplicablePercent", Ram + "ExemptionReasonCode", Ram + "ExemptionReason" };
+            if (scalarNames.Any(name => tax.Elements(name).Skip(1).Any()))
+                throw new InvalidDataException("A CII VAT breakdown repeats a classification field and cannot be projected losslessly.");
             var types = tax.Elements(Ram + "TypeCode").Take(2).ToArray();
             if (types.Length != 1 || types[0].HasElements || types[0].Value != "VAT") continue;
             // A reporting breakdown has one taxable amount and one tax amount;
