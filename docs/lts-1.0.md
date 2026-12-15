@@ -12,6 +12,8 @@ All 17 NuGet IDs in the [module matrix](release-evidence.md#package-scope) are c
 
 The supported rule scope is the [documented EN 16931, XRechnung, ZUGFeRD and Peppol BIS profiles](release-evidence.md#profile-evidence), [PINT editions](pint-profiles.md) and [French flows](france-lts.md) within their documented boundaries. EDIFACT support follows the documented INVOIC and ORDERS subsets. Other profiles and partner customizations require a separate scope decision.
 
+For every supported standard and profile, new upstream editions, catalogues, code lists, schemas and business rules are part of maintenance. Review official sources and notices weekly, test updates against the supported line and deliver required changes before mandatory cutovers. Keep existing versions selectable where licensing permits.
+
 Server operation, hosted services, standalone deployments, CLI binaries, Docker images and throughput, availability or latency guarantees are outside this library commitment. Service endurance and deployment qualification remain separate. Peppol libraries do not confer operator credentials or certification.
 
 Maintenance covers security updates, critical defects and regulatory changes for the documented profiles within the supported library scope. Rule assets follow separate upstream versioning and licensing. A profile registration does not establish approval by a tax authority or network operator.

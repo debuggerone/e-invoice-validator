@@ -1,0 +1,53 @@
+name: Attest validated container archive
+on:
+  workflow_dispatch:
+    inputs:
+      validation_run_id:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+  attestations: write
+jobs:
+  attest:
+    runs-on: ubuntu-latest
+    environment: release
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ inputs.validation_run_id }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Bind the tagged release to its validation batch
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha)
+          workflow=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/validation-batch.yml" --jq .id)
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -e \
+            --arg sha "$commit" --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$workflow" \
+            '.conclusion == "success" and .event == "workflow_dispatch" and .head_sha == $sha and .workflow_id == $workflow and .head_repository.full_name == $repo'
+          echo "IMAGE_COMMIT=$commit" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.validation_run_id }}
+          name: api-container
+          path: var/ci/container-release
+      - name: Verify the exact image before publication
+        working-directory: var/ci/container-release
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          docker load < api-image.tar.gz
+          image_id=$(cat image.id)
+          [[ "$image_id" =~ ^sha256:[a-f0-9]{64}$ ]]
+          [[ "$(docker image inspect "$image_id" --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}')" == "$IMAGE_COMMIT" ]]
+          echo "Validated image $image_id from $IMAGE_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
+        with:
+          subject-path: var/ci/container-release/*

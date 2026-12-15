@@ -19,29 +19,27 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 **Planning an upgrade?** Start with [API compatibility and migration](docs/api-compatibility.md), [platform and profile evidence](docs/release-evidence.md) and [maintenance and LTS](docs/lts.md) · [Betrieb und Wartung auf Deutsch](docs/wartung.md). Use the latest patch on the 1.0.x line.
 
-## Project Roadmap
+## Releases and roadmap
 
-| Milestone | Focus | Status |
-| --- | --- | --- |
-| [v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) | Validation, SDK, invoice issuance and interoperability foundations | Released |
-| [v0.6.0](https://github.com/debuggerone/e-invoice-validator/milestone/4) | French e-invoicing, EDIFACT D96A/D22A, JSON integration, CLI/API and Docker | Released |
-| [v0.6.1](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.1) | Offline browser XML inspection regression coverage | Released |
-| [v0.7.0](https://github.com/debuggerone/e-invoice-validator/milestone/3) | Commercial integration, connectivity, OEM distribution and ERP reference integrations | Planned |
-| [v1.0.0](https://github.com/debuggerone/e-invoice-validator/milestone/5) | 17 NuGet packages with 60 months of library maintenance | [LTS scope](docs/lts-1.0.md) |
+| Release | Highlights |
+| --- | --- |
+| [1.0.0 LTS](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) | 17 NuGet libraries with 60 months of security fixes, critical fixes and updates to supported standards, catalogues and code lists |
+| [0.6.1](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.1) | Offline browser XML inspection regression coverage |
+| [0.6.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.0) | French e-invoicing, EDIFACT D96A/D22A, JSON integration, CLI/API and Docker |
 
-The project aims to provide a universal, embeddable e-invoicing engine for ERP vendors, accounting software developers, enterprise applications and electronic invoicing service providers. A shared implementation exposes invoice generation, validation, conversion and transport capabilities through native .NET APIs, a standalone CLI and HTTP interfaces. Local, offline and self-hosted deployment remain first-class use cases; hosted services and external transport providers are optional integration targets. See the [release criteria](docs/lts.md#release-decision) for the required evidence.
+[Integration backlog](https://github.com/debuggerone/e-invoice-validator/milestone/3) · [Release criteria](docs/lts.md#release-decision)
 
 **Help wanted** — Independent security reviews are welcome. Choose a component in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) and [report vulnerabilities privately](SECURITY.md).
 
 ## Docker REST API
 
-The validated Docker image is available as `ghcr.io/debuggerone/e-invoice-validator:0.6.0`. Send the existing JSON v1 invoice model to the API to receive XRechnung XML or a ZUGFeRD hybrid PDF. The API returns the generated file to the caller.
+Run the REST API on your own infrastructure. Send the existing JSON v1 invoice model to the API to receive XRechnung XML or a ZUGFeRD hybrid PDF. The API returns the generated file to the caller.
 
 ```sh
-docker pull ghcr.io/debuggerone/e-invoice-validator:0.6.0
+docker pull ghcr.io/debuggerone/e-invoice-validator:1.0.0
 ```
 
-[Docker and JSON integration guide](docs/erp-json-integration.md#docker-api-json-in-invoice-out) · [Rule package setup](docs/rule-package-updates.md) · [Hybrid PDF dependencies](docs/hybrid-pdf-dependencies.md#docker-compose) · [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48961474660)
+[Docker and JSON integration guide](docs/erp-json-integration.md#docker-api-json-in-invoice-out) · [Rule package setup](docs/rule-package-updates.md) · [Hybrid PDF dependencies](docs/hybrid-pdf-dependencies.md#docker-compose) · [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/49614484800)
 
 ## Try it with an XRechnung
 
