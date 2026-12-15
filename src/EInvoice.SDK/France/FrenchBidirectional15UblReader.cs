@@ -288,6 +288,9 @@ public static class FrenchBidirectional15UblReader
                     // Multiple source adjustments can have distinct bases. The unit writer
                     // restores each signed amount from its own Price/AllowanceCharge.
                     GrossUnitPrice = grossAmounts.Length == 1 ? grossAmounts[0] : null,
+                    // The single UBL price basis applies to the net price and its gross base.
+                    GrossPriceBaseQuantity = grossAmounts.Length != 1 ? null : priceBase is null ? 1m : Number(priceBase.Value),
+                    GrossPriceBaseUnit = grossAmounts.Length == 1 ? (string?)priceBase?.Attribute("unitCode") : null,
                     ParentId = parentId,
                     PreviousInvoiceId = previous is null ? null : Optional(previous, Cbc + "ID"),
                     PreviousInvoiceDate = previousDate is null ? null : ReadUblDate(previousDate),

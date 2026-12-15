@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Replay privately supplied AFNOR 1.5 examples against the implemented focused checks."""
+import hashlib
 import json
+from annex_expectations import expected_finding, supply_group_tags, RAM
 from pathlib import Path
 import subprocess
 import sys
@@ -15,7 +17,10 @@ def replay_example(indexed_sample):
     results = []
     path = work / 'examples' / f'{number:03}.xml'
     try:
-        name = ET.parse(path).getroot().tag.split('}')[-1]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != sample['sha256']:
+            raise ValueError('Example identity mismatch')
+        source = ET.parse(path).getroot()
+        name = source.tag.split('}')[-1]
         if name == 'CrossDomainAcknowledgementAndResponse':
             recipient = '--public-platform' if 'POUR_PPF' in sample['archivePath'] else '--other-recipient'
             commands = [('cdar-supplement', ['france-cdar-1.5-check', str(path), recipient]),
@@ -113,6 +118,11 @@ def replay_example(indexed_sample):
                     item = {'example': number, 'kind': name, 'case': 'bidirectional-cii-view', 'exit': result.returncode}
                     if not valid:
                         item['error'] = 'Bidirectional views were not produced as expected'
+                        item['differentFields'] = sorted({key for side in ('SelfBilled', 'Inverse') for key in comparable
+                                                          if payload[side][key] != cii_payload[side][key]})
+                        item['lineFields'] = sorted({key for side in ('SelfBilled', 'Inverse')
+                            for left, right in zip(payload[side]['Details'], cii_payload[side]['Details'])
+                            for key in left if left[key] != right.get(key)})
                     results.append(item)
                 except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
                     results.append({'example': number, 'kind': name, 'case': 'bidirectional-cii-view', 'error': type(error).__name__})
@@ -152,6 +162,11 @@ def replay_example(indexed_sample):
                     item = {'example': number, 'kind': name, 'case': 'bidirectional-ubl-view', 'exit': result.returncode}
                     if not valid:
                         item['error'] = 'Bidirectional views were not produced as expected'
+                        item['differentFields'] = sorted({key for side in ('SelfBilled', 'Inverse') for key in comparable
+                                                          if payload[side][key] != cii_payload[side][key]})
+                        item['lineFields'] = sorted({key for side in ('SelfBilled', 'Inverse')
+                            for left, right in zip(payload[side]['Details'], cii_payload[side]['Details'])
+                            for key in left if left[key] != right.get(key)})
                     results.append(item)
                     ubl = ET.parse(path)
                     ubl_root = ubl.getroot()
@@ -195,15 +210,17 @@ def replay_example(indexed_sample):
                 item['exit'] = process.returncode
                 payload = json.loads(process.stdout)
                 item['rules'] = [issue.get('Rule') or issue.get('Stage') for issue in payload.get('Issues', [])][:100]
-                # UBL group gross amounts have no assigned 2.1 mapping; retain that explicit
-                # incomplete status while still failing on an actual diagnostic or crash.
-                known_incomplete = (label == 'multiseller-supplement' and name in ('Invoice', 'CreditNote') and process.returncode == 3
-                                    and payload.get('Complete') is False and not payload.get('Issues'))
-                if known_incomplete:
-                    item['status'] = 'incomplete-unmapped-group-gross'
+                expected = expected_finding(number, label, source)
+                if expected is not None:
+                    code, severity, rule, status = expected
+                    findings = [(i.get('Severity'), i.get('Rule')) for i in payload['Issues']]
+                    if process.returncode != code or payload.get('Complete') is not (code == 2) or findings != [(severity, rule)]:
+                        item['error'] = 'Expected exactly the documented rule, severity, completeness and exit code'
+                    else:
+                        item['status'] = status
+                    if rule == 'BR-FR-MV-08':
+                        results.append(group_control(number, path, name))
                 elif process.returncode != 0:
-                    # The CLI error can contain source-derived text or a private path.
-                    # Persist the exit code and rule identifiers, never the raw message.
                     item['error'] = 'Official example did not pass the focused check'
             except (OSError, ValueError, subprocess.SubprocessError) as error:
                 item['error'] = type(error).__name__
@@ -211,6 +228,42 @@ def replay_example(indexed_sample):
     except (OSError, ET.ParseError, ValueError) as error:
         results.append({'example': number, 'case': 'setup', 'error': type(error).__name__})
     return results
+
+
+def group_control(number, path, name):
+    tree = ET.parse(path)
+    supply_group_tags(tree.getroot())
+    corrected = work / f'group-control-{number:03}.xml'
+    gross_path = work / f'group-control-{number:03}.json'
+    command = ['dotnet', str(cli), 'france-multiseller-1.5-check', str(corrected)]
+    try:
+        tree.write(corrected, encoding='utf-8', xml_declaration=True)
+        if name == 'Invoice':
+            # The matching CII source carries gross amounts that UBL 2.1 cannot express.
+            paired = {28: 27, 31: 30, 34: 33}[number]
+            cii = ET.parse(work / 'examples' / f'{paired:03}.xml')
+            amounts = {}
+            for line in cii.iter(RAM + 'IncludedSupplyChainTradeLineItem'):
+                doc = line.find(RAM + 'AssociatedDocumentLineDocument')
+                if doc.findtext(RAM + 'LineStatusReasonCode') == 'GROUP':
+                    key = doc.findtext(RAM + 'LineID')
+                    amount = line.findtext('./' + RAM + 'SpecifiedLineTradeSettlement/' +
+                                           RAM + 'SpecifiedTradeSettlementLineMonetarySummation/' + RAM + 'GrandTotalAmount')
+                    if not key or not amount or key in amounts:
+                        raise ValueError('Ambiguous CII gross evidence')
+                    amounts[key] = amount
+            gross_path.write_text(json.dumps(amounts), encoding='utf-8')
+            command.append('--group-gross=' + str(gross_path))
+        result = subprocess.run(command, capture_output=True, timeout=60)
+        payload = json.loads(result.stdout)
+        item = {'example': number, 'kind': name, 'case': 'group-prefix-positive-control', 'exit': result.returncode}
+        if result.returncode != 0 or payload.get('Complete') is not True or payload.get('Issues') != []:
+            item['error'] = 'Restoring the group markers and gross evidence did not resolve the finding'
+            item['rules'] = [i.get('Rule') for i in payload.get('Issues', [])]
+        return item
+    finally:
+        corrected.unlink(missing_ok=True)
+        gross_path.unlink(missing_ok=True)
 
 
 # Keep resource use bounded while allowing slow cases to finish without serially
@@ -295,7 +348,8 @@ for number, sample in enumerate(index['examples']):
 
 (work / 'summary.json').write_text(json.dumps(results, indent=2) + '\n', encoding='utf-8')
 failed = [item for item in results if 'error' in item]
-incomplete = [item for item in results if item.get('status') == 'incomplete-unmapped-group-gross']
+incomplete = [item for item in results if item.get('status', '').startswith('incomplete')]
 print('Private AFNOR 1.5 focused replay:', len(results), 'checks;', len(failed), 'failures;', len(incomplete), 'explicitly incomplete')
+print('Expected MV-08 findings:', sum('rejected' in i.get('status', '') for i in results))
 if failed:
     raise SystemExit(1)
