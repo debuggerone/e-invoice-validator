@@ -37,3 +37,24 @@ Für stabile Schnittstellen erfordern inkompatible Änderungen eine neue Hauptve
 Jedes Modul benötigt Nachweise für seine Abhängigkeiten, Profile und Plattformen. Der Maintainer dokumentiert Umfang, Entscheidung, Prüfergebnisse, verbleibende Risiken und Ausnahmen. Unabhängige Prüfung und Zertifizierung dürfen durch Ausnahmen nicht vorgetäuscht werden. Eine Peppol-Betreiberzulassung ist separat erforderlich. Kundenreferenzen sind freiwillig.
 
 Eine ausdrücklich benannte LTS-Linie erhält sicherheitsrelevante und kritische Korrekturen sowie notwendige gesetzliche Aktualisierungen einschließlich technischer Rückportierungen für 60 Kalendermonate ab dem veröffentlichten Starttag um 00:00 UTC. Ende ist der entsprechende Kalendertag 60 Monate später um 00:00 UTC, ersatzweise der letzte Monatstag. Patches verlängern die Frist nicht. Das Ende zwölf, sechs und drei Monate vorher ankündigen. Historische Regeln nur im erlaubten Lizenzumfang archivieren. Die [englische Fassung](lts.md) ist bei technischen Abweichungen maßgeblich.
+
+## Paketgrenzen und Architektur
+
+Jedes Paket hat einen eigenen öffentlichen Vertrag. Derzeit werden die 17 Pakete gemeinsam versioniert. Die [Abhängigkeiten](architecture.md#v060-package-boundaries) beschreiben die direkt benötigten Module. Ein Wechsel einer öffentlich sichtbaren Abhängigkeit kann auch den Vertrag des aufrufenden Moduls ändern. Getrennte Veröffentlichung setzt geprüfte minimale und aktuelle Paketkombinationen voraus.
+
+| Einsatz | Einstieg | Betrieb |
+| --- | --- | --- |
+| XML lesen und schreiben | `EInvoice.Formats.Xml` | UBL und CII mit gemeinsamem Rechnungsmodell |
+| XSD allein | `EInvoice.Validation.Engine` | Schemakonformität separat ausweisen |
+| XSD und Schematron | `EInvoice.Validation` | Vertrauenswürdige Regelpakete lokal bereitstellen |
+| JSON aus dem ERP | `EInvoice.Erp` | Beträge erhalten, Neuberechnung ausdrücklich auswählen |
+| Hybridrechnung | `EInvoice.Pdf` | Werkzeuge, Schriften und PDF/A-Prüfung gesondert bereitstellen |
+| Frankreich | `EInvoice.Countries.France` | [Rechnung, Status und Meldung](france-lts.md#deutsch) getrennt prüfen |
+
+Für lokales Prüfen sind nach der Einrichtung weder Cloudzugriff noch ein Lizenzserver erforderlich. Bei der HTTP-API die Prüfung im isolierten Worker ausführen, Regelverzeichnis schreibgeschützt einbinden, Zugangsschlüssel außerhalb des Quellcodes halten und den Zugriff beschränken. Die [Betriebsanleitung](hardened-compose.md) beschreibt die Voraussetzungen.
+
+## Nachweise und Entscheidungsweg
+
+Für jede Kombination aus Paket, Regelversion und Plattform sind positive und negative Beispiele, offizielle Tests, verfügbare Referenzvergleiche und Messwerte festzuhalten. Die [Nachweismatrix](release-evidence.md) unterscheidet vollständige Beobachtungen, eingeschränkte Ergebnisse, nicht erreichbare Regeln und fachlich nicht anwendbare Fälle. Fehlende Vergleichsmöglichkeiten mit Ursache und Restrisiko dokumentieren. Eine bestandene Wiederholung mit der eigenen Engine belegt keine unabhängige Übereinstimmung.
+
+Vor Freigabe den vollständigen CI-Lauf dem Commit zuordnen und reproduzierbare Paketinhalte, Signaturen, Prüfsummen, Softwarestückliste, Lizenzen und Wiederherstellung kontrollieren. Die [Freigabeentscheidung](release.md#stable-decision-and-candidate-notes) enthält den exakten Build und die zugelassenen Vertriebswege. Nachweise für die gesamte Laufzeit archivieren. Bei einer Abweichung zwischen Sprachfassungen die englische Referenz heranziehen und beide Fassungen gemeinsam korrigieren.

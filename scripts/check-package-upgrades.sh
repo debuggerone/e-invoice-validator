@@ -22,8 +22,11 @@ for side in compat-packages packages; do
 </configuration>
 CONFIG
       echo "Consumer $name on $tfm with $version"
-      dotnet publish "$work/$name.csproj" -c Release -o "$work/app" -p:TargetFramework="$tfm" \
-        -p:PackageVersion="$version" -p:RestoreConfigFile="$work/NuGet.Config" -p:UseAppHost=false
+      # Publish's implicit restore can select the project default (net10.0).
+      # Pass the same explicit TFM to both stages of the upgrade.
+      options=("-p:TargetFramework=$tfm" "-p:PackageVersion=$version" "-p:UseAppHost=false")
+      dotnet restore "$work/$name.csproj" --configfile "$work/NuGet.Config" "${options[@]}"
+      dotnet publish "$work/$name.csproj" --no-restore -c Release -o "$work/app" "${options[@]}"
       dotnet "$work/app/$name.dll"
       if [[ $side == packages ]]; then
         echo "Running unchanged $1 consumer on $2"

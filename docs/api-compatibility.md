@@ -25,3 +25,9 @@ For an upgrade, pin the installed version, target and rule digest. Keep a restor
 `Ebms3Envelope.Create` continues to construct the generic ebMS header. The Peppol transport uses `PeppolAs4Envelope` with explicit Access Point identities. A caller of the original two-argument `PinnedCertificateReceiptVerifier` can verify the signature but must provide an outbound evidence validator through the three-argument constructor to confirm delivery. Applications must check the receipt result before changing delivery state.
 
 At the first published stable version, review migration notes and advance the baseline to the exact released package set. [Microsoft .NET package validation](https://learn.microsoft.com/en-us/dotnet/fundamentals/apicompat/package-validation/overview)
+
+## Module release lines
+
+Each package ID owns its SemVer contract. Assess the required increment against that ID's last published surface. A compatible change to a leaf does not by itself require a major version of its consumers. A type exposed from a dependency is part of the consuming module's public contract too. If a changed dependency breaks that surface, publish a compatible adapter or increment the affected consumer's major version.
+
+The current coordinated feed uses the same package version for internal references. The graph records this explicitly as `self`. Restore with a lock file to pin the resolved closure. Do not mix independently chosen package patches without verification. Before splitting a release train, record the published baseline and allowed dependency ranges per ID, test the minimum and latest compatible closures on each supported target, and qualify the resulting subset separately. Preserve prior baselines for maintained lines. An unrelated module's readiness cannot establish stability for another module.

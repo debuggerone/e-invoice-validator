@@ -18,13 +18,15 @@ Install the package that fits your application:
 | `EInvoice.Pdf` | Hybrid invoice PDF adapters. | `dotnet add package EInvoice.Pdf` |
 | `EInvoice.Countries.France` | Selected French invoice, lifecycle and reporting checks. | `dotnet add package EInvoice.Countries.France` |
 | `EInvoice.Countries.France.Pdf` | French readable and hybrid PDF integration. | `dotnet add package EInvoice.Countries.France.Pdf` |
-| `EInvoice.Edifact` | Use the separately packaged EDIFACT subset when available in v0.6.0. | `dotnet add package EInvoice.Edifact` |
+| `EInvoice.Edifact` | Read, write and map EDIFACT INVOIC and ORDERS messages for the supported partner profiles. | `dotnet add package EInvoice.Edifact` |
 | `EInvoice.Validator.SDK` | Use the invoice SDK, models and conversion APIs. | `dotnet add package EInvoice.Validator.SDK` |
 | `Peppol.Core` | Use shared Peppol types. | `dotnet add package Peppol.Core` |
 | `Peppol.Discovery` | Discover Peppol participants and services. | `dotnet add package Peppol.Discovery` |
 | `Peppol.Client` | Integrate with Peppol services. | `dotnet add package Peppol.Client` |
 
-The v0.6.0 modules are in development and must pass package and compatibility checks before release. Existing API namespaces remain unchanged. The SDK umbrella references the core, XML, ERP, profile, French and PDF modules as well as the existing Peppol packages; EDIFACT remains independently selectable. Core and Validation.Engine do not depend on Saxon; the existing Validation compatibility package does. French coverage is partial. Invoice validation requires separately provisioned rule assets; see the [validation documentation](https://github.com/debuggerone/e-invoice-validator/tree/main/docs/validation) and [repository documentation](https://github.com/debuggerone/e-invoice-validator).
+For standalone XML validation, install `EInvoice.Validation` and provision the [rule assets](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/rule-package-updates.md) for your profiles. For XSD-only workflows, choose `EInvoice.Validation.Engine`. The SDK combines the invoice model, XML, ERP, profile, French, PDF and Peppol modules. Install EDIFACT independently when needed.
+
+Keep package versions aligned across your application. Review the [dependency matrix](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/release-evidence.md) and [upgrade guide](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/api-compatibility.md) before upgrading.
 
 The SDK package includes version 1 JSON invoice, batch, existing-PDF and offline-asset inventory schemas under `schemas/`. `InvoiceJson` reads and writes the invoice contract; trusted profile rules must validate prepared XML before issuance. `OfflineAssetInstaller` can install an independently hash-pinned, operator-supplied local asset bundle. Hybrid PDF adapters require separately provisioned tools and independent PDF/A validation. See the [ERP integration documentation](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/erp-json-integration.md).
 
