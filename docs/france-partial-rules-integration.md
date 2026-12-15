@@ -10,9 +10,9 @@ G1.16 numeric checks treat signed decimal zero as zero. Negative unit prices rem
 
 The CDAR B2G refusal supplement also derives refusal-only B2G exclusivity from the two authenticated refusal lists. It applies the inference only to refusal and does not add the separate explanatory-note requirement of the explicitly enumerated reasons to other codes. Historical event and sender evidence remain necessary where the message does not establish them; missing lists do not establish exclusivity.
 
-The VAT evidence API is wired into the composite, CLI and smoke runner. The prepared cases still require execution with the integrated changes.
+The VAT evidence API is wired into the composite, CLI and smoke runner. The [integrated smoke matrix](https://github.com/debuggerone/e-invoice-validator/actions/runs/49556676589) passed on Windows and Linux with .NET 10 and 11.
 
-The cases are prepared but unexecuted. The private inventories still mark these entries partial:
+The following cases retain evidence or source restrictions under the [LTS contract](france-lts.md).
 
 - Invoice: BR-FR-03, BR-FR-15, BR-FR-19, BR-FR-BD-14, BR-FR-BDMAP-01, BR-FR-CO-12, BR-FR-MAP-11, BR-FR-MAP-13, BR-FR-MAP-16, BR-FR-MAP-21, BR-FR-MAP-22, BR-FR-MAP-30, BR-FR-MV-10, BR-FR-MVMAP-01 and BR-FR-MVMAP-02.
 - CDAR: BR-FR-CDV-18, BR-FR-CDV-CL-02, BR-FR-CDV-CL-04 and BR-FR-CDV-CL-09.
