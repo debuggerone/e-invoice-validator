@@ -17,13 +17,19 @@ NS = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 RULE = re.compile(r'\bBR-FR-(?:[A-Z]+-)*\d+\b')
 
 
+# Annex A uses a spacer column before CDAR rule identifiers in both editions.
+RULE_SHEETS = [('invoice', 4, 'A'), ('chorus-pro', 5, 'A'), ('cdar', 20, 'B')]
+
+
 def rule_texts(workbook):
     """Extract normalized rule descriptions for comparison only; never export their text."""
     strings = ET.fromstring(bounded_read(workbook, 'xl/sharedStrings.xml', 60_000_000))
     shared = [''.join(item.text or '' for item in entry.iter(NS + 't')) for entry in strings]
     rules = {}
     ambiguous = set()
-    for number in (4, 5, 20):
+    requirements = {}
+    for label, number, column in RULE_SHEETS:
+        identifiers = set()
         sheet = ET.fromstring(bounded_read(workbook, f'xl/worksheets/sheet{number}.xml', 80_000_000))
         for row in sheet.iter(NS + 'row'):
             fields = {}
@@ -40,14 +46,18 @@ def rule_texts(workbook):
                 else:
                     text = value.text or ''
                 fields[match.group(1)] = text
-            identifier = fields.get('A', '').strip()
+            identifier = fields.get(column, '').strip()
             if not RULE.fullmatch(identifier):
                 continue
+            identifiers.add(identifier)
             description = re.sub(r'\s+', ' ', fields.get('D', '')).strip()
             if identifier in rules and rules[identifier] != description:
                 ambiguous.add(identifier)
             rules[identifier] = description
-    return rules, ambiguous
+        if not identifiers:
+            raise ValueError(f'No rule identifiers in {label} column {column}')
+        requirements[label] = sorted(identifiers)
+    return rules, ambiguous, requirements
 
 
 def bounded_read(archive, name, maximum):
@@ -75,21 +85,7 @@ def main():
         if len(workbooks) != 1:
             raise ValueError('Annex workbook missing or ambiguous')
         with zipfile.ZipFile(io.BytesIO(bounded_read(annex, workbooks[0], 80_000_000))) as workbook:
-            current_rules, current_ambiguous = rule_texts(workbook)
-            strings = ET.fromstring(bounded_read(workbook, 'xl/sharedStrings.xml', 60_000_000))
-            shared = [''.join(item.text or '' for item in entry.iter(NS + 't')) for entry in strings]
-            requirements = {}
-            for label, number in [('invoice', 4), ('chorus-pro', 5), ('cdar', 20)]:
-                sheet = ET.fromstring(bounded_read(workbook, f'xl/worksheets/sheet{number}.xml', 80_000_000))
-                ids = set()
-                for cell in sheet.iter(NS + 'c'):
-                    value = cell.find(NS + 'v')
-                    if cell.get('t') == 's' and value is not None:
-                        index = int(value.text)
-                        if index < 0 or index >= len(shared):
-                            raise ValueError('Invalid shared-string index')
-                        ids.update(RULE.findall(shared[index]))
-                requirements[label] = sorted(ids)
+            current_rules, current_ambiguous, requirements = rule_texts(workbook)
 
     references = {}
     for path in sorted((ROOT / 'src/EInvoice.SDK/France').glob('*.cs')):
@@ -100,7 +96,7 @@ def main():
         if len(historical_workbooks) != 1:
             raise ValueError('Historical annex workbook missing or ambiguous')
         with zipfile.ZipFile(io.BytesIO(bounded_read(source, historical_workbooks[0], 80_000_000))) as workbook:
-            historical_rules, historical_ambiguous = rule_texts(workbook)
+            historical_rules, historical_ambiguous, _ = rule_texts(workbook)
         for entry in source.infolist():
             if '/schematron/' not in entry.filename.lower() or not entry.filename.endswith('.sch'):
                 continue

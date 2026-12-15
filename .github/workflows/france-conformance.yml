@@ -33,6 +33,8 @@ jobs:
             python3 scripts/prepare-france-extended-ctc-package.py "$syntax" var/ci/france/fnfe.zip "var/ci/france/ctc-$syntax"
             python3 scripts/prepare-france-extended-ctc-package.py "$syntax" var/ci/france/fnfe.zip "var/ci/france/base-$syntax" --profile en16931
           done
+      - name: Verify French annex rule columns
+        run: python3 tests/Conformance/france/rule_inventory.py
       - name: Build CLI
         run: dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj
       - name: Check synthetic private-list importer inputs
