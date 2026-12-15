@@ -19,3 +19,17 @@ The following cases retain evidence or source restrictions under the [LTS contra
 - Reporting: G1.16 and G1.69.
 
 These classifications include unresolved source conflicts, external evidence and mapping limitations. The inventories are static reviews and do not establish conformance.
+
+## Interpreting the private annex replay
+
+The replay uses the [47-example digest index](../resources/france/afnor-1.5-examples-index.json). Example numbers below are zero-based. The [expected outcomes](../tests/Conformance/france/annex_expectations.py) apply only to the indexed input bytes and named checks. Unexpected success, a different exit code or severity, or an additional finding fails the comparison.
+
+| Examples | Focused check | Expected result and integration decision |
+| --- | --- | --- |
+| 0, 1, 7, 8 | CDAR recipient | The platform identity carries role DFH. The recipient list omits the role required by G7.55. Keep the CDV-CL-04 information finding and an incomplete outcome. Do not remove the recipient or infer a private recipient. |
+| 11–15 | Single taxable entity | The seller is identified under scheme 0231. A listing does not prove that the declared representative VAT ID belongs to this entity. CO-15 remains incomplete until the caller authenticates the association and binds it to the input digest. |
+| 27–35 | Grouped invoice | The originals have invoice tags on detail lines but lack them on group lines. MV-08 requires the prefix on every line. Retain the error. The UBL versions also lack a mapped gross amount, so their overall assessment is incomplete. |
+
+For each grouped example, a separate synthetic control supplies the missing line prefixes. UBL controls use the corresponding CII group totals by line ID. The control must complete with zero issues. These mutations exercise a specific business rule and do not replace the originals or establish schema conformance. The comparison of bidirectional views also checks that the UBL price basis applies to the gross amount as well as the net amount.
+
+Report expected rejections and incomplete assessments separately from assertion failures. A successful replay confirms that the software produced the specified decisions. It does not certify every sample as a valid invoice.
