@@ -10,7 +10,7 @@ class StableReleaseTests(unittest.TestCase):
     def setUp(self):
         self.env = dict(RELEASE_VERSION="1.0.0", GITHUB_SHA="abc", RELEASE_RUN="42",
                         RELEASE_MODE="author-signature", STABLE_APPROVAL_COMMENT="123")
-        self.decision = dict(version="1.0.0", commit="abc", run=42, packages=True, docker=False,
+        self.decision = dict(version="1.0.0", commit="abc", run=42, lts="1.0.x", term_months=60, packages=True, docker=False,
                              exceptions=[], **{k: "https://example.org/" + k for k in
                                                ("capacity", "matrix", "integrity")})
 
@@ -26,6 +26,17 @@ class StableReleaseTests(unittest.TestCase):
                            ("RELEASE_MODE", "github-attestation"), ("STABLE_APPROVAL_COMMENT", "")):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
                 validate({**self.env, key: value}, self.get)
+
+    def test_signed_provenance_requires_matching_approval(self):
+        self.decision["signing"] = "github-attestation"
+        validate({**self.env, "RELEASE_MODE": "github-attestation"}, self.get)
+        with self.assertRaises(ValueError):
+            validate(self.env, self.get)
+
+    def test_lts_term_must_be_explicit(self):
+        del self.decision["term_months"]
+        with self.assertRaises(ValueError):
+            validate(self.env, self.get)
 
     def test_community_review_is_optional_for_both_channels(self):
         def get_required(path):

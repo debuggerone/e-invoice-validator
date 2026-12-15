@@ -2,7 +2,7 @@
 
 [Deutsch](wartung.md) · [Evidence and module matrix](release-evidence.md) · [Public contracts](api-compatibility.md) · [Release procedure](release.md)
 
-**Current status.** The 0.x series receives fixes on the latest release. No module has an active enterprise LTS term. This policy defines the conditions for designation. A candidate, a passing test run and a major version number each carry no support entitlement on their own.
+**Current status.** The [1.0.x designation](lts-1.0.md) covers all 17 NuGet packages for 60 months from publication. This policy defines the conditions for designation. A candidate, a passing test run and a major version number each carry no support entitlement on their own.
 
 ## Designating a release
 
@@ -10,7 +10,7 @@ The maintainer can qualify a module separately once its entire runtime dependenc
 
 A designated line receives security updates, critical defect fixes and required regulatory changes **for 60 calendar months**. Start at 00:00 UTC on the published designation date, end exclusive at 00:00 UTC on the corresponding date 60 months later (use the last day if absent). For example, 2027-03-01 through 2032-02-29 ends at 2032-03-01 00:00 UTC. A patch inherits the original dates. Publish end-of-support and migration reminders 12, 6 and 3 months before expiry. Consumers must apply the latest maintenance patch on their line.
 
-Before accepting the term, name a primary and backup for security and releases with continuous alert coverage, a regulatory owner for every jurisdiction and a documentation owner. Fund build runners, artifact retention, licensed access, review and retests through expiry. Exercise emergency signing, credential recovery and backporting on every line. Record staffing cover, response drill results and budget approval. Suspend new designations if capacity lapses and escalate existing obligations immediately to the maintainer.
+The [1.0.x decision](lts-1.0.md) assigns all roles to one owner with documented continuity risk. For a staffed release line, name a primary and backup for security and releases with continuous alert coverage, a regulatory owner for every jurisdiction and a documentation owner. Fund build runners, artifact retention, licensed access, review and retests through expiry. Exercise emergency signing, credential recovery and backporting on every line. Record staffing cover, response drill results and budget approval. Suspend new designations if capacity lapses and escalate existing obligations immediately to the maintainer.
 
 Runtime vendors maintain their own products. Require security-serviced runtime patches, including for self-contained distributions. Review vendor retirement dates quarterly. Publish a tested successor runtime and migration guide at least six months before retirement, with overlapping targets and consumer tests. Backport required fixes to the supported line. A runtime transition does not restart or shorten its term.
 

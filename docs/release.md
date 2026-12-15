@@ -8,11 +8,11 @@ The root Dockerfile builds the HTTP API for .NET 10 and runs it as the runtime i
 
 ## Stable decision and candidate notes
 
-The next candidate compares all 17 packages with 0.6.1, exercises source and binary consumer upgrades and adds scoped stable approvals. No LTS term starts with a CI build. See [migration](api-compatibility.md), [maintenance](lts.md), [evidence](release-evidence.md) and [German operations](wartung.md).
+The 1.0 release compares all 17 packages with 0.6.1, exercises source and binary consumer upgrades and adds scoped stable approvals. No LTS term starts with a CI build. See [migration](api-compatibility.md), [maintenance](lts.md), [evidence](release-evidence.md) and [German operations](wartung.md).
 
 For an internal candidate dispatch Package with version `1.0.0-rc.1`. For publication run the complete Validation batch with the exact final version on the intended commit. Never promote a differently versioned artifact. Retain the graph, consumer and clean rebuild logs, rule and reference results, upgrade notes and signed evidence. Keep historical release packages available for baseline verification.
 
-For stable versions from 1.0, complete #111 and #126. The maintainer posts a plain JSON decision on #126 and sets the release environment variable `STABLE_APPROVAL_COMMENT` to its numeric comment ID. Replace every placeholder in the following example. Link the component matrix, staffing decision and integrity record. The decision must match the commit, run, version and channel. Use author signatures for stable NuGet packages. Require independent image signing evidence before authorizing Docker. Clear the variable after publication.
+For stable versions from 1.0, complete #111 and #126. The maintainer posts a plain JSON decision on #126 and sets the release environment variable `STABLE_APPROVAL_COMMENT` to its numeric comment ID. Replace every placeholder in the following example. Link the component matrix, staffing decision and integrity record. The decision must match the commit, run, version and channel. Approve the exact signing mode. The 1.0.x library line uses signed GitHub provenance and requires explicit approval for its 60-month term. Only select author signing with a trusted certificate. Require independent image signing evidence before authorizing Docker. Clear the variable after publication.
 
 ```json
 {
@@ -20,6 +20,9 @@ For stable versions from 1.0, complete #111 and #126. The maintainer posts a pla
   "commit": "<full SHA>",
   "run": "<complete validation run ID>",
   "packages": true,
+  "signing": "github-attestation",
+  "lts": "1.0.x",
+  "term_months": 60,
   "docker": false,
   "matrix": "<HTTPS evidence matrix>",
   "capacity": "<HTTPS capacity decision>",

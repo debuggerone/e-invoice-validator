@@ -2,11 +2,11 @@
 
 [Technische Referenz auf Englisch](lts.md) · [Paket- und Plattformmatrix](release-evidence.md) · [Schnittstellen](api-compatibility.md)
 
-**Aktueller Stand.** Für 0.x erhält der jeweils neueste Release Korrekturen. Derzeit hat kein Paket eine laufende LTS-Frist. Die Matrix führt alle 17 Pakete als Kandidaten. Unabhängige Sicherheitsprüfungen sind freiwillig und keine Voraussetzung für eine stabile Version oder LTS. Wer mitprüfen möchte, findet in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) Hinweise zum Vorgehen.
+**Aktueller Stand.** Mit Veröffentlichung von 1.0.0 gilt für alle 17 NuGet-Pakete die [60-monatige LTS-Zusage](lts-1.0.md) vom 15. Dezember 2026 bis einschließlich 14. Dezember 2031 (UTC). debuggerone übernimmt allein Pflege, Kosten, Regelupdates und Sicherheitsfristen. Bei Abwesenheit organisiert der Maintainer die Vertretung. Serverbetrieb und garantierte Leistungswerte sind ausgenommen. GitHub signiert die Herkunftsnachweise. Unabhängige Sicherheitsprüfungen sind freiwillig und keine Voraussetzung für eine stabile Version oder LTS. Wer mitprüfen möchte, findet in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) Hinweise zum Vorgehen.
 
 ## Einbindung und Fehlerbehandlung
 
-Für XML-Prüfungen genügt `EInvoice.Validation`. Das Paket bindet die Prüfverträge, die Engine und Schematron ein. Für Rechnungserzeugung und Konvertierung bietet sich `EInvoice.Validator.SDK` an. Bei lokalen Anwendungen die Programmversion und die Regelversion getrennt festlegen. Ein Beispiel für eine feste Paketversion ist `dotnet add package EInvoice.Validation --version 0.6.1`.
+Für XML-Prüfungen genügt `EInvoice.Validation`. Das Paket bindet die Prüfverträge, die Engine und Schematron ein. Für Rechnungserzeugung und Konvertierung bietet sich `EInvoice.Validator.SDK` an. Bei lokalen Anwendungen die Programmversion und die Regelversion getrennt festlegen. Ein Beispiel für eine feste Paketversion ist `dotnet add package EInvoice.Validation --version 1.0.0`.
 
 Ältere Anwendungen können die lokale HTTP-API verwenden. Das bestehende System übermittelt [JSON v1](../schemas/invoice-input-v1.schema.json) an `POST /v1/invoices/issue-xml`. Die Antwort erst nach erfolgreichem HTTP-Status als Rechnung übernehmen. Fehlende Pflichtangaben im Ursprungssystem ergänzen. Unbekannte Eingabefelder und ungenaue Beträge vor dem erneuten Versand korrigieren. Siehe [API-Vertrag](openapi-erp-v1.yaml) und [Beispiele](erp-json-integration.md).
 
@@ -16,7 +16,7 @@ Bei CLI-Validierung bedeutet 0 erfolgreich, 2 fachlich abgelehnt, 3 technisch un
 
 | Intervall | Aufgabe und Nachweis |
 | --- | --- |
-| Sofort | Bereitschaft ordnet Meldungen ein und dokumentiert Eingang, betroffene Versionen und Frist. Bei kritischen Meldungen nach einer Stunde ohne Rückmeldung Vertretung alarmieren. |
+| Sofort | Bereitschaft ordnet Meldungen ein und dokumentiert Eingang, betroffene Versionen und Frist. Bei kritischen Meldungen nach einer Stunde ohne Rückmeldung einen zweiten Meldeweg nutzen. |
 | Täglich | Private Meldungen, Abhängigkeitswarnungen, CI-Fehler und Fristen prüfen und zuweisen. |
 | Wöchentlich | Offizielle Regelquellen, FeRD-Mails, manuelle Downloads und Codelisten prüfen. Version, Stichtag, Rechte, Hash und betroffene Profile festhalten. |
 | Monatlich | Paketwechsel, Regressionen und Rückportierungen aller aktiven Linien prüfen. Erforderliche Patches mit Änderungsbericht veröffentlichen. |
@@ -24,7 +24,7 @@ Bei CLI-Validierung bedeutet 0 erfolgreich, 2 fachlich abgelehnt, 3 technisch un
 | Jährlich und vor jeder LTS-Zusage | Personal, Vertretung, Budget, Lizenzen, Prüfumfang und Archivierung bestätigen. |
 | Bei jeder Änderung an Regeln oder Releases | Ergebnisse vergleichen, CI für den exakten Commit ausführen, Signaturen, Installationsweg und Rückwechsel prüfen. Entscheidung archivieren. |
 
-Bei Sicherheitsmeldungen und gesetzlichen Stichtagen sofort handeln. Ab LTS-Benennung gelten ab dem frühesten Eingang oder Eigenfund bis zur bereitgestellten und überprüften Korrektur oder wirksamen Abhilfe maximal **72 Stunden bei kritisch, 14 Tage bei hoch, 30 Tage bei mittel und 90 Tage bei niedrig**. Wochenenden zählen mit. Bei drohender Verzögerung sofort, spätestens nach der halben Frist ohne Abhilfe eskalieren. Zweite Person prüft die Maßnahme. Meldungen [vertraulich einreichen](../SECURITY.md).
+Bei Sicherheitsmeldungen und gesetzlichen Stichtagen sofort handeln. Ab LTS-Benennung gelten ab dem frühesten Eingang oder Eigenfund bis zur bereitgestellten und überprüften Korrektur oder wirksamen Abhilfe maximal **72 Stunden bei kritisch, 14 Tage bei hoch, 30 Tage bei mittel und 90 Tage bei niedrig**. Wochenenden zählen mit. Bei drohender Verzögerung sofort, spätestens nach der halben Frist ohne Abhilfe eskalieren. Bei Einzelbetreuung prüft der Maintainer die Maßnahme anhand dokumentierter Regressionstests. Meldungen [vertraulich einreichen](../SECURITY.md).
 
 ## Migration und Wiederherstellung
 

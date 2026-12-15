@@ -2,31 +2,31 @@
 
 [Policy](lts.md) · [Deutsch](wartung.md) · [Compatibility](api-compatibility.md) · [Release history](https://github.com/debuggerone/e-invoice-validator/releases)
 
-**Decision for 1.0 — hold.** All rows below use the historical [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. No row has stable approval or an active support term. Independent security reviews are voluntary contributions tracked in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103). Evidence from a different revision cannot approve a candidate.
+**[1.0.x library LTS](lts-1.0.md)** covers the 17 modules below upon release. The final validation index and rule matrix ship with the GitHub release. Historical benchmark and profile observations use the [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. Independent security reviews are voluntary contributions tracked in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103). Evidence from a different revision cannot approve a candidate.
 
 ## Package scope
 
-All rows target net10.0 and net11.0. Candidate means released for evaluation on the 0.x line. Qualify every direct and transitive runtime dependency before designating a row. Package IDs below omit the EInvoice prefix for readability. The [machine-readable graph](../resources/compatibility/packages.json) includes external dependency floors and baseline hashes.
+All rows target net10.0 and net11.0. LTS denotes library maintenance. The final column identifies additional qualification work beyond that commitment. Qualify every direct and transitive runtime dependency before designating a row. Package IDs below omit the EInvoice prefix for readability. The [machine-readable graph](../resources/compatibility/packages.json) includes external dependency floors and baseline hashes.
 
 | Module | Maturity | Direct dependencies | Additional evidence required |
 | --- | --- | --- | --- |
-| Core | Candidate | Validation.Abstractions | Round trips, losses and generation budgets |
-| Countries.France | Candidate | Formats.Xml, Validation | French profile and lifecycle |
-| Countries.France.Pdf | Candidate | Countries.France, Pdf | French profile and lifecycle plus PDF integrity |
-| Edifact | Candidate | Formats.Xml, indice.Edi | EDI partner fixtures |
-| Erp | Candidate | Formats.Xml | Round trips, losses and generation budgets |
-| Formats.Xml | Candidate | Core | Round trips, losses and generation budgets |
-| Pdf | Candidate | Formats.Xml | PDF and hybrid integrity |
-| Profiles | Candidate | Validation | Profile replay and XML budgets |
-| Schematron | Candidate | Validation.Abstractions, SaxonCS-HE | Profile replay and XML budgets |
-| Testing | Candidate | Validation.Abstractions | Consumer and result parity |
-| Validation | Candidate | Schematron, Validation.Abstractions, Validation.Engine | Profile replay and XML budgets |
-| Validation.Abstractions | Candidate | None | Consumer and result parity |
-| Validation.Engine | Candidate | Validation.Abstractions | Profile replay and XML budgets |
-| Validator.SDK | Candidate | Core, Countries.France.Pdf, Countries.France, Erp, Formats.Xml, Pdf, Profiles, Validation, Peppol.Client, Peppol.Discovery | All included components |
-| Peppol.Client | Candidate | Validation, Peppol.Core, Peppol.Discovery, System.Security.Cryptography.Xml | Transport and independent interoperability |
-| Peppol.Core | Candidate | None | Transport and independent interoperability |
-| Peppol.Discovery | Candidate | Peppol.Core | Transport and independent interoperability |
+| Core | LTS | Validation.Abstractions | Round trips, losses and generation budgets |
+| Countries.France | LTS | Formats.Xml, Validation | French profile and lifecycle |
+| Countries.France.Pdf | LTS | Countries.France, Pdf | French profile and lifecycle plus PDF integrity |
+| Edifact | LTS | Formats.Xml, indice.Edi | EDI partner fixtures |
+| Erp | LTS | Formats.Xml | Round trips, losses and generation budgets |
+| Formats.Xml | LTS | Core | Round trips, losses and generation budgets |
+| Pdf | LTS | Formats.Xml | PDF and hybrid integrity |
+| Profiles | LTS | Validation | Profile replay and XML budgets |
+| Schematron | LTS | Validation.Abstractions, SaxonCS-HE | Profile replay and XML budgets |
+| Testing | LTS | Validation.Abstractions | Consumer and result parity |
+| Validation | LTS | Schematron, Validation.Abstractions, Validation.Engine | Profile replay and XML budgets |
+| Validation.Abstractions | LTS | None | Consumer and result parity |
+| Validation.Engine | LTS | Validation.Abstractions | Profile replay and XML budgets |
+| Validator.SDK | LTS | Core, Countries.France.Pdf, Countries.France, Erp, Formats.Xml, Pdf, Profiles, Validation, Peppol.Client, Peppol.Discovery | All included components |
+| Peppol.Client | LTS | Validation, Peppol.Core, Peppol.Discovery, System.Security.Cryptography.Xml | Transport and independent interoperability |
+| Peppol.Core | LTS | None | Transport and independent interoperability |
+| Peppol.Discovery | LTS | Peppol.Core | Transport and independent interoperability |
 
 ## Runtime scope
 
@@ -83,9 +83,9 @@ GitHub-hosted runners, four logical processors, .NET 10.0.16, XRechnung configur
 
 The [short soak](stability-soak.md) completed 168 validations in 60 seconds with 12 reloads, 43 worker runs and one injected fault. The API exercised 384 requests in 30 seconds with one restart and one fault. Long-duration qualification is outstanding.
 
-## Acceptance budgets for upcoming qualification
+## Acceptance budgets for separate operational qualification
 
-Compare on the same runner, input hashes, runtime and concurrency against the previous qualified build or recorded 0.6.1 baseline. Record processor model, core count, RAM, OS, tool digests, cold start, throughput, p50/p95/p99, peak RSS, CPU, errors and recovery time. Run three paired trials and compare medians. Require identical expected outcomes before comparing timings. Missing measurements block the affected scope.
+Compare on the same runner, input hashes, runtime and concurrency against the previous qualified build or recorded 0.6.1 baseline. Record processor model, core count, RAM, OS, tool digests, cold start, throughput, p50/p95/p99, peak RSS, CPU, errors and recovery time. Run three paired trials and compare medians. Require identical expected outcomes before comparing timings. Missing measurements block the affected performance or service claim.
 
 | Component | Fixed workload | Maximum p95 ratio / minimum throughput ratio / maximum RSS ratio |
 | --- | --- | --- |

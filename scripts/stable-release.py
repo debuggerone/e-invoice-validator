@@ -14,7 +14,7 @@ def validate(env, get):
     version = env["RELEASE_VERSION"]
     if "-" in version or int(version.split(".")[0]) == 0:
         return
-    require(env["RELEASE_MODE"] in ("author-signature", "docker"), "Stable NuGet packages require author signatures")
+    require(env["RELEASE_MODE"] in ("author-signature", "github-attestation", "docker"), "Unknown signing mode")
     scope = "docker" if env["RELEASE_MODE"] == "docker" else "packages"
     for number in (111, 126):
         issue = get(f"issues/{number}")
@@ -29,6 +29,12 @@ def validate(env, get):
     require(decision["version"] == version and decision["commit"] == env["GITHUB_SHA"]
             and str(decision["run"]) == env["RELEASE_RUN"] and decision[scope] is True,
             "Approval does not match the release")
+    if scope == "packages":
+        require(decision.get("signing", "author-signature") == env["RELEASE_MODE"],
+                "Signing method differs from the maintainer decision")
+        if version.startswith("1.0."):
+            require(decision.get("lts") == "1.0.x" and decision.get("term_months") == 60,
+                    "The 1.0.x line requires explicit 60-month LTS approval")
     for key in ("matrix", "capacity", "integrity"):
         link = urlparse(decision[key])
         require(link.scheme == "https" and link.hostname, f"Missing {key} evidence")
