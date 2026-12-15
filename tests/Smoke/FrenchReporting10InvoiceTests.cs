@@ -31,6 +31,10 @@ internal static class FrenchReporting10InvoiceTests
         var envelope = new FrenchReporting15Envelope("REPORT-1", "IN", new DateTime(2026, 12, 9),
             "123456789", "0002", "Sender", "SE", "123456789", "Issuer", "SE",
             new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 8), new DateOnly(2026, 12, 10));
+        var refusedLoss = false;
+        try { FrenchReporting15DocumentBuilder.Create(envelope, [longExemption]); }
+        catch (InvalidDataException ex) when (ex.Message.Contains("BR-FR-MAP-18", StringComparison.Ordinal)) { refusedLoss = true; }
+        Assert(refusedLoss);
         var document = FrenchReporting15DocumentBuilder.Create(envelope, [view]);
         Assert(!document.FullCoverageEstablished && Encoding.UTF8.GetString(document.Xml).Contains("<SellerTaxRepresentative>"));
         var flow1Source = Encoding.UTF8.GetBytes("<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\" xmlns:cbc=\"urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2\" xmlns:cac=\"urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2\"><cbc:Note>#TXD#MEMBRE_ASSUJETTI_UNIQUE</cbc:Note><cac:InvoicePeriod><cbc:DescriptionCode>35</cbc:DescriptionCode></cac:InvoicePeriod></Invoice>");

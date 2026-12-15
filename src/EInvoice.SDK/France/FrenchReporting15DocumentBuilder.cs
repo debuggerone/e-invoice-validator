@@ -62,7 +62,7 @@ public static class FrenchReporting15DocumentBuilder
             if (!reportingIdentities.Add(identity)) throw new InvalidDataException("Reporting invoice identifiers collide after mapping for the same seller and year.");
             fields += (long)invoice.Details.Count + invoice.TaxBreakdowns.Count + invoice.Notes.Count + invoice.DocumentAdjustments.Count;
             if (fields > 100_000) throw new InvalidDataException("Too many reporting fields.");
-            transactionReport.Add(FrenchReporting15InvoiceFragment.Create(invoice));
+            transactionReport.Add(FrenchReporting15InvoiceFragment.Create(invoice, rejectTruncation: true));
         }
         var bytes = SerializeBounded(new XElement("Report", reportDocument, transactionReport), inputLimits);
         var timing = FrenchReporting15Supplement.CheckXmlTiming(bytes, envelope.ControlDate);
