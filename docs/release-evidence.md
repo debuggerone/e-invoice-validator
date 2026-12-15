@@ -1,0 +1,102 @@
+# Release evidence and support matrix
+
+[Policy](lts.md) · [Deutsch](wartung.md) · [Compatibility](api-compatibility.md) · [Release history](https://github.com/debuggerone/e-invoice-validator/releases)
+
+**Decision for 1.0 — hold.** All rows below use the historical [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. No row has stable approval, an independent [#103 assessment](https://github.com/debuggerone/e-invoice-validator/issues/103) or an active support term. Evidence from a different revision cannot approve a candidate.
+
+## Package scope
+
+All rows target net10.0 and net11.0. Candidate means released for evaluation on the 0.x line. Qualify every direct and transitive runtime dependency before designating a row. Package IDs below omit the EInvoice prefix for readability. The [machine-readable graph](../resources/compatibility/packages.json) includes external dependency floors and baseline hashes.
+
+| Module | Maturity | Direct dependencies | Additional evidence required |
+| --- | --- | --- | --- |
+| Core | Candidate | Validation.Abstractions | Round trips, losses and generation budgets |
+| Countries.France | Candidate | Formats.Xml, Validation | French profile and lifecycle |
+| Countries.France.Pdf | Candidate | Countries.France, Pdf | French profile and lifecycle plus PDF integrity |
+| Edifact | Candidate | Formats.Xml, indice.Edi | EDI partner fixtures |
+| Erp | Candidate | Formats.Xml | Round trips, losses and generation budgets |
+| Formats.Xml | Candidate | Core | Round trips, losses and generation budgets |
+| Pdf | Candidate | Formats.Xml | PDF and hybrid integrity |
+| Profiles | Candidate | Validation | Profile replay and XML budgets |
+| Schematron | Candidate | Validation.Abstractions, SaxonCS-HE | Profile replay and XML budgets |
+| Testing | Candidate | Validation.Abstractions | Consumer and result parity |
+| Validation | Candidate | Schematron, Validation.Abstractions, Validation.Engine | Profile replay and XML budgets |
+| Validation.Abstractions | Candidate | None | Consumer and result parity |
+| Validation.Engine | Candidate | Validation.Abstractions | Profile replay and XML budgets |
+| Validator.SDK | Candidate | Core, Countries.France.Pdf, Countries.France, Erp, Formats.Xml, Pdf, Profiles, Validation, Peppol.Client, Peppol.Discovery | All included components |
+| Peppol.Client | Candidate | Validation, Peppol.Core, Peppol.Discovery, System.Security.Cryptography.Xml | Transport and independent interoperability |
+| Peppol.Core | Candidate | None | Transport and independent interoperability |
+| Peppol.Discovery | Candidate | Peppol.Core | Transport and independent interoperability |
+
+## Runtime scope
+
+| Target | Components and historical evidence | Outstanding qualification |
+| --- | --- | --- |
+| Linux x64 | Managed libraries, CLI, worker, NativeAOT frontend, API container, offline ERP bundle | Fresh clean upgrade, offline restore and independent review |
+| Windows x64 | Managed smoke, NativeAOT frontend, ERP bundle and isolation checks | Installed consumer upgrade and recovery |
+| macOS x64 and ARM64, Linux and Windows ARM64 | Target platforms | Native dependencies, installation, isolation, performance and recovery unverified |
+| Linux Docker | Local REST API and mounted rule bundle | Image signature, isolated hosting review and recovery |
+| 32-bit callers | HTTP/JSON v1 adapter boundary | Verify with a representative x86 caller before qualification |
+| Browser | Offline browser inspection | Separate WebAssembly and engine parity assessment |
+
+The historical run does not qualify every module on every platform. Test each proposed combination with the installed package and exact runtime. Exclude unsupported combinations explicitly.
+
+## Profile evidence
+
+The historical matrix covers EN 16931 1.3.17, XRechnung 3.0.2 configuration 2026-08-31, ZUGFeRD 2.5.2 and Peppol BIS Billing 3.0.22. See the [inventory definitions](conformance-inventory.md) and [fixture and rule provenance](validation/ISSUE-33-CROSS-PROFILE-INVENTORY.md). Replay matched includes constrained observations. Unreachable rules require a recorded schema or source constraint and review for changed assumptions. A rule outside the syntax needs an applicability decision.
+
+
+| Profile | Native verified | Replay matched | Unresolved | Unreachable | Not applicable |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| en16931-ubl-invoice | 930 | 45 | 0 | 7 | 0 |
+| en16931-ubl-creditnote | 922 | 51 | 0 | 9 | 0 |
+| en16931-cii | 719 | 74 | 0 | 17 | 0 |
+| en16931-xrechnung-ubl-invoice | 969 | 58 | 0 | 7 | 22 |
+| en16931-xrechnung-extension-ubl-invoice | 977 | 64 | 0 | 7 | 8 |
+| en16931-xrechnung-cvd-ubl-invoice | 976 | 59 | 0 | 7 | 14 |
+| en16931-xrechnung-ubl-creditnote | 961 | 64 | 0 | 9 | 22 |
+| en16931-xrechnung-cvd-ubl-creditnote | 968 | 65 | 0 | 9 | 14 |
+| en16931-xrechnung-cii | 777 | 77 | 0 | 11 | 15 |
+| en16931-xrechnung-extension-cii | 784 | 77 | 0 | 11 | 8 |
+| en16931-xrechnung-cvd-cii | 785 | 77 | 0 | 11 | 7 |
+| zugferd-minimum | 25 | 28 | 0 | 2 | 0 |
+| zugferd-basic-wl | 158 | 113 | 0 | 7 | 0 |
+| zugferd-basic | 225 | 147 | 0 | 13 | 0 |
+| zugferd-comfort | 252 | 172 | 0 | 9 | 0 |
+| zugferd-extended | 559 | 379 | 0 | 5 | 0 |
+| peppol-bis-billing-invoice | 1053 | 82 | 0 | 8 | 1 |
+| peppol-bis-billing-creditnote | 1039 | 89 | 0 | 9 | 7 |
+
+CEN recorded 1,140 assertions and KoSIT 94 comparisons with zero mismatches at run level. No independent per-rule conclusion follows. Other editions and flows require their own rows before designation, including [PINT](pint-profiles.md), Self-Billing, French flows and EDIFACT. See [France](france-lts.md) and its [separate example run](https://github.com/debuggerone/e-invoice-validator/actions/runs/49560638501). Uncompared decisions may diverge from receiving systems.
+
+## Measured baseline
+
+GitHub-hosted runners, four logical processors, .NET 10.0.16, XRechnung configuration 2026-08-31. The [performance procedure](performance.md) describes the workloads and limitations. Retrieve performance-native-raw-* and stability-soak from the historical batch while retained. Latencies are milliseconds. RSS is in MiB.
+
+| Workload | Concurrency | Documents/s | p95 | Peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| XML Ubuntu 26.04.1 LTS | 1 | 114.46 | 10.36 | 231.5 |
+| XML Ubuntu 26.04.1 LTS | 4 | 298.08 | 22.95 | 228.0 |
+| XML Microsoft Windows 10.0.26100 | 1 | 58.30 | 43.04 | 259.9 |
+| XML Microsoft Windows 10.0.26100 | 4 | 105.59 | 109.70 | 247.3 |
+| Linux HTTP loopback | concurrent | 282.06 | 20.39 | 335.3 |
+
+The [short soak](stability-soak.md) completed 168 validations in 60 seconds with 12 reloads, 43 worker runs and one injected fault. The API exercised 384 requests in 30 seconds with one restart and one fault. Long-duration qualification is outstanding.
+
+## Acceptance budgets for upcoming qualification
+
+Compare on the same runner, input hashes, runtime and concurrency against the previous qualified build or recorded 0.6.1 baseline. Record processor model, core count, RAM, OS, tool digests, cold start, throughput, p50/p95/p99, peak RSS, CPU, errors and recovery time. Run three paired trials and compare medians. Require identical expected outcomes before comparing timings. Missing measurements block the affected scope.
+
+| Component | Fixed workload | Maximum p95 ratio / minimum throughput ratio / maximum RSS ratio |
+| --- | --- | --- |
+| XML validation | Existing 40-document harness at 1 and 4 workers | 2.0 / 0.50 / 1.50 |
+| Generation | 100 UBL and CII invoice/credit-note pairs at 1 and 100 lines, schema check outputs | 1.30 / 0.80 / 1.25 |
+| PDF | 30 one-page and ten-page hybrid round trips with identical fonts, tools and attachments | 1.50 / 0.70 / 1.30 |
+| HTTP | Authenticated loopback harness, same worker limits | 2.0 / 0.50 / 1.50 |
+| Transport | 100 local independent-peer messages each way with receipts, duplicates and retry injection | 1.50 / 0.75 / 1.30 |
+
+Generation, PDF and transport budgets await paired measurements. Run each proposed service for 24 hours at half measured sustainable throughput. Require no lost or duplicate accepted business operations, no unexplained outcome changes, recovery within 60 seconds after injected restart and last-hour median RSS within 20% of the second hour. Publish raw data and review variance. These are engineering thresholds for qualification.
+
+## Decision record for each candidate
+
+Archive a row per package × profile/edition × platform with commit, artifact digest, rule manifest digest, fixture source and rights, exact runtime, CI run, applicable gate results, unavailable evidence and risks, review and retest links, documentation languages, decision owner and date. Include signing and restore evidence, capacity, exceptions and term dates. Preserve the previous record when advancing the baseline. An empty field blocks the corresponding claim.

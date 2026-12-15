@@ -10,7 +10,17 @@ The HTTP contract is versioned under `/v1`. Clients should ignore unrecognized r
 
 ## Public API baseline
 
-The five published libraries use the public surface of repository commit `ed43668dd12d2dd371b52e6b27eba490420f4e30` as their initial compatibility baseline. The package job packs that exact commit into a private local directory and supplies each baseline package directly to .NET package validation. Removed public members and renamed parameters fail packaging. The original positional constructors and deconstruction overloads remain available for invoice parties, lines, tax subtotals and rule bundles. Existing schema-loader and validator overloads delegate to the extended implementations. CI evidence for this baseline belongs to #81.
+All 17 modules use the [published 0.6.1 package set](../resources/compatibility/packages.json) as the comparison point. Package CI verifies each SHA-256 before .NET package validation checks removed members, signatures and parameter names. The graph check compares every direct dependency and version in both framework groups, rejects cycles and enforces the reviewed package inventory. Clean restores check the actual transitive closure of standalone validation. [Module and platform matrix](release-evidence.md)
+
+For .NET 10 and 11 the job publishes standalone validation, core model and ERP consumers against the old feed and candidate feed in separate caches. It runs both builds, then runs the original application assembly with the candidate runtime graph. This exercises representative binary and source upgrades. It cannot prove behavioral parity for every application. Keep project-specific regression fixtures.
+
+### Stable API and migration
+
+Public and protected members of released assemblies, forwarded types, named parameters, documented JSON and HTTP contracts, CLI arguments, exit codes and diagnostic identifiers are compatibility surfaces. Internal helpers, build scripts, log wording, private storage layouts and undocumented examples are outside that contract. Preserve identifiers and machine-readable outcomes when translating messages. Treat new mandatory dependencies, removing a supported target or changing defaults incompatibly as breaking changes.
+
+Mark deprecated .NET members with Obsolete warnings and document successors for all interfaces. Publish examples and a replacement in a minor release. Keep the old path for at least 12 months and two minor releases, remove only in a subsequent major and maintain existing LTS lines through expiry. For a necessary security restriction, publish the affected inputs, risk, safe replacement and migration tests. Never silently suppress an API compatibility failure.
+
+For an upgrade, pin the installed version, target and rule digest. Keep a restorable copy of the previous feed and configuration. Upgrade the selected module closure together, restore cleanly, compile and run old and new consumers, compare diagnostics on identical documents, then upgrade rules separately. Restore the previous trusted combination on unexplained differences. For intentional major changes publish a member-level before/after map and consumer examples, retain the previous-line CI baseline, and review the new baseline with its release hashes.
 
 `Ebms3Envelope.Create` continues to construct the generic ebMS header. The Peppol transport uses `PeppolAs4Envelope` with explicit Access Point identities. A caller of the original two-argument `PinnedCertificateReceiptVerifier` can verify the signature but must provide an outbound evidence validator through the three-argument constructor to confirm delivery. Applications must check the receipt result before changing delivery state.
 

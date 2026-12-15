@@ -66,46 +66,23 @@ jobs:
           python3 scripts/check-vulnerability-report.py "$GITHUB_WORKSPACE/var/ci/security/vulnerabilities.json"
       - name: Build deterministic dependency SBOM
         run: python3 scripts/build-dependency-sbom.py --output "$GITHUB_WORKSPACE/var/ci/security/dependency-sbom.cdx.json"
-      - name: Check out the public API baseline
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ed43668dd12d2dd371b52e6b27eba490420f4e30
-          path: var/ci/compat-source
-          persist-credentials: false
-      - name: Build baseline packages for binary compatibility
-        run: |
-          baseline_dir="$GITHUB_WORKSPACE/var/ci/compat-packages"
-          mkdir -p "$baseline_dir"
-          # A command-line PackageId propagates to project references and makes
-          # their restore identities collide. Change only the SDK baseline project.
-          python3 - <<'PYCODE'
-          from pathlib import Path
-          import xml.etree.ElementTree as ET
-          project = Path('var/ci/compat-source/src/EInvoice.SDK/EInvoice.SDK.csproj')
-          tree = ET.parse(project)
-          group = ET.SubElement(tree.getroot(), 'PropertyGroup')
-          ET.SubElement(group, 'PackageId').text = 'EInvoice.Validator.SDK'
-          tree.write(project, encoding='utf-8', xml_declaration=True)
-          PYCODE
-          for id in EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK; do
-            dotnet pack "var/ci/compat-source/src/$id/$id.csproj" -c Release -o "$baseline_dir" /p:Version=0.0.0-compat
-          done
-      - name: Create packages
+      - name: Verify published baselines and compare every public API
         env:
+          GH_TOKEN: ${{ github.token }}
           PACKAGE_VERSION: ${{ inputs.version }}
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/var/ci/packages"
-          # New packages have no public baseline; still check cross-target compatibility.
-          for project in EInvoice.Edifact EInvoice.Core EInvoice.Pdf EInvoice.Countries.France EInvoice.Countries.France.Pdf EInvoice.Validation.Abstractions EInvoice.Validation.Engine EInvoice.Schematron EInvoice.Formats.Xml EInvoice.Erp EInvoice.Profiles EInvoice.Testing; do
-            dotnet pack "src/$project/$project.csproj" -c Release --no-build /p:EnablePackageValidation=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
+          set -euo pipefail
+          prior=$(jq -er .baseline resources/compatibility/packages.json)
+          gh release download "v$prior" -p '*.nupkg' -D var/ci/compat-packages
+          python3 scripts/check-package-graph.py var/ci/compat-packages "$prior" --baseline
+          for project in EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK EInvoice.Edifact EInvoice.Core EInvoice.Pdf EInvoice.Countries.France EInvoice.Countries.France.Pdf EInvoice.Validation.Abstractions EInvoice.Validation.Engine EInvoice.Schematron EInvoice.Formats.Xml EInvoice.Erp EInvoice.Profiles EInvoice.Testing; do
+            id="$project"
+            if [[ "$project" == EInvoice.SDK ]]; then id=EInvoice.Validator.SDK; fi
+            baseline="$GITHUB_WORKSPACE/var/ci/compat-packages/$id.$prior.nupkg"
+            dotnet pack "src/$project/$project.csproj" -c Release --no-build /p:EnablePackageValidation=true /p:PackageValidationBaselinePath="$baseline" /p:ApiCompatEnableRuleCannotChangeParameterName=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           done
-          for project in src/EInvoice.Validation src/Peppol.Core src/Peppol.Discovery src/Peppol.Client src/EInvoice.SDK; do
-            package_id="$(basename "$project")"
-            if [[ "$package_id" == EInvoice.SDK ]]; then package_id=EInvoice.Validator.SDK; fi
-            baseline="$GITHUB_WORKSPACE/var/ci/compat-packages/$package_id.0.0.0-compat.nupkg"
-            test -f "$baseline"
-            dotnet pack "$project" -c Release --no-build /p:EnablePackageValidation=true /p:PackageValidationBaselinePath="$baseline" /p:ApiCompatEnableRuleCannotChangeParameterName=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
-          done
+          python3 scripts/check-package-graph.py var/ci/packages "$PACKAGE_VERSION"
+          bash scripts/check-package-upgrades.sh "$prior" "$PACKAGE_VERSION"
           dotnet publish src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/validation-worker" /p:Version="$PACKAGE_VERSION"
           python3 scripts/inventory-nuget-licenses.py --publish "$GITHUB_WORKSPACE/var/ci/validation-worker" --notices "$GITHUB_WORKSPACE/var/ci/validation-worker/licenses"
           cp LICENSE NOTICE COMMERCIAL-LICENSING.md "$GITHUB_WORKSPACE/var/ci/validation-worker/"

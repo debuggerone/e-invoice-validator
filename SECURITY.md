@@ -2,6 +2,8 @@
 
 ## Supported versions
 
+See the [security response runbook](docs/security-response.md) for severity, escalation and verification. No enterprise [LTS term](docs/lts.md) is active yet.
+
 Security fixes are developed for the latest released version. Earlier versions
 are not guaranteed to receive fixes. Upgrade to the latest release and review
 its release notes before deploying. Rule packages are versioned separately;

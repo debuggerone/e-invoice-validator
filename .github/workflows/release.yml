@@ -64,6 +64,10 @@ jobs:
             --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$workflow_id" \
             '.status == "completed" and .conclusion == "success" and .event == "workflow_dispatch" and .head_sha == $sha and .workflow_id == $workflow and .head_repository.full_name == $repo' >/dev/null
           gh issue view 96 --json state | jq -e '.state == "CLOSED"' >/dev/null
+      - name: Require scoped approval for stable publication
+        env:
+          STABLE_APPROVAL_COMMENT: ${{ vars.STABLE_APPROVAL_COMMENT }}
+        run: python3 scripts/stable-release.py
       - name: Retrieve and verify exact CI artifacts
         shell: bash
         run: |

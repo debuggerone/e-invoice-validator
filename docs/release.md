@@ -6,6 +6,31 @@ The root Dockerfile builds the HTTP API for .NET 10 and runs it as the runtime i
 
 `compose.yaml` provides a local deployment starting point: set `EINVOICE_RULE_PACKAGE_PATH` to an absolute host directory containing the trusted rule package, and set `EINVOICE_RULE_VERSION` and `EINVOICE_API_KEY` before starting it. The API binds to host loopback and the rules mount is read-only. Environment variables can be visible to privileged local users and container administrators; use the deployment platform's secret controls and access restrictions in production. Add TLS, network policy and observability appropriate to the target environment.
 
+## Stable decision and candidate notes
+
+The next candidate compares all 17 packages with 0.6.1, exercises source and binary consumer upgrades and adds scoped stable approvals. No LTS term starts with a CI build. See [migration](api-compatibility.md), [maintenance](lts.md), [evidence](release-evidence.md) and [German operations](wartung.md).
+
+For an internal candidate dispatch Package with version `1.0.0-rc.1`. For publication run the complete Validation batch with the exact final version on the intended commit. Never promote a differently versioned artifact. Retain the graph, consumer and clean rebuild logs, rule and reference results, upgrade notes and signed evidence. Keep historical release packages available for baseline verification.
+
+For stable versions from 1.0, complete #103, #111 and #126. The maintainer posts a plain JSON decision on #126 and sets the release environment variable `STABLE_APPROVAL_COMMENT` to its numeric comment ID. Replace every placeholder in the following example. Link the review, component matrix, staffing decision and integrity record. The decision must match the commit, run, version and channel. Use author signatures for stable NuGet packages. Require independent image signing evidence before authorizing Docker. Clear the variable after publication.
+
+```json
+{
+  "version": "1.0.0",
+  "commit": "<full SHA>",
+  "run": "<complete validation run ID>",
+  "packages": true,
+  "docker": false,
+  "review": "<HTTPS review record>",
+  "matrix": "<HTTPS evidence matrix>",
+  "capacity": "<HTTPS capacity decision>",
+  "integrity": "<HTTPS build and signing record>",
+  "exceptions": []
+}
+```
+
+Record scope, risk, reason and approver for every exception, with expiry and owner in the linked matrix. A link requires human review of its contents. Keep confidential details in access-controlled records.
+
 ## Release procedure
 
 Choose a SemVer package version; use a prerelease suffix until compatibility and release gates are satisfied. Run the package workflow only after the integrated implementation is ready for validation. Retain the package artifact and checksum list together with the source commit, CI run, SDK version, dependency inventory and applicable rule-package provenance. Verify the release artifact independently before signing and publishing all related packages at the same version. Never place registry credentials or signing keys in workflow output. Record published package hashes and maintain a revocation and rollback procedure.
@@ -18,7 +43,7 @@ The package job also publishes the Linux x64 validation-worker artifact. Deploy 
 
 The manually dispatched `Sign and release` workflow accepts a completed `Validation batch` run ID, the exact version, an HTTPS RFC 3161 timestamp service, and a publish flag. Run it against tag `v<version>` after the matching commit's complete validation run succeeds and the licensing work in #96 is closed. Set `package_version` to the intended version when starting the validation batch. The workflow retrieves that run's artifacts, verifies checksums, package IDs, versions, notices and licensing inventory, either signs and verifies the packages or creates GitHub provenance attestations, uploads the resulting artifact, and creates a GitHub Release for the existing verified tag containing the packages and accompanying assets. Prerelease versions create prereleases. It publishes to NuGet only when the explicit publish flag is set.
 
-The seventeen proposed v0.6.0 packages declare `jochenschultz` as their NuGet author. The existing trusted publishing policy is configured for repository owner `debuggerone`, repository `e-invoice-validator`, workflow `release.yml` and environment `release` and permits all seventeen IDs: `EInvoice.Validation`, `EInvoice.Validation.Abstractions`, `EInvoice.Validation.Engine`, `EInvoice.Schematron`, `EInvoice.Validator.SDK`, `EInvoice.Edifact`, `EInvoice.Core`, `EInvoice.Formats.Xml`, `EInvoice.Erp`, `EInvoice.Profiles`, `EInvoice.Testing`, `EInvoice.Pdf`, `EInvoice.Countries.France`, `EInvoice.Countries.France.Pdf`, `Peppol.Core`, `Peppol.Discovery` and `Peppol.Client`. The policy is managed on NuGet.org. The publish step exchanges the GitHub identity for a short-lived NuGet API key. [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
+The seventeen published packages declare `jochenschultz` as their NuGet author. The existing trusted publishing policy is configured for repository owner `debuggerone`, repository `e-invoice-validator`, workflow `release.yml` and environment `release` and permits all seventeen IDs: `EInvoice.Validation`, `EInvoice.Validation.Abstractions`, `EInvoice.Validation.Engine`, `EInvoice.Schematron`, `EInvoice.Validator.SDK`, `EInvoice.Edifact`, `EInvoice.Core`, `EInvoice.Formats.Xml`, `EInvoice.Erp`, `EInvoice.Profiles`, `EInvoice.Testing`, `EInvoice.Pdf`, `EInvoice.Countries.France`, `EInvoice.Countries.France.Pdf`, `Peppol.Core`, `Peppol.Discovery` and `Peppol.Client`. The policy is managed on NuGet.org. The publish step exchanges the GitHub identity for a short-lived NuGet API key. [NuGet trusted publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
 
 For author signatures, configure `NUGET_SIGNING_PFX_BASE64` and `NUGET_SIGNING_PASSWORD` as protected secrets. The private key file is created with restricted permissions under the job's project-local `var/` and removed after signing. The timestamp service and code-signing certificate must be trusted by the release environment. The release workflow can also publish packages with GitHub provenance attestation as described below. See [Microsoft's NuGet signing documentation](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-sign) for certificate and trust requirements.
 
@@ -34,7 +59,7 @@ The deployment verifies the artifact checksum, image ID and source revision befo
 
 The package job restores the application and test dependency graphs in locked mode, inventories production NuGet dependencies as CycloneDX (with resolved package SHA-512 hashes), and fails on advisory findings from the NuGet vulnerability report. The generated SBOM, advisory report and license inventory are included in the checksum-verified release artifacts. The GitHub-attested release mode attests the output files; downstream users should verify the attestation and checksums before consuming them. The inventory covers the restored .NET dependency graph, not OS packages in the container or separately installed rule assets. Restore a fresh graph for new runtimes or dependency updates and review the changed lock files and licenses.
 
-The v0.6.0 release gate must rebuild all seventeen NuGet packages from two clean source archives and compare every ZIP member's name and content hash. NuGet ZIP timestamps can differ, so this is not byte-for-byte archive reproducibility or an independent toolchain audit. The release attestation and `SHA256SUMS` refer to the exact published bytes, not the normalized comparison.
+The package release gate must rebuild all seventeen NuGet packages from two clean source archives and compare every ZIP member's name and content hash. NuGet ZIP timestamps can differ, so this is not byte-for-byte archive reproducibility or an independent toolchain audit. The release attestation and `SHA256SUMS` refer to the exact published bytes, not the normalized comparison.
 
 The libraries target both `net10.0` and `net11.0`. The pinned .NET 11 SDK builds both; the .NET 10 runtime is also required to execute the default application and test target. CI tests both targets on Linux and Windows by setting `EInvoiceTargetFramework` to `net10.0` or `net11.0`. The packaged API container deliberately uses .NET 10.
 
@@ -42,7 +67,7 @@ When target frameworks or dependencies change, dispatch `framework-locks.yml` at
 
 A separate [hardened Compose profile](hardened-compose.md) adds container limits and requires a bubblewrap preflight and worker namespace. It builds a derived image and is not deployed by the release script; review, inventory and deploy that image separately as described there.
 
-The EDIFACT package is a v0.6.0 addition. The package workflow includes EDIFACT and the dependency inventory pins its package and notices. The assembled .NET 11 lock graph and all release wiring must be verified at integration before any release. Directory archives are supplied separately; see [EDIFACT directory licensing](edifact-directories.md).
+The EDIFACT package is a v0.6.0 addition. The package workflow includes EDIFACT and the dependency inventory pins its package and notices. Verify locked restores for both target frameworks on each candidate. Directory archives are supplied separately; see [EDIFACT directory licensing](edifact-directories.md).
 
 For a Docker-only release, the `Publish validated Docker image` workflow
 requires a successful complete validation batch for the same commit, verifies

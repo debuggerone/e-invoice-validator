@@ -16,6 +16,7 @@ permissions:
   contents: read
   actions: read
   packages: write
+  issues: read
 
 concurrency:
   group: einvoice-docker-release
@@ -30,6 +31,7 @@ jobs:
       VALIDATION_RUN: ${{ inputs.validation_run_id }}
       RELEASE_VERSION: ${{ inputs.version }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Require a successful validation batch for this commit
         shell: bash
         run: |
@@ -40,6 +42,12 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VALIDATION_RUN" | jq -e \
             --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" --argjson workflow "$workflow_id" \
             '.status == "completed" and .conclusion == "success" and .event == "workflow_dispatch" and .head_sha == $sha and .workflow_id == $workflow and .head_repository.full_name == $repo' > /dev/null
+      - name: Require scoped approval for stable publication
+        env:
+          STABLE_APPROVAL_COMMENT: ${{ vars.STABLE_APPROVAL_COMMENT }}
+          RELEASE_MODE: docker
+          RELEASE_RUN: ${{ inputs.validation_run_id }}
+        run: python3 scripts/stable-release.py
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           github-token: ${{ github.token }}

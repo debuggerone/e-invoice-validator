@@ -1,0 +1,121 @@
+{
+  "baseline": "0.6.1",
+  "packages": {
+    "EInvoice.Core": {
+      "sha256": "584385eb6361b781a20db4845c896ecfe697b8cf442ef8e960b2bdb2a9c39314",
+      "dependencies": {
+        "EInvoice.Validation.Abstractions": "self"
+      }
+    },
+    "EInvoice.Countries.France": {
+      "sha256": "18dcc551c94469534eeb803a4204b2533aa7ed096ad1cc0ea6d3560b45b68ac7",
+      "dependencies": {
+        "EInvoice.Formats.Xml": "self",
+        "EInvoice.Validation": "self"
+      }
+    },
+    "EInvoice.Countries.France.Pdf": {
+      "sha256": "64496a3b73942d14800be914c058fcaa374838bcc2df4b1ff0b31e3a7edde2cf",
+      "dependencies": {
+        "EInvoice.Countries.France": "self",
+        "EInvoice.Pdf": "self"
+      }
+    },
+    "EInvoice.Edifact": {
+      "sha256": "0799a89f586d0d80757e40e514e6399b139d2d7e6354b226bb32384f801f2cd6",
+      "dependencies": {
+        "EInvoice.Formats.Xml": "self",
+        "indice.Edi": "1.12.0"
+      }
+    },
+    "EInvoice.Erp": {
+      "sha256": "40d584256b9f463302ef17b65757038f0d16827ee61a8c3ab4273abeb55ad92d",
+      "dependencies": {
+        "EInvoice.Formats.Xml": "self"
+      }
+    },
+    "EInvoice.Formats.Xml": {
+      "sha256": "a12eace60c2f5ce7feaec46afb1f45b45b51037bcdb0fdc5ca51b4ae90b01499",
+      "dependencies": {
+        "EInvoice.Core": "self"
+      }
+    },
+    "EInvoice.Pdf": {
+      "sha256": "6a26da4f57d4c4ef6b44ce9c5d24df6432d515a1c990a8b809fc7b345f9ad86f",
+      "dependencies": {
+        "EInvoice.Formats.Xml": "self"
+      }
+    },
+    "EInvoice.Profiles": {
+      "sha256": "985c67c0130c64a7e221ed592da3a8c6d2e75d00700c7d701ca36297d3e63f78",
+      "dependencies": {
+        "EInvoice.Validation": "self"
+      }
+    },
+    "EInvoice.Schematron": {
+      "sha256": "826f041b9482af4bb036620c06c794deaf023e7603e634c3299e35c2eb40281a",
+      "dependencies": {
+        "EInvoice.Validation.Abstractions": "self",
+        "SaxonCS-HE": "13.1.0"
+      }
+    },
+    "EInvoice.Testing": {
+      "sha256": "b559e2b0534080d19f57757bd4321399aa8d9b989219de551d083d71d91a32ca",
+      "dependencies": {
+        "EInvoice.Validation.Abstractions": "self"
+      }
+    },
+    "EInvoice.Validation": {
+      "sha256": "530c4ca676201b748520d0d4c99d953724e1ef89523683ea15bb4e3dbd78c519",
+      "dependencies": {
+        "EInvoice.Schematron": "self",
+        "EInvoice.Validation.Abstractions": "self",
+        "EInvoice.Validation.Engine": "self"
+      }
+    },
+    "EInvoice.Validation.Abstractions": {
+      "sha256": "39bed04bda97f8db81c9fae44a6539c0695c78f325e3bcbe936b62f9a3063fcf",
+      "dependencies": {}
+    },
+    "EInvoice.Validation.Engine": {
+      "sha256": "77557d8886f96220d0c2611c46864b109d33f54602ad040acbd48b2e93b8ac04",
+      "dependencies": {
+        "EInvoice.Validation.Abstractions": "self"
+      }
+    },
+    "EInvoice.Validator.SDK": {
+      "sha256": "12b012eedf90c215afc59c5d4056ed528dc7b6035242ef5f8b31ecf377a2dbd2",
+      "dependencies": {
+        "EInvoice.Core": "self",
+        "EInvoice.Countries.France.Pdf": "self",
+        "EInvoice.Countries.France": "self",
+        "EInvoice.Erp": "self",
+        "EInvoice.Formats.Xml": "self",
+        "EInvoice.Pdf": "self",
+        "EInvoice.Profiles": "self",
+        "EInvoice.Validation": "self",
+        "Peppol.Client": "self",
+        "Peppol.Discovery": "self"
+      }
+    },
+    "Peppol.Client": {
+      "sha256": "ca581ae0754ef73a60d73c1ccc506afb6c3d874067f2059e24056bacd0a7d3a7",
+      "dependencies": {
+        "EInvoice.Validation": "self",
+        "Peppol.Core": "self",
+        "Peppol.Discovery": "self",
+        "System.Security.Cryptography.Xml": "10.0.13"
+      }
+    },
+    "Peppol.Core": {
+      "sha256": "35dc409161a89ab02661b8d03be2821b7f8e13dae725e500632edb48dbd877a4",
+      "dependencies": {}
+    },
+    "Peppol.Discovery": {
+      "sha256": "fe522c3cdee61edc2c7c2093da2016662e64419cc1f3e3ac2c01fed30247c2b6",
+      "dependencies": {
+        "Peppol.Core": "self"
+      }
+    }
+  }
+}

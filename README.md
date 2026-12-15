@@ -15,7 +15,9 @@ E-Invoice Validator is an e-invoicing platform for validation, invoice generatio
 
 The diagram shows the platform's integration paths, components and formats. Availability and coverage depend on the release and selected rule packages; see the [roadmap](#project-roadmap) and [formats and integrations](#formats-and-integrations).
 
-[Release v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) adds versioned PINT profiles, French invoice and lifecycle rule packages, and NativeAOT CLI frontends for Linux and Windows with a separate managed validation worker. The [validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48622253549) passed for the release commit.
+[Release v0.6.1](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.1) includes the offline XML inspection regression suite. The [release validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) passed. Choose the [standalone validator or modular SDK](docs/release-evidence.md#package-scope) for .NET 10 and 11.
+
+**Planning an upgrade?** Start with [API compatibility and migration](docs/api-compatibility.md), [platform and profile evidence](docs/release-evidence.md) and [maintenance and LTS](docs/lts.md) · [Betrieb und Wartung auf Deutsch](docs/wartung.md). The latest 0.x release receives fixes. Enterprise LTS starts with an explicit designation.
 
 ## Project Roadmap
 
@@ -23,6 +25,7 @@ The diagram shows the platform's integration paths, components and formats. Avai
 | --- | --- | --- |
 | [v0.5.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.5.0) | Validation, SDK, invoice issuance and interoperability foundations | Released |
 | [v0.6.0](https://github.com/debuggerone/e-invoice-validator/milestone/4) | French e-invoicing, EDIFACT D96A/D22A, JSON integration, CLI/API and Docker | Released |
+| [v0.6.1](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.1) | Offline browser XML inspection regression coverage | Released |
 | [v0.7.0](https://github.com/debuggerone/e-invoice-validator/milestone/3) | Commercial integration, connectivity, OEM distribution and ERP reference integrations | Planned |
 | [v1.0.0](https://github.com/debuggerone/e-invoice-validator/milestone/5) | Stable production release, independent security review and long-term compatibility | Planned |
 
@@ -81,7 +84,7 @@ hybrid PDF extraction.
 
 ## Install packages
 
-The published v0.6.0 packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.
+The published v0.6.1 packages target .NET 10 and .NET 11. To validate invoices in an existing application, install the standalone engine from NuGet.org.
 
 ```bash
 dotnet add package EInvoice.Validation
