@@ -10,7 +10,7 @@ The HTTP contract is versioned under `/v1`. Clients should ignore unrecognized r
 
 ## Public API baseline
 
-All 17 modules use the [published 0.6.1 package set](../resources/compatibility/packages.json) as the comparison point. Package CI verifies each SHA-256 before .NET package validation checks removed members, signatures and parameter names. The graph check compares every direct dependency and version in both framework groups, rejects cycles and enforces the reviewed package inventory. Clean restores check the actual transitive closure of standalone validation. [Module and platform matrix](release-evidence.md)
+All 17 modules use the [published 1.0.0 LTS package set](../resources/compatibility/packages.json) as the comparison point. Package CI verifies each SHA-256 before .NET package validation checks removed members, signatures and parameter names. The graph check compares every direct dependency and version in both framework groups, rejects cycles and enforces the reviewed package inventory. Clean restores check the actual transitive closure of standalone validation. [Module and platform matrix](release-evidence.md)
 
 For .NET 10 and 11 the job publishes standalone validation, core model and ERP consumers against the old feed and candidate feed in separate caches. It runs both builds, then runs the original application assembly with the candidate runtime graph. This exercises representative binary and source upgrades. It cannot prove behavioral parity for every application. Keep project-specific regression fixtures.
 
@@ -24,7 +24,7 @@ For an upgrade, pin the installed version, target and rule digest. Keep a restor
 
 `Ebms3Envelope.Create` continues to construct the generic ebMS header. The Peppol transport uses `PeppolAs4Envelope` with explicit Access Point identities. A caller of the original two-argument `PinnedCertificateReceiptVerifier` can verify the signature but must provide an outbound evidence validator through the three-argument constructor to confirm delivery. Applications must check the receipt result before changing delivery state.
 
-At the first published stable version, review migration notes and advance the baseline to the exact released package set. [Microsoft .NET package validation](https://learn.microsoft.com/en-us/dotnet/fundamentals/apicompat/package-validation/overview)
+The [1.0.0 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/49614484800) compared against 0.6.1. Subsequent builds use the release hashes of 1.0.0. [Microsoft .NET package validation](https://learn.microsoft.com/en-us/dotnet/fundamentals/apicompat/package-validation/overview)
 
 ## Module release lines
 

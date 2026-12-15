@@ -2,7 +2,7 @@
 
 [Policy](lts.md) · [Deutsch](wartung.md) · [Compatibility](api-compatibility.md) · [Release history](https://github.com/debuggerone/e-invoice-validator/releases)
 
-**[1.0.x library LTS](lts-1.0.md)** covers the 17 modules below upon release. The final validation index and rule matrix ship with the GitHub release. Historical benchmark and profile observations use the [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. Independent security reviews are voluntary contributions tracked in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103). Evidence from a different revision cannot approve a candidate.
+**[1.0.x library LTS](lts-1.0.md)** covers the 17 modules below. The [1.0.0 batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/49614484800) passed all 39 jobs. The [release](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) includes the validation index and rule matrix. The CEN and KoSIT comparisons recorded zero mismatches across 1,140 and 94 cases respectively. Historical benchmark and profile observations use the [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. Independent security reviews are voluntary contributions tracked in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103). Evidence from a different revision cannot approve a candidate.
 
 ## Package scope
 

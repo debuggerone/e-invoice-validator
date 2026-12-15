@@ -77,7 +77,14 @@ no new invoicing standard is required.
 
 ## Docker API: JSON in, invoice out
 
-The published image is `ghcr.io/debuggerone/e-invoice-validator:1.0.0`.
+The published image is `ghcr.io/debuggerone/e-invoice-validator:1.0.0`. Pin its OCI index by digest for reproducible deployments.
+
+```sh
+docker pull ghcr.io/debuggerone/e-invoice-validator@sha256:7104a54330a5152f32b21c4f5492fd917db6bdcb6c04a470f1bfacde86b6c944
+```
+
+[Validated image publication](https://github.com/debuggerone/e-invoice-validator/actions/runs/49616698897) · [Archive provenance](https://github.com/debuggerone/e-invoice-validator/attestations/81789259)
+
 The API uses the existing JSON-v1 contract; no additional e-invoicing standard
 is introduced. Start the Docker service with a separately provisioned rule
 package and bearer key as described in [API deployment](api.md). Supply the
