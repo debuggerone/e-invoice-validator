@@ -12,6 +12,19 @@ from concurrent.futures import ThreadPoolExecutor
 cli, work = map(Path, sys.argv[1:])
 root = Path(__file__).resolve().parents[3]
 index = json.loads((root / 'resources/france/afnor-1.5-examples-index.json').read_text(encoding='utf-8'))
+def equal_uc13_field(key, ubl, cii):
+    if key != 'Details':
+        return ubl == cii
+    # In the pinned UC13 pair UBL carries gross price in a zero allowance.
+    # CII uses a separate gross price element without any price adjustment.
+    # Assert both original representations before comparing all other fields.
+    return len(ubl) == len(cii) and all(
+        left['Allowances'] == [0] and right['Allowances'] == [] and
+        left['GrossUnitPrice'] == left['UnitPrice'] and left['GrossUnitPrice'] is not None and
+        {**left, 'Allowances': []} == right
+        for left, right in zip(ubl, cii))
+
+
 def replay_example(indexed_sample):
     number, sample = indexed_sample
     results = []
@@ -153,7 +166,7 @@ def replay_example(indexed_sample):
                                   'AccountingCurrencyVatAmount', 'NetAmount', 'GrossAmount', 'PreviousInvoiceId',
                                   'PreviousInvoiceDate', 'Details', 'TaxBreakdowns')
                     valid = (result.returncode == 0 and payload.get('scope') == 'structured-intermediate-views' and
-                             cii_result.returncode == 0 and all(payload[side][key] == cii_payload[side][key] for side in ('SelfBilled', 'Inverse') for key in comparable) and
+                             cii_result.returncode == 0 and all(equal_uc13_field(key, payload[side][key], cii_payload[side][key]) for side in ('SelfBilled', 'Inverse') for key in comparable) and
                              len(main.get('SourceSha256', '')) == 64 and len(main.get('GroupGrossEvidenceSha256', '')) == 64 and
                              main['GroupGrossEvidenceSha256'] == inverse['GroupGrossEvidenceSha256'] and
                              main['Seller']['Id'] == inverse['Buyer']['Id'] and main['Buyer']['Id'] == inverse['Seller']['Id'] and
