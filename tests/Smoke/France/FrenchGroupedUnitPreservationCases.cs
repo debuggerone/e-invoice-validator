@@ -49,7 +49,7 @@ internal static class FrenchGroupedUnitPreservationCases
         var explicitUnits = FrenchGroupedMappingResultBuilder15.CreateUnits(bytes, ublGroupGrossAmounts: new Dictionary<string, string> { ["1"] = "100" });
         check(explicitUnits.Complete && !explicitUnits.FullCoverageEstablished && explicitUnits.Issues.Count == 0 &&
             explicitUnits.Documents.Single().SourceSha256 == units.Single().SourceSha256,
-            "Grouped unit mapping reports selected completion and source identity");
+            "BR-FR-MVMAP-01 grouped unit mapping reports selected completion and source identity");
         var malformed = Encoding.UTF8.GetBytes("<invalid>");
         var failedUnits = FrenchGroupedMappingResultBuilder15.CreateUnits(malformed);
         var failedFlow = FrenchGroupedMappingResultBuilder15.CreateFlow1(malformed);

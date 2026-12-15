@@ -768,6 +768,25 @@ try
     TraceSuite("Documents.IssuanceSafety", () => SmokeCases.Documents.IssuanceSafetyCases.Run(Check));
     var peppol = TraceSuite("Peppol.Cases", () => SmokeCases.Peppol.Cases.Run(Check));
     var france = TraceSuite("France.LifecycleStatus", () => FrenchLifecycleSmokeCases.Run(folder));
+    int FrenchSuite(string name, Action<Action<bool, string>> run) => TraceSuite("France." + name, () =>
+    {
+        var count = 0;
+        var failures = new List<string>();
+        run((ok, description) =>
+        {
+            count++;
+            if (!ok) failures.Add(description);
+        });
+        if (failures.Count != 0)
+            throw new Exception(string.Join(Environment.NewLine, failures));
+        return count;
+    });
+    france += FrenchSuite("Invoice", FrenchLtsInvoiceCases.Run);
+    france += FrenchSuite("Amounts", SmokeCases.France.FrenchLtsAmountsCases.Run);
+    france += FrenchSuite("Chorus", SmokeCases.France.FrenchLtsChorusCases.Run);
+    france += FrenchSuite("Cdar", SmokeCases.France.FrenchLtsCdarCases.Run);
+    france += FrenchSuite("Reporting", SmokeCases.France.FrenchLtsReportingCases.Run);
+    france += FrenchSuite("Packages", SmokeCases.France.FrenchLtsPackageCases.Run);
     Console.WriteLine($"Executed {cases.Length + 26 + additional + diagnostics + profiles + registry + portable + assets + schemaCases + documents + modular + peppol + france} validation cases.");
     if (suiteFailures.Count != 0)
         throw new Exception("Smoke suites failed: " + string.Join(", ", suiteFailures));

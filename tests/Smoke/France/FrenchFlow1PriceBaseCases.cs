@@ -31,7 +31,7 @@ internal static class FrenchFlow1PriceBaseCases
             (string?)mapped.Element(ram + "ChargeAmount")?.Attribute("currencyID") == "EUR" &&
             (string?)mapped.Element(ram + "BasisQuantity") == "4" &&
             (string?)mapped.Element(ram + "BasisQuantity")?.Attribute("unitCode") == "C62",
-            "Flow 1 preserves the gross basis and the effective net price when filling a missing CII gross amount");
+            "BR-FR-MAP-21 flow 1 preserves the gross basis and the effective net price when filling a missing CII gross amount");
         gross.Element(ram + "BasisQuantity")!.Value = "1";
         net.Element(ram + "BasisQuantity")!.Value = "3";
         net.Element(ram + "ChargeAmount")!.Value = "1";

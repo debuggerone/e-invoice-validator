@@ -66,7 +66,12 @@ internal static class FrenchOrdinaryReportingCases
                 (string?)report?.Descendants("TaxExemptionReason").SingleOrDefault() == "Verified exemption" &&
                 (string?)report?.Descendants("IncludedNote").SingleOrDefault()?.Element("Content") == "Legal note" &&
                 (string?)report?.Descendants("Line").SingleOrDefault()?.Element("Price")?.Element("AllowanceChargeBaseAmount") == "100",
-                "Ordinary UBL and CII invoices map source VATEX, notes and gross fallback into 10.1");
+                "BR-FR-MAP-22 ordinary UBL and CII invoices map source VATEX, notes and gross fallback into 10.1");
+            var product = invoice with { Lines = [invoice.Lines[0] with { SellerItemId = "ITEM-PRIVATE" }] };
+            var productResult = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(product), context);
+            check(!productResult.Complete && productResult.Document is null &&
+                productResult.Issues.Any(i => i.Rule == "BR-FR-MAP-13" && !i.Message.Contains("ITEM-PRIVATE", StringComparison.Ordinal)),
+                $"BR-FR-MAP-13 reports an unrepresentable {syntax} product identifier without disclosing it");
             var foreignSeller = seller with { VatId = "DE123456789", CountryCode = "DE" };
             var foreignInvoice = invoice with { Seller = foreignSeller };
             var foreignMapped = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(foreignInvoice), context with { SellerIdScheme = "0223" });
@@ -114,7 +119,7 @@ internal static class FrenchOrdinaryReportingCases
             check(mappedDelivery.Complete && (string?)representative == "FRREP" &&
                 (string?)representative?.Attribute("schemeId") == (syntax == InvoiceSyntax.CrossIndustryInvoice ? "VA" : "VAT") &&
                 (string?)deliveryXml?.Descendants("Delivery").SingleOrDefault()?.Element("Location")?.Element("LineThree") == "Third",
-                "Tax representative scheme and third delivery address line are preserved");
+                "BR-FR-MAP-10 tax representative scheme and third delivery address line are preserved");
             if (syntax == InvoiceSyntax.CrossIndustryInvoice)
             {
                 var priceLine = new InvoiceLine("1", "Consulting", 2m, "C62", 50m, 100m, "E", 0m, "VAT", PriceBaseQuantity: 1m, PriceBaseUnitCode: "C62")
@@ -172,6 +177,18 @@ internal static class FrenchOrdinaryReportingCases
                 XNamespace cbc = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2";
                 var source = XDocument.Parse(Encoding.UTF8.GetString(bytes));
                 var sourceLine = source.Root!.Element(cac + "InvoiceLine")!;
+                var info = new XElement(sourceLine);
+                info.Element(cbc + "ID")!.Value = "INFO-2";
+                info.Element(cac + "Item")!.AddBeforeSelf(new XElement(cac + "BillingReference",
+                    new XElement(cac + "InvoiceDocumentReference", new XElement(cbc + "ID", "INV-1"),
+                        new XElement(cbc + "DocumentStatusCode", "INFORMATION"))));
+                var withInfo = new XDocument(source);
+                withInfo.Root!.Add(info);
+                var filtered = FrenchInvoice15Flow1Builder.Create(Encoding.UTF8.GetBytes(withInfo.ToString(SaveOptions.DisableFormatting)),
+                    new Dictionary<string, string> { ["VATEX-TEST"] = "Verified exemption" });
+                var flowLines = XDocument.Parse(Encoding.UTF8.GetString(filtered.Xml)).Descendants(cac + "InvoiceLine");
+                check(flowLines.Select(l => (string?)l.Element(cbc + "ID")).SequenceEqual(["1"]),
+                    "BR-FR-MAP-24 excludes information lines while retaining ordinary invoice lines");
                 sourceLine.Add(new XElement(cac + "Delivery", new XElement(cac + "DeliveryLocation",
                     new XElement(cbc + "ID", new XAttribute("schemeID", "0088"), "123"),
                     new XElement(cac + "Address", new XElement(cac + "Country", new XElement(cbc + "IdentificationCode", "FR"))))));
@@ -183,7 +200,7 @@ internal static class FrenchOrdinaryReportingCases
                 check(mapped.Complete && (string?)outputLine?.Element("Delivery")?.Element("Location")?.Element("LineOne") == "-" &&
                     (string?)outputLine?.Element("ReferencedDocument")?.Element("ID") == "OLD-1" &&
                     (string?)outputLine?.Element("ReferencedDocument")?.Element("IssueDate") == "20261001",
-                    "UBL line delivery and prior invoice reference are mapped without the global location ID");
+                    "BR-FR-MAP-11 UBL line delivery and prior invoice reference are mapped without the global location ID");
                 sourceLine.Element(cac + "Delivery")!.Add(new XElement(cbc + "ActualDeliveryDate", "2026-12-01"));
                 var unknown = FrenchOrdinaryInvoiceReporting15.Create(Encoding.UTF8.GetBytes(source.ToString(SaveOptions.DisableFormatting)), context);
                 check(!unknown.Complete && unknown.Document is null, "Unmapped UBL line delivery data remains incomplete");

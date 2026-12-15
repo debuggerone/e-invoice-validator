@@ -40,7 +40,7 @@ internal static class FrenchGroupedReportingCases
             mapped.Documents.All(d => d.SourceSha256 == hash && !d.Document.FullCoverageEstablished) &&
             mapped.Issues.Any(issue => issue.Message.Contains("item details and identifiers", StringComparison.Ordinal)) &&
             mapped.Issues.Any(issue => issue.Message.Contains("party address and endpoint", StringComparison.Ordinal)),
-            "Grouped views produce separately enveloped source-bound reporting documents");
+            "BR-FR-MVMAP-02 grouped views produce separately enveloped source-bound reporting documents");
         var noReferences = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context with
         { HeaderReferences = new FrenchGroupedHeaderReferenceContext15(hash, new Dictionary<string, bool>()) });
         var inventedReference = FrenchGroupedInvoiceReporting15.CreateFromViews(source, [first, second], context with
