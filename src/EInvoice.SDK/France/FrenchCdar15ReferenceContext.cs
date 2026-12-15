@@ -107,14 +107,14 @@ public static class FrenchCdar15ReferenceContext
                         var format = (string?)date.Attribute("format");
                         DateOnly parsed = default;
                         var valid = format == "102" && DateOnly.TryParseExact(date.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed);
-                        if (format == "204" && DateTime.TryParseExact(date.Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp))
+                        if (format == "204" && FrenchCdarTimestamp.TryParse(date.Value, out var timestamp))
                         { valid = true; parsed = DateOnly.FromDateTime(timestamp); }
                         var expectedDate = facts?.ReferencedDate;
                         var expectedTimestamp = facts?.ReferencedTimestamp;
                         var timeBased = subject is FrenchStatusSubject.EReportingIn or FrenchStatusSubject.EReportingRe or FrenchStatusSubject.LifecycleMessage;
                         DateTime expectedTime = default;
                         var expectedTimeValid = expectedTimestamp is not null && expectedTimestamp.Length == 14 &&
-                            DateTime.TryParseExact(expectedTimestamp, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out expectedTime);
+                            FrenchCdarTimestamp.TryParse(expectedTimestamp, out expectedTime);
                         if (timeBased && expectedTimestamp is not null && !expectedTimeValid) { complete = false; expectedDate = null; }
                         if (timeBased && expectedTimeValid)
                         {

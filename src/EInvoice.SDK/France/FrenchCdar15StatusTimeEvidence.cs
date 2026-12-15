@@ -1,5 +1,4 @@
 // Reconciles status-timestamp time-basis evidence without choosing between conflicting specifications.
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
@@ -115,8 +114,7 @@ public static class FrenchCdar15StatusTimeEvidence
 
     private static bool ValidTimestamp(XElement value) => !value.HasElements && (string?)value.Attribute("format") == "204" &&
         !value.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "format") &&
-        value.Value.Length == 14 && value.Value.All(char.IsAsciiDigit) &&
-        DateTime.TryParseExact(value.Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+        FrenchCdarTimestamp.TryParse(value.Value, out _);
 
     private static FrenchCdar15SupplementResult Incomplete() => new(false,
         [new Issue("france-cdar-1.5", "information", "The status time basis or the applicable interpretation is uncertain or not bound to this message.", "BR-FR-CDV-18")]);

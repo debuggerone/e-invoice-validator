@@ -46,7 +46,7 @@ public static class FrenchCdar15TimestampContext
                 var values = selected[0].Elements(Udt + "DateTimeString").Take(2).ToArray();
                 if (values.Length > 1 || values.Any(v => v.HasElements)) { complete = false; return; }
                 if (values.Length == 0 || (string?)values[0].Attribute("format") != "204" ||
-                    values[0].Value.Length != 14 || !DateTime.TryParseExact(values[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    !FrenchCdarTimestamp.TryParse(values[0].Value, out _))
                 {
                     if (issues.Count < 999) issues.Add(new Issue("france-cdar-1.5", "error", "The public-platform timestamp requires a valid value and format 204: " + key + ".", "FR-PPF-G7-06"));
                     else complete = false;

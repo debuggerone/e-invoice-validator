@@ -63,6 +63,9 @@ internal static class FrenchLtsCdarCases
         foreach (var (timestamp, format, valid) in new[]
         {
             ("20280229235959", "204", true),
+            ("20280301000000", "204", true),
+            ("20280229236000", "204", false),
+            ("20280229240001", "204", false),
             ("20270229235959", "204", false),
             ("20280229240000", "204", false),
             ("20280229235960", "204", false),
