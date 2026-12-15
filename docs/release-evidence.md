@@ -2,7 +2,7 @@
 
 [Policy](lts.md) · [Deutsch](wartung.md) · [Compatibility](api-compatibility.md) · [Release history](https://github.com/debuggerone/e-invoice-validator/releases)
 
-**Decision for 1.0 — hold.** All rows below use the historical [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. No row has stable approval, an independent [#103 assessment](https://github.com/debuggerone/e-invoice-validator/issues/103) or an active support term. Evidence from a different revision cannot approve a candidate.
+**Decision for 1.0 — hold.** All rows below use the historical [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. No row has stable approval or an active support term. Independent security reviews are voluntary contributions tracked in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103). Evidence from a different revision cannot approve a candidate.
 
 ## Package scope
 
@@ -32,7 +32,7 @@ All rows target net10.0 and net11.0. Candidate means released for evaluation on 
 
 | Target | Components and historical evidence | Outstanding qualification |
 | --- | --- | --- |
-| Linux x64 | Managed libraries, CLI, worker, NativeAOT frontend, API container, offline ERP bundle | Fresh clean upgrade, offline restore and independent review |
+| Linux x64 | Managed libraries, CLI, worker, NativeAOT frontend, API container, offline ERP bundle | Fresh clean upgrade and offline restore |
 | Windows x64 | Managed smoke, NativeAOT frontend, ERP bundle and isolation checks | Installed consumer upgrade and recovery |
 | macOS x64 and ARM64, Linux and Windows ARM64 | Target platforms | Native dependencies, installation, isolation, performance and recovery unverified |
 | Linux Docker | Local REST API and mounted rule bundle | Image signature, isolated hosting review and recovery |
@@ -99,4 +99,4 @@ Generation, PDF and transport budgets await paired measurements. Run each propos
 
 ## Decision record for each candidate
 
-Archive a row per package × profile/edition × platform with commit, artifact digest, rule manifest digest, fixture source and rights, exact runtime, CI run, applicable gate results, unavailable evidence and risks, review and retest links, documentation languages, decision owner and date. Include signing and restore evidence, capacity, exceptions and term dates. Preserve the previous record when advancing the baseline. An empty field blocks the corresponding claim.
+Archive a row per package × profile/edition × platform with commit, artifact digest, rule manifest digest, fixture source and rights, exact runtime, CI run, applicable gate results, unavailable evidence and risks, applicable retest links, documentation languages, decision owner and date. Include signing and restore evidence, capacity, exceptions and term dates. Preserve the previous record when advancing the baseline. An empty field blocks the corresponding claim.

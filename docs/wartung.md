@@ -2,7 +2,7 @@
 
 [Technische Referenz auf Englisch](lts.md) · [Paket- und Plattformmatrix](release-evidence.md) · [Schnittstellen](api-compatibility.md)
 
-**Aktueller Stand.** Für 0.x erhält der jeweils neueste Release Korrekturen. Derzeit hat kein Paket eine laufende LTS-Frist. Die Matrix führt alle 17 Pakete als Kandidaten. Der Abschluss einer unabhängigen Prüfung nach [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) steht aus.
+**Aktueller Stand.** Für 0.x erhält der jeweils neueste Release Korrekturen. Derzeit hat kein Paket eine laufende LTS-Frist. Die Matrix führt alle 17 Pakete als Kandidaten. Unabhängige Sicherheitsprüfungen sind freiwillig und keine Voraussetzung für eine stabile Version oder LTS. Wer mitprüfen möchte, findet in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) Hinweise zum Vorgehen.
 
 ## Einbindung und Fehlerbehandlung
 

@@ -12,7 +12,7 @@ The next candidate compares all 17 packages with 0.6.1, exercises source and bin
 
 For an internal candidate dispatch Package with version `1.0.0-rc.1`. For publication run the complete Validation batch with the exact final version on the intended commit. Never promote a differently versioned artifact. Retain the graph, consumer and clean rebuild logs, rule and reference results, upgrade notes and signed evidence. Keep historical release packages available for baseline verification.
 
-For stable versions from 1.0, complete #103, #111 and #126. The maintainer posts a plain JSON decision on #126 and sets the release environment variable `STABLE_APPROVAL_COMMENT` to its numeric comment ID. Replace every placeholder in the following example. Link the review, component matrix, staffing decision and integrity record. The decision must match the commit, run, version and channel. Use author signatures for stable NuGet packages. Require independent image signing evidence before authorizing Docker. Clear the variable after publication.
+For stable versions from 1.0, complete #111 and #126. The maintainer posts a plain JSON decision on #126 and sets the release environment variable `STABLE_APPROVAL_COMMENT` to its numeric comment ID. Replace every placeholder in the following example. Link the component matrix, staffing decision and integrity record. The decision must match the commit, run, version and channel. Use author signatures for stable NuGet packages. Require independent image signing evidence before authorizing Docker. Clear the variable after publication.
 
 ```json
 {
@@ -21,7 +21,6 @@ For stable versions from 1.0, complete #103, #111 and #126. The maintainer posts
   "run": "<complete validation run ID>",
   "packages": true,
   "docker": false,
-  "review": "<HTTPS review record>",
   "matrix": "<HTTPS evidence matrix>",
   "capacity": "<HTTPS capacity decision>",
   "integrity": "<HTTPS build and signing record>",

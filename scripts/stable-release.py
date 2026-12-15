@@ -16,7 +16,7 @@ def validate(env, get):
         return
     require(env["RELEASE_MODE"] in ("author-signature", "docker"), "Stable NuGet packages require author signatures")
     scope = "docker" if env["RELEASE_MODE"] == "docker" else "packages"
-    for number in (103, 111, 126):
+    for number in (111, 126):
         issue = get(f"issues/{number}")
         require(issue["state"] == "closed" and issue["state_reason"] == "completed",
                 f"Stable release requires completed issue #{number}")
@@ -29,7 +29,7 @@ def validate(env, get):
     require(decision["version"] == version and decision["commit"] == env["GITHUB_SHA"]
             and str(decision["run"]) == env["RELEASE_RUN"] and decision[scope] is True,
             "Approval does not match the release")
-    for key in ("review", "matrix", "capacity", "integrity"):
+    for key in ("matrix", "capacity", "integrity"):
         link = urlparse(decision[key])
         require(link.scheme == "https" and link.hostname, f"Missing {key} evidence")
     require(isinstance(decision["exceptions"], list), "Explicit exception register required")

@@ -12,7 +12,7 @@ class StableReleaseTests(unittest.TestCase):
                         RELEASE_MODE="author-signature", STABLE_APPROVAL_COMMENT="123")
         self.decision = dict(version="1.0.0", commit="abc", run=42, packages=True, docker=False,
                              exceptions=[], **{k: "https://example.org/" + k for k in
-                                               ("review", "capacity", "matrix", "integrity")})
+                                               ("capacity", "matrix", "integrity")})
 
     def get(self, path):
         if path == "issues/comments/123":
@@ -27,16 +27,31 @@ class StableReleaseTests(unittest.TestCase):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError):
                 validate({**self.env, key: value}, self.get)
 
-    def test_external_review_cannot_be_waived(self):
-        for state in ("open", "closed"):
-            with self.assertRaises(ValueError):
-                validate(self.env, lambda path: dict(state=state, state_reason="not_planned")
-                         if path == "issues/103" else self.get(path))
+    def test_community_review_is_optional_for_both_channels(self):
+        def get_required(path):
+            self.assertNotEqual(path, "issues/103")
+            return self.get(path)
+
+        self.decision["docker"] = True
+        for mode in ("author-signature", "docker"):
+            with self.subTest(mode=mode):
+                validate({**self.env, "RELEASE_MODE": mode}, get_required)
+
+    def test_required_issues_must_be_completed(self):
+        for number in (111, 126):
+            for state in ("open", "closed"):
+                with self.subTest(number=number, state=state), self.assertRaises(ValueError):
+                    validate(self.env, lambda path: dict(state=state, state_reason="not_planned")
+                             if path == f"issues/{number}" else self.get(path))
 
     def test_missing_evidence(self):
-        self.decision["review"] = ""
-        with self.assertRaises(ValueError):
-            validate(self.env, self.get)
+        for key in ("matrix", "capacity", "integrity"):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.decision[key] = ""
+                try:
+                    validate(self.env, self.get)
+                finally:
+                    self.decision[key] = "https://example.org/" + key
 
     def test_prereleases_need_no_stable_decision(self):
         for version in ("0.6.2", "1.0.0-rc.1"):

@@ -27,9 +27,11 @@ The diagram shows the platform's integration paths, components and formats. Avai
 | [v0.6.0](https://github.com/debuggerone/e-invoice-validator/milestone/4) | French e-invoicing, EDIFACT D96A/D22A, JSON integration, CLI/API and Docker | Released |
 | [v0.6.1](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.1) | Offline browser XML inspection regression coverage | Released |
 | [v0.7.0](https://github.com/debuggerone/e-invoice-validator/milestone/3) | Commercial integration, connectivity, OEM distribution and ERP reference integrations | Planned |
-| [v1.0.0](https://github.com/debuggerone/e-invoice-validator/milestone/5) | Stable production release, independent security review and long-term compatibility | Planned |
+| [v1.0.0](https://github.com/debuggerone/e-invoice-validator/milestone/5) | Stable production release and long-term compatibility | Planned |
 
-The project aims to provide a universal, embeddable e-invoicing engine for ERP vendors, accounting software developers, enterprise applications and electronic invoicing service providers. A shared implementation exposes invoice generation, validation, conversion and transport capabilities through native .NET APIs, a standalone CLI and HTTP interfaces. Local, offline and self-hosted deployment remain first-class use cases; hosted services and external transport providers are optional integration targets. Production readiness is established through reproducible conformance evidence, independent interoperability testing and external security review.
+The project aims to provide a universal, embeddable e-invoicing engine for ERP vendors, accounting software developers, enterprise applications and electronic invoicing service providers. A shared implementation exposes invoice generation, validation, conversion and transport capabilities through native .NET APIs, a standalone CLI and HTTP interfaces. Local, offline and self-hosted deployment remain first-class use cases; hosted services and external transport providers are optional integration targets. See the [release criteria](docs/lts.md#release-decision) for the required evidence.
+
+**Help wanted** — Independent security reviews are welcome. Choose a component in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) and [report vulnerabilities privately](SECURITY.md).
 
 ## Docker REST API
 
