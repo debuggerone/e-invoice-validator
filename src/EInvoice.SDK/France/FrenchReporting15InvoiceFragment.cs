@@ -49,7 +49,7 @@ public static class FrenchReporting15InvoiceFragment
             new XElement("TypeCode", rebate?.InvoiceType ?? view.InvoiceType), new XElement("CurrencyCode", view.InvoiceCurrency));
         if (view.DueDate is DateOnly due) invoice.Add(new XElement("DueDate", Date(due)));
         if (view.VatDueDateCode is not null) invoice.Add(new XElement("TaxDueDateTypeCode", FrenchReporting15Mapping.MapVatDueDateCode(view.VatDueDateCode, view.SourceSyntax)));
-        foreach (var note in FrenchReporting15Mapping.MapNotes(view.Notes, includeOtherNotes: true))
+        foreach (var note in FrenchReporting15Mapping.MapNotes(view.Notes, includeOtherNotes: true, rejectTruncation: true))
         {
             var element = new XElement("IncludedNote");
             if (note.SubjectCode is not null) element.Add(new XElement("Subject", note.SubjectCode));
@@ -96,11 +96,11 @@ public static class FrenchReporting15InvoiceFragment
             {
                 var location = new XElement("Location");
                 if (delivery.Street is not null || delivery.Country is not null) location.Add(new XElement("LineOne", LimitOrPlaceholder(delivery.Street, 255)));
-                if (delivery.AdditionalStreet is not null) location.Add(new XElement("LineTwo", FrenchReporting15Mapping.TruncateReportingText(delivery.AdditionalStreet, 255)));
-                if (delivery.ThirdAddressLine is not null) location.Add(new XElement("LineThree", FrenchReporting15Mapping.TruncateReportingText(delivery.ThirdAddressLine, 255)));
+                if (delivery.AdditionalStreet is not null) location.Add(new XElement("LineTwo", RequireFit(delivery.AdditionalStreet, 255)));
+                if (delivery.ThirdAddressLine is not null) location.Add(new XElement("LineThree", RequireFit(delivery.ThirdAddressLine, 255)));
                 if (delivery.City is not null || delivery.Country is not null) location.Add(new XElement("CityName", LimitOrPlaceholder(delivery.City, 255)));
                 if (delivery.PostCode is not null || delivery.Country is not null) location.Add(new XElement("PostalZone", LimitOrPlaceholder(delivery.PostCode, 10)));
-                if (delivery.CountrySubdivision is not null) location.Add(new XElement("CountrySubentity", FrenchReporting15Mapping.TruncateReportingText(delivery.CountrySubdivision, 255)));
+                if (delivery.CountrySubdivision is not null) location.Add(new XElement("CountrySubentity", RequireFit(delivery.CountrySubdivision, 255)));
                 if (delivery.Country is not null) location.Add(new XElement("CountryId", FrenchReporting15Mapping.MapCountry(delivery.Country, delivery.PostCode)));
                 element.Add(location);
             }
@@ -144,7 +144,7 @@ public static class FrenchReporting15InvoiceFragment
                 if (string.IsNullOrWhiteSpace(taxReason)) taxReason = null;
             }
             var exemption = FrenchReporting15Mapping.MapVatExemption(tax.CategoryCode, tax.ExemptionCode, taxReason, view.VatExemptionDescriptions);
-            var reportedReason = string.IsNullOrEmpty(exemption.Reason) ? null : FrenchReporting15Mapping.TruncateReportingText((groupPrefix ?? "") + exemption.Reason);
+            var reportedReason = string.IsNullOrEmpty(exemption.Reason) ? null : RequireFit((groupPrefix ?? "") + exemption.Reason);
             if (exemption.Category == "E" && (string.IsNullOrWhiteSpace(exemption.Code) || reportedReason is null ||
                 reportedReason.AsSpan(groupPrefix?.Length ?? 0).Trim().IsEmpty))
                 throw new InvalidDataException("An exempt reporting tax category requires an exemption code and reason (G1.40).");
@@ -181,7 +181,7 @@ public static class FrenchReporting15InvoiceFragment
                     throw new InvalidDataException("Invalid reporting line note.");
                 var element = new XElement("Note");
                 if (note.SubjectCode is not null) element.Add(new XElement("Code", note.SubjectCode));
-                element.Add(new XElement("Comment", FrenchReporting15Mapping.TruncateReportingText(note.Content)));
+                element.Add(new XElement("Comment", RequireFit(note.Content)));
                 line.Add(element);
             }
             line.Add(new XElement("BilledQuantity", new XAttribute("UnitCode", detail.QuantityUnit), Number(detail.Quantity.Value)));
@@ -209,7 +209,7 @@ public static class FrenchReporting15InvoiceFragment
                     throw new InvalidDataException("The reporting line delivery cannot represent the supplied second or third address line or date.");
                 var deliveryElement = new XElement("Delivery");
                 if (!string.IsNullOrWhiteSpace(lineDelivery.Name))
-                    deliveryElement.Add(new XElement("Name", FrenchReporting15Mapping.TruncateReportingText(lineDelivery.Name, 100)));
+                    deliveryElement.Add(new XElement("Name", RequireFit(lineDelivery.Name, 100)));
                 if (lineDelivery.Street is not null || lineDelivery.AdditionalStreet is not null || lineDelivery.City is not null ||
                     lineDelivery.PostCode is not null || lineDelivery.CountrySubdivision is not null || lineDelivery.Country is not null)
                 {
@@ -220,7 +220,7 @@ public static class FrenchReporting15InvoiceFragment
                         new XElement("CityName", LimitOrPlaceholder(lineDelivery.City, 255)),
                         new XElement("PostalZone", LimitOrPlaceholder(lineDelivery.PostCode, 10)));
                     if (lineDelivery.CountrySubdivision is not null)
-                        location.Add(new XElement("CountrySubentity", FrenchReporting15Mapping.TruncateReportingText(lineDelivery.CountrySubdivision, 255)));
+                        location.Add(new XElement("CountrySubentity", RequireFit(lineDelivery.CountrySubdivision, 255)));
                     location.Add(new XElement("CountryId", FrenchReporting15Mapping.MapCountry(lineDelivery.Country, lineDelivery.PostCode)));
                     deliveryElement.Add(location);
                 }
@@ -256,7 +256,7 @@ public static class FrenchReporting15InvoiceFragment
                 price.Add(new XElement("AllowanceChargeAmount", Number(adjustment)));
             }
             price.Add(new XElement("AllowanceChargeBaseAmount", Number(grossPrice)));
-            line.Add(price, new XElement("Product", new XElement("Name", FrenchReporting15Mapping.TruncateReportingText(detail.Description, 255))));
+            line.Add(price, new XElement("Product", new XElement("Name", RequireFit(detail.Description, 255))));
             invoice.Add(line);
         }
         return invoice;
@@ -278,8 +278,17 @@ public static class FrenchReporting15InvoiceFragment
     }
 
     private static string Date(DateOnly value) => value.ToString("yyyyMMdd", CultureInfo.InvariantCulture);
+    // A report builder must not silently shorten input that callers expect to survive projection.
+    private static string RequireFit(string value, int maximum = 1024)
+    {
+        if (!FrenchBoundedXml.ExceedsCharacterLimit(value, maximum)) return value;
+        var rule = maximum switch { 255 => "BR-FR-MAP-17", 1024 => "BR-FR-MAP-18", 10 => "BR-FR-MAP-19", 100 => "BR-FR-MAP-20",
+            _ => throw new ArgumentOutOfRangeException(nameof(maximum)) };
+        throw new InvalidDataException($"Reporting text would exceed {maximum} characters ({rule}).");
+    }
+
     private static string LimitOrPlaceholder(string? value, int maximum) => string.IsNullOrWhiteSpace(value)
-        ? "-" : FrenchReporting15Mapping.TruncateReportingText(value, maximum);
+        ? "-" : RequireFit(value, maximum);
     private static string Number(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);
     private static decimal PerUnit(decimal amount, decimal quantity)
     {

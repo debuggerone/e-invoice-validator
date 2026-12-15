@@ -22,7 +22,7 @@ internal static class FrenchReporting14CalendarDates
             var timestamps = documents.Elements("IssueDateTime").Elements("DateTimeString").Take(2).ToArray();
             if (documents.Length != 1 || timestamps.Length != 1) complete = false;
             else if (timestamps[0].HasElements || timestamps[0].Attributes().Any(a => !a.IsNamespaceDeclaration)) complete = false;
-            else if (!DateTime.TryParseExact(timestamps[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+            else if (!FrenchExchangeTimestamp.TryParse(timestamps[0].Value, out _))
                 issues.Add(new Issue("france-reporting-1.4", "error", "The transmission timestamp is not a valid calendar date and time.", "FR-PPF-G7-53"));
             var reports = root.Elements().Where(e => e.Name == XName.Get("TransactionsReport") || e.Name == XName.Get("PaymentsReport")).Take(2).ToArray();
             if (reports.Length != 1) throw new InvalidDataException();

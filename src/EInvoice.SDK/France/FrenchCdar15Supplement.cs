@@ -125,7 +125,7 @@ public static class FrenchCdar15Supplement
                 var format = (string?)date?.Attribute("format");
                 DateOnly parsed;
                 var valid = date is not null && ((format == "102" && DateOnly.TryParseExact(date.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsed) && parsed == expected) ||
-                    (format == "204" && FrenchCdarTimestamp.TryParse(date.Value, out var timestamp) && DateOnly.FromDateTime(timestamp) == expected));
+                    (format == "204" && FrenchExchangeTimestamp.TryParse(date.Value, out var timestamp) && DateOnly.FromDateTime(timestamp) == expected));
                 if (!valid)
                 {
                     if (issues.Count >= 1000) return Truncated(issues, "The invoice date diagnostic limit was exceeded.");
@@ -240,7 +240,7 @@ public static class FrenchCdar15Supplement
                         var format = (string?)value?.Attribute("format");
                         var matches = value is not null &&
                             ((format == "102" && DateOnly.TryParseExact(value.Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) && date == facts.IssueDate) ||
-                             (format == "204" && FrenchCdarTimestamp.TryParse(value.Value, out var time) && DateOnly.FromDateTime(time) == facts.IssueDate));
+                             (format == "204" && FrenchExchangeTimestamp.TryParse(value.Value, out var time) && DateOnly.FromDateTime(time) == facts.IssueDate));
                         if (!matches)
                         {
                             if (issues.Count >= 999) return Truncated(issues, "The invoice evidence diagnostic limit was exceeded.");
@@ -1047,7 +1047,7 @@ public static class FrenchCdar15Supplement
 
     private static bool ValidDate(string? value, string format) =>
         value is not null && value.Length == format.Length &&
-        (format == "yyyyMMddHHmmss" ? FrenchCdarTimestamp.TryParse(value, out _) :
+        (format == "yyyyMMddHHmmss" ? FrenchExchangeTimestamp.TryParse(value, out _) :
             DateTime.TryParseExact(value, format, CultureInfo.InvariantCulture, DateTimeStyles.None, out _));
 
     internal static bool ValidAmount(string value, int maximumFractionDigits = 2, bool allowNegative = true, int maximumPositions = 19)

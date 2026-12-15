@@ -41,7 +41,7 @@ internal static class FrenchReporting14ControlDates
             var documents = root.Elements("ReportDocument").Take(2).ToArray();
             var timestamps = documents.Elements("IssueDateTime").Elements("DateTimeString").Take(2).ToArray();
             if (documents.Length != 1 || timestamps.Length != 1 || timestamps[0].HasElements ||
-                !DateTime.TryParseExact(timestamps[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var created)) complete = false;
+                !FrenchExchangeTimestamp.TryParse(timestamps[0].Value, out var created)) complete = false;
             else if (timeBasisEvidence is null || !string.Equals(timeBasisEvidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) ||
                 timeBasisEvidence.LocalTimestamp != timestamps[0].Value || !timeBasisEvidence.SameDateBasisAsControl) complete = false;
             else

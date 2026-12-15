@@ -38,7 +38,7 @@ public static class FrenchReporting15Supplement
             try
             {
                 var creationText = Text(Child(Child(Child(root, "ReportDocument"), "IssueDateTime"), "DateTimeString"));
-                creationValid = DateTime.TryParseExact(creationText, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out creation);
+                creationValid = FrenchExchangeTimestamp.TryParse(creationText, out creation);
                 if (!creationValid)
                     issues.Add(new Issue("france-reporting-1.5", "error", "The reporting creation timestamp has an invalid format or calendar value.", "FR-PPF-G7-53"));
             }

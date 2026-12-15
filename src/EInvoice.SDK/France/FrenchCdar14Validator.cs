@@ -364,7 +364,7 @@ public static class FrenchCdar14Validator
                     var values = groups[0].Elements(Udt + "DateTimeString").Take(2).ToArray();
                     if (values.Length > 1 || values.Any(v => v.HasElements)) return;
                     if ((values.Length == 0 || (string?)values[0].Attribute("format") != "204" ||
-                        !FrenchCdarTimestamp.TryParse(values[0].Value, out _)) && issues.Count < 999)
+                        !FrenchExchangeTimestamp.TryParse(values[0].Value, out _)) && issues.Count < 999)
                         issues.Add(new Issue("france-cdar-1.4", "error", "The mapped timestamp requires a valid yyyyMMddHHmmss value and format 204.", rule));
                 }
                 void PartyIdentifiers(IEnumerable<XElement> parties)
@@ -639,19 +639,19 @@ public static class FrenchCdar14Validator
                                     var format = dateValues.Length == 1 ? (string?)dateValues[0].Attribute("format") : null;
                                     var parsedDate = default(DateOnly);
                                     var valid = format == "102" && isInvoiceDate && DateOnly.TryParseExact(value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate);
-                                    if (format == "204" && FrenchCdarTimestamp.TryParse(value, out var parsedTimestamp))
+                                    if (format == "204" && FrenchExchangeTimestamp.TryParse(value, out var parsedTimestamp))
                                     { parsedDate = DateOnly.FromDateTime(parsedTimestamp); valid = true; }
                                     if (!valid && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The referenced business object requires a valid issue date or creation timestamp.", "FR-PPF-G7-31"));
                                     else if (valid && isInvoiceDate && dateFact.ReferencedInvoiceIssueDate is DateOnly expectedDate && parsedDate != expectedDate && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The referenced issue date differs from the authenticated invoice.", "FR-PPF-G7-31"));
                                     else if (valid && !isInvoiceDate && dateFact.ReferencedObjectTimestamp is string expectedTimestamp &&
-                                        FrenchCdarTimestamp.TryParse(expectedTimestamp, out _) &&
+                                        FrenchExchangeTimestamp.TryParse(expectedTimestamp, out _) &&
                                         value != expectedTimestamp && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "error", "The referenced timestamp differs from the authenticated object.", "FR-PPF-G7-31"));
                                     else if (valid && ((isInvoiceDate && dateFact.ReferencedInvoiceIssueDate is null) ||
                                         (!isInvoiceDate && (dateFact.ReferencedObjectTimestamp is null ||
-                                            !FrenchCdarTimestamp.TryParse(dateFact.ReferencedObjectTimestamp, out _)))) &&
+                                            !FrenchExchangeTimestamp.TryParse(dateFact.ReferencedObjectTimestamp, out _)))) &&
                                         unavailableLists.Add("business-object-date-evidence") && issues.Count < 999)
                                         issues.Add(new Issue("france-cdar-1.4", "information", "The referenced business-object date evidence is unavailable.", "FR-PPF-G7-31"));
                                 }
@@ -1742,7 +1742,7 @@ public static class FrenchCdar14Validator
                                         DateOnly actualDate = default;
                                         var format = (string?)dates[0].Attribute("format");
                                         var valid = format == "102" && DateOnly.TryParseExact(dates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out actualDate);
-                                        if (format == "204" && FrenchCdarTimestamp.TryParse(dates[0].Value, out var timestamp))
+                                        if (format == "204" && FrenchExchangeTimestamp.TryParse(dates[0].Value, out var timestamp))
                                         { actualDate = DateOnly.FromDateTime(timestamp); valid = true; }
                                         if (valid && actualDate != expectedDate && issues.Count < 999)
                                             issues.Add(new Issue("france-cdar-1.4", "error", "The reference date differs from the authenticated invoice.", "BR-FR-CDV-11"));
@@ -1990,7 +1990,7 @@ public static class FrenchCdar14Validator
                                         var valid = dates.Length == 1 && ((string?)dates[0].Attribute("format") switch
                                         {
                                             "102" => DateOnly.TryParseExact(dates[0].Value, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _),
-                                            "204" => FrenchCdarTimestamp.TryParse(dates[0].Value, out _),
+                                            "204" => FrenchExchangeTimestamp.TryParse(dates[0].Value, out _),
                                             _ => false
                                         });
                                         if (!valid && issues.Count < 999)

@@ -116,6 +116,18 @@ internal static class FrenchLtsChorusCases
         Expect(check, Ubl(Buyer(buyer)), "BR-FR-CPRO-13", true, "missing both routing alternatives", directory);
         Expect(check, Ubl(Buyer(buyer + service)), "BR-FR-CPRO-13", false, "service code only", directory);
         Expect(check, Ubl(order + Buyer(buyer)), "BR-FR-CPRO-13", false, "purchase order only", directory);
+        var required = directory with { RequiresPurchaseOrder = true, RequiresServiceCode = true };
+        var duplicate = FrenchChorusPro15Supplement.Check(Ubl(order + order + Buyer(buyer)), true, null, required);
+        check(!duplicate.Complete && duplicate.Issues.Any(i => i.Severity == "information" && i.Message.Contains("purchase order")) &&
+            duplicate.Issues.Any(i => i.Rule == "BR-FR-CPRO-11") && !duplicate.Issues.Any(i => i.Rule == "BR-FR-CPRO-12"),
+            "Ambiguous orders leave the independent mandatory service finding intact");
+        Expect(check, Ubl(order + Buyer(buyer + service)), "BR-FR-CPRO-11", true, "ordinal service identity",
+            required with { AllowedServiceCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "accounts" } });
+        var malformed = FrenchChorusPro15Supplement.Check(Ubl(Buyer(Identifier("0009", "INVALID"))), true, null,
+            required with { BuyerSiret = "INVALID" });
+        check(!malformed.Complete && malformed.Issues.Any(i => i.Rule == "BR-FR-CPRO-10") &&
+            !malformed.Issues.Any(i => i.Rule is "BR-FR-CPRO-11" or "BR-FR-CPRO-12" or "BR-FR-CPRO-13"),
+            "Malformed SIRET cannot bind directory requirements even if the supplied key matches");
         var stale = FrenchChorusPro15Supplement.Check(Ubl(Buyer(buyer)), true, null,
             directory with { BuyerSiret = "12345678900002" });
         check(!stale.Complete && !stale.Issues.Any(i => i.Rule == "BR-FR-CPRO-13"),

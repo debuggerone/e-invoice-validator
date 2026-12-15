@@ -464,7 +464,7 @@ public static class FrenchChorusPro15Supplement
             else if (!buyerIdentityAmbiguous && !siretAmbiguous && siret.Length == 1 &&
                 (siret[0].Length != 14 || siret[0].Any(character => character is < '0' or > '9')))
                 Add("BR-FR-CPRO-10", "A buyer SIRET must contain exactly 14 digits.");
-            if (buyerIdentityAmbiguous || siretAmbiguous || directoryEvidence is null || siret.Length != 1 || string.IsNullOrWhiteSpace(siret[0]) ||
+            if (buyerIdentityAmbiguous || siretAmbiguous || directoryEvidence is null || siret.Length != 1 || siret[0].Length != 14 || !siret[0].All(char.IsAsciiDigit) ||
                 siret[0] != directoryEvidence.BuyerSiret)
             {
                 complete = false;
@@ -475,13 +475,13 @@ public static class FrenchChorusPro15Supplement
                 var service = routing.Where(value => !string.IsNullOrWhiteSpace(value)).ToArray();
                 var orders = purchaseOrderIds.ToArray();
                 var hasOrder = orders.Any(id => !id.HasElements && !string.IsNullOrWhiteSpace(id.Value));
-                var orderAmbiguous = !hasOrder && orders.Any(id => id.HasElements);
+                var orderAmbiguous = orders.Length > 1 || orders.Any(id => id.HasElements);
                 if (orderAmbiguous && (directoryEvidence.RequiresPurchaseOrder || directoryEvidence.RequiresServiceCodeOrPurchaseOrder))
                 {
                     complete = false;
                     issues.Add(new Issue("france-chorus-pro-1.5", "information", "The purchase order reference is ambiguous; dependent directory checks are incomplete."));
                 }
-                if (directoryEvidence.RequiresServiceCode && !routingAmbiguous)
+                if (directoryEvidence.RequiresServiceCode && !routingAmbiguous && routing.Length <= 1)
                 {
                     if (service.Length == 0)
                         Add("BR-FR-CPRO-11", "The buyer requires a service code listed for its SIRET.");
@@ -490,7 +490,7 @@ public static class FrenchChorusPro15Supplement
                         complete = false;
                         issues.Add(new Issue("france-chorus-pro-1.5", "information", "Authenticated service codes for the buyer SIRET were not supplied.", "BR-FR-CPRO-11"));
                     }
-                    else if (!service.Any(directoryEvidence.AllowedServiceCodes.Contains))
+                    else if (!directoryEvidence.AllowedServiceCodes.Any(code => service.Contains(code, StringComparer.Ordinal)))
                         Add("BR-FR-CPRO-11", "The buyer requires a service code listed for its SIRET.");
                 }
                 if (directoryEvidence.RequiresPurchaseOrder && !hasOrder && !orderAmbiguous)

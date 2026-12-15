@@ -134,7 +134,10 @@ public static class FrenchReporting15Mapping
     }
 
     /// <summary>Returns required notes separately and optionally retains other individually represented notes.</summary>
-    public static IReadOnlyList<FrenchReportingNote> MapNotes(IEnumerable<FrenchReportingNote> notes, bool includeOtherNotes = false)
+    public static IReadOnlyList<FrenchReportingNote> MapNotes(IEnumerable<FrenchReportingNote> notes, bool includeOtherNotes = false) =>
+        MapNotes(notes, includeOtherNotes, rejectTruncation: false);
+
+    internal static IReadOnlyList<FrenchReportingNote> MapNotes(IEnumerable<FrenchReportingNote> notes, bool includeOtherNotes, bool rejectTruncation)
     {
         ArgumentNullException.ThrowIfNull(notes);
         var result = new List<FrenchReportingNote>();
@@ -151,6 +154,8 @@ public static class FrenchReporting15Mapping
                 var content = note.SubjectCode == "TXD" && note.Content == "MEMBRE_ASSUJETTI_UNIQUE"
                     ? "Membre d'un assujetti unique"
                     : note.Content;
+                if (rejectTruncation && FrenchBoundedXml.ExceedsCharacterLimit(content, 1024))
+                    throw new InvalidDataException("A reporting note would exceed 1024 characters (BR-FR-MAP-18).");
                 result.Add(note with { Content = TruncateReportingText(content) });
             }
         }

@@ -1,5 +1,4 @@
 // Checks the reported creation timestamp against authenticated platform facts.
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
@@ -32,7 +31,7 @@ public static class FrenchReporting15Creation
             var roles = senders.Elements("RoleCode").Take(2).ToArray();
             if (documents.Length != 1 || times.Length != 1 || timestamps.Length != 1 || timestamps[0].HasElements ||
                 timestamps[0].Value.Length != 14 || !timestamps[0].Value.All(char.IsAsciiDigit) ||
-                !DateTime.TryParseExact(timestamps[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ||
+                !FrenchExchangeTimestamp.TryParse(timestamps[0].Value, out _) ||
                 senders.Length != 1 || ids.Length != 1 || ids[0].HasElements || roles.Length != 1 || roles[0].HasElements ||
                 ids[0].Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "schemeId") ||
                 roles[0].Attributes().Any(a => !a.IsNamespaceDeclaration) || timestamps[0].Attributes().Any(a => !a.IsNamespaceDeclaration) ||

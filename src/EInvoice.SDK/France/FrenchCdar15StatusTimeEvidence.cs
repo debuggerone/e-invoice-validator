@@ -114,7 +114,7 @@ public static class FrenchCdar15StatusTimeEvidence
 
     private static bool ValidTimestamp(XElement value) => !value.HasElements && (string?)value.Attribute("format") == "204" &&
         !value.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name != "format") &&
-        FrenchCdarTimestamp.TryParse(value.Value, out _);
+        FrenchExchangeTimestamp.TryParse(value.Value, out _);
 
     private static FrenchCdar15SupplementResult Incomplete() => new(false,
         [new Issue("france-cdar-1.5", "information", "The status time basis or the applicable interpretation is uncertain or not bound to this message.", "BR-FR-CDV-18")]);

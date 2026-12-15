@@ -1,5 +1,4 @@
 // Checks the reporting creation timestamp's independently supplied time basis.
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Xml;
 using System.Xml.Linq;
@@ -26,7 +25,7 @@ public static class FrenchReporting15Timestamp
             var containers = documents.Elements("IssueDateTime").Take(2).ToArray();
             var values = containers.Elements("DateTimeString").Take(2).ToArray();
             if (documents.Length != 1 || containers.Length != 1 || values.Length != 1 || values[0].HasElements ||
-                !DateTime.TryParseExact(values[0].Value, "yyyyMMddHHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                !FrenchExchangeTimestamp.TryParse(values[0].Value, out _))
                 throw new InvalidDataException();
             var hash = Convert.ToHexString(SHA256.HashData(snapshot));
             if (evidence is null || !string.Equals(evidence.InputSha256, hash, StringComparison.OrdinalIgnoreCase) || evidence.LocalTimestamp != values[0].Value)

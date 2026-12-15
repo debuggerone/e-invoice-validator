@@ -17,6 +17,15 @@ internal static class FrenchLtsReportingCases
 
     private static void CheckTransmissions(Action<bool, string> check)
     {
+        foreach (var (stamp, valid) in new[] { ("20280229235959", true), ("20280229240000", false), ("20280229235960", false) })
+        {
+            var xml = System.Text.Encoding.UTF8.GetBytes($"<Report><ReportDocument><IssueDateTime><DateTimeString>{stamp}</DateTimeString></IssueDateTime></ReportDocument></Report>");
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(xml));
+            var evidence = FrenchReporting15Timestamp.Check(xml, new(hash, stamp, true));
+            var timing = FrenchReporting15Supplement.CheckXmlTiming(xml, new DateOnly(2028, 2, 29));
+            check(evidence.Complete == valid && timing.Issues.Any(i => i.Rule == "FR-PPF-G7-53" && i.Severity == "error") == !valid,
+                $"Reporting timestamp and evidence agree on format 204 for {stamp}");
+        }
         var general = new FrenchReporting15Fields("ORG_1", "CO", "MO", "0002", "123456789", "SE");
         var platform = new FrenchReporting15Fields("PAPPF_1", "RE", "IN", "0238", "0001", "WK");
         foreach (var valid in new[] { general, platform })

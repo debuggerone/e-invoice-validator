@@ -67,6 +67,20 @@ internal static class FrenchOrdinaryReportingCases
                 (string?)report?.Descendants("IncludedNote").SingleOrDefault()?.Element("Content") == "Legal note" &&
                 (string?)report?.Descendants("Line").SingleOrDefault()?.Element("Price")?.Element("AllowanceChargeBaseAmount") == "100",
                 "BR-FR-MAP-22 ordinary UBL and CII invoices map source VATEX, notes and gross fallback into 10.1");
+            var atLimit = new string('A', 254) + "📄";
+            foreach (var (name, valid) in new[] { (atLimit, true), (atLimit + "X", false) })
+            {
+                var changed = invoice with { Lines = [invoice.Lines[0] with { Description = name }] };
+                var projection = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(changed), context);
+                check(valid ? projection.Complete && projection.Document is not null &&
+                    XDocument.Parse(Encoding.UTF8.GetString(projection.Document.Xml)).Descendants("Product").Single().Element("Name")?.Value == name :
+                    !projection.Complete && projection.Document is null && projection.Issues.Any(i => i.Message.Contains("BR-FR-MAP-17")),
+                    $"{syntax} product name survives reporting exactly or fails without partial output (fits = {valid})");
+            }
+            var longNote = invoice with { Note = "#AAB#" + new string('N', 1025) };
+            var noteResult = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(longNote), context);
+            check(!noteResult.Complete && noteResult.Document is null && noteResult.Issues.Any(i => i.Message.Contains("BR-FR-MAP-18")),
+                $"{syntax} report rejects a note that would be truncated");
             var product = invoice with { Lines = [invoice.Lines[0] with { SellerItemId = "ITEM-PRIVATE" }] };
             var productResult = FrenchOrdinaryInvoiceReporting15.Create(InvoiceXml.Write(product), context);
             check(!productResult.Complete && productResult.Document is null &&
