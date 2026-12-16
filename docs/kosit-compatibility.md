@@ -26,7 +26,7 @@ The [reference workflow](../.github/workflows/rule-assets.yml) compares official
 
 | Implementation | Workload and evidence | Interpretation |
 | --- | --- | --- |
-| KoSIT 1.6.3, XRechnung 2026-08-31 | 94 cases in [v1.1.0](../website/evidence/v1.1.0.json) | Agreement on the recorded corpus. Current CI additionally records semantic XML locations and stage deltas. |
+| KoSIT 1.6.3, XRechnung 2026-08-31 | 94 cases in [v1.2.0](../website/evidence/v1.2.0.json) | Agreement on the recorded corpus. Current CI additionally records semantic XML locations and stage deltas. |
 | CEN validation 1.3.17 | 1,140 official assertion cases in the same run | Rule assertions for the listed inputs. |
 | Mustang 2.26.0, PHIVE 5.1.1, Rust einvoice-cli 0.4.0, Go | [Fresh process measurements and pins](performance.md) and the versioned JSON observations | Repeated document decisions across distinct rule stacks. Go skips calculation. Compare diagnostic fingerprints only for equivalent workloads. |
 

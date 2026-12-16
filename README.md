@@ -1,7 +1,7 @@
 # E-Invoice Validator for .NET
 
 [![Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml/badge.svg?branch=main&v=20261210)](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml)
-[![Release evidence](https://img.shields.io/badge/release_evidence-v1.1.0-176b54)](https://debuggerone.github.io/e-invoice-validator/evidence/)
+[![Release evidence](https://img.shields.io/badge/release_evidence-v1.2.0-176b54)](https://debuggerone.github.io/e-invoice-validator/evidence/)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![.NET SDK 11.0.101](https://img.shields.io/badge/.NET_SDK-11.0.101-512BD4)](global.json)
@@ -30,7 +30,7 @@ The diagram shows the platform's integration paths, components and formats. Avai
 | Use official KoSIT assessments | [CLI, SDK and HTTP adapter](docs/kosit-compatibility.md) |
 | Inspect XML and hybrid PDFs locally | [Browser instructions](docs/browser-validation.md) · [Architecture](docs/architecture.md#selecting-an-integration-path) |
 
-The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidence/) ties every published measurement to its release. Commercial agreements help fund compatibility maintenance, rule updates and continued development. The [MIT diagnostics library](diagnostics/README.md) can be used independently. Third-party standards and tools retain [their own terms](docs/licensing.md).
+The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidence/) ties every published measurement to its release. Commercial agreements help fund compatibility maintenance, rule updates and continued development. The [MIT diagnostics library](diagnostics/README.md) ships independently as [EInvoice.Diagnostics 0.2.0](https://www.nuget.org/packages/EInvoice.Diagnostics/0.2.0). Third-party standards and tools retain [their own terms](docs/licensing.md).
 
 ## Releases and roadmap
 
@@ -52,7 +52,7 @@ The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidenc
 
 Choose a [European route](docs/europe-coverage.md), check [Peppol PINT profiles](docs/pint-profiles.md) or use [international BIS Billing with local IBAN checks](docs/international-billing.md) across 20 markets in the Americas, Africa and Asia.
 
-The map follows `main`. The expanded European routes and the 20 international routes were added after 1.1.0. Geography from [Natural Earth](https://www.naturalearthdata.com/).
+The map follows `main`. Version 1.2.0 includes the expanded European routes and 20 additional international routes. Geography from [Natural Earth](https://www.naturalearthdata.com/).
 
 ## Swiss QR-bills, ebInterface and regional Peppol billing
 
