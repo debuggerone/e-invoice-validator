@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>EInvoice.Diagnostics</PackageId>
+    <Version>0.1.0</Version>
+    <Authors>jochenschultz</Authors>
+    <Description>Turn invoice validation reports into practical English and German guidance. Read SVRL offline or pass findings from your existing validator.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>Peppol;XRechnung;SVRL;EN16931;diagnostics</PackageTags>
+    <RepositoryUrl>https://github.com/debuggerone/e-invoice-validator</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator/tree/main/diagnostics</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../LICENSE;../README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

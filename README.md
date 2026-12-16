@@ -185,7 +185,9 @@ The short comment at the top of each file describes its responsibility; API docu
 
 ## License
 
-The project's own contributions are available under AGPL-3.0-only. Organizations that need other terms can request a paid commercial agreement covering the SDK, the rules repository or both. [Public license](LICENSE) · [Commercial licensing](COMMERCIAL-LICENSING.md) · [Third-party terms](docs/licensing.md)
+[`EInvoice.Diagnostics`](diagnostics/README.md) is a standalone [MIT-licensed component](diagnostics/LICENSE), free for commercial use.
+
+The remaining project contributions are available under AGPL-3.0-only. Organizations that need other terms can request a paid commercial agreement covering the SDK, the rules repository or both. [Public license](LICENSE) · [Commercial licensing](COMMERCIAL-LICENSING.md) · [Third-party terms](docs/licensing.md)
 
 Diese Software ist eine Anwendung der ZUGFeRD-Veröffentlichung. Die hier für die Implementierung wiedergegebenen Profilkennungen und technischen Zuordnungen erfolgen mit der von FeRD beschriebenen Erlaubnis von CEN und DIN. Die originalen FeRD-Schemata, Schematron-Dateien und das Herstellerarchiv werden nicht mit diesem Repository oder den Projektpaketen verteilt; sie sind vom Betreiber nach den [FeRD-Nutzungsbedingungen](https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte) gesondert zu beziehen.
 

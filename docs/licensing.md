@@ -1,5 +1,7 @@
 # Licensing and redistribution
 
+The entire [diagnostics directory](../diagnostics/README.md), including its source, tests and documentation, is independently licensed under [MIT](../diagnostics/LICENSE). It can be copied and built separately. The following licensing policy applies to the rest of the repository.
+
 The maintainer licenses the project’s own contributions in this repository and in the pinned [rules submodule](https://github.com/debuggerone/e-invoice-rules) under AGPL-3.0-only. The maintainer confirmed the rights to the contributions made under the names debuggerone and Jochen Schultz in both repositories. Earlier versions were issued under Apache-2.0. GitHub Actions also appears in the history as an automated author. The inventories below identify the separate terms for upstream material. [Project license](../LICENSE) · [Copyright notice](../NOTICE)
 
 Organizations can request a [paid commercial agreement](../COMMERCIAL-LICENSING.md) for the original contributions in either or both repositories.
