@@ -42,6 +42,20 @@ try:
         assert page.evaluate('window.invoiceXssExecuted === undefined')
         assert page.locator('#result').locator('script, svg, img').count() == 0
         assert all(url.startswith(origin + '/') for url in requests), requests
+        picker.set_input_files([
+            {'name': 'one.xml', 'mimeType': 'application/xml', 'buffer': payload},
+            {'name': 'two.pdf', 'mimeType': 'application/pdf', 'buffer': b'%PDF-1.7'}])
+        page.locator('#inspect').click()
+        page.get_by_text('2 files processed.').wait_for()
+        assert page.locator('#documents section').count() == 2
+        assert page.locator('#documents script, #documents svg, #documents img').count() == 0
+        with page.expect_download() as exported:
+            page.locator('#download').click()
+        import json
+        reports = json.loads(exported.value.path().read_bytes())
+        assert [r['file'] for r in reports] == ['one.xml', 'two.pdf']
+        assert all(r['outcome'] == 'incomplete' for r in reports)
+        assert not any('/native/' in url for url in requests)
         browser.close()
 finally:
     server.shutdown()

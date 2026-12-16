@@ -12,8 +12,8 @@
   <main>
     <h1>Offline invoice validation</h1>
     <p>Validate an invoice locally in your browser with your trusted rule packages.</p>
-    <label for="invoice">Invoice XML</label>
-    <input id="invoice" type="file" accept=".xml,application/xml,text/xml">
+    <label for="invoice">Drop XML invoices or hybrid PDFs here, or choose files</label>
+    <input id="invoice" type="file" multiple accept=".xml,.pdf,application/pdf,application/xml,text/xml">
     <label for="package">Schema package directory (optional)</label>
     <input id="package" type="file" webkitdirectory multiple>
     <label for="descriptor-hash">Trusted schema descriptor SHA-256</label>
@@ -22,8 +22,13 @@
     <input id="rules" type="file" webkitdirectory multiple>
     <label for="rules-hash">Trusted browser rule descriptor SHA-256</label>
     <input id="rules-hash" type="text" autocomplete="off" spellcheck="false" maxlength="64">
+    <label for="language">Guidance language</label>
+    <select id="language"><option value="en">English</option><option value="de">Deutsch</option></select>
+    <label id="local-option" hidden><input id="native" type="checkbox"> Use the local API for XML validation and PDF extraction</label>
     <button id="inspect" type="button">Inspect invoice</button>
     <pre id="result" role="status" aria-live="polite"></pre>
+    <div id="documents"></div>
+    <button id="download" type="button" hidden>Download JSON report</button>
   </main>
 </body>
 </html>

@@ -3,3 +3,13 @@ main { max-width: 46rem; margin: 3rem auto; padding: 2rem; background: white; bo
 label, input { display: block; margin-block: 1rem; }
 button { padding: .6rem 1rem; cursor: pointer; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+[hidden] { display: none; }
+#invoice { padding: 1.4rem; border: 2px dashed #527491; border-radius: .5rem; box-sizing: border-box; width: 100%; }
+#native { display: inline; }
+select, button { margin: .5rem .3rem .5rem 0; padding: .6rem 1rem; border: 1px solid #51748a; border-radius: .4rem; }
+button { color: white; background: #18476a; }
+section { border-top: 1px solid #c1d0df; overflow-wrap: anywhere; }
+details { max-height: 23rem; overflow: auto; margin-bottom: 1rem; }
+summary { cursor: pointer; font-weight: 600; }
+details p { font: .85rem monospace; }
+details p:focus { background: #fff3bb; }
