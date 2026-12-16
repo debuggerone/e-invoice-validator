@@ -29,7 +29,15 @@ internal static class XrechnungBatch
                     path,
                     valid = result.IsValid,
                     complete = result.Complete,
-                    issues = result.Issues.Select(i => new { stage = i.Stage, severity = i.Severity, rule = i.Rule }).ToArray()
+                    syntax = result.Profile?.Syntax.ToString(),
+                    specificationId = result.Profile?.SpecificationId,
+                    processId = result.Profile?.ProcessId,
+                    issues = result.Issues.Select(i => new
+                    {
+                        stage = i.Stage, severity = i.Severity, rule = i.Rule,
+                        originalSeverity = i.OriginalSeverity, location = i.Location,
+                        stylesheetIndex = i.StylesheetIndex
+                    }).ToArray()
                 });
             }
             catch (Exception e) when (e is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))

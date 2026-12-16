@@ -7,6 +7,13 @@ def classify(row, external):
     if row.get("match"):
         return []
     kinds = []
+    details = row.get("details", {})
+    if details.get("scenarioMatch") is False:
+        kinds.append("scenario-disagreement")
+    if details.get("stageMatch") is False:
+        kinds.append("rule-stage-disagreement")
+    if details.get("locationDifferences"):
+        kinds.append("location-disagreement")
     reference_valid = row.get(external + "Valid")
     if row.get("nativeValid") is True and reference_valid is False:
         kinds.append("native-accepts-reference-rejects")

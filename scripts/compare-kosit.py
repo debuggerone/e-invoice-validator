@@ -3,6 +3,7 @@
 import collections
 import hashlib
 from reference_discrepancies import classify
+from reference_locations import compare_details
 import json
 import pathlib
 import subprocess
@@ -33,7 +34,7 @@ def reference(report):
     if matched is None or assessment is None:
         raise ValueError("Missing reference scenario or assessment")
     scenario = matched.find(SC + "scenario")
-    if scenario is None or "fallback" in scenario.findtext(SC + "name", "").lower():
+    if scenario is None:
         raise ValueError("Unexpected reference scenario")
     accept, reject = (assessment.find(REP + t) is not None for t in ("accept", "reject"))
     if accept == reject:
@@ -195,7 +196,7 @@ def main():
         item = {"fixture": fixture.name, "source": upstream.get(fixture, "CEN-derived XRechnung mutation"),
                 "sha256": hashlib.sha256(fixture.read_bytes()).hexdigest()}
         try:
-            valid, expected, stages, _ = reference_results[item['sha256']]
+            valid, expected, stages, report = reference_results[item['sha256']]
             if hashlib.sha256(fixture.read_bytes()).hexdigest() != item['sha256']:
                 raise ValueError('Fixture changed after reference validation')
             if batch_error:
@@ -216,12 +217,15 @@ def main():
                                          for i in result["issues"] if i["stage"] == "schematron")
             reference_xml=stages.get("val-xml", True)
             reference_schema=stages.get("val-xsd", reference_xml)
-            item.update(referenceValid=valid, nativeValid=result["valid"],
+            details = compare_details(fixture, report, result, severity)
+            item.update(details=details, referenceValid=valid, nativeValid=result["valid"],
                 referenceXmlValid=reference_xml, nativeXmlValid=native_xml,
                 referenceSchemaValid=reference_schema, nativeSchemaValid=native_schema,
                 reference=rows(expected), native=rows(actual),
                 missing=rows(expected-actual), extra=rows(actual-expected),
-                match=valid == result["valid"] and reference_xml == native_xml and reference_schema == native_schema and expected == actual)
+                match=valid == result["valid"] and reference_xml == native_xml and reference_schema == native_schema and expected == actual
+                    and details["scenarioMatch"] and details["stageMatch"] is not False
+                    and not details["locationDifferences"])
         except (ValueError, OSError, KeyError, subprocess.SubprocessError, ET.ParseError) as exc:
             item.update(match=False, error=str(exc))
         item["classification"] = classify(item, "reference")

@@ -4,6 +4,10 @@ namespace EInvoice.Validation;
 
 public record Issue(string Stage, string Severity, string Message, string? Rule = null)
 {
+    /// <summary>Recognized SVRL flag before any profile-specific level override.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? OriginalSeverity { get; init; }
+
     public int? Line
     {
         get; init;

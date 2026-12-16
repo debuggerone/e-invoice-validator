@@ -126,12 +126,14 @@ jobs:
           python3 -m unittest discover -s tools/coverage -p 'test_*conformance_matrix.py' -v
           python3 tools/coverage/conformance_matrix.py --root var/ci/corpus --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --commit "$GITHUB_SHA" --reference var/ci/references --json var/ci/conformance-matrix.json --markdown var/ci/conformance-matrix.md
           python3 scripts/verify-conformance-matrix.py var/ci/conformance-matrix.json "$GITHUB_RUN_ID" "$GITHUB_SHA"
+          python3 tools/coverage/evidence_gate.py var/ci/conformance-matrix.json var/ci/rule-evidence-delta.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: conformance-matrix
           path: |
             var/ci/conformance-matrix.json
             var/ci/conformance-matrix.md
+            var/ci/rule-evidence-delta.json
           if-no-files-found: error
   summary:
     if: ${{ always() }}

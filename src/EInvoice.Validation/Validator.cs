@@ -289,7 +289,12 @@ public sealed class Validator
                     severity = level == "fatal" ? "error" : level;
                 try
                 {
-                    AddDiagnostic(new Issue("schematron", severity, item.Element(svrl + "text")?.Value ?? item.Value, (string?)item.Attribute("id")) { Location = (string?)item.Attribute("location"), Test = (string?)item.Attribute("test"), StylesheetIndex = index });
+                    AddDiagnostic(new Issue("schematron", severity, item.Element(svrl + "text")?.Value ?? item.Value, (string?)item.Attribute("id")) {
+                        Location = (string?)item.Attribute("location"),
+                        Test = (string?)item.Attribute("test"),
+                        OriginalSeverity = flag is "warn" or "warning" or "info" or "information" or "fatal" or "error" ? flag : null,
+                        StylesheetIndex = index
+                    });
                 }
                 catch (DiagnosticLimitException) { return DiagnosticLimit(); }
             }

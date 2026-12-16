@@ -17,6 +17,7 @@ internal static class ConformanceCorpusReplay
         var schemaFirst = new SchemaFirstRuleProbe(packageRoot);
         var positiveTrace = new PositiveRuleTrace(packageRoot);
         var results = new List<object>();
+        var boundaryCases = new List<object>();
         int failures = 0;
         foreach (var profile in corpus.RootElement.GetProperty("profiles").EnumerateArray())
         {
@@ -72,6 +73,12 @@ internal static class ConformanceCorpusReplay
                     }
                     catch (Exception ex) when (ex is not (OutOfMemoryException or OperationCanceledException or StackOverflowException)) { cache.Add(hash, (null, detected, ex.GetType().FullName)); }
                 }
+            if (reusable.Count > 0)
+            {
+                var seed = reusable.OrderBy(pair => pair.Key, StringComparer.Ordinal).First();
+                boundaryCases.Add(RuleBoundaryCases.Observe(label!, version, seed.Key, seed.Value.Bytes,
+                    xml => registry.Validate(xml, version, validator)));
+            }
             foreach (var rule in profile.GetProperty("rules").EnumerateArray())
             {
                 var id = rule.GetProperty("id").GetString();
@@ -394,6 +401,7 @@ internal static class ConformanceCorpusReplay
             File.WriteAllText(report, JsonSerializer.Serialize(new
             {
                 results,
+                boundaryCases,
                 limitations = new[] { "A positive case without the rule ID does not prove that the rule context fired.", "Native outcomes do not replace independent reference comparison." }
             }, new JsonSerializerOptions { WriteIndented = true }));
         if (failures != 0)

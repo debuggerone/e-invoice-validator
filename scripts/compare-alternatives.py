@@ -107,6 +107,9 @@ def main():
                 raise ValueError('Native validation incomplete')
             native_ref=collections.Counter((i['rule'] or 'UNSPECIFIC',kosit.severity(i['severity'])) for i in report['issues'] if i['stage']=='schematron')
             ref_match=ref_valid==report['valid'] and ref_xml==native_xml and ref_xsd==native_xsd and ref_diagnostics==native_ref
+            details = kosit.compare_details(path, reference_file, report, kosit.severity)
+            ref_match = ref_match and details['scenarioMatch'] and details['stageMatch'] is not False and not details['locationDifferences']
+            row['kositDetails'] = details
             row['kositReference']={'fixtureSha256':row['sha256'],'validatorVersion':'1.6.3',
                 'validatorSha256':hashlib.sha256(jar.read_bytes()).hexdigest(),
                 'scenarioSha256':hashlib.sha256(scenario_bytes).hexdigest(),
