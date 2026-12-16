@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Read and generate Swiss QR-bill payment slips from ERP data with structured addresses, QR references and multilingual PDF output.</Description>
+    <PackageTags>invoice;Switzerland;ERP;SwissQr;XML</PackageTags>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Erp/EInvoice.Erp.csproj" />
+    <PackageReference Include="Codecrete.SwissQRBill.Core" Version="3.5.1" />
+  </ItemGroup>
+</Project>

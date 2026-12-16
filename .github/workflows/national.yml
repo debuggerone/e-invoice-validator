@@ -36,6 +36,7 @@ jobs:
           dir=var/ci/national
           export EINVOICE_ITALY_SCHEMAS="$PWD/$dir" EINVOICE_HUNGARY_SCHEMAS="$PWD/$dir"
           export EINVOICE_ROMANIA_SCHEMAS="$PWD/$dir" EINVOICE_SPAIN_SCHEMAS="$PWD/$dir"
+          export EINVOICE_AUSTRIA_SCHEMAS="$PWD/$dir" EINVOICE_SWISS_QR=1
           python3 scripts/fetch-rule-packages.py
           python3 scripts/extract-rule-packages.py
           export EINVOICE_RULE_PACKAGE_PATH="$PWD/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
@@ -45,13 +46,13 @@ jobs:
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$ASPNETCORE_URLS/healthz" || { tail -30 var/ci/national/http.log; exit 1; }
-          for country in hungary italy spain romania; do
+          for country in hungary italy spain romania austria; do
             query="appearance=ELECTRONIC"
             options=(--appearance=ELECTRONIC)
             if [[ "$country" == italy ]]; then
               query="sequence=00001&regime=RF01"
               options=(--sequence=00001 --regime=RF01)
-            elif [[ "$country" == spain || "$country" == romania ]]; then
+            elif [[ "$country" == spain || "$country" == romania || "$country" == austria ]]; then
               query=""
               options=()
             fi
@@ -64,3 +65,44 @@ jobs:
             curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/xml' --data-binary "@$dir/api.xml" "$route/validate" | jq -e '.valid == true'
             test "$(curl -s -o /dev/null -w '%{http_code}' --data-binary "@$dir/api.xml" "$route/validate")" = 401
           done
+          swiss=(dotnet src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll switzerland -)
+          "${swiss[@]}" from-json "$dir/switzerland.json" "$dir/qr.txt"
+          "${swiss[@]}" validate "$dir/qr.txt"
+          route="$ASPNETCORE_URLS/v1/invoices/switzerland"
+          curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/json' --data-binary "@$dir/switzerland.json" "$route/from-json" | cmp - "$dir/qr.txt"
+          curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: text/plain' --data-binary "@$dir/qr.txt" "$route/render?language=fr" -o "$dir/payment.pdf"
+          grep -aq '^%PDF-' "$dir/payment.pdf"
+      - name: Validate regional output with pinned BIS Billing 3.1.0 rules
+        run: |
+          set -euo pipefail
+          dir=var/ci/national
+          export PEPPOL_RULE_VERSION=3.1.0
+          python3 scripts/fetch-en16931-uncl4451-source.py var/ci/cen
+          python3 scripts/fetch-peppol-rules.py var/ci/regional-rules
+          python3 scripts/fetch-peppol-codelists.py var/ci/regional-codelists
+          git init var/ci/schematron
+          git -C var/ci/schematron fetch --depth=1 https://github.com/Schematron/schematron.git 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C var/ci/schematron checkout --detach FETCH_HEAD
+          python3 scripts/fetch-public-maven.py saxon var/ci/Saxon-HE-10.9.jar
+          scripts/compile-peppol-rules.sh var/ci/regional-rules var/ci/schematron var/ci/Saxon-HE-10.9.jar
+          python3 scripts/prepare-peppol-package.py var/ci/extracted var/ci/regional-rules var/ci/regional --codelists var/ci/regional-codelists --cen-source var/ci/cen
+          export EINVOICE_RULE_PACKAGE_PATH="$PWD/var/ci/regional" EINVOICE_RULE_VERSION=3.1.0
+          export EINVOICE_API_KEY=synthetic-local ASPNETCORE_URLS=http://127.0.0.1:5188
+          dotnet src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll >"$dir/regional.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$ASPNETCORE_URLS/healthz" || { tail -30 "$dir/regional.log"; exit 1; }
+          failed=0
+          for country in netherlands denmark belgium norway; do
+            route="$ASPNETCORE_URLS/v1/invoices/$country"
+            for kind in "" "-credit"; do
+              source="$dir/$country$kind.json"
+              echo "Verifying $source"
+              output="$dir/$country$kind.xml"
+              dotnet src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll "$country" "$EINVOICE_RULE_PACKAGE_PATH" from-json "$source" "$output" || { failed=1; continue; }
+              curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/json' --data-binary "@$source" "$route/from-json" | cmp - "$output" || failed=1
+              curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/xml' --data-binary "@$output" "$route/validate" | jq -e '.valid == true' || failed=1
+              curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/xml' --data-binary "@$output" "$route/json" | jq -e '.document.id == "EX-2026-001" or .Document.Id == "EX-2026-001"' || failed=1
+            done
+          done
+          exit "$failed"

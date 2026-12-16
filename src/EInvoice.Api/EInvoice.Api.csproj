@@ -8,5 +8,11 @@
     <Compile Include="../NationalOptions.cs" Link="NationalOptions.cs" />
     <ProjectReference Include="../EInvoice.Countries.Romania/EInvoice.Countries.Romania.csproj" />
     <ProjectReference Include="../EInvoice.Countries.Spain/EInvoice.Countries.Spain.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Austria/EInvoice.Countries.Austria.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Switzerland/EInvoice.Countries.Switzerland.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Netherlands/EInvoice.Countries.Netherlands.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Belgium/EInvoice.Countries.Belgium.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Denmark/EInvoice.Countries.Denmark.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Norway/EInvoice.Countries.Norway.csproj" />
   </ItemGroup>
 </Project>

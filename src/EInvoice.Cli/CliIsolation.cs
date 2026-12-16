@@ -22,6 +22,7 @@ internal static class CliIsolation
         "compare-pdf" => args.Length is >= 7 and <= 9,
         "extract-pdf" => args.Length is >= 6 and <= 8,
         "render-html" => args.Length is >= 4 and <= 7,
+        "netherlands" or "belgium" or "denmark" or "norway" => true,
         "doctor" => args.Length == 2,
         "provision-offline" => args.Length == 4,
         "offline" => true,
@@ -44,6 +45,7 @@ internal static class CliIsolation
         }
         return args[0] switch
         {
+            "netherlands" or "belgium" or "denmark" or "norway" => args.Length > 3 && args[3] == "-",
             "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" => args.Length > 3 && args[3] == "-",
             "compare-pdf" or "extract-pdf" => args.Length > 1 && args[1] == "-",
             "render-html" => args.Length > 2 && args[2] == "-",
@@ -66,6 +68,7 @@ internal static class CliIsolation
             };
         return args[0] switch
         {
+            "netherlands" or "belgium" or "denmark" or "norway" when args.Length > 4 && args[2] != "validate" => (4,false),
             "issue-xml" or "issue-pdf" when args.Length > 4 => (4, false),
             "issue-xml-batch" when args.Length > 4 => (4, true),
             "issue-existing-pdf" or "embed-pdf" when args.Length > 5 => (5, false),

@@ -5,5 +5,11 @@
     <ProjectReference Include="../../src/EInvoice.SdI/EInvoice.SdI.csproj" />
     <ProjectReference Include="../../src/EInvoice.ANAF/EInvoice.ANAF.csproj" />
     <ProjectReference Include="../../src/EInvoice.FACe/EInvoice.FACe.csproj" />
+    <ProjectReference Include="../../src/EInvoice.Countries.Austria/EInvoice.Countries.Austria.csproj" />
+    <ProjectReference Include="../../src/EInvoice.Countries.Switzerland/EInvoice.Countries.Switzerland.csproj" />
+    <ProjectReference Include="../../src/EInvoice.Countries.Netherlands/EInvoice.Countries.Netherlands.csproj" />
+    <ProjectReference Include="../../src/EInvoice.Countries.Belgium/EInvoice.Countries.Belgium.csproj" />
+    <ProjectReference Include="../../src/EInvoice.Countries.Denmark/EInvoice.Countries.Denmark.csproj" />
+    <ProjectReference Include="../../src/EInvoice.Countries.Norway/EInvoice.Countries.Norway.csproj" />
   </ItemGroup>
 </Project>

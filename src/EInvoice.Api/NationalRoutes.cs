@@ -1,5 +1,8 @@
 // Opt-in offline routes inherit authentication, bounded reads and admission control.
 using EInvoice.Countries.Italy;
+using EInvoice.Countries.Switzerland;
+using EInvoice.Countries.Austria;
+using EInvoice.Validation;
 using EInvoice.Countries.Spain;
 using EInvoice.Countries.Romania;
 using EInvoice.Countries.Hungary;
@@ -7,8 +10,57 @@ using EInvoice.Erp;
 
 internal static class NationalRoutes
 {
-    public static void Map(RouteGroupBuilder group, Func<HttpRequest, CancellationToken, Task<(byte[]? Bytes,string? Error)>> read)
+    public static void Map(RouteGroupBuilder group, Func<HttpRequest, CancellationToken, Task<(byte[]? Bytes,string? Error)>> read,
+        Func<byte[],HttpRequest,CancellationToken,Task<Result>>? validate)
     {
+        if (Environment.GetEnvironmentVariable("EINVOICE_AUSTRIA_SCHEMAS") is { Length: > 0 } at)
+            Register("austria",new EbInterface(at));
+        if (Environment.GetEnvironmentVariable("EINVOICE_SWISS_QR") == "1")
+            group.MapPost("/switzerland/{operation}", async Task<IResult> (string operation, HttpRequest request, CancellationToken ct) =>
+            {
+                var input = await read(request,ct);
+                if (input.Bytes == null) return Results.BadRequest();
+                try
+                {
+                    var (content,type) = SwissQr.Process(operation,input.Bytes,key => request.Query[key].SingleOrDefault());
+                    return Results.Bytes(content,type);
+                }
+                catch (Exception e) when (InvalidInput(e))
+                {
+                    return Results.Json(new { valid = false, error = "Invalid Swiss payment input." },statusCode:422);
+                }
+            });
+        if (validate != null)
+        {
+            foreach (var country in new[] { "netherlands","belgium","denmark","norway" })
+            {
+                var region = NationalOptions.Region(country)!;
+                group.MapPost("/" + country + "/{operation}", async Task<IResult> (string operation, HttpRequest request,
+                    bool? allowLossy, CancellationToken ct) =>
+                {
+                    var input = await read(request,ct);
+                    if (input.Bytes == null) return Results.BadRequest();
+                    try
+                    {
+                        var (check,output) = await region.ExecuteAsync(operation,input.Bytes,
+                            (xml,token) => validate(xml,request,token),allowLossy == true,ct);
+                        if (!check.IsValid || operation == "validate")
+                            return Results.Json(new { valid = check.IsValid, check.Outcome, check.Issues },
+                                statusCode:check.IsValid ? 200 : check.Outcome == "rejected" ? 422 : 503);
+                        if (output?.Content == null || output.Losses.Count != 0)
+                            return Results.Json(output,statusCode:output?.Content == null ? 422 : 200);
+                        return Results.Bytes(output.Content,operation == "json" ? "application/json" : "application/xml");
+                    }
+                    catch (Exception e) when (InvalidInput(e))
+                    {
+                        return Results.Json(new { valid = false, error = "Invalid regional invoice input." },statusCode:422);
+                    }
+                });
+            }
+        }
+        static bool InvalidInput(Exception e) => e is ArgumentException or InvalidDataException or FormatException or
+            OverflowException or System.Text.Json.JsonException or System.Xml.XmlException;
+
         if (Environment.GetEnvironmentVariable("EINVOICE_ROMANIA_SCHEMAS") is { Length: > 0 } ro)
             Register("romania",new RoFactura(ro));
         if (Environment.GetEnvironmentVariable("EINVOICE_SPAIN_SCHEMAS") is { Length: > 0 } es)

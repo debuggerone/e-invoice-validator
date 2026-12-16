@@ -385,6 +385,56 @@
         "dependencies": {
           "EInvoice.Erp": "[1.0.0, )"
         }
+      },
+      "einvoice.countries.austria": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.switzerland": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )",
+          "Codecrete.SwissQRBill.Core": "[3.5.1, )"
+        }
+      },
+      "einvoice.countries.netherlands": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.belgium": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.denmark": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.norway": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      },
+      "Codecrete.SwissQRBill.Core": {
+        "type": "Transitive",
+        "resolved": "3.5.1",
+        "contentHash": "K/KYSDmKOieZ+P18Hco+NjopnIHb+2w7cMYZ6Gh35pNF5qhoa0GlXr1ukHdGyiPYAgkch29CUapj3YcO1uP9aQ==",
+        "dependencies": {
+          "Net.Codecrete.QrCodeGenerator": "3.2.1"
+        }
+      },
+      "Net.Codecrete.QrCodeGenerator": {
+        "type": "Transitive",
+        "resolved": "3.2.1",
+        "contentHash": "MLseDo4x2T8+7gbXDt5vLjC4b6v4SavtrwoM+adKjlicnTHAqII4zAWy8VL5D94oB3VA8qz7bvMyOxfVLJnARg=="
       }
     }
   }

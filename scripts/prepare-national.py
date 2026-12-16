@@ -8,14 +8,16 @@ import urllib.request
 
 parser = argparse.ArgumentParser()
 parser.add_argument("directory", type=Path)
-parser.add_argument("--country", choices=["hungary", "italy", "spain", "romania", "both", "all"], default="all")
+parser.add_argument("--country", choices=["hungary", "italy", "spain", "romania", "austria", "both", "all"], default="all")
 parser.add_argument("--examples", action="store_true")
 args = parser.parse_args()
 args.directory.mkdir(parents=True, exist_ok=True)
 manifest = Path(__file__).resolve().parents[1] / "resources/national-schemas.json"
 for name, asset in json.loads(manifest.read_text()).items():
     country = "hungary" if "nav-gov-hu/" in asset["url"] else "italy"
-    if name == "ro-syntax.zip":
+    if name in ("ebinterface61.xsd", "at-example.xml"):
+        country = "austria"
+    elif name == "ro-syntax.zip":
         country = "romania"
     elif name == "facturae.xsd":
         country = "spain"

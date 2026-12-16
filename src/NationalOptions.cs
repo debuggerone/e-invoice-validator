@@ -1,5 +1,11 @@
 // Shared CLI and HTTP parameters for national data that is outside ERP JSON v1.
 using System.Globalization;
+using EInvoice.Countries.Austria;
+using EInvoice.Countries.Netherlands;
+using EInvoice.Countries.Belgium;
+using EInvoice.Countries.Denmark;
+using EInvoice.Countries.Norway;
+
 using EInvoice.Countries.Hungary;
 using EInvoice.Countries.Italy;
 using EInvoice.Countries.Spain;
@@ -8,11 +14,21 @@ using EInvoice.Erp;
 
 internal static class NationalOptions
 {
+    internal static PeppolCountry? Region(string command) => command switch
+    {
+        "netherlands" => new DutchBilling(),
+        "belgium" => new BelgianBilling(),
+        "denmark" => new DanishBilling(),
+        "norway" => new NorwegianBilling(),
+        _ => null
+    };
+
     internal static NationalInvoice Configure(NationalInvoice adapter, Func<string,string?> get)
     {
         string Need(string key) => get(key) ?? throw new ArgumentException("Missing " + key);
         return adapter switch
         {
+            EbInterface at => at,
             RoFactura ro => ro,
             Facturae es => es.WithOptions(new SpanishOptions(
                 get("office") != null || get("manager") != null || get("unit") != null ?

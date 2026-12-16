@@ -168,6 +168,37 @@
       "dependencies": {
         "EInvoice.Countries.Spain": "self"
       }
+    },
+    "EInvoice.Countries.Austria": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.Countries.Switzerland": {
+      "dependencies": {
+        "EInvoice.Erp": "self",
+        "Codecrete.SwissQRBill.Core": "3.5.1"
+      }
+    },
+    "EInvoice.Countries.Netherlands": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.Countries.Belgium": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.Countries.Denmark": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.Countries.Norway": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
     }
   }
 }

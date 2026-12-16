@@ -139,3 +139,4 @@ catch (InvalidDataException) { Console.WriteLine("Passed receipt correlation"); 
 
 Check(failures.Count == 0,"NAV example outcomes");
 await RomaniaSpain.Run(directory);
+await Europe.Run(directory,Check);

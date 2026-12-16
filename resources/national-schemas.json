@@ -198,5 +198,13 @@
   "ro-syntax.zip": {
     "url": "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip",
     "sha256": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8"
+  },
+  "ebinterface61.xsd": {
+    "url": "https://raw.githubusercontent.com/austriapro/ebinterface-standards/19f068edc975320f3b60f46ac862bd72487b13a4/schemas/ebInterface6p1/Invoice.xsd",
+    "sha256": "8c736ca0953c5b0128210bc75dfa1b8b96e9743e856b5d339eaf825c137fab7c"
+  },
+  "at-example.xml": {
+    "url": "https://raw.githubusercontent.com/austriapro/ebinterface-standards/19f068edc975320f3b60f46ac862bd72487b13a4/schemas/ebInterface6p1/samples/ebinterface_6p1_sample_more_consistent.xml",
+    "sha256": "05400055453f093c3714c6be5ea00cb34930df1e6d15b866e28273387f9075ee"
   }
 }

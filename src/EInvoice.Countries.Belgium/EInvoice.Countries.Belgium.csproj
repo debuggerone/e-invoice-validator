@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Read and generate Belgian Peppol invoices and credit notes with enterprise number checks.</Description>
+    <PackageTags>invoice;Belgium;ERP;BelgianBilling;XML</PackageTags>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Erp/EInvoice.Erp.csproj" />
+  </ItemGroup>
+</Project>
