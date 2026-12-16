@@ -53,7 +53,7 @@ internal static class NationalRoutes
             });
         if (validate != null)
         {
-            foreach (var country in new[] { "netherlands","belgium","denmark","norway" })
+            foreach (var country in NationalOptions.RegionNames)
             {
                 var region = NationalOptions.Region(country)!;
                 group.MapPost("/" + country + "/{operation}", async Task<IResult> (string operation, HttpRequest request,

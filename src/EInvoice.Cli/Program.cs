@@ -22,7 +22,8 @@ static int Usage(int exitCode = 64)
     output.WriteLine("Usage:");
     output.WriteLine("  einvoice oioubl <oioubl-package> from-json <input> <output> --sellerHouse=12 --buyerHouse=7");
     output.WriteLine("  einvoice switzerland - <from-json|pdf|read|validate|render> <input> [output] [--language=de]");
-    output.WriteLine("  einvoice <netherlands|belgium|denmark|norway> <peppol-package> <validate|from-json|from-xml|json|ubl|cii> <input> [output] [--allow-lossy]");
+    output.WriteLine("  Regional commands: " + string.Join(", ", NationalOptions.RegionNames.Order()));
+    output.WriteLine("  einvoice <region> <peppol-package> <validate|from-json|from-xml|json|ubl|cii> <input> [output] [--allow-lossy]");
     output.WriteLine("  einvoice <italy|hungary|romania|spain|austria> <schema-directory> <validate|from-json|from-xml|json|ubl|cii> <input> [output] [--allow-lossy] [--key=value]");
     output.WriteLine("  einvoice poland <schema-directory> <validate|from-json|from-xml|json|ubl|cii|credit-note|send|inbox|status|list|download|upo> <input-or-ids> [output] [--allow-lossy]");
     output.WriteLine("  einvoice inspect <invoice.xml> [--large-input]");
@@ -1650,7 +1651,7 @@ else if (CliIsolation.Applies(args))
 
 try
 {
-    if (args.Length > 0 && args[0] is "italy" or "hungary" or "romania" or "spain" or "switzerland" or "austria" or "netherlands" or "belgium" or "denmark" or "norway" or "oioubl") return await NationalCommand.Run(args, ReadInput, LoadOfflinePackage);
+    if (args.Length > 0 && (args[0] is "italy" or "hungary" or "romania" or "spain" or "switzerland" or "austria" || NationalOptions.IsRegional(args[0]))) return await NationalCommand.Run(args, ReadInput, LoadOfflinePackage);
     if (args.Length > 0 && args[0] == "poland") return await PolandCommand.Run(args, ReadInput);
     if (args.Length > 0 && args[0] == "offline") args = CliOffline.Resolve(args, LoadOfflinePackage);
     if (args.Length == 1 && (args[0] == "--help" || args[0] == "-h"))

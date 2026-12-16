@@ -1,8 +1,8 @@
 # European invoice coverage
 
-Snapshot of main on 16 December 2026. This is a map of implemented integration paths. For a deployment, select the receiving party's exact profile, version and channel. For national requirements consult the [European Commission country factsheets](https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/956171270/2026%2BeInvoicing%2BCountry%2Bfactsheets).
+Coverage on main, 16 December 2026. This is a map of implemented integration paths. For a deployment, select the receiving party's exact profile, version and channel. For national requirements consult the [European Commission country factsheets](https://ec.europa.eu/digital-building-blocks/sites/spaces/einvoicingCFS/pages/956171270/2026%2BeInvoicing%2BCountry%2Bfactsheets).
 
-## EU member states
+## National formats and regional packages in 1.1.0
 
 Eleven EU countries have dedicated integration paths. Three use regional Peppol constraints alongside the routes listed for each country. The 1.1 additions below are on main. The table distinguishes invoice processing from delivery or tax reporting.
 
@@ -20,14 +20,50 @@ Eleven EU countries have dedicated integration paths. Three use regional Peppol 
 | [Denmark](europe-integration.md) | Peppol BIS Billing, OIOUBL 2.1 NES profile 5 | Verify the recipient in NemHandel |
 | [Netherlands](europe-integration.md) | Peppol BIS Billing, NLCIUS SI-UBL 2.0 and CII | Peppol access point or recipient channel |
 
-Sixteen EU countries lack a dedicated national implementation. Some checks are already available when the invoice actually uses the specified Peppol profile.
+## Additional European BIS routes on main
 
-| Existing coverage | Countries |
-| --- | --- |
-| Country-specific assertions in the pinned Peppol BIS Billing 3.1.0 UBL rules | Greece, Slovakia, Sweden |
-| No dedicated national adapter or matching country assertion prefix in that file | Bulgaria, Croatia, Cyprus, Czechia, Estonia, Finland, Ireland, Latvia, Lithuania, Luxembourg, Malta, Portugal, Slovenia |
+Use the country command as the corresponding REST path segment or the key in `EuropeanBilling.Routes` from `EInvoice.Erp`. The invoice or credit note must include a seller or buyer in that market. Each route accepts GS1 GLN (`0088`) or D-U-N-S (`0060`) and, where listed, a domestic electronic address. Select the scheme the recipient actually registered. VAT schemes check syntax, not the current VAT registration or recipient reachability.
 
-The [pinned Schematron](https://github.com/OpenPEPPOL/peppol-bis-invoice-3/blob/35f81dfd97a01043af84e4c546686fd6ff824877/rules/sch/PEPPOL-EN16931-UBL.sch) also contains German, Italian, Icelandic and Norwegian assertions. See the [source lock](../resources/peppol-3.1.0/source-lock.json). An assertion prefix indicates a conditional rule within BIS Billing. It establishes neither support for a separate domestic format nor connectivity to a government portal. Shared EN 16931 and Peppol processing can still be useful in every row.
+| Route | Country code | Additional participant schemes |
+| --- | --- | --- |
+| estonia | EE | 0191 registry code, 9931 VAT |
+| latvia | LV | 0218 registration number, 9939 VAT |
+| lithuania | LT | 0200 legal entity code, 9937 VAT |
+| finland | FI | 0216 OVT with optional unit suffix |
+| sweden | SE | 0007 organisation number |
+| iceland | IS | 0196 kennitala |
+| united-kingdom, northern-ireland | GB, XI | 9932 UK VAT |
+| ireland | IE | 9935 VAT |
+| greece | GR | 9933 nine-digit TIN. The BIS rules also enforce Greek supplier and domestic buyer requirements. |
+| croatia | HR | 9934 OIB |
+| slovenia, serbia, montenegro | SI, RS, ME | 9949, 9948, 9941 respectively |
+| bosnia-herzegovina, north-macedonia | BA, MK | 9924, 9942 respectively |
+| kosovo | 1A | International schemes. Use the Peppol country code 1A. |
+| albania, bulgaria, cyprus, czechia | AL, BG, CY, CZ | 9923, 9926, 9928, 9929 respectively |
+| slovakia | SK | 0158 company number, 0245 tax identifier, 9950 VAT |
+| luxembourg | LU | 0240 matricule, 9938 VAT |
+| malta, portugal | MT, PT | 9943, 9946 respectively |
+| andorra, liechtenstein, monaco | AD, LI, MC | 9922, 9936, 9940 respectively |
+| san-marino, vatican-city, turkiye | SM, VA, TR | 9951, 9953, 9952 respectively |
+| ukraine, moldova, belarus, russia | UA, MD, BY, RU | International schemes |
+| georgia, armenia, azerbaijan, kazakhstan | GE, AM, AZ, KZ | International schemes |
+
+### Issue and read an invoice
+
+Prepare the [verified BIS Billing 3.1.0 package](europe-integration.md). For example, give an Estonian party `countryCode` of `EE`, `endpointScheme` of `0191` and its eight-digit registry code as `endpointId` in [ERP JSON v1](erp-json-integration.md).
+
+```sh
+einvoice estonia var/peppol from-json invoice.json invoice.xml
+einvoice estonia var/peppol validate invoice.xml
+einvoice estonia var/peppol json invoice.xml received.json
+curl --fail-with-body -H "Authorization: Bearer $EINVOICE_API_KEY" \
+  -H 'Content-Type: application/json' --data-binary @invoice.json \
+  http://localhost:8080/v1/invoices/estonia/from-json -o issued.xml
+```
+
+The same operations support UBL CreditNote with type 381. Use `from-xml` for XML conversion. Inspect field losses before opting in to lossy conversion. For .NET use `EuropeanBilling.Routes["estonia"].ExecuteAsync` with the [existing validation callback](europe-integration.md). The HTTP host needs the verified Peppol rule bundle. No operation here submits a document to a government portal.
+
+The new routes handle European Peppol BIS documents. Domestic formats such as Finvoice and national clearance services such as Greek myDATA or Serbian SEF require separate integrations. The [OpenPeppol participant list 9.8](https://docs.peppol.eu/edelivery/codelists/v9.8/Peppol%20Code%20Lists%20-%20Participant%20identifier%20schemes%20v9.8.html), [country codes](https://docs.peppol.eu/poacc/billing/3.0/codelist/ISO3166/), [VAT formats](https://www.gov.uk/guidance/vat-eu-country-codes-vat-numbers-and-vat-in-other-languages) and [pinned BIS rules](../resources/peppol-3.1.0/source-lock.json) identify the standards used here.
 
 ## Switzerland
 
@@ -39,8 +75,6 @@ Treat three independent requirements separately.
 
 The offline Swiss QR module includes a PDF renderer. Live eBill integration depends on the selected partner.
 
-## Other European markets
+## Norway
 
-Within EFTA, [Norway](europe-integration.md) has an EHF Billing route. Iceland has the Peppol assertions above. The Swiss payment module supports QR-bill accounts in Switzerland and Liechtenstein. Liechtenstein has no independent document adapter. The United Kingdom also has no dedicated adapter.
-
-The wider inventory includes Albania, Andorra, Belarus, Bosnia and Herzegovina, Kosovo, Moldova, Monaco, Montenegro, North Macedonia, Russia, San Marino, Serbia, Ukraine and Vatican City. For cross-regional planning also consider Armenia, Azerbaijan, Georgia, Kazakhstan and Türkiye. None has a dedicated national adapter in this snapshot.
+[Norwegian EHF Billing](europe-integration.md) uses Peppol BIS with organisation number and MVA checks.

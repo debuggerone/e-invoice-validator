@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/EInvoice.Validation/EInvoice.Validation.csproj" />
     <ProjectReference Include="../../src/EInvoice.Schematron/EInvoice.Schematron.csproj" />
     <ProjectReference Include="../../src/EInvoice.NAV/EInvoice.NAV.csproj" />
     <ProjectReference Include="../../src/EInvoice.SdI/EInvoice.SdI.csproj" />

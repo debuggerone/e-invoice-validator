@@ -9,6 +9,29 @@ using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 
 var directory = args[0];
+if (args.Length == 3 && args[0] == "europe")
+{
+    var rules = PortableRulePackage.LoadWithIdentity(args[2]);
+    if (rules.Standard != "peppol" || rules.Version != "3.1.0")
+        throw new InvalidDataException("Expected Peppol BIS Billing 3.1.0.");
+    var validator = new Validator(new SaxonSchematron());
+    var regionalFailures = new List<string>();
+    foreach (var (name, route) in EuropeanBilling.Routes)
+    {
+        foreach (var suffix in new[] { "", "-credit" })
+        {
+            var key = name + suffix;
+            var input = File.ReadAllBytes(Path.Combine(args[1], key + ".json"));
+            var (verdict, output) = await route.ExecuteAsync("from-json", input,
+                (xml, _) => Task.FromResult(rules.Registry.Validate(xml, rules.Version, validator)));
+            if (!verdict.IsValid || output?.Content == null)
+                regionalFailures.Add(key + " " + string.Join(", ", verdict.Issues.Select(i => i.Rule + " " + i.Message)));
+            else Console.WriteLine("Passed BIS " + key);
+        }
+    }
+    if (regionalFailures.Count != 0) throw new Exception(string.Join(Environment.NewLine, regionalFailures));
+    return;
+}
 if (args.Length == 3 && args[0] == "report")
 {
     var report = new SaxonSchematron().Evaluate(File.ReadAllBytes(args[1]), Path.GetFullPath(args[2]));

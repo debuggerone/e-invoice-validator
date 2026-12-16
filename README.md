@@ -32,11 +32,11 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 **Help wanted** — Independent security reviews are welcome. Choose a component in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) and [report vulnerabilities privately](SECURITY.md).
 
-## Coverage across 20 countries
+## Invoice coverage by market
 
-![World map with a European detail view. Blue marks national invoice formats, local rules or payment support in 13 countries. Green marks Peppol PINT profiles in Japan, Australia, New Zealand, Singapore, Malaysia, the United Arab Emirates and Oman.](docs/images/invoice-coverage.svg)
+![World map with a European detail view. Blue marks national formats, payment parts or local rules. Purple identifies regional BIS addresses, light blue international addresses and green Peppol PINT profiles.](docs/images/invoice-coverage.svg)
 
-Explore [European formats, payment parts and delivery channels](docs/europe-coverage.md) or find the [Peppol PINT identifiers and rule versions](docs/pint-profiles.md) for your market. Map data from [Natural Earth](https://www.naturalearthdata.com/).
+Pick the [European route for your trading partner](docs/europe-coverage.md) or look up [Peppol PINT profiles and rule versions](docs/pint-profiles.md). The map follows the current source tree. The additional regional addressing routes are available after 1.1.0. Geography from [Natural Earth](https://www.naturalearthdata.com/).
 
 ## Swiss QR-bills, ebInterface and regional Peppol billing
 

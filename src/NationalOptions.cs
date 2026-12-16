@@ -14,13 +14,20 @@ using EInvoice.Erp;
 
 internal static class NationalOptions
 {
+    internal static IEnumerable<string> RegionNames =>
+        new[] { "netherlands", "belgium", "denmark", "norway" }.Concat(EuropeanBilling.Routes.Keys);
+
+    internal static bool IsRegional(string command) =>
+        command is "oioubl" or "netherlands" or "belgium" or "denmark" or "norway" ||
+        EuropeanBilling.Routes.ContainsKey(command);
+
     internal static PeppolCountry? Region(string command) => command switch
     {
         "netherlands" => new DutchBilling(),
         "belgium" => new BelgianBilling(),
         "denmark" => new DanishBilling(),
         "norway" => new NorwegianBilling(),
-        _ => null
+        _ => EuropeanBilling.Routes.GetValueOrDefault(command)
     };
 
     internal static NationalInvoice Configure(NationalInvoice adapter, Func<string,string?> get)
