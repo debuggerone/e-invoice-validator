@@ -9,6 +9,12 @@ using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 
 var directory = args[0];
+if (args.Length == 3 && args[0] == "report")
+{
+    var report = new SaxonSchematron().Evaluate(File.ReadAllBytes(args[1]), Path.GetFullPath(args[2]));
+    Console.WriteLine(report.Root?.Name);
+    return;
+}
 byte[] Asset(string name) => File.ReadAllBytes(Path.Combine(directory,name));
 static void Check(bool success, string label)
 {

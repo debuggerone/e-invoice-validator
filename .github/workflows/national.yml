@@ -2,6 +2,11 @@ name: National invoices and government interfaces
 on:
   workflow_call:
   workflow_dispatch:
+    inputs:
+      domestic_only:
+        type: boolean
+        default: false
+        description: Focus on domestic profiles after the BIS suite has passed
 permissions:
   contents: read
 env:
@@ -27,6 +32,7 @@ jobs:
           wait "$build"
           dotnet run --project tests/National -c Release --no-build -- var/ci/national
       - name: CLI and authenticated REST
+        if: ${{ !inputs.domestic_only }}
         run: |
           set -euo pipefail
           dotnet restore src/EInvoice.Cli --locked-mode
@@ -73,6 +79,7 @@ jobs:
           curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: text/plain' --data-binary "@$dir/qr.txt" "$route/render?language=fr" -o "$dir/payment.pdf"
           grep -aq '^%PDF-' "$dir/payment.pdf"
       - name: Validate regional output with pinned BIS Billing 3.1.0 rules
+        if: ${{ !inputs.domestic_only }}
         run: |
           set -euo pipefail
           dir=var/ci/national
@@ -112,6 +119,7 @@ jobs:
           set -euo pipefail
           dir=var/ci/national
           cli=(dotnet src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll)
+          if [[ ! -f src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll ]]; then dotnet build src/EInvoice.Cli -c Release -f net10.0; fi
           dotnet build src/EInvoice.Validation.Worker -c Release -f net10.0
           export EINVOICE_VALIDATION_WORKER="$PWD/src/EInvoice.Validation.Worker/bin/Release/net10.0/EInvoice.Validation.Worker"
           python3 scripts/prepare-domestic.py nlcius var/ci/nlcius
@@ -126,6 +134,6 @@ jobs:
             "${cli[@]}" oioubl var/ci/oioubl from-json "$dir/$name.json" "$dir/$name.xml" || failed=1
           done
           for name in Invoice CreditNote; do
-            "${cli[@]}" validate var/ci/oioubl 1.17.2 "var/ci/dk-$name.xml" || failed=1
+            "${cli[@]}" validate var/ci/oioubl 1.17.2 "var/ci/dk-$name.xml" || { failed=1; dotnet run --project tests/National -c Release --no-build -- report "var/ci/dk-$name.xml" "var/ci/oioubl/$name-svrl.xsl" || true; }
           done
           exit "$failed"

@@ -59,7 +59,7 @@ def wrap(original):
         <xsl:if test="not($report/Schematron/Information) or $report/Schematron/*[not(self::Information or self::Error)]">
           <xsl:message terminate="yes">Unexpected OIOUBL output</xsl:message>
         </xsl:if>
-        <svrl:schematron-output>
+        <svrl:schematron-output xmlns:svrl="http://purl.oclc.org/dsdl/svrl">
           <xsl:for-each select="$report/Schematron/Error">
             <xsl:variable name="code" select="substring-before(substring-after(Description,'['),']')"/>
             <svrl:failed-assert id="{$code}" location="{Xpath}" test="{Pattern}"
