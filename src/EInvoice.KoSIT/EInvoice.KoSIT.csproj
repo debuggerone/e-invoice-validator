@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Use the official KoSIT scenario engine from .NET and retain the original XML assessment alongside an HTML summary.</Description>
+  </PropertyGroup>
+</Project>

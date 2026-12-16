@@ -221,6 +221,14 @@ jobs:
           set -e
           test "$status" -eq 2
           jq -e '.outcome == "rejected" and ([.Issues[] | select(.Severity == "error" or .Severity == "fatal")] | length == 1) and any(.Issues[]; .Rule == "BR-CL-01")' var/ci/cli-invalid.json || { cat var/ci/cli-invalid.json; exit 1; }
+          adapter=(dotnet run --project src/EInvoice.Cli --no-build -- kosit "$(command -v java)" var/ci/validator-1.6.3-standalone.jar -s var/ci/downloads/xrechnung-3.0.2-validator-configuration-2026-08-31.zip -o var/ci/adapter)
+          "${adapter[@]}" "$samples/positive-complete.xml" | jq -e '.Accepted == true and (.Scenario | length) > 0'
+          status=0
+          "${adapter[@]}" tests/Examples/invalid-invoice-type.xml > var/ci/rejected-kosit.json || status=$?
+          test "$status" -eq 1
+          jq -e '.Accepted == false' var/ci/rejected-kosit.json
+          grep -q BR-CL-01 var/ci/adapter/invalid-invoice-type-report.xml
+          grep -q BR-CL-01 var/ci/adapter/invalid-invoice-type-report.html
       - name: Compare Peppol rule releases using a pinned acceptance document
         if: ${{ !cancelled() }}
         shell: bash

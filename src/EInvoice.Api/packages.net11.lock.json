@@ -315,6 +315,9 @@
         "dependencies": {
           "EInvoice.Formats.Xml": "[1.0.0, )"
         }
+      },
+      "einvoice.kosit": {
+        "type": "Project"
       }
     }
   }

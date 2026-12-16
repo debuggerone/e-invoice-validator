@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <ProjectReference Include="../EInvoice.KoSIT/EInvoice.KoSIT.csproj" />
     <ProjectReference Include="../EInvoice.Repair/EInvoice.Repair.csproj" />
     
     <ProjectReference Include="../EInvoice.SDK/EInvoice.SDK.csproj" />

@@ -378,6 +378,27 @@ paths:
       responses:
         '200': { description: Converted invoice and losses }
         '422': { description: Conversion could not be completed }
+  /v1/invoices/kosit:
+    post:
+      operationId: kosit
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: format, in: query, schema: { type: string, enum: [xml, html], default: xml } }
+      requestBody: { $ref: '#/components/requestBodies/Xml' }
+      responses:
+        '200':
+          description: Completed KoSIT assessment including rejection
+          headers:
+            X-KoSIT-Decision: { schema: { type: string, enum: [accept, reject] } }
+          content:
+            application/xml: { schema: { type: string } }
+            text/html: { schema: { type: string } }
+        '400': { description: Unknown format or malformed input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Maximum 8000000 bytes }
+        '415': { description: XML expected }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /v1/invoices/repair:
     post:
       operationId: repair

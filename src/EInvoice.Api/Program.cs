@@ -892,6 +892,35 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
     return (version, digest, Verify);
 }
 
+if (Environment.GetEnvironmentVariable("EINVOICE_KOSIT_JAR") is { Length: > 0 } kositJar)
+{
+    if (mode == "production") throw new InvalidOperationException("Run the optional Java adapter on a separate local host.");
+    static string Setting(string name) => Environment.GetEnvironmentVariable(name) is { Length: > 0 } value
+        ? value : throw new InvalidOperationException($"Missing {name}.");
+    var engine = new EInvoice.KoSIT.KositValidator(Setting("EINVOICE_KOSIT_JAVA"), kositJar,
+        Setting("EINVOICE_KOSIT_ZIP"), Setting("EINVOICE_KOSIT_WORK"));
+    invoices.MapPost("/kosit", async Task<IResult> (HttpRequest request, string? format, CancellationToken ct) =>
+    {
+        if (!HasXmlContentType(request)) return Results.StatusCode(415);
+        if (format is not (null or "html" or "xml")) return Results.BadRequest();
+        var input = await ReadBoundedAsync(request, ct, 8_000_000);
+        if (input.Error != null) return ProblemFor(input.Error);
+        try
+        {
+            var report = await engine.ValidateAsync(input.Bytes!, ct);
+            request.HttpContext.Response.Headers["X-KoSIT-Decision"] = report.Accepted ? "accept" : "reject";
+            return format == "html" ? Results.File(Encoding.UTF8.GetBytes(report.Html), "text/html", "report.html") :
+                Results.File(report.Xml, "application/xml", "report.xml");
+        }
+        catch (System.Xml.XmlException) { return Results.BadRequest(); }
+        catch (Exception ex) when (!ct.IsCancellationRequested && ex is IOException or InvalidOperationException or
+            InvalidDataException or OperationCanceledException or System.ComponentModel.Win32Exception)
+        {
+            return Results.Problem(statusCode: 503, title: "KoSIT assessment unavailable.");
+        }
+    });
+}
+
 invoices.MapPost("/repair", async Task<IResult> (HttpRequest request, string? select, string? sourceSha256,
     string? manifestSha256, CancellationToken ct) =>
 {
