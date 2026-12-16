@@ -114,7 +114,7 @@ jobs:
           trap 'kill "$pid" || true' EXIT
           curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$ASPNETCORE_URLS/healthz" || { tail -30 "$dir/regional.log"; exit 1; }
           failed=0
-          for country in netherlands denmark belgium norway estonia finland united-kingdom croatia kosovo brazil saudi-arabia mauritius nigeria united-states taiwan yemen benin cameroon canada india; do
+          for country in netherlands denmark belgium norway estonia finland united-kingdom croatia kosovo brazil saudi-arabia mauritius nigeria united-states taiwan yemen benin cameroon canada india honduras uzbekistan paraguay; do
             route="$ASPNETCORE_URLS/v1/invoices/$country"
             for kind in "" "-credit"; do
               source="$dir/$country$kind.json"

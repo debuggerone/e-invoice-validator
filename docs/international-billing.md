@@ -2,7 +2,54 @@
 
 Use these routes when the other party accepts **Peppol BIS Billing 3.1.0**. Each route reads, generates and validates UBL invoices and credit notes and supports conversion from ERP JSON v1 or invoice XML. Either the seller or the buyer must be in the selected market.
 
-These markets share an international document format and have published national IBAN structures. The routes check both. They do not issue domestic fiscal documents such as Brazil’s NF-e or submit transactions to clearance portals such as Saudi Arabia’s ZATCA.
+All 108 international routes use the shared BIS document format. The 31 routes with a registered IBAN structure also check local account formats. Domestic fiscal documents, clearance and live delivery require separate integrations.
+
+## 38 additional markets on main
+
+These routes are ordered by 2025 merchandise trade, using the sum of World Bank [imports](https://data.worldbank.org/indicator/TM.VAL.MRCH.CD.WT) and [exports](https://data.worldbank.org/indicator/TX.VAL.MRCH.CD.WT) among remaining eligible countries. Values are in billions of current US dollars, from the 11 November 2026 data release. Currency and minor units follow [ISO 4217 list one](https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml) dated 17 September 2026. A dash means no local IBAN pattern is registered in the route.
+
+Use an explicitly registered GLN, D-U-N-S or LEI. Honduras, Mongolia, Djibouti, Mauritania and Sudan also support local IBAN addresses under scheme 9918. The currency column is a billing example. The selected route preserves foreign currencies. Fractional final payments in PYG, GNF and DJF produce a settlement warning without changing the amount.
+
+| Market | CLI and API route | Currency | Minor units | IBAN length | Trade (USD bn) |
+| --- | --- | --- | ---: | ---: | ---: |
+| Iran (IR) | `iran` | IRR | 2 | — | 178.86 |
+| Uzbekistan (UZ) | `uzbekistan` | UZS | 2 | — | 65.40 |
+| Cambodia (KH) | `cambodia` | KHR | 2 | — | 65.16 |
+| Democratic Republic of the Congo (CD) | `democratic-republic-of-the-congo` | CDF | 2 | — | 60.20 |
+| Angola (AO) | `angola` | AOA | 2 | — | 47.46 |
+| Panama (PA) | `panama` | PAB | 2 | — | 37.67 |
+| Honduras (HN) | `honduras` | HNL | 2 | 28 | 30.64 |
+| Paraguay (PY) | `paraguay` | PYG | 0 | — | 30.21 |
+| Myanmar (MM) | `myanmar` | MMK | 2 | — | 29.63 |
+| Guyana (GY) | `guyana` | GYD | 2 | — | 28.91 |
+| Mongolia (MN) | `mongolia` | MNT | 2 | 20 | 27.07 |
+| Zambia (ZM) | `zambia` | ZMW | 2 | — | 26.48 |
+| Guinea (GN) | `guinea` | GNF | 0 | — | 23.45 |
+| Laos (LA) | `laos` | LAK | 2 | — | 22.72 |
+| Venezuela (VE) | `venezuela` | VES | 2 | — | 22.41 |
+| Turkmenistan (TM) | `turkmenistan` | TMT | 2 | — | 20.32 |
+| Papua New Guinea (PG) | `papua-new-guinea` | PGK | 2 | — | 20.16 |
+| Zimbabwe (ZW) | `zimbabwe` | ZWG | 2 | — | 19.82 |
+| Bolivia (BO) | `bolivia` | BOB | 2 | — | 19.73 |
+| Mozambique (MZ) | `mozambique` | MZN | 2 | — | 17.31 |
+| Brunei (BN) | `brunei` | BND | 2 | — | 16.53 |
+| Kyrgyzstan (KG) | `kyrgyzstan` | KGS | 2 | — | 15.82 |
+| Namibia (NA) | `namibia` | NAD | 2 | — | 15.45 |
+| Trinidad and Tobago (TT) | `trinidad-and-tobago` | TTD | 2 | — | 12.61 |
+| Djibouti (DJ) | `djibouti` | DJF | 0 | 27 | 12.35 |
+| Botswana (BW) | `botswana` | BWP | 2 | — | 11.51 |
+| Syria (SY) | `syria` | SYP | 2 | — | 11.29 |
+| Tajikistan (TJ) | `tajikistan` | TJS | 2 | — | 10.80 |
+| Cuba (CU) | `cuba` | CUP | 2 | — | 10.37 |
+| Mauritania (MR) | `mauritania` | MRU | 2 | 27 | 10.20 |
+| Jamaica (JM) | `jamaica` | JMD | 2 | — | 9.37 |
+| Sudan (SD) | `sudan` | SDG | 2 | 18 | 9.00 |
+| Madagascar (MG) | `madagascar` | MGA | 2 | — | 7.74 |
+| Bahamas (BS) | `bahamas` | BSD | 2 | — | 6.23 |
+| Haiti (HT) | `haiti` | HTG | 2 | — | 5.18 |
+| Suriname (SR) | `suriname` | SRD | 2 | — | 4.89 |
+| Malawi (MW) | `malawi` | MWK | 2 | — | 4.61 |
+| Liberia (LR) | `liberia` | LRD | 2 | — | 4.56 |
 
 ## Original 20 IBAN routes
 
@@ -105,9 +152,9 @@ var bn = canada.ReadBusinessIdentifier(supplier, seller: true);
 
 ### Settlement and bank accounts
 
-XOF and XAF have zero minor units in ISO 4217 list one dated 17 September 2026. A fractional final payable amount produces `SETTLEMENT-FRACTION`. The invoice amounts and line precision remain unchanged. Review the agreed settlement rounding before payment. The SDK and CLI expose the findings in the validation result. HTTP validation returns the issues in JSON and successful file responses carry their codes in `X-Invoice-Warnings`.
+XOF, XAF, PYG, GNF, DJF, BIF, UGX, RWF, CLP, KRW and VND have zero minor units in ISO 4217 list one dated 17 September 2026. A fractional final payable amount produces `SETTLEMENT-FRACTION`. The invoice amounts and line precision remain unchanged. Review the agreed settlement rounding before payment. The SDK and CLI expose the findings in the validation result. HTTP validation returns the issues in JSON and successful file responses carry their codes in `X-Invoice-Warnings`.
 
-The six additional bank formats follow SWIFT Registry 103. Electronic IBAN lengths are BI 27, LY 25, SO 23, ST 25, TL 23 and YE 30. A foreign bank account uses its own country prefix. Only the 26 routes with `HasIbanStructure` support an IBAN as a local electronic address.
+The six additional bank formats follow SWIFT Registry 103. Electronic IBAN lengths are BI 27, LY 25, SO 23, ST 25, TL 23 and YE 30. A foreign bank account uses its own country prefix. Only the 31 routes with `HasIbanStructure` support an IBAN as a local electronic address.
 
 ## From ERP data to UBL
 

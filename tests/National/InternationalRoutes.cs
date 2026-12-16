@@ -8,6 +8,11 @@ internal static class InternationalRoutes
 {
     private static readonly Dictionary<string, (string Account, string Short)> Vectors = new()
     {
+        ["HN"] = ("HN26TEST12345678901234567890", "HN85TEST1234567890123456789"),
+        ["MN"] = ("MN181234567890123456", "MN89123456789012345"),
+        ["DJ"] = ("DJ9012345678901234567890123", "DJ361234567890123456789012"),
+        ["MR"] = ("MR8212345678901234567890123", "MR281234567890123456789012"),
+        ["SD"] = ("SD5012345678901234", "SD071234567890123"),
         ["BI"] = ("BI1412345678901234567890123", "BI571234567890123456789012"),
         ["LY"] = ("LY37123456789012345678901", "LY1712345678901234567890"),
         ["SO"] = ("SO861234567890123456789", "SO72123456789012345678"),
@@ -38,9 +43,17 @@ internal static class InternationalRoutes
 
     internal static async Task Run(InvoiceDocument template, Action<string, InvoiceDocument> save, Action<bool,string> check)
     {
-        check(InternationalBilling.Routes.Count == 70 && InternationalBilling.Routes.Values.Count(r => r.HasIbanStructure) == Vectors.Count, "All international routes have independent vectors");
+        check(InternationalBilling.Routes.Count == 108 && InternationalBilling.Routes.Values.Count(r => r.HasIbanStructure) == Vectors.Count, "All international routes have independent vectors");
         foreach (var (name, route) in InternationalBilling.Routes)
         {
+            if (route.LocalCurrency is { } currency)
+            {
+                var sample = template with { CurrencyCode = currency, Totals = template.Totals! with { PayableAmount = 120.25m } };
+                bool wholeUnits = currency is "XOF" or "XAF" or "BIF" or "UGX" or "RWF" or "CLP" or "KRW" or "VND" or "PYG" or "GNF" or "DJF";
+                check(route.InspectMarket(sample).Any(i => i.Rule == "SETTLEMENT-FRACTION") == wholeUnits &&
+                    !route.InspectMarket(sample with { CurrencyCode = "EUR" }).Any() &&
+                    !route.InspectMarket(sample with { Totals = template.Totals }).Any(), name + " settlement preserves invoice precision");
+            }
             if (!route.HasIbanStructure)
             {
                 MarketCases.Prepare(name, route, template, save, check);

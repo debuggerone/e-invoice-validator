@@ -98,8 +98,8 @@ public sealed partial class InternationalBilling
 
     public IEnumerable<Issue> InspectMarket(InvoiceDocument document)
     {
-        if (document.CurrencyCode is "XAF" or "XOF" && document.Totals?.PayableAmount is decimal due &&
-            decimal.Truncate(due) != due)
+        if (document.CurrencyCode is "XAF" or "XOF" or "PYG" or "GNF" or "DJF" or "BIF" or "UGX" or "RWF" or "CLP" or "KRW" or "VND" &&
+            document.Totals?.PayableAmount is decimal due && decimal.Truncate(due) != due)
             yield return new Issue("settlement", "warning",
                 $"{document.CurrencyCode} settles in whole units. Agree on a rounding adjustment before payment.",
                 "SETTLEMENT-FRACTION") { Location = "totals.payableAmount" };

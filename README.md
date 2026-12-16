@@ -49,11 +49,11 @@ The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidenc
 
 ## Invoice coverage by market
 
-![World map with a European detail view. Blue marks national formats, payment parts or local rules. Orange marks 70 international BIS markets. Purple identifies regional BIS addresses, light blue international addresses and green Peppol PINT profiles.](docs/images/invoice-coverage.svg)
+![World map with a European detail view. Blue marks national formats, payment parts or local rules. Orange marks 108 international BIS markets. Purple identifies regional BIS addresses, light blue international addresses and green Peppol PINT profiles.](docs/images/invoice-coverage.svg)
 
-Choose a [European route](docs/europe-coverage.md), check [Peppol PINT profiles](docs/pint-profiles.md) or use [international BIS Billing](docs/international-billing.md) across 70 markets in the Americas, Africa and Asia.
+Choose a [European route](docs/europe-coverage.md), check [Peppol PINT profiles](docs/pint-profiles.md) or use [international BIS Billing](docs/international-billing.md) across 108 markets in the Americas, Africa, Asia and Oceania.
 
-[Explore the 50 new markets](docs/international-billing.md#additional-markets-in-130) including the United States, Canada, Mexico, India, China, Taiwan, Nigeria and South Africa. All use EInvoice.Erp. Geography from [Natural Earth](https://www.naturalearthdata.com/).
+The map follows `main`. [Explore the latest 38 routes](docs/international-billing.md#38-additional-markets-on-main), including Uzbekistan, Cambodia, Angola, Panama and Mongolia. The [1.3.0 release](https://github.com/debuggerone/e-invoice-validator/tree/v1.3.0) includes the first 70 international routes. Geography from [Natural Earth](https://www.naturalearthdata.com/).
 
 ## Swiss QR-bills, ebInterface and regional Peppol billing
 

@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Connect ERP systems to cross-border invoice and credit note workflows. Use JSON v1, UBL and CII with 70 international BIS Billing routes, regional European profiles, business identifiers and payment checks.</Description>
+  <PropertyGroup><Description>Connect ERP systems to cross-border invoice and credit note workflows. Use JSON v1, UBL and CII with 108 international BIS Billing routes, regional European profiles, business identifiers and payment checks.</Description>
     <PackageTags>einvoice;invoice;ERP;JSON;integration;PDF</PackageTags></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />

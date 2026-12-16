@@ -2,7 +2,7 @@
 
 .NET libraries for electronic invoice validation, invoice models and Peppol integration. The packages target .NET 10 and .NET 11.
 
-Use **EInvoice.Erp** for 70 international BIS Billing routes. Read and issue invoices and credit notes from JSON v1 with business references, local account checks and settlement diagnostics. [Browse markets and examples](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/international-billing.md).
+Use **EInvoice.Erp** for 108 international BIS Billing routes. Read and issue invoices and credit notes from JSON v1 with business references, local account checks and settlement diagnostics. [Browse markets and examples](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/international-billing.md).
 
 Install the package that fits your application:
 

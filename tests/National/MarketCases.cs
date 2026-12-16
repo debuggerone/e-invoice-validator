@@ -56,10 +56,9 @@ internal static class MarketCases
         }
         else
         {
-            var fractional = template with { CurrencyCode = route.LocalCurrency, Totals = template.Totals! with { PayableAmount = 120.25m } };
-            check(route.LocalCurrency is "XOF" or "XAF" && route.InspectMarket(fractional).Single().Rule == "SETTLEMENT-FRACTION" &&
-                !route.InspectMarket(fractional with { CurrencyCode = "EUR" }).Any() &&
-                !route.InspectMarket(fractional with { Totals = template.Totals }).Any(), name + " settlement preserves invoice precision");
+            check(route.BusinessIdentifier is null && route.LocalCurrency is not null &&
+                route.SupportsEndpoint("0088", local.EndpointId!) && !route.SupportsEndpoint("0088", "5790001966196") &&
+                !route.SupportsEndpoint("9918", "BH40TESTA09XA09XA09XA0"), name + " explicit participant and currency");
         }
         save(name, template with { Seller = seller, Buyer = partner, CurrencyCode = route.LocalCurrency });
         save(name + "-credit", template with

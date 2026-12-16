@@ -34,6 +34,7 @@ if (args.Length == 3 && args[0] == "regional")
                 var source = InvoiceJson.Read(input).Document;
                 if (parsed == null || parsed.Syntax != source.Syntax || parsed.CurrencyCode != source.CurrencyCode ||
                     parsed.Totals?.PayableAmount != source.Totals?.PayableAmount ||
+                    parsed.Seller?.CountryCode != source.Seller?.CountryCode || parsed.Buyer?.CountryCode != source.Buyer?.CountryCode ||
                     parsed.Seller?.TaxRegistrationId != source.Seller?.TaxRegistrationId ||
                     parsed.Buyer?.PartyLocalId != source.Buyer?.PartyLocalId ||
                     parsed.Seller?.CompanyId != source.Seller?.CompanyId || parsed.Buyer?.CompanyId != source.Buyer?.CompanyId ||
