@@ -124,3 +124,25 @@ On Linux, `LinuxBubblewrap` and `LinuxWorkerRoot` may both be set to absolute pa
 Diagnostic results use hard upper bounds of 1,000 findings, 16,384 characters per diagnostic field, and 1,000,000 characters in aggregate. `new Validator(engine, new DiagnosticLimits(...))` can lower these bounds; raising them above the hard maximum or setting nonpositive values is rejected. An exceeded count, field or aggregate bound produces an incomplete, invalid result. A fixed generic limit marker is included only when it fits all configured budgets; it may replace the last retained finding. If it cannot fit, the incomplete flag alone signals the limit. Results are never silently truncated and presented as valid. `new SaxonSchematron(maxSvrlBytes)` can similarly lower the default 40,000,000-byte output ceiling. Custom `ISchematron` implementations are responsible for bounding their own execution and intermediate allocations before returning an `XDocument`; the validator cannot constrain an arbitrary external engine. Output limits are not a substitute for process-level CPU or memory isolation. Diagnostics may contain invoice data; clients must encode them for their output context and must not put invoice contents into operational logs.
 
 For individually provisioned jobs, `ValidateWithAppContainerJobAsync` accepts a host-created `WindowsAppContainerJob` containing a fresh AppContainer SID and private scratch root. It rejects a SID or overlapping scratch root already claimed through this API in the current process, including after a failed or cancelled request. It also rejects a scratch root that is itself a reparse point. This one-time registry is capped at 100,000 entries and is intentionally not reset on completion. The host must create distinct profiles and protected ACL roots, provision read access to trusted runtime and rule files without broadening their existing security boundary, and retire each profile and directory after use. This API does not inspect ACLs, reject reparse points in every ancestor, prevent alias paths, or persist the registry across host restart. The operator must prevent identity/root reuse across processes and clean stale profiles and directories after a crash. Ordinary `ValidateAsync` with the static SID retains its existing shared-profile behavior and is not cross-job isolated. The Windows CI case provisions two separate test profiles, grants each runtime access, applies cross-profile scratch denies and exercises concurrent jobs against each other's file canaries; its outcome must be verified in CI.
+
+## Selecting an integration path
+
+```mermaid
+flowchart LR
+  ERP[ERP JSON v1] --> REST[Local REST API]
+  Clients[Python / TypeScript / Java / PHP / Go] --> REST
+  Browser[Offline viewer] -->|Optional loopback| REST
+  REST --> Shared[Captured rule context]
+  CLI --> Shared
+  Shared --> Native[Native validation]
+  Shared --> Batch[Bounded validation batch]
+  Shared --> Repair[Reviewed UBL changes]
+  Repair --> Native
+  Batch --> Native
+  Native --> Evidence[Rule identity and diagnostics]
+  CLI --> Adapter[Optional KoSIT adapter]
+  Adapter --> JVM[Official KoSIT process]
+  JVM --> Report[XML assessment and HTML summary]
+```
+
+ERP vendors can retain their invoice system and map existing data once to JSON v1. Developers can install the validation library alone or generate calls from the [HTTP contract](openapi-erp-v1.yaml). Operators can compare existing portfolios before changing a rule version, then use [recovery procedures](runtime-recovery.md) to manage interrupted operations. The optional Java path uses the original assessment engine. The [comparison procedure](kosit-compatibility.md) identifies which checks are independent of it.

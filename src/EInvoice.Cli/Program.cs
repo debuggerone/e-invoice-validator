@@ -99,12 +99,7 @@ output.WriteLine("  einvoice france-1.5-invoice <package> <invoice.xml> <--b2c-i
     return exitCode;
 }
 
-static bool IsIssuanceCommand(string[] arguments)
-{
-    if (arguments.Length == 0) return false;
-    var command = arguments[0] == "offline" && arguments.Length > 4 ? arguments[4] : arguments[0];
-    return command is "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf";
-}
+static bool IsIssuanceCommand(string[] arguments) => CliOperation.Describe(arguments).IssuesFile;
 
 static int IssuanceUsage()
 {

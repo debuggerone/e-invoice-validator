@@ -104,3 +104,23 @@ Generation, PDF and transport budgets await paired measurements. Run each propos
 ## Decision record for each candidate
 
 Archive a row per package × profile/edition × platform with commit, artifact digest, rule manifest digest, fixture source and rights, exact runtime, CI run, applicable gate results, unavailable evidence and risks, applicable retest links, documentation languages, decision owner and date. Include signing and restore evidence, capacity, exceptions and term dates. Preserve the previous record when advancing the baseline. An empty field blocks the corresponding claim.
+
+## Reproduce the public evidence archive
+
+The [versioned dashboard](https://debuggerone.github.io/e-invoice-validator/evidence/) exposes aggregate JSON and HTML for each recorded release. Each snapshot identifies the commit and workflow run, source digests, rule versions, platform jobs, coverage categories, reference differences and paired benchmark summaries. Results for unrecorded commits remain available in Actions while their artifacts are retained.
+
+Use the successful validation batch for the release tag. The v1.1.0 example below captures all inputs under the ignored `var/` directory. Run the publication command once for a new version. To regenerate an existing release independently, use a fresh output directory with a copy of the scripts. The publisher refuses to replace an existing JSON snapshot.
+
+```bash
+run=49723286905
+out=var/evidence/$run
+mkdir -p "$out/cen"
+gh run view "$run" --json name,headSha,conclusion,jobs,url,databaseId > "$out/run.json"
+gh run download "$run" -n cen-official-rule-comparison -D "$out/cen"
+gh run download "$run" -p 'performance-native-raw-*' -p 'performance-external-*' \
+  -p 'native-rule-witnesses-*' -p 'kosit-reference-comparison' -p 'conformance-matrix' -D "$out"
+python3 scripts/publish_evidence.py v1.1.0 "$out" "$out/conformance-matrix/conformance-matrix.json"
+python3 scripts/render_evidence.py
+```
+
+[Run 49723286905](https://github.com/debuggerone/e-invoice-validator/actions/runs/49723286905) recorded 1,140 CEN cases and 94 KoSIT cases with zero reported differences in those comparisons. The [JSON snapshot](../website/evidence/v1.1.0.json) includes the four matched Windows and Linux comparisons. On Ubuntu with one worker, the measured warm median was 10.74 ms and the first validation took 1,882 ms. The same runner measured 405.38 ms and 1,859 ms respectively for baseline `9ad4858b`. This comparison spans multiple changes and cannot attribute the improvement to an individual patch.

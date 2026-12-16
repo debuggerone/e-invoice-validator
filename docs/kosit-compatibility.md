@@ -21,3 +21,13 @@ einvoice kosit "$(command -v java)" var/ci/validator-1.6.3-standalone.jar \
 For .NET construct `KositValidator(java, jar, configurationZip, privateWorkRoot)` and call `ValidateAsync(xml, cancellationToken)`. For a separate local HTTP instance configure absolute paths in `EINVOICE_KOSIT_JAVA`, `EINVOICE_KOSIT_JAR`, `EINVOICE_KOSIT_ZIP` and `EINVOICE_KOSIT_WORK`. Keep the native production service separate. POST authenticated XML to `/v1/invoices/kosit?format=xml` or `?format=html`. HTTP 200 means a report exists. Read `X-KoSIT-Decision` for the verdict. Invalid input or an unavailable engine cannot produce an acceptance. The route is an adapter for the documented operations, not a full Java daemon replacement.
 
 The [reference workflow](../.github/workflows/rule-assets.yml) compares official decisions, diagnostics and stages with native output, then checks the adapter on accepted and rejected examples. The Java-backed result is the reference itself and supplies no independent evidence about native coverage.
+
+### What the comparisons establish
+
+| Implementation | Workload and evidence | Interpretation |
+| --- | --- | --- |
+| KoSIT 1.6.3, XRechnung 2026-08-31 | 94 cases in [v1.1.0](../website/evidence/v1.1.0.json) | Agreement on the recorded corpus. Current CI additionally records semantic XML locations and stage deltas. |
+| CEN validation 1.3.17 | 1,140 official assertion cases in the same run | Rule assertions for the listed inputs. |
+| Mustang 2.26.0, PHIVE 5.1.1, Rust einvoice-cli 0.4.0, Go | [Fresh process measurements and pins](performance.md) and the versioned JSON observations | Repeated document decisions across distinct rule stacks. Go skips calculation. Compare diagnostic fingerprints only for equivalent workloads. |
+
+Reproduce the native-versus-reference comparison with the [official asset workflow](../.github/workflows/rule-assets.yml). Reproduce the timing observations with the [performance workflow](../.github/workflows/performance.yml). Both preserve the original validator identities and inputs.

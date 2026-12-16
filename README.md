@@ -1,6 +1,7 @@
 # E-Invoice Validator for .NET
 
 [![Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml/badge.svg?branch=main&v=20261210)](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml)
+[![Release evidence](https://img.shields.io/badge/release_evidence-v1.1.0-176b54)](https://debuggerone.github.io/e-invoice-validator/evidence/)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![.NET SDK 11.0.101](https://img.shields.io/badge/.NET_SDK-11.0.101-512BD4)](global.json)
@@ -18,6 +19,18 @@ The diagram shows the platform's integration paths, components and formats. Avai
 **[1.0.x LTS](docs/lts-1.0.md)** covers the 17 original NuGet packages on .NET 10 and 11 through 14 December 2031. The library commitment includes security updates, critical fixes and regulatory maintenance. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases) include signed provenance, checksums and validation evidence.
 
 **Planning an upgrade?** Start with [API compatibility and migration](docs/api-compatibility.md), [platform and profile evidence](docs/release-evidence.md) and [maintenance and LTS](docs/lts.md) · [Betrieb und Wartung auf Deutsch](docs/wartung.md). For LTS deployments use the latest patch on the 1.0.x line.
+
+## Integration paths in this checkout
+
+| Goal | Start here |
+| --- | --- |
+| Validate invoices from an ERP system | [Five HTTP clients](clients/README.md) · [Stream a validation batch](docs/erp-json-integration.md#validate-a-portfolio-over-http) |
+| Explain a rejection and review a change | [Localized guidance](docs/cli-release.md) · [Apply changes to a copy](docs/cli-release.md#review-corrections-on-a-copy) |
+| Evaluate new rules before deployment | [Compare a portfolio](docs/cli-release.md#compare-a-portfolio-before-activating-new-rules) · [Recover offline](docs/runtime-recovery.md) |
+| Use official KoSIT assessments | [CLI, SDK and HTTP adapter](docs/kosit-compatibility.md) |
+| Inspect XML and hybrid PDFs locally | [Browser instructions](docs/browser-validation.md) · [Architecture](docs/architecture.md#selecting-an-integration-path) |
+
+The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidence/) ties every published measurement to its release. Commercial agreements help fund compatibility maintenance, rule updates and continued development. The [MIT diagnostics library](diagnostics/README.md) can be used independently. Third-party standards and tools retain [their own terms](docs/licensing.md).
 
 ## Releases and roadmap
 

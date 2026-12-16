@@ -23,3 +23,7 @@ footer { border-top: 1px solid #ddd; padding: 24px 0 40px; font-size: 16px; }
 .documentation h1 { font-size: clamp(36px, 5vw, 56px); }
 .documentation pre { overflow-x: auto; padding: 1rem; border: 1px solid #ddd; font-size: 16px; }
 .brand img { display: block; width: 64px; height: 64px; object-fit: contain; }
+table { border-collapse: collapse; width: 100%; margin-block: 1.25rem 2rem; font-variant-numeric: tabular-nums; }
+th, td { padding: .6rem .8rem; border-bottom: 1px solid #d6dde4; text-align: left; }
+th { background: #edf4f8; font-size: .9rem; }
+tr:hover td { background: #f5f9fb; }

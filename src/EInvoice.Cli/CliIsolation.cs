@@ -32,48 +32,17 @@ internal static class CliIsolation
     // Do not drain a caller's stdin unless the selected command actually reads it.
     private static bool UsesStandardInput(string[] args)
     {
-        if (args.Length == 0) return false;
-        if (args[0] == "offline")
-        {
-            if (args.Length < 6) return false;
-            return args[4] switch
-            {
-                "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" or "compare-pdf" or "extract-pdf" => args[5] == "-",
-                "render-html" => args.Length > 6 && args[6] == "-",
-                _ => false
-            };
-        }
-        return args[0] switch
-        {
-            var region when NationalOptions.IsRegional(region) => args.Length > 3 && args[3] == "-",
-            "issue-xml" or "issue-xml-batch" or "issue-pdf" or "issue-existing-pdf" or "embed-pdf" => args.Length > 3 && args[3] == "-",
-            "compare-pdf" or "extract-pdf" => args.Length > 1 && args[1] == "-",
-            "render-html" => args.Length > 2 && args[2] == "-",
-            _ => false
-        };
+        var operation = CliOperation.Describe(args);
+        return operation.Input >= 0 && args.Length > operation.Input && args[operation.Input] == "-";
     }
 
-    // File destinations are promoted only after the isolated command has finished and its
-    // bounded output streams have been drained. The worker never receives the final path.
+    // Only the parent promotes completed output after the supervised process exits.
     private static (int Index, bool Batch) IssuanceOutput(string[] args)
     {
-        if (args.Length == 0) return (-1, false);
-        if (args[0] == "offline" && args.Length > 4)
-            return args[4] switch
-            {
-                "issue-xml" or "issue-pdf" when args.Length > 6 => (6, false),
-                "issue-xml-batch" when args.Length > 6 => (6, true),
-                "issue-existing-pdf" or "embed-pdf" when args.Length > 7 => (7, false),
-                _ => (-1, false)
-            };
-        return args[0] switch
-        {
-            var region when NationalOptions.IsRegional(region) && args.Length > 4 && args[2] != "validate" => (4,false),
-            "issue-xml" or "issue-pdf" when args.Length > 4 => (4, false),
-            "issue-xml-batch" when args.Length > 4 => (4, true),
-            "issue-existing-pdf" or "embed-pdf" when args.Length > 5 => (5, false),
-            _ => (-1, false)
-        };
+        if (args.Length > 4 && NationalOptions.IsRegional(args[0]) && args[2] != "validate")
+            return (4, false);
+        var operation = CliOperation.Describe(args);
+        return operation.IssuesFile && args.Length > operation.Output ? (operation.Output, operation.Batch) : (-1, false);
     }
 
     internal static async Task<int> RunAsync(string[] args)
@@ -212,7 +181,7 @@ internal static class CliIsolation
             }
             if (UsesStandardInput(args)) _ = PumpInput();
             else child.StandardInput.Close();
-            var largeBatch = (args[0] == "issue-xml-batch" || args[0] == "offline" && args.Length > 4 && args[4] == "issue-xml-batch") && args[^1] == "--large-input";
+            var largeBatch = CliOperation.Describe(args).Batch && args[^1] == "--large-input";
             var largeInspect = args[0] == "inspect" && args.Length == 3 && args[2] == "--large-input";
             var stdout = ReadBoundedAsync(process.StandardOutput.BaseStream, largeBatch || largeInspect ? 150_000_000 : MaxStdout, deadline.Token);
             var stderr = ReadBoundedAsync(process.StandardError.BaseStream, MaxStderr, deadline.Token);
@@ -254,7 +223,7 @@ internal static class CliIsolation
                 try { if (!process.HasExited) process.Kill(entireProcessTree: true); }
                 catch (Exception error) when (error is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             }
-            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "cli-isolation", message = "The bounded CLI operation could not complete.", failureType = ex.GetType().Name, parentGuardTriggered, debugDiagnostic, workerExitCode = process is not null && started && process.HasExited ? (int?)process.ExitCode : null }));
+            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = "cli-isolation", operation = CliOperation.Describe(args).EventName, recovery = "Check the worker exit status and retry with a new output path.", message = "The bounded CLI operation could not complete.", failureType = ex.GetType().Name, parentGuardTriggered, debugDiagnostic, workerExitCode = process is not null && started && process.HasExited ? (int?)process.ExitCode : null }));
             return 3;
         }
         finally

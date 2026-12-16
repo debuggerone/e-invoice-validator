@@ -1,0 +1,400 @@
+{
+  "commit": "27bdfe7813843abd8b0bcf389ccdcd9d07d020d8",
+  "external": [
+    {
+      "agreements": 12,
+      "engine": "go",
+      "mode": "fresh-process-per-document",
+      "platform": "posix",
+      "samples": 12,
+      "unavailable": 0
+    },
+    {
+      "agreements": 12,
+      "engine": "kosit",
+      "mode": "fresh-process-per-document",
+      "platform": "posix",
+      "samples": 12,
+      "unavailable": 0
+    },
+    {
+      "agreements": 12,
+      "engine": "mustang",
+      "mode": "fresh-process-per-document",
+      "platform": "posix",
+      "samples": 12,
+      "unavailable": 0
+    },
+    {
+      "agreements": 4,
+      "engine": "phive",
+      "mode": "fresh-process-per-document",
+      "platform": "posix",
+      "samples": 12,
+      "unavailable": 0
+    },
+    {
+      "agreements": 4,
+      "engine": "phive",
+      "mode": "fresh-process-per-document",
+      "platform": "nt",
+      "samples": 12,
+      "unavailable": 0
+    },
+    {
+      "agreements": 12,
+      "engine": "rust",
+      "mode": "fresh-process-per-document",
+      "platform": "posix",
+      "samples": 12,
+      "unavailable": 0
+    }
+  ],
+  "jobs": [
+    {
+      "name": "browser_offline",
+      "result": "success"
+    },
+    {
+      "name": "soak / soak",
+      "result": "success"
+    },
+    {
+      "name": "build / build (ubuntu-latest, net10.0)",
+      "result": "success"
+    },
+    {
+      "name": "peppol_response_reporting / compile",
+      "result": "success"
+    },
+    {
+      "name": "france_cdar / cdar",
+      "result": "success"
+    },
+    {
+      "name": "performance / native (ubuntu-latest)",
+      "result": "success"
+    },
+    {
+      "name": "national / national",
+      "result": "success"
+    },
+    {
+      "name": "facturx110 / profiles",
+      "result": "success"
+    },
+    {
+      "name": "zugferd / verify",
+      "result": "success"
+    },
+    {
+      "name": "native_aot / native (windows-latest, win-x64, net11.0, .exe)",
+      "result": "success"
+    },
+    {
+      "name": "performance / native (windows-latest)",
+      "result": "success"
+    },
+    {
+      "name": "build / build (windows-latest, net10.0)",
+      "result": "success"
+    },
+    {
+      "name": "build / build (windows-latest, net11.0)",
+      "result": "success"
+    },
+    {
+      "name": "build / negotiated_tls",
+      "result": "success"
+    },
+    {
+      "name": "native_discovery (xrechnung) / discover",
+      "result": "success"
+    },
+    {
+      "name": "official_assets / verify",
+      "result": "success"
+    },
+    {
+      "name": "pint_conformance / pint",
+      "result": "success"
+    },
+    {
+      "name": "native_aot / native (ubuntu-latest, linux-x64, net10.0)",
+      "result": "success"
+    },
+    {
+      "name": "build / build (ubuntu-latest, net11.0)",
+      "result": "success"
+    },
+    {
+      "name": "as4_interop / phase4",
+      "result": "success"
+    },
+    {
+      "name": "native_discovery (zugferd) / discover",
+      "result": "success"
+    },
+    {
+      "name": "hybrid_pdf / hybrid-pdf",
+      "result": "success"
+    },
+    {
+      "name": "rule_hashes / verify",
+      "result": "success"
+    },
+    {
+      "name": "native_aot / native (ubuntu-latest, linux-x64, net11.0)",
+      "result": "success"
+    },
+    {
+      "name": "packages / packages",
+      "result": "success"
+    },
+    {
+      "name": "poland / poland",
+      "result": "success"
+    },
+    {
+      "name": "native_aot / native (windows-latest, win-x64, net10.0, .exe)",
+      "result": "success"
+    },
+    {
+      "name": "native_discovery (en16931) / discover",
+      "result": "success"
+    },
+    {
+      "name": "alternative_references / kosit-validator",
+      "result": "success"
+    },
+    {
+      "name": "native_discovery (peppol) / discover",
+      "result": "success"
+    },
+    {
+      "name": "alternative_references / compare (go)",
+      "result": "success"
+    },
+    {
+      "name": "alternative_references / compare (mustang)",
+      "result": "success"
+    },
+    {
+      "name": "alternative_references / compare (rust)",
+      "result": "success"
+    },
+    {
+      "name": "performance / external (phive, windows-latest)",
+      "result": "success"
+    },
+    {
+      "name": "performance / external (mustang, ubuntu-latest)",
+      "result": "success"
+    },
+    {
+      "name": "performance / external (kosit, ubuntu-latest)",
+      "result": "success"
+    },
+    {
+      "name": "performance / external (rust, ubuntu-latest)",
+      "result": "success"
+    },
+    {
+      "name": "performance / external (go, ubuntu-latest)",
+      "result": "success"
+    },
+    {
+      "name": "performance / external (phive, ubuntu-latest)",
+      "result": "success"
+    },
+    {
+      "name": "conformance_inventory",
+      "result": "success"
+    },
+    {
+      "name": "summary",
+      "result": "success"
+    }
+  ],
+  "performance": [
+    {
+      "baseline": {
+        "allocBytesPerDocument": 232826467.2,
+        "coldFirstValidationMs": 1859.4915999999998,
+        "coldInitializationMs": 385.5169,
+        "cpuMsPerDocument": 490.419475,
+        "gcPauseMs": 6627.33,
+        "p50Ms": 405.3757,
+        "p95Ms": 487.0005,
+        "p99Ms": 528.5152,
+        "peakRssBytes": 355352576,
+        "peakThreads": 13,
+        "throughputPerSecond": 2.5647776925074686
+      },
+      "baselineCommit": "9ad4858b",
+      "candidate": {
+        "allocBytesPerDocument": 2940469.6,
+        "coldFirstValidationMs": 1882.0281,
+        "coldInitializationMs": 157.0016,
+        "cpuMsPerDocument": 14.74005,
+        "gcPauseMs": 92.055,
+        "p50Ms": 10.7441,
+        "p95Ms": 17.872,
+        "p99Ms": 72.5627,
+        "peakRssBytes": 294338560,
+        "peakThreads": 13,
+        "throughputPerSecond": 77.79861051681617
+      },
+      "count": 40,
+      "framework": ".NET 10.0.16",
+      "platform": "Ubuntu 26.04.1 LTS",
+      "workers": 1
+    },
+    {
+      "baseline": {
+        "allocBytesPerDocument": 232896907.0,
+        "coldFirstValidationMs": 1603.7069,
+        "coldInitializationMs": 332.5915,
+        "cpuMsPerDocument": 467.04092499999996,
+        "gcPauseMs": 6594.234,
+        "p50Ms": 1525.2029,
+        "p95Ms": 1646.443,
+        "p99Ms": 1750.8425,
+        "peakRssBytes": 348856320,
+        "peakThreads": 16,
+        "throughputPerSecond": 2.630136680773164
+      },
+      "baselineCommit": "9ad4858b",
+      "candidate": {
+        "allocBytesPerDocument": 2929369.6,
+        "coldFirstValidationMs": 1649.8736,
+        "coldInitializationMs": 157.2452,
+        "cpuMsPerDocument": 22.586824999999997,
+        "gcPauseMs": 98.485,
+        "p50Ms": 20.9166,
+        "p95Ms": 88.2545,
+        "p99Ms": 94.6523,
+        "peakRssBytes": 286404608,
+        "peakThreads": 14,
+        "throughputPerSecond": 127.86697742604413
+      },
+      "count": 40,
+      "framework": ".NET 10.0.16",
+      "platform": "Ubuntu 26.04.1 LTS",
+      "workers": 4
+    },
+    {
+      "baseline": {
+        "allocBytesPerDocument": 231504721.6,
+        "coldFirstValidationMs": 3453.8165000000004,
+        "coldInitializationMs": 931.8986,
+        "cpuMsPerDocument": 734.765625,
+        "gcPauseMs": 9436.981,
+        "p50Ms": 592.5775,
+        "p95Ms": 772.6886,
+        "p99Ms": 831.3569,
+        "peakRssBytes": 250470400,
+        "peakThreads": 14,
+        "throughputPerSecond": 1.6655424740749882
+      },
+      "baselineCommit": "9ad4858b",
+      "candidate": {
+        "allocBytesPerDocument": 2929322.6,
+        "coldFirstValidationMs": 2484.0061,
+        "coldInitializationMs": 280.9905,
+        "cpuMsPerDocument": 18.359375,
+        "gcPauseMs": 21.895,
+        "p50Ms": 14.6932,
+        "p95Ms": 19.5879,
+        "p99Ms": 30.8676,
+        "peakRssBytes": 214679552,
+        "peakThreads": 14,
+        "throughputPerSecond": 67.0775052064721
+      },
+      "count": 40,
+      "framework": ".NET 10.0.16",
+      "platform": "Microsoft Windows 10.0.26100",
+      "workers": 1
+    },
+    {
+      "baseline": {
+        "allocBytesPerDocument": 232369080.6,
+        "coldFirstValidationMs": 2646.1297,
+        "coldInitializationMs": 656.6208,
+        "cpuMsPerDocument": 690.625,
+        "gcPauseMs": 9059.535,
+        "p50Ms": 2203.5186,
+        "p95Ms": 2448.6493,
+        "p99Ms": 2452.1843,
+        "peakRssBytes": 248942592,
+        "peakThreads": 17,
+        "throughputPerSecond": 1.7841763018468755
+      },
+      "baselineCommit": "9ad4858b",
+      "candidate": {
+        "allocBytesPerDocument": 2928047.8,
+        "coldFirstValidationMs": 2735.9703999999997,
+        "coldInitializationMs": 281.4722,
+        "cpuMsPerDocument": 22.65625,
+        "gcPauseMs": 30.763,
+        "p50Ms": 23.5043,
+        "p95Ms": 34.7251,
+        "p99Ms": 43.9176,
+        "peakRssBytes": 215121920,
+        "peakThreads": 15,
+        "throughputPerSecond": 149.43785215963848
+      },
+      "count": 40,
+      "framework": ".NET 10.0.16",
+      "platform": "Microsoft Windows 10.0.26100",
+      "workers": 4
+    }
+  ],
+  "profiles": 18,
+  "references": {
+    "CEN validation-1.3.17": [
+      1140,
+      0
+    ],
+    "KoSIT 1.6.3": [
+      94,
+      0
+    ]
+  },
+  "rules": {
+    "not_applicable": 118,
+    "replay_matched": 1721,
+    "unreachable": 158,
+    "unresolved": 0,
+    "unsupported": 0,
+    "verified": 13079
+  },
+  "run": "https://github.com/debuggerone/e-invoice-validator/actions/runs/49723286905",
+  "sources": {
+    "cen/comparison.json": "d0af5e053c914bcd0ca18ddda0b6b8f8ae95fa397d3f051c0d740a38db43cde0",
+    "conformance-matrix.json": "c389636a9c7664301bbbdf1c8a14c64630619af926b9007362da18a8bebd407d",
+    "kosit-reference-comparison/comparison.json": "ac9c7b8368706ea9cb47d5ba85115316128c678cf8e2115c118860a10fcfddc2",
+    "performance-external-go-ubuntu-latest/external-performance.json": "5c7eef4ed92038450cb1d0b9a3c3fe6850f97b1d1809e1fddfd987c92cf88fc1",
+    "performance-external-kosit-ubuntu-latest/external-performance.json": "39aa34cdb314ff9372f5dcc18fcff36851a62cffd623e461c3f90503e723d1f3",
+    "performance-external-mustang-ubuntu-latest/external-performance.json": "ab9d80022643db7e6e2344ba5e6f1bfbd8e2d206fa4000ab4c0d185c433b74ca",
+    "performance-external-phive-ubuntu-latest/external-performance.json": "e13df01f81c37d793712f9fd5be8aa979b9f5df013a5ccc986da5c386ff651c7",
+    "performance-external-phive-windows-latest/external-performance.json": "ffac9439a1507e7ab6fc699063b4a18bc9dabd8408f578b9a565df98a5ea7fc9",
+    "performance-external-rust-ubuntu-latest/external-performance.json": "0862b821e503bcc7e53c2bfe9a6718f58f3600345cc685f71c3a6c58fe4fd115",
+    "performance-native-raw-ubuntu-latest/candidate-1.json": "89082880298d7c658daf953f06945faad250a249dd7d32178c896d9c88ed9a26",
+    "performance-native-raw-ubuntu-latest/candidate-4.json": "8aa3d861019736e17b1bebb14cad32a93845f6a1ec350e0c6489367da2b615e8",
+    "performance-native-raw-ubuntu-latest/comparison-1.json": "1922c63a8f635be559928c9e9d6a73b7126ad5acdaa57b752bf69740926b4e93",
+    "performance-native-raw-ubuntu-latest/comparison-4.json": "7344a2ae776015e47758e3b6f00c1fb383c6173b63e0eda0300e0a3dcc6b6578",
+    "performance-native-raw-windows-latest/candidate-1.json": "5cfed955453bdcfa2dae374eed881931599b29b91e6286440962efa833eaf359",
+    "performance-native-raw-windows-latest/candidate-4.json": "703f6b767bc5c081c64566b4894e1b2a38e3c45b0a06e0f58258c0e9a126a83c",
+    "performance-native-raw-windows-latest/comparison-1.json": "02cc2aae7def641e44d56ee10532f4e1d65fd42ec3609ebd0f783e03d79bfb11",
+    "performance-native-raw-windows-latest/comparison-4.json": "c9f8b6583cb23debe9ca2bd3afab1ed905fd8e31fde24204dbc279e34791274d",
+    "run.json": "a85973f6aaf35116fbb3a07d189ed4a704d95ba3780f5c9c825772be1848a6d0"
+  },
+  "version": "v1.1.0",
+  "versions": {
+    "en16931": "1.3.17",
+    "peppol": "3.0.22",
+    "xrechnung": "2026-08-31",
+    "zugferd": "2.5.2"
+  }
+}
