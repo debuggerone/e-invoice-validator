@@ -2,6 +2,8 @@
 using EInvoice.Countries.Italy;
 using EInvoice.Countries.Switzerland;
 using EInvoice.Countries.Austria;
+using EInvoice.Countries.Denmark;
+using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 using EInvoice.Countries.Spain;
 using EInvoice.Countries.Romania;
@@ -11,7 +13,8 @@ using EInvoice.Erp;
 internal static class NationalRoutes
 {
     public static void Map(RouteGroupBuilder group, Func<HttpRequest, CancellationToken, Task<(byte[]? Bytes,string? Error)>> read,
-        Func<byte[],HttpRequest,CancellationToken,Task<Result>>? validate)
+        Func<byte[],HttpRequest,CancellationToken,Task<Result>>? validate,
+        Func<byte[],HttpRequest,CancellationToken,Task<Result>>? domestic)
     {
         if (Environment.GetEnvironmentVariable("EINVOICE_AUSTRIA_SCHEMAS") is { Length: > 0 } at)
             Register("austria",new EbInterface(at));
@@ -28,6 +31,23 @@ internal static class NationalRoutes
                 catch (Exception e) when (InvalidInput(e))
                 {
                     return Results.Json(new { valid = false, error = "Invalid Swiss payment input." },statusCode:422);
+                }
+            });
+        if (domestic != null)
+            group.MapPost("/oioubl/from-json", async Task<IResult> (HttpRequest request, CancellationToken ct) =>
+            {
+                var input = await read(request,ct);
+                if (input.Bytes == null) return Results.BadRequest();
+                try
+                {
+                    var (check,xml) = await OioUbl.IssueAsync(InvoiceJson.Read(input.Bytes).Document,
+                        (document,token) => domestic(document,request,token),ct);
+                    return xml != null ? Results.Bytes(xml,"application/xml") :
+                        Results.Json(new { check.Outcome,check.Issues },statusCode:check.Outcome == "rejected" ? 422 : 503);
+                }
+                catch (Exception e) when (InvalidInput(e))
+                {
+                    return Results.Problem(statusCode:422,title:"Invalid domestic order data.");
                 }
             });
         if (validate != null)

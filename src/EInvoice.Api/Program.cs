@@ -536,7 +536,8 @@ async Task<Result> ValidateIssuanceAsync(byte[] xml, HttpRequest request, Cancel
 }
 
 NationalRoutes.Map(invoices, (request, ct) => ReadBoundedAsync(request, ct),
-    initialPackage.Standard == "peppol" && ruleVersion == "3.1.0" ? ValidateIssuanceAsync : null);
+    initialPackage.Standard == "peppol" && ruleVersion == "3.1.0" ? ValidateIssuanceAsync : null,
+    initialPackage.Standard == "oioubl" && ruleVersion == EInvoice.Countries.Denmark.OioUbl.Rules ? ValidateIssuanceAsync : null);
 PolandRoutes.Map(invoices, (request, ct) => ReadBoundedAsync(request, ct));
 invoices.MapGet("/metrics", () => Results.Text(metrics.Render(), "text/plain; version=0.0.4; charset=utf-8"));
 

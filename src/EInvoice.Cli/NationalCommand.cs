@@ -1,6 +1,8 @@
 // Offline document commands. No government submission is triggered by conversion.
 using System.Text.Json;
 using EInvoice.Countries.Austria;
+using EInvoice.Countries.Denmark;
+using EInvoice.SDK.Invoices;
 using EInvoice.Countries.Switzerland;
 using EInvoice.SDK;
 using EInvoice.Validation;
@@ -29,6 +31,21 @@ internal static class NationalCommand
                 var response = SwissQr.Process(operation,bytes,key => parameters.GetValueOrDefault(key));
                 if (validation) Console.WriteLine(System.Text.Encoding.UTF8.GetString(response.Content));
                 else await File.WriteAllBytesAsync(args[4],response.Content);
+                return 0;
+            }
+            if (args[0] == "oioubl")
+            {
+                if (operation != "from-json" || CliSharedRules.ActivationConfigured()) return 64;
+                var package = load(args[1]);
+                if (package.Standard != "oioubl" || package.Version != OioUbl.Rules)
+                    throw new InvalidDataException("Expected the pinned OIOUBL package.");
+                var sdk = new EInvoiceSdk(package.Registry);
+                var (check,xml) = await OioUbl.IssueAsync(InvoiceJson.Read(bytes).Document,
+                    (document,_) => Task.FromResult(sdk.Validate(document,package.Version)));
+                Console.Error.WriteLine(JsonSerializer.Serialize(new { check.Outcome,check.Issues }));
+                if (xml == null) return check.Outcome == "rejected" ? 2 : 3;
+                if (args[4] == "-") await Console.OpenStandardOutput().WriteAsync(xml);
+                else await File.WriteAllBytesAsync(args[4],xml);
                 return 0;
             }
             if (NationalOptions.Region(args[0]) is { } region)

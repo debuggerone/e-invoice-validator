@@ -112,12 +112,18 @@ jobs:
           set -euo pipefail
           dir=var/ci/national
           cli=(dotnet src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll)
+          dotnet build src/EInvoice.Validation.Worker -c Release -f net10.0
+          export EINVOICE_VALIDATION_WORKER="$PWD/src/EInvoice.Validation.Worker/bin/Release/net10.0/EInvoice.Validation.Worker"
           python3 scripts/prepare-domestic.py nlcius var/ci/nlcius
           python3 scripts/prepare-domestic.py oioubl var/ci/oioubl --examples
           failed=0
           for name in nlcius nlcius-credit nlcius-cii; do
             echo "Issuing $name"
             "${cli[@]}" issue-xml var/ci/nlcius 2026-11-27 "$dir/$name.json" "$dir/$name.xml" || failed=1
+          done
+          for name in oioubl oioubl-credit; do
+            echo "Issuing $name"
+            "${cli[@]}" oioubl var/ci/oioubl from-json "$dir/$name.json" "$dir/$name.xml" || failed=1
           done
           for name in Invoice CreditNote; do
             "${cli[@]}" validate var/ci/oioubl 1.17.2 "var/ci/dk-$name.xml" || failed=1

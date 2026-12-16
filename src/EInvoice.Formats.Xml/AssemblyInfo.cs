@@ -6,3 +6,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("EInvoice.Erp")]
 [assembly: InternalsVisibleTo("Smoke")]
 [assembly: InternalsVisibleTo("EInvoice.Countries.Poland")]
+[assembly: InternalsVisibleTo("EInvoice.Countries.Denmark")]

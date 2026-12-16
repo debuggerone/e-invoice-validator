@@ -50,25 +50,27 @@ def add(name, data, source, license_name):
 
 # Do not mix the Danish legacy profile with BIS or convert its warnings into errors.
 def wrap(original):
-    return f'''<xsl:stylesheet version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
-        xmlns:svrl="http://purl.oclc.org/dsdl/svrl">
-      <xsl:import href="{original}"/>
-      <xsl:template match="/">
-        <xsl:variable name="report"><xsl:apply-imports/></xsl:variable>
+    entry = '<xsl:template match="/">'
+    if original.count(entry) != 1 or original.count('</xsl:stylesheet>') != 1:
+        raise ValueError("Unexpected Danish template structure")
+    original = original.replace(entry, '<xsl:template name="national-report">')
+    adapter = """      <xsl:template match="/">
+        <xsl:variable name="report"><xsl:call-template name="national-report"/></xsl:variable>
         <xsl:if test="not($report/Schematron/Information) or $report/Schematron/*[not(self::Information or self::Error)]">
           <xsl:message terminate="yes">Unexpected OIOUBL output</xsl:message>
         </xsl:if>
         <svrl:schematron-output>
           <xsl:for-each select="$report/Schematron/Error">
             <xsl:variable name="code" select="substring-before(substring-after(Description,'['),']')"/>
-            <svrl:failed-assert id="{{$code}}" location="{{Xpath}}" test="{{Pattern}}"
-                flag="{{if (starts-with($code,'W-')) then 'warning' else 'fatal'}}">
+            <svrl:failed-assert id="{$code}" location="{Xpath}" test="{Pattern}"
+                flag="{if (starts-with($code,'W-')) then 'warning' else 'fatal'}">
               <svrl:text><xsl:value-of select="normalize-space(Description)"/></svrl:text>
             </svrl:failed-assert>
           </xsl:for-each>
         </svrl:schematron-output>
       </xsl:template>
-    </xsl:stylesheet>'''.encode()
+    </xsl:stylesheet>"""
+    return original.replace('</xsl:stylesheet>', adapter).encode()
 
 
 pins = json.loads((Path(__file__).resolve().parents[1] / "resources/national-schemas.json").read_text())
@@ -93,7 +95,7 @@ else:
         for kind in ("Invoice", "CreditNote"):
             original = kind + ".xsl"
             add(original, archive.read(f"Stylesheets/OIOUBL_{kind}_Schematron.xsl"), url, "See NemHandel release terms")
-            add(kind + "-svrl.xsl", wrap(original), "https://github.com/debuggerone/e-invoice-validator", "AGPL-3.0-only")
+            add(kind + "-svrl.xsl", wrap((root / original).read_text(encoding="utf-8-sig")), "https://github.com/debuggerone/e-invoice-validator", "AGPL-3.0-only")
             if args.examples:
                 with (root.parent / f"dk-{kind}.xml").open("xb") as out:
                     out.write(archive.read(f"Eksempelfiler/OIOUBL_{kind}_v2p2.xml"))
@@ -107,7 +109,7 @@ for kind in (["Invoice", "CreditNote", "CII"] if nl else ["Invoice", "CreditNote
         sig = ["ubl/common/UBL-xmldsig-core-schema-2.1.xsd"]
         xsd.update(preloadedSchemas=sig, trustedInternalDtdSchemas=sig)
     sheet = ("nlcius-cii-1.0.xsl" if cii else "si-ubl-2.0.xsl") if nl else kind + "-svrl.xsl"
-    rules = dict(id=args.standard, type="xslt", artifact=sheet, dependencies=[] if nl else [kind+".xsl"],
+    rules = dict(id=args.standard, type="xslt", artifact=sheet, dependencies=[],
                  resultFormat="svrl", onFailure="continue")
     entry = dict(syntax="CrossIndustryInvoice" if cii else "Ubl"+kind, documentIdentifiers=[identity], steps=[xsd,rules])
     if nl:
