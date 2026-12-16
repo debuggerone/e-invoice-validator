@@ -21,6 +21,9 @@ class SupplyChain(unittest.TestCase):
   self.assertIn('EInvoice.Edifact',module.package_ids('0.6.0-rc.1'))
   self.assertEqual(len(module.package_ids('1.0.0')),17)
   self.assertEqual(set(module.package_ids('1.1.0-rc.1'))-set(module.package_ids('1.0.0')),{'EInvoice.Countries.Poland','EInvoice.KSeF','EInvoice.Countries.Norway','EInvoice.Countries.Denmark','EInvoice.Countries.Belgium','EInvoice.Countries.Netherlands','EInvoice.Countries.Switzerland','EInvoice.Countries.Austria','EInvoice.FACe','EInvoice.Countries.Spain','EInvoice.ANAF','EInvoice.Countries.Romania','EInvoice.SdI','EInvoice.Countries.Italy','EInvoice.NAV','EInvoice.Countries.Hungary'})
+  self.assertEqual(set(module.package_ids('1.2.0'))-set(module.package_ids('1.1.0')), {'EInvoice.KoSIT', 'EInvoice.Repair'})
+  policy = json.loads((ROOT/'resources/compatibility/packages.json').read_text())
+  self.assertCountEqual(module.package_ids('1.2.0'), [*policy['packages'], *policy['additions']])
  def test_release_artifacts_require_version_specific_edifact_package(self):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    folder=Path(td);script=ROOT/'scripts'/'verify-release-artifacts.py'
@@ -58,8 +61,9 @@ class SupplyChain(unittest.TestCase):
  def test_rebuild_comparison_rejects_modified_package(self):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    one=Path(td)/'one';two=Path(td)/'two';one.mkdir();two.mkdir()
+   policy = json.loads((ROOT/'resources/compatibility/packages.json').read_text())
    for folder in (one,two):
-    for i in range(33):
+    for i in range(len(policy['packages']) + len(policy['additions'])):
      with zipfile.ZipFile(folder/(str(i)+'.nupkg'),'w') as archive: archive.writestr('lib/item.dll',str(i))
    command=[sys.executable,str(ROOT/'scripts'/'check-reproducible-packages.py'),str(one),str(two)]
    self.assertEqual(subprocess.run(command,capture_output=True).returncode,0)
