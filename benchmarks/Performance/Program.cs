@@ -136,6 +136,30 @@ if (typeof(EInvoice.Validation.SaxonSchematron).GetMethod("InvalidateCache", Typ
     var cleared = Reopen("cleared");
     File.WriteAllText(args[5] + ".reload.json", JsonSerializer.Serialize(new { shared, cleared }));
 }
+if (Environment.GetEnvironmentVariable("BENCHMARK_WORKER") is { Length: > 0 } workerPath &&
+    concurrency == 1 && iterations == 40)
+{
+    phase = "isolated";
+    var worker = new EInvoice.Validation.IsolatedValidator(new EInvoice.Validation.ValidationWorkerOptions(
+        Environment.ProcessPath!, [Path.GetFullPath(workerPath)], TimeSpan.FromSeconds(90), 1_500_000_000, 768_000_000));
+    var wallMs = new List<double>();
+    for (var index = 0; index < 5; index++)
+    {
+        var clock = Stopwatch.StartNew();
+        var isolated = await worker.ValidateAsync(payloads[0].Data, Path.GetFullPath(args[0]), args[1]);
+        wallMs.Add(clock.Elapsed.TotalMilliseconds);
+        if (!isolated.Complete || first.IsValid != isolated.IsValid ||
+            !first.Issues.Select(i => (i.Stage, i.Rule, i.Severity)).SequenceEqual(
+                isolated.Issues.Select(i => (i.Stage, i.Rule, i.Severity))))
+            throw new InvalidDataException("Worker changed the validation result.");
+    }
+    var launches = phases.Where(x => x.Phase == phase && x.Stage == "worker.launch").Select(x => x.Ms).ToArray();
+    if (launches.Length != wallMs.Count) throw new InvalidDataException("Missing process launch timing.");
+    File.WriteAllText(args[5] + ".worker.json", JsonSerializer.Serialize(new
+    {
+        fixture = output.samples[0].InputSha256, output.manifestSha256, launches, wallMs
+    }));
+}
 File.WriteAllText(args[5], JsonSerializer.Serialize(output, new JsonSerializerOptions { WriteIndented = true }));
 
 internal sealed record Measurement(int Iteration, string Fixture, string InputSha256, double Milliseconds, bool Valid, string DiagnosticsSha256);

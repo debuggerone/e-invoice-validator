@@ -49,6 +49,7 @@ jobs:
           mkdir -p var/ci/perf-baseline/benchmarks/Performance
           cp benchmarks/Performance/Performance.csproj benchmarks/Performance/Program.cs var/ci/perf-baseline/benchmarks/Performance/
           dotnet build var/ci/perf-baseline/benchmarks/Performance/Performance.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/baseline-bin"
+          dotnet build src/EInvoice.Validation.Worker/EInvoice.Validation.Worker.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/worker"
           dotnet build benchmarks/Performance/Performance.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/candidate-bin"
           dotnet build var/ci/perf-baseline/src/EInvoice.Api/EInvoice.Api.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/baseline-api"
           dotnet build src/EInvoice.Api/EInvoice.Api.csproj -c Release -o "$GITHUB_WORKSPACE/var/ci/performance/candidate-api"
@@ -59,7 +60,7 @@ jobs:
           package="$GITHUB_WORKSPACE/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
           for workers in 1 4; do
             dotnet var/ci/performance/baseline-bin/Performance.dll "$package" 2026-08-31 benchmarks/Performance/workload.json 40 "$workers" "var/ci/performance/baseline-$workers.json" || result=1
-            dotnet var/ci/performance/candidate-bin/Performance.dll "$package" 2026-08-31 benchmarks/Performance/workload.json 40 "$workers" "var/ci/performance/candidate-$workers.json" || result=1
+            BENCHMARK_WORKER=var/ci/performance/worker/EInvoice.Validation.Worker.dll dotnet var/ci/performance/candidate-bin/Performance.dll "$package" 2026-08-31 benchmarks/Performance/workload.json 40 "$workers" "var/ci/performance/candidate-$workers.json" || result=1
             if [[ -f "var/ci/performance/baseline-$workers.json" && -f "var/ci/performance/candidate-$workers.json" ]]; then
               python scripts/evaluate-performance.py "var/ci/performance/baseline-$workers.json" "var/ci/performance/candidate-$workers.json" --output "var/ci/performance/comparison-$workers.json" || result=1
             fi
