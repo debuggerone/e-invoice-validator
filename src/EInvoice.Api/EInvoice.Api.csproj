@@ -3,5 +3,8 @@
     <ProjectReference Include="../EInvoice.SDK/EInvoice.SDK.csproj" />
     <ProjectReference Include="../EInvoice.Edifact/EInvoice.Edifact.csproj" />
     <ProjectReference Include="../EInvoice.KSeF/EInvoice.KSeF.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Hungary/EInvoice.Countries.Hungary.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Italy/EInvoice.Countries.Italy.csproj" />
+    <Compile Include="../NationalOptions.cs" Link="NationalOptions.cs" />
   </ItemGroup>
 </Project>

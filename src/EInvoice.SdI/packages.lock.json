@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "einvoice.core": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
+        }
+      },
+      "einvoice.formats.xml": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Core": "[1.0.0, )"
+        }
+      },
+      "einvoice.validation.abstractions": {
+        "type": "Project"
+      },
+      "einvoice.erp": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Formats.Xml": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.italy": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      }
+    },
+    "net11.0": {
+      "einvoice.core": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Validation.Abstractions": "[1.0.0, )"
+        }
+      },
+      "einvoice.formats.xml": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Core": "[1.0.0, )"
+        }
+      },
+      "einvoice.validation.abstractions": {
+        "type": "Project"
+      },
+      "einvoice.erp": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Formats.Xml": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.italy": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}

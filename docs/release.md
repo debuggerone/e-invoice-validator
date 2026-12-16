@@ -33,9 +33,9 @@ For stable versions from 1.0, complete #111 and #126. The maintainer posts a pla
 
 Record scope, risk, reason and approver for every exception, with expiry and owner in the linked matrix. A link requires human review of its contents. Keep confidential details in access-controlled records.
 
-## Poland package rollout
+## National package rollout
 
-For 1.1.0, add `EInvoice.Countries.Poland` and `EInvoice.KSeF` to the external NuGet Trusted Publishing policy before publication. The 17 existing libraries retain their 1.0.0 baseline. Both new IDs use the additions graph and cross-target checks until the first release establishes their binary baseline. The Poland workflow checks the official template and an in-memory encrypted exchange. Live TEST submission requires a separate explicit dispatch.
+For 1.1.0, add `EInvoice.Countries.Poland`, `EInvoice.KSeF`, `EInvoice.Countries.Hungary`, `EInvoice.NAV`, `EInvoice.Countries.Italy` and `EInvoice.SdI` to the external NuGet Trusted Publishing policy before publication. The 17 existing libraries retain their 1.0.0 baseline. All six new IDs use the additions graph and cross-target checks until the first release establishes their binary baseline. The Poland workflow checks the official template and an in-memory encrypted exchange. Live TEST submission requires a separate explicit dispatch.
 
 ## Release procedure
 

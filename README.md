@@ -31,6 +31,10 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 **Help wanted** — Independent security reviews are welcome. Choose a component in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) and [report vulnerabilities privately](SECURITY.md).
 
+## Hungary and Italy
+
+[Connect ERP JSON to NAV Online Számla and FatturaPA](docs/hungary-italy.md). Generate Hungarian reports or Italian private and public invoices, validate them offline and review conversion losses. The optional NAV and SdI clients handle exchange separately. These modules target 1.1.
+
 ## Poland and KSeF 2.0
 
 The [Poland guide](docs/poland.md) covers offline FA(3) validation, JSON v1, UBL and CII conversion, encrypted submission, inbox retrieval and UPO receipts. Use `EInvoice.Countries.Poland` for offline processing and add `EInvoice.KSeF` for Ministry connectivity. These modules target the 1.1 release line.

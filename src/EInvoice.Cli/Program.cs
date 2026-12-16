@@ -20,6 +20,7 @@ static int Usage(int exitCode = 64)
 {
     var output = exitCode == 0 ? Console.Out : Console.Error;
     output.WriteLine("Usage:");
+    output.WriteLine("  einvoice <italy|hungary> <schema-directory> <validate|from-json|from-xml|json|ubl|cii> <input> [output] [--allow-lossy] [--key=value]");
     output.WriteLine("  einvoice poland <schema-directory> <validate|from-json|from-xml|json|ubl|cii|credit-note|send|inbox|status|list|download|upo> <input-or-ids> [output] [--allow-lossy]");
     output.WriteLine("  einvoice inspect <invoice.xml> [--large-input]");
     output.WriteLine("  einvoice edifact-read <invoice|order|raw> <source.edi>");
@@ -1646,6 +1647,7 @@ else if (CliIsolation.Applies(args))
 
 try
 {
+    if (args.Length > 0 && args[0] is "italy" or "hungary") return await NationalCommand.Run(args, ReadInput);
     if (args.Length > 0 && args[0] == "poland") return await PolandCommand.Run(args, ReadInput);
     if (args.Length > 0 && args[0] == "offline") args = CliOffline.Resolve(args, LoadOfflinePackage);
     if (args.Length == 1 && (args[0] == "--help" || args[0] == "-h"))

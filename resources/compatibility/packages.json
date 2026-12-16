@@ -128,6 +128,26 @@
       "dependencies": {
         "EInvoice.Countries.Poland": "self"
       }
+    },
+    "EInvoice.Countries.Hungary": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.NAV": {
+      "dependencies": {
+        "EInvoice.Countries.Hungary": "self"
+      }
+    },
+    "EInvoice.Countries.Italy": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.SdI": {
+      "dependencies": {
+        "EInvoice.Countries.Italy": "self"
+      }
     }
   }
 }

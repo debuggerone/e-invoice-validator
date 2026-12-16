@@ -1,0 +1,78 @@
+{
+  "invoiceData.xsd": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/src/schemas/nav/gov/hu/OSA/invoiceData.xsd",
+    "sha256": "e9053b21904c406adb8fce87cb83361f888247e6cd6409eac4aa651de7a86c1d"
+  },
+  "invoiceBase.xsd": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/src/schemas/nav/gov/hu/OSA/invoiceBase.xsd",
+    "sha256": "49362a6ede64afcfeba1c5c3726f6216e3a8cd1dbad0c071b85811759ad4acc9"
+  },
+  "invoiceApi.xsd": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/src/schemas/nav/gov/hu/OSA/invoiceApi.xsd",
+    "sha256": "268c923298fea89832699c509d57fbe3b28d1b2956322294cffc9840dd78e656"
+  },
+  "common.xsd": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Common/ab8d7887967492e5f6d6e25447be853fd767add8/schemas/src/main/resources/xsd/hu/gov/nav/schemas/NTCA/1.0/common/common.xsd",
+    "sha256": "0ad7a99292d9b5c967d0cf1f37ceafd9945ac456b534963c7c72a6e7bb42971c"
+  },
+  "hu.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20termekertekesites.xml",
+    "sha256": "d9023dfb7405cc03814b464cf0911dffa116326cef64ac90e335f75a1976badf"
+  },
+  "FPA3.xsd": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.4/Schema_VFPA12_V1.2.3.xsd",
+    "sha256": "152944f6eef9f5d69ef6e955ee173b32142b00a8c1c5222fc97dfab5910e8a8c"
+  },
+  "FPA4.xsd": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.5/Schema_VFPA12_v1.2.4.xsd",
+    "sha256": "0b238434b0ad24c4cfc543afd6d1adcabc5978cdeab0b4235b0bc72f748e7b31"
+  },
+  "FPA1.xml": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.2/IT01234567890_FPA01.xml",
+    "sha256": "e26b32f39ac87824d3255f3a9d2b5f06de6cd52dfba705ad057227a5a6d8c30b"
+  },
+  "FPA2.xml": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.2/IT01234567890_FPA02.xml",
+    "sha256": "872befe17bad12323d0091b664bd8341dbd758b90511873b7badc563f167f3e2"
+  },
+  "FPA3.xml": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.2/IT01234567890_FPA03.xml",
+    "sha256": "3acfe0322b4cc6312f397d2d40f7e6d2bf79e734779eddf13784185db57c506b"
+  },
+  "FPR3.xsd": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.4/Schema_VFPR12_v1.2.3.xsd",
+    "sha256": "152944f6eef9f5d69ef6e955ee173b32142b00a8c1c5222fc97dfab5910e8a8c"
+  },
+  "FPR4.xsd": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.5/Schema_VFPR12_v1.2.4.xsd",
+    "sha256": "0b238434b0ad24c4cfc543afd6d1adcabc5978cdeab0b4235b0bc72f748e7b31"
+  },
+  "FPR1.xml": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.2/IT01234567890_FPR01.xml",
+    "sha256": "73e61f2f71ca83937fdc2b64dfa71e45f025087b44ad73d835d8c080dc70b286"
+  },
+  "FPR2.xml": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.2/IT01234567890_FPR02.xml",
+    "sha256": "f75334471b7411f4dbd9c05c403e6c6c06cbeb5f4d0d832851bc84adebdc0cf4"
+  },
+  "FPR3.xml": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/fatturapa/v1.2/IT01234567890_FPR03.xml",
+    "sha256": "3a9001230c6a7a0d76004a7eacecb025589ee3a3369d6d995b06eda165b6f358"
+  },
+  "dsig.xsd": {
+    "url": "https://www.w3.org/TR/2002/REC-xmldsig-core-20020212/xmldsig-core-schema.xsd",
+    "sha256": "35cf8197da812c85e40d57891b35c94187569ed474a2dac813ce5090dafcd35c"
+  },
+  "tx.xsd": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/ws/trasmissione/v1.0/TrasmissioneTypes_v1.0.xsd",
+    "sha256": "d9c6bbdabf73aa5a1df8a5d3fde3c0030e742c59c71b2f180330806d20c6d685"
+  },
+  "messages.xsd": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/messaggi/v1.1/MessaggiTypes_v1.1.xsd",
+    "sha256": "6885c70b10593a42a1278fd4bb90386fa47b6c62a8557b80c71a1a0bf215ea6d"
+  },
+  "receipt.xml": {
+    "url": "https://www.fatturapa.gov.it/export/documenti/messaggi/v1.0/IT01234567890_11111_RC_001.xml",
+    "sha256": "2cbe633b57592eb78f9dde60290ce7fcba8dfd8f33cb61f1a66c1dae8ce4ba9a"
+  }
+}

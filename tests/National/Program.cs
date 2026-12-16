@@ -1,0 +1,99 @@
+// Official source examples, synthetic model round trips and isolated transport peers.
+using System.Xml.Linq;
+using EInvoice.Countries.Hungary;
+using EInvoice.Countries.Italy;
+using EInvoice.Erp;
+using EInvoice.NAV;
+using EInvoice.SdI;
+using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
+
+var directory = args[0];
+byte[] Asset(string name) => File.ReadAllBytes(Path.Combine(directory,name));
+static void Check(bool success, string label)
+{
+    if (!success) throw new Exception(label);
+    Console.WriteLine("Passed " + label);
+}
+var it = new FatturaPa(directory,new("00001","RF01"));
+var next = new FatturaPa(directory,version:"1.2.4");
+var hu = new OnlineSzamla(directory,new("ELECTRONIC"));
+foreach (var profile in new[]{"FPA","FPR"})
+    foreach (var index in new[]{1,2,3})
+    {
+        var name = profile + index + ".xml";
+        var sample = Asset(name);
+        var original = it.ReadNative(sample);
+        Check(XNode.DeepEquals(original.Root,it.ReadNative(it.WriteNative(original)).Root),name);
+        next.ReadNative(sample);
+        if (index == 3)
+        {
+            try { it.Read(sample); throw new Exception("Batch silently collapsed"); }
+            catch (InvalidDataException) { Console.WriteLine("Passed batch preservation"); }
+        }
+    }
+var navExample = Asset("hu.xml");
+Check(hu.Read(navExample).Document?.Id == "2021/000123","NAV official example");
+var huModel = new InvoiceDocument
+{
+    Syntax = InvoiceSyntax.UblInvoice, TypeCode = "380", Id = "2026-001", IssueDate = new(2026,12,10),
+    DeliveryDate = new(2026,12,9), CurrencyCode = "HUF",
+    Seller = new InvoiceParty("Synthetic Seller", VatId:"HU99999999241",CountryCode:"HU",Street:"Utca 1",City:"Budapest",PostalCode:"1234"),
+    Buyer = new InvoiceParty("Synthetic Buyer", VatId:"HU99887764202",CountryCode:"HU",Street:"Utca 2",City:"Budapest",PostalCode:"1234"),
+    Lines = [new InvoiceLine("1","Item",2,"C62",50,100,"S",27,"VAT")],
+    TaxSubtotals = [new InvoiceTaxSubtotal("S",27,100,27,"VAT")],
+    Totals = new(100,100,27,127,null,null,null,null,127)
+};
+var itModel = huModel with
+{
+    DeliveryDate = null, CurrencyCode = "EUR",
+    Seller = new InvoiceParty("Synthetic Seller",VatId:"IT01234567890",CountryCode:"IT",Street:"Via 1",City:"Roma",PostalCode:"00100"),
+    Buyer = new InvoiceParty("Synthetic Buyer",EndpointId:"ABC1234",CompanyId:"09876543210",CountryCode:"IT",Street:"Via 2",City:"Roma",PostalCode:"00100"),
+    Lines = [new InvoiceLine("1","Item",2,"C62",50,100,"S",22,"VAT")],
+    TaxSubtotals = [new InvoiceTaxSubtotal("S",22,100,22,"VAT")],
+    Totals = new(100,100,22,122,null,null,null,null,122)
+};
+byte[] Exercise(NationalInvoice adapter, InvoiceDocument model, string name, string field)
+{
+    var input = InvoiceJson.Write(new("1",model));
+    File.WriteAllBytes(Path.Combine(directory,name+".json"),input);
+    var mapped = adapter.Convert("from-json",input);
+    Check(mapped.Content != null,name+" strict generation "+string.Join(",",mapped.Losses));
+    var xml = mapped.Content!;
+    var json = adapter.Convert("json",xml,true);
+    Check(json.Losses.Count > 0 && adapter.Convert("json",xml).Content == null &&
+        InvoiceJson.Read(json.Content!).Document.Id == model.Id,name+" loss-aware JSON round trip");
+    foreach (var op in new[]{"ubl","cii"})
+    {
+        var converted = adapter.Convert(op,xml,true);
+        Check(InvoiceXml.Read(converted.Content!).Document?.Id == model.Id,name+" "+op);
+    }
+    var changed = adapter.ReadNative(xml);
+    changed.Descendants().First(e => e.Name.LocalName == field).Value = "300.00";
+    Check(adapter.Validate(NationalXml.Serialize(changed)).Count > 0,name+" invalid amount");
+    Check(adapter.Validate("<!DOCTYPE a><a/>"u8.ToArray()).Count > 0,name+" DTD");
+    Check(adapter.Validate("<a/>"u8.ToArray()).Count > 0,name+" wrong namespace");
+    Check(adapter.FromModel(model with { ProjectName = "unmapped" }).Content == null,name+" unsupported field");
+    return xml;
+}
+var navXml = Exercise(hu,huModel,"hungary","invoiceGrossAmount");
+var sdiXml = Exercise(it,itModel,"italy","Imposta");
+var credit = itModel with { Syntax = InvoiceSyntax.UblCreditNote, TypeCode = "381", ReferencedInvoiceId = "INV1" };
+Check(it.Read(it.Write(credit)).Document?.TypeCode == "381","TD04 credit note");
+var publicInvoice = it.Write(itModel with { Buyer = itModel.Buyer! with { EndpointId = "ABC123" } });
+Check((string?)it.ReadNative(publicInvoice).Root!.Attribute("versione") == "FPA12","Italian public routing");
+var correction = hu.WithOptions(new("ELECTRONIC",ModificationIndex:1)).Write(huModel with
+    { TypeCode = "384", ReferencedInvoiceId = "INV1" });
+Check(hu.Read(correction).Document?.ReferencedInvoiceId == "INV1","NAV correction");
+using var nav = new NAVClient(directory,new("tester01","99999999","fakePassword","syntheticKey","1234567890123456"),
+    new("123456789012345678","Synthetic","1.0","Tester","test@example.invalid"),handler:new Peer(navXml));
+var transaction = await nav.SubmitAsync(navXml);
+Check(transaction == "T123" && (await nav.StatusAsync(transaction)).Name.LocalName == "QueryTransactionStatusResponse","NAV exchange and status");
+Check(navXml.SequenceEqual((await nav.DownloadAsync("2026-001"))!),"NAV download");
+using var sdi = new SdIClient(directory,new Uri("https://sdi.invalid/receiver"),new Peer(sdiXml));
+var receipt = await sdi.SendAsync("IT01234567890_11111.xml",sdiXml);
+Check(receipt.Identifier == "111" && receipt.Error == null,"SdI submission");
+var notice = sdi.ReadNotification(Asset("receipt.xml"),"111","IT01234567890_11111.xml.p7m");
+Check(notice.Kind == "RicevutaConsegna","official SdI receipt");
+try { sdi.ReadNotification(Asset("receipt.xml"),"112",notice.FileName); throw new Exception("Wrong receipt accepted"); }
+catch (InvalidDataException) { Console.WriteLine("Passed receipt correlation"); }

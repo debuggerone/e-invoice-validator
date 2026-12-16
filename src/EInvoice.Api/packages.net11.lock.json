@@ -235,6 +235,18 @@
         "dependencies": {
           "EInvoice.Countries.Poland": "[1.0.0, )"
         }
+      },
+      "einvoice.countries.italy": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.hungary": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
       }
     }
   }

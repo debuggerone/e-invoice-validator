@@ -18,6 +18,8 @@ on:
 permissions:
   contents: read
 jobs:
+  national:
+    uses: ./.github/workflows/national.yml
   poland:
     uses: ./.github/workflows/poland.yml
   browser_offline:

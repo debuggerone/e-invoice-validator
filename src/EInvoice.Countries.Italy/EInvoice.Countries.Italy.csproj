@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Read, generate and validate Italian FatturaPA FPA12 and FPR12 XML offline. Integrate ERP JSON with field-level loss reports.</Description>
+    <PackageTags>invoice;Italy;SdI;FatturaPa;XML</PackageTags>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Erp/EInvoice.Erp.csproj" />
+  </ItemGroup>
+</Project>

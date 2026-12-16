@@ -1,0 +1,59 @@
+name: Hungary NAV and Italy FatturaPA
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+jobs:
+  national:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Verify official examples, mapping, NAV and SdI protocols
+        run: |
+          set -euo pipefail
+          python3 scripts/prepare-national.py var/ci/national --examples
+          dotnet run --project tests/National -c Release -- var/ci/national
+      - name: CLI and authenticated REST
+        run: |
+          set -euo pipefail
+          dotnet restore src/EInvoice.Cli --locked-mode
+          dotnet restore src/EInvoice.Api --locked-mode
+          dotnet build src/EInvoice.Cli -c Release --no-restore
+          dotnet build src/EInvoice.Api -c Release --no-restore
+          dir=var/ci/national
+          export EINVOICE_ITALY_SCHEMAS="$PWD/$dir" EINVOICE_HUNGARY_SCHEMAS="$PWD/$dir"
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/extract-rule-packages.py
+          export EINVOICE_RULE_PACKAGE_PATH="$PWD/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
+          python3 scripts/prepare-xrechnung-package.py "$EINVOICE_RULE_PACKAGE_PATH"
+          export EINVOICE_API_KEY=synthetic-local EINVOICE_RULE_VERSION=2026-08-31 ASPNETCORE_URLS=http://127.0.0.1:5187
+          dotnet src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll >var/ci/national/http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$ASPNETCORE_URLS/healthz" || { tail -30 var/ci/national/http.log; exit 1; }
+          for country in hungary italy; do
+            query="appearance=ELECTRONIC"
+            options=(--appearance=ELECTRONIC)
+            if [[ "$country" == italy ]]; then
+              query="sequence=00001&regime=RF01"
+              options=(--sequence=00001 --regime=RF01)
+            fi
+            cli=(dotnet src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll "$country" "$dir")
+            "${cli[@]}" from-json "$dir/$country.json" "$dir/cli.xml" "${options[@]}"
+            "${cli[@]}" validate "$dir/cli.xml"
+            route="$ASPNETCORE_URLS/v1/invoices/$country"
+            curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/json' --data-binary "@$dir/$country.json" "$route/from-json?$query" > "$dir/api.xml"
+            cmp "$dir/cli.xml" "$dir/api.xml"
+            curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/xml' --data-binary "@$dir/api.xml" "$route/validate" | jq -e '.valid == true'
+            test "$(curl -s -o /dev/null -w '%{http_code}' --data-binary "@$dir/api.xml" "$route/validate")" = 401
+          done

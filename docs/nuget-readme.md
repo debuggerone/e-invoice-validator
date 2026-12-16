@@ -18,6 +18,10 @@ Install the package that fits your application:
 | `EInvoice.Pdf` | Hybrid invoice PDF adapters. | `dotnet add package EInvoice.Pdf` |
 | `EInvoice.Countries.France` | Selected French invoice, lifecycle and reporting checks. | `dotnet add package EInvoice.Countries.France` |
 | `EInvoice.Countries.France.Pdf` | French readable and hybrid PDF integration. | `dotnet add package EInvoice.Countries.France.Pdf` |
+| `EInvoice.Countries.Hungary` | Generate and check Hungarian NAV 3.0 reports. | `dotnet add package EInvoice.Countries.Hungary` |
+| `EInvoice.NAV` | Submit reports, track transactions and retrieve Hungarian invoice data. | `dotnet add package EInvoice.NAV` |
+| `EInvoice.Countries.Italy` | Generate FPA12 and FPR12 invoices and credit notes. | `dotnet add package EInvoice.Countries.Italy` |
+| `EInvoice.SdI` | Send XML through SdICoop and correlate receipts. | `dotnet add package EInvoice.SdI` |
 | `EInvoice.Countries.Poland` | Read, write and validate Polish FA(3) invoices offline. | `dotnet add package EInvoice.Countries.Poland` |
 | `EInvoice.KSeF` | Submit encrypted invoices, retrieve documents and collect KSeF receipts. | `dotnet add package EInvoice.KSeF` |
 | `EInvoice.Edifact` | Read, write and map EDIFACT INVOIC and ORDERS messages for the supported partner profiles. | `dotnet add package EInvoice.Edifact` |

@@ -81,7 +81,7 @@ jobs:
             baseline="$GITHUB_WORKSPACE/var/ci/compat-packages/$id.$prior.nupkg"
             dotnet pack "src/$project/$project.csproj" -c Release --no-build /p:EnablePackageValidation=true /p:PackageValidationBaselinePath="$baseline" /p:ApiCompatEnableRuleCannotChangeParameterName=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           done
-          for project in EInvoice.Countries.Poland EInvoice.KSeF; do
+          for project in EInvoice.Countries.Poland EInvoice.KSeF EInvoice.SdI EInvoice.Countries.Italy EInvoice.NAV EInvoice.Countries.Hungary; do
             dotnet pack "src/$project/$project.csproj" -c Release --no-build /p:EnablePackageValidation=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           done
           python3 scripts/check-package-graph.py var/ci/packages "$PACKAGE_VERSION"
@@ -96,13 +96,13 @@ jobs:
           dotnet publish src/EInvoice.Cli/EInvoice.Cli.csproj -c Release --no-restore -o "$cli/app" /p:Version="$PACKAGE_VERSION"
           python3 scripts/inventory-nuget-licenses.py --publish "$cli/app" --notices "$cli/licenses"
           mkdir -p "$cli/scripts" "$cli/resources" "$cli/examples" "$cli/schemas" "$cli/docs"
-          cp scripts/prepare-poland.py scripts/fetch-rule-packages.py scripts/extract-rule-packages.py scripts/prepare-xrechnung-package.py "$cli/scripts/"
-          cp resources/rule-packages.lock.json "$cli/resources/"
+          cp scripts/prepare-national.py scripts/prepare-poland.py scripts/fetch-rule-packages.py scripts/extract-rule-packages.py scripts/prepare-xrechnung-package.py "$cli/scripts/"
+          cp resources/national-schemas.json resources/rule-packages.lock.json "$cli/resources/"
           cp tests/Conformance/generated/xrechnung-ubl-invoice/positive-complete.xml "$cli/examples/valid-xrechnung.xml"
           cp tests/Examples/invalid-invoice-type.xml "$cli/examples/invalid-invoice-type.xml"
           cp tests/Conformance/licenses/LICENSE-EUPL-1.2.txt "$cli/licenses/"
           cp schemas/*.schema.json "$cli/schemas/"
-          cp docs/poland.md docs/erp-json-integration.md docs/erp-distribution.md docs/hybrid-pdf-dependencies.md docs/native-aot.md docs/licensing.md docs/release.md docs/openapi-erp-v1.yaml "$cli/docs/"
+          cp docs/hungary-italy.md docs/poland.md docs/erp-json-integration.md docs/erp-distribution.md docs/hybrid-pdf-dependencies.md docs/native-aot.md docs/licensing.md docs/release.md docs/openapi-erp-v1.yaml "$cli/docs/"
           cp LICENSE NOTICE COMMERCIAL-LICENSING.md "$cli/"
           cp docs/cli-release.md "$cli/README.md"
           tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$cli" -czf "$GITHUB_WORKSPACE/var/ci/packages/einvoice-cli.tar.gz" .
@@ -121,7 +121,7 @@ jobs:
             mkdir -p "$source" "$output"
             git archive "$GITHUB_SHA" | tar -x -C "$source"
             dotnet restore "$source/EInvoice.slnx" --locked-mode /p:Version="$PACKAGE_VERSION"
-            for project in EInvoice.Countries.Poland EInvoice.KSeF EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK EInvoice.Edifact EInvoice.Core EInvoice.Pdf EInvoice.Countries.France EInvoice.Countries.France.Pdf EInvoice.Validation.Abstractions EInvoice.Validation.Engine EInvoice.Schematron EInvoice.Formats.Xml EInvoice.Erp EInvoice.Profiles EInvoice.Testing; do
+            for project in EInvoice.Countries.Poland EInvoice.KSeF EInvoice.SdI EInvoice.Countries.Italy EInvoice.NAV EInvoice.Countries.Hungary EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK EInvoice.Edifact EInvoice.Core EInvoice.Pdf EInvoice.Countries.France EInvoice.Countries.France.Pdf EInvoice.Validation.Abstractions EInvoice.Validation.Engine EInvoice.Schematron EInvoice.Formats.Xml EInvoice.Erp EInvoice.Profiles EInvoice.Testing; do
               dotnet pack "$source/src/$project/$project.csproj" -c Release --no-restore -o "$output" /p:Version="$PACKAGE_VERSION" "/p:PathMap=$source=/_/"
             done
           done
@@ -184,7 +184,7 @@ jobs:
           </configuration>
           CONFIG
           export NUGET_PACKAGES="$GITHUB_WORKSPACE/var/ci/modular-consumer-cache"
-          for name in Abstractions Engine Schematron Core Xml Erp Pdf Profiles Testing France FrancePdf Edifact Poland KSeF; do
+          for name in Abstractions Engine Schematron Core Xml Erp Pdf Profiles Testing France FrancePdf Edifact Poland KSeF SdI Italy NAV Hungary; do
            for framework in net10.0 net11.0; do
             dotnet restore "$consumer/$name/$name.csproj" --configfile "$consumer/NuGet.Config" /p:PackageVersion="$PACKAGE_VERSION" /p:TargetFramework="$framework"
             python3 - "$consumer/$name/obj/project.assets.json" "$name" <<'PYCODE'
@@ -196,12 +196,14 @@ jobs:
                       'Schematron': 'EInvoice.Schematron', 'Core': 'EInvoice.Core', 'Xml': 'EInvoice.Formats.Xml',
                       'Erp': 'EInvoice.Erp', 'Pdf': 'EInvoice.Pdf', 'Profiles': 'EInvoice.Profiles', 'Testing': 'EInvoice.Testing',
                       'France': 'EInvoice.Countries.France', 'FrancePdf': 'EInvoice.Countries.France.Pdf',
-                      'Edifact': 'EInvoice.Edifact', 'Poland': 'EInvoice.Countries.Poland', 'KSeF': 'EInvoice.KSeF'}[case]
+                      'Edifact': 'EInvoice.Edifact', 'Poland': 'EInvoice.Countries.Poland', 'KSeF': 'EInvoice.KSeF', 'SdI': 'EInvoice.SdI', 'Italy': 'EInvoice.Countries.Italy', 'NAV': 'EInvoice.NAV', 'Hungary': 'EInvoice.Countries.Hungary'}[case]
           forbidden = {name for name in ids if name == 'EInvoice.Validator.SDK' or name.startswith('Peppol.')}
           if case not in {'Pdf', 'FrancePdf'}:
               forbidden |= ids & {'EInvoice.Pdf', 'EInvoice.Countries.France.Pdf'}
-          if case in {'Abstractions', 'Engine', 'Core', 'Xml', 'Erp', 'Pdf', 'Edifact', 'Testing', 'Poland', 'KSeF'}:
+          if case in {'Abstractions', 'Engine', 'Core', 'Xml', 'Erp', 'Pdf', 'Edifact', 'Testing', 'Poland', 'KSeF', 'SdI', 'Italy', 'NAV', 'Hungary'}:
               forbidden |= ids & {'SaxonCS-HE', 'EInvoice.Validation', 'EInvoice.Schematron'}
+          if case in {'Italy', 'Hungary', 'Poland'}:
+              forbidden |= ids & {'EInvoice.NAV', 'EInvoice.SdI'}
           if case == 'Poland':
               forbidden |= ids & {'EInvoice.KSeF'}
           if case == 'Schematron':
