@@ -178,6 +178,16 @@ jobs:
           if [[ "$RELEASE_VERSION" == *-* ]]; then args+=(--prerelease); fi
           notes="$GITHUB_WORKSPACE/var/ci/release-notes.md"
           {
+            if [[ "$RELEASE_VERSION" == 1.1.* ]]; then
+              echo "## European invoice formats and government interfaces"
+              echo
+              echo "33 NuGet packages for .NET 10 and 11. New modules cover Poland, Hungary, Italy, Romania, Spain, Austria, Switzerland, Belgium, the Netherlands, Denmark and Norway."
+              echo
+              echo "Generate invoices from ERP JSON, render Swiss QR payment slips, or validate domestic and Peppol documents offline. Government and network delivery require operator onboarding."
+              echo
+              echo "[Country coverage]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/europe-coverage.md) · [1.0.x LTS remains available]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/lts-1.0.md)"
+              echo
+            fi
             if [[ "$RELEASE_VERSION" == 1.0.* && "$RELEASE_VERSION" != *-* ]]; then
               echo "## 1.0.x LTS"
               echo

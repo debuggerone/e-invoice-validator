@@ -15,14 +15,15 @@ E-Invoice Validator is an e-invoicing platform for validation, invoice generatio
 
 The diagram shows the platform's integration paths, components and formats. Availability and coverage depend on the release and selected rule packages; see the [roadmap](#project-roadmap) and [formats and integrations](#formats-and-integrations).
 
-**[1.0.x LTS](docs/lts-1.0.md)** covers all 17 NuGet packages on .NET 10 and 11 through 14 December 2031. The library commitment includes security updates, critical fixes and regulatory maintenance. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases) include signed provenance, checksums and validation evidence.
+**[1.0.x LTS](docs/lts-1.0.md)** covers the 17 original NuGet packages on .NET 10 and 11 through 14 December 2031. The library commitment includes security updates, critical fixes and regulatory maintenance. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases) include signed provenance, checksums and validation evidence.
 
-**Planning an upgrade?** Start with [API compatibility and migration](docs/api-compatibility.md), [platform and profile evidence](docs/release-evidence.md) and [maintenance and LTS](docs/lts.md) · [Betrieb und Wartung auf Deutsch](docs/wartung.md). Use the latest patch on the 1.0.x line.
+**Planning an upgrade?** Start with [API compatibility and migration](docs/api-compatibility.md), [platform and profile evidence](docs/release-evidence.md) and [maintenance and LTS](docs/lts.md) · [Betrieb und Wartung auf Deutsch](docs/wartung.md). For LTS deployments use the latest patch on the 1.0.x line.
 
 ## Releases and roadmap
 
 | Release | Highlights |
 | --- | --- |
+| [1.1.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.1.0) | 33 NuGet packages with 11 new country integrations, Swiss QR payments and dedicated government clients |
 | [1.0.0 LTS](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) | 17 NuGet libraries with 60 months of security fixes, critical fixes and updates to supported standards, catalogues and code lists |
 | [0.6.1](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.1) | Offline browser XML inspection regression coverage |
 | [0.6.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.0) | French e-invoicing, EDIFACT D96A/D22A, JSON integration, CLI/API and Docker |
@@ -33,31 +34,31 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 ## Swiss QR-bills, ebInterface and regional Peppol billing
 
-[Connect six European markets](docs/europe-integration.md) from ERP JSON v1. Render Swiss payment slips with receipts, generate Austrian invoices and credit memos, or validate Peppol documents for Belgium, Denmark, the Netherlands and Norway. Dedicated rule packages cover Dutch NLCIUS and Danish OIOUBL. These modules target 1.1.
+[Connect six European markets](docs/europe-integration.md) from ERP JSON v1. Render Swiss payment slips with receipts, generate Austrian invoices and credit memos, or validate Peppol documents for Belgium, Denmark, the Netherlands and Norway. Dedicated rule packages cover Dutch NLCIUS and Danish OIOUBL.
 
 [European coverage by country](docs/europe-coverage.md) distinguishes invoice formats, payment parts and delivery channels.
 
 ## Romania and Spain
 
-[Generate Romanian CIUS-RO and Spanish Facturae invoices](docs/romania-spain.md) from ERP JSON v1, check XML offline and review mapping losses. Add the separate ANAF or FACe client for filing and status queries. These modules target 1.1.
+[Generate Romanian CIUS-RO and Spanish Facturae invoices](docs/romania-spain.md) from ERP JSON v1, check XML offline and review mapping losses. Add the separate ANAF or FACe client for filing and status queries.
 
 ## Hungary and Italy
 
-[Connect ERP JSON to NAV Online Számla and FatturaPA](docs/hungary-italy.md). Generate Hungarian reports or Italian private and public invoices, validate them offline and review conversion losses. The optional NAV and SdI clients handle exchange separately. These modules target 1.1.
+[Connect ERP JSON to NAV Online Számla and FatturaPA](docs/hungary-italy.md). Generate Hungarian reports or Italian private and public invoices, validate them offline and review conversion losses. The optional NAV and SdI clients handle exchange separately.
 
 ## Poland and KSeF 2.0
 
-The [Poland guide](docs/poland.md) covers offline FA(3) validation, JSON v1, UBL and CII conversion, encrypted submission, inbox retrieval and UPO receipts. Use `EInvoice.Countries.Poland` for offline processing and add `EInvoice.KSeF` for Ministry connectivity. These modules target the 1.1 release line.
+The [Poland guide](docs/poland.md) covers offline FA(3) validation, JSON v1, UBL and CII conversion, encrypted submission, inbox retrieval and UPO receipts. Use `EInvoice.Countries.Poland` for offline processing and add `EInvoice.KSeF` for Ministry connectivity.
 
 ## Docker REST API
 
 Run the REST API on your own infrastructure. Send the existing JSON v1 invoice model to the API to receive XRechnung XML or a ZUGFeRD hybrid PDF. The API returns the generated file to the caller.
 
 ```sh
-docker pull ghcr.io/debuggerone/e-invoice-validator:1.0.0
+docker pull ghcr.io/debuggerone/e-invoice-validator:1.1.0
 ```
 
-[Docker and JSON integration guide](docs/erp-json-integration.md#docker-api-json-in-invoice-out) · [Rule package setup](docs/rule-package-updates.md) · [Hybrid PDF dependencies](docs/hybrid-pdf-dependencies.md#docker-compose) · [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/49614484800)
+[Docker and JSON integration guide](docs/erp-json-integration.md#docker-api-json-in-invoice-out) · [Rule package setup](docs/rule-package-updates.md) · [Hybrid PDF dependencies](docs/hybrid-pdf-dependencies.md#docker-compose) · [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml)
 
 ## Try it with an XRechnung
 

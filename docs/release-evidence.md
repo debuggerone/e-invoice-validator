@@ -4,6 +4,10 @@
 
 **[1.0.x library LTS](lts-1.0.md)** covers the 17 modules below. The [1.0.0 batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/49614484800) passed all 39 jobs. The [release](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) includes the validation index and rule matrix. The CEN and KoSIT comparisons recorded zero mismatches across 1,140 and 94 cases respectively. Historical benchmark and profile observations use the [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. Independent security reviews are voluntary contributions tracked in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103). Evidence from a different revision cannot approve a candidate.
 
+## 1.1.0 feature release
+
+The [package graph](../resources/compatibility/packages.json) adds 11 country libraries and five government clients to the 17 baseline packages. The [coverage table](europe-coverage.md) distinguishes offline checks, payment parts and provider requirements. See the [tagged release](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.1.0) for commit-specific checksums and CI evidence. The 1.0.x support term applies to its original library line. [MIT diagnostics](../diagnostics/README.md) has independent versioning, testing and distribution.
+
 ## Package scope
 
 All rows target net10.0 and net11.0. LTS denotes library maintenance. The final column identifies additional qualification work beyond that commitment. Qualify every direct and transitive runtime dependency before designating a row. Package IDs below omit the EInvoice prefix for readability. The [machine-readable graph](../resources/compatibility/packages.json) includes external dependency floors and baseline hashes.
