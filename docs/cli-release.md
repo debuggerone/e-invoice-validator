@@ -40,3 +40,15 @@ Use `einvoice validate RULES VERSION invoice.xml --language=de --explain-amounts
 Amounts are opt-in. BR-CO-10 through BR-CO-16 can include formula, operands, actual amount, expected amount, difference (actual minus expected), currency and XPath rounding. Missing data, unsupported mappings, multiple tax currencies and large operand sets suppress calculations. An empty trace never overrides the validator's decision. In isolated deployments the worker computes the trace.
 
 For SDK callers use `DiagnosticGuidance.Report(result, "de")` and `InvoiceXml.ExplainCalculations(xml, result)` with the exact input that produced the result. See the [standalone MIT examples](../diagnostics/examples.md) for individual field mappings.
+
+### Compare a portfolio before activating new rules
+
+Create a UTF-8 list with one XML path per line, relative to the working directory. Keep the output in a dedicated private directory writable only by the operator. It contains invoice findings and trusted restart data. Use a single writer per directory.
+
+```sh
+einvoice compare-portfolio rules/old rules/new invoices.txt var/migration 2 0 0 5
+```
+
+The last four integers set parallelism (1–8), permitted new rejections, severity changes and new findings. Omit all four for one worker and zero tolerance. Exit 2 means a threshold was exceeded. Exit 3 means the comparison was incomplete, cancelled or empty. Read the exit status of the current invocation before using its summary. The JSON Lines, CSV and HTML reports preserve list order. Repeating a line deliberately counts another document. The summary records replay arguments, package hashes and totals by profile, syntax, change and rule.
+
+Resume with the same command after interruption. Checkpoints apply only to matching input bytes, SDK build and both manifests. Delete checkpoints to force fresh validation. The comparison never activates a package. After signed activation or rollback, call `RulePortfolio.ActivationEvidence(outcome)` to correlate the selected package, authorization scope and sequence with the migration.

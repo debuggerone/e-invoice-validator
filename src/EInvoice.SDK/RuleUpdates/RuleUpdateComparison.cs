@@ -27,6 +27,9 @@ public sealed class RuleUpdateComparison
             throw new ArgumentException("Both packages must represent the same standard.");
     }
 
+    public RulePackageIdentity Previous => Identity(oldPackage);
+    public RulePackageIdentity Candidate => Identity(newPackage);
+
     public RuleUpdateComparisonResult Compare(byte[] invoice)
     {
         ArgumentNullException.ThrowIfNull(invoice);

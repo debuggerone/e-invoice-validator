@@ -46,6 +46,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice doctor <rule-package-root>");
     output.WriteLine("  einvoice provision-offline <bundle.zip> <sha256> <new-destination>");
     output.WriteLine("  einvoice offline <installed-assets> <profile-relative-path> <work-directory> <command> [arguments...]");
+    output.WriteLine("  einvoice compare-portfolio <old> <new> <file-list> <output> [parallelism max-rejections max-severity-changes max-additions]");
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
     output.WriteLine("  einvoice france-1.4-invoice <package> <invoice.xml> <--manifest-sha256=SHA256 | --public-key=PEM --signature=FILE> [--payment-date=YYYY-MM-DD] [--context=PATH]");
@@ -2936,6 +2937,28 @@ try
         return 0;
     }
 
+    if (args.Length is 5 or 9 && args[0] == "compare-portfolio")
+    {
+        static int Number(string value) => int.Parse(value, System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture);
+        var parallelism = args.Length == 9 ? Number(args[5]) : 1;
+        var thresholds = args.Length == 9
+            ? new PortfolioLimits(Number(args[6]), Number(args[7]), Number(args[8])) : new PortfolioLimits();
+        using var stop = new CancellationTokenSource();
+        ConsoleCancelEventHandler handler = (_, e) => { e.Cancel = true; stop.Cancel(); };
+        Console.CancelKeyPress += handler;
+        try
+        {
+            var packages = new RuleUpdateComparison(args[1], args[2]);
+            var portfolio = new RulePortfolio(packages);
+            var paths = File.ReadLines(args[3]).Where(line => !string.IsNullOrWhiteSpace(line));
+            var rows = portfolio.CompareAsync(paths, args[4], parallelism, stop.Token);
+            return await PortfolioReport.ExportAsync(rows, args[4], packages, thresholds, args, stop.Token);
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { return 3; }
+        finally { Console.CancelKeyPress -= handler; }
+    }
+
     if (args.Length >= 4 && args[0] == "compare-rules")
     {
         var human = args[3] == "--human";
@@ -3061,7 +3084,7 @@ catch (Exception ex) when (ex is IOException || ex is InvalidDataException || ex
         Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name, message = ex.Message }));
         return 3;
     }
-    if (args.Length > 0 && (args[0] is "france-1.4-invoice" or "france-cdar-1.4" or "validate" or "validate-signed" or "compare-rules" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-reporting-1.4-transmission-check" or "france-reporting-1.4-package" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-group-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-correction" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check" or "france-invoice-to-report-1.5" or "france-grouped-invoice-to-report-1.5"))
+    if (args.Length > 0 && (args[0] is "france-1.4-invoice" or "france-cdar-1.4" or "validate" or "validate-signed" or "compare-rules" or "compare-portfolio" or "france-cdar-1.5-check" or "france-cdar-reporting-periods" or "france-reporting-1.5-check" or "france-reporting-1.4-transmission-check" or "france-reporting-1.4-package" or "france-transaction-reporting-1.5-check" or "france-transaction-reporting-1.5-composite" or "france-payment-reporting-1.5-check" or "france-payment-reporting-1.5-composite" or "france-bidirectional-1.5-view" or "france-multiseller-1.5-view" or "france-invoice-1.5-amounts" or "france-invoice-1.5-identity" or "france-invoice-1.5-identity-key" or "france-invoice-1.5-extensions" or "france-invoice-1.5-dates" or "france-invoice-1.5-notes" or "france-invoice-1.5-text-limits" or "france-invoice-1.5-cardinality" or "france-invoice-1.5-payable" or "france-invoice-1.5-extended-totals" or "france-invoice-1.5-group-totals" or "france-invoice-1.5-credit-reference" or "france-invoice-1.5-correction" or "france-invoice-1.5-group-structure" or "france-invoice-1.5-check" or "france-multiseller-1.5-check" or "france-chorus-pro-1.5-check" or "france-1.5-invoice" or "france-1.5-cdar" or "france-schema-check" or "france-codelist-check" or "france-invoice-to-report-1.5" or "france-grouped-invoice-to-report-1.5"))
     {
         Console.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name }));
         Console.Error.WriteLine(ex.Message);
