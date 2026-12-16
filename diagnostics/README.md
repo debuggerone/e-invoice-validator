@@ -13,7 +13,7 @@ foreach (var item in Diagnostics.ReadSvrl(input))
     Console.WriteLine($"{item.Source.Rule} {item.Source.Location} {item.Explanation}");
 ```
 
-The initial catalogue covers PEPPOL-EN16931-R008, R010, R020, R120, BR-06, BR-CO-10 and BR-CO-15. Other findings keep their original message with no suggested fix. The component reads failed assertions and successful reports. Use the originating validator for the overall verdict.
+The catalogue in this source tree expands the original seven mappings. Use `RuleCatalogue.Rules` to obtain the source edition, business term, group, UBL and CII field paths. Braces mark alternatives for Invoice and CreditNote. Bind paths to the actual syntax and preserve the validator’s exact XPath for repeated fields. Use `Diagnostics.ExplainLocalized(finding, "de-AT")` for locale fallback or supply a translation callback. [Worked examples](examples.md) show how to isolate the affected field. Other findings keep their original message with no suggested fix. The component reads failed assertions and successful reports. Use the originating validator for the overall verdict.
 
 Build the NuGet package from this directory with `dotnet pack src/EInvoice.Diagnostics.csproj -c Release`.
 

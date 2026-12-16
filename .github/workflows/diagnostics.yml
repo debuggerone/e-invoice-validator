@@ -38,9 +38,17 @@ jobs:
               assert not any('AGPL' in n or 'COMMERCIAL' in n for n in archive.namelist())
           PY
           dotnet restore tests --source "$PWD/feed"
+          export DIAGNOSTICS_CATALOGUE="$RUNNER_TEMP/diagnostics/catalogue.json"
           for tfm in net10.0 net11.0; do
             dotnet run --project tests -f "$tfm" -c Release --no-restore
           done
+          curl --fail --location --retry 3 https://github.com/debuggerone/e-invoice-validator/releases/download/v1.1.0/conformance-matrix.json -o matrix.json
+          python3 coverage.py matrix.json catalogue.json coverage.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: diagnostics-coverage
+          path: ${{ runner.temp }}/diagnostics/coverage.json
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: EInvoice.Diagnostics-MIT

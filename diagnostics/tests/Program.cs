@@ -23,3 +23,17 @@ foreach (var rule in new[] { "BR-06", "BR-CO-10", "BR-CO-15", "PEPPOL-EN16931-R0
     if (en.SuggestedFix == null || de.SuggestedFix == null || en.Explanation == de.Explanation)
         throw new Exception(rule);
 }
+
+foreach (var entry in RuleCatalogue.Rules.Values)
+{
+    var finding = new Finding(entry.Rule, "original");
+    var adviceEn = Diagnostics.ExplainLocalized(finding, "en-US");
+    var adviceDe = Diagnostics.ExplainLocalized(finding, "de-AT");
+    if (adviceEn.Explanation == adviceDe.Explanation || string.IsNullOrWhiteSpace(entry.Source) ||
+        string.IsNullOrWhiteSpace(adviceEn.SuggestedFix) || string.IsNullOrWhiteSpace(adviceDe.SuggestedFix))
+        throw new Exception($"Incomplete mapping for {entry.Rule}");
+}
+if (Diagnostics.ExplainLocalized(new Finding("BR-02", ""), "fr", (_, _) => ("cause","fix")).SuggestedFix != "fix")
+    throw new Exception("Custom translation failed");
+if (Environment.GetEnvironmentVariable("DIAGNOSTICS_CATALOGUE") is { } path)
+    File.WriteAllText(path, System.Text.Json.JsonSerializer.Serialize(RuleCatalogue.Rules.Values));

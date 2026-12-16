@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <DefineConstants>$(DefineConstants);EMBED_INVOICE_GUIDANCE</DefineConstants>
     <PackageId>EInvoice.Validator.SDK</PackageId>
     <Description>Build an e-invoicing workflow in .NET from calculation to delivery. Generate and validate UBL and CII, convert ERP data, create hybrid PDFs and exchange documents over Peppol.</Description>
     <PackageTags>einvoice;invoice;SDK;XRechnung;ZUGFeRD;Peppol;UBL;CII;PDF;ERP</PackageTags>
@@ -8,6 +9,8 @@
     <RepositoryType>git</RepositoryType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../diagnostics/src/RuleCatalogue.cs" Link="RuleUpdates/RuleCatalogue.cs" />
+    <None Include="../../diagnostics/LICENSE" Pack="true" PackagePath="licenses/EInvoice.Diagnostics-MIT.txt" />
     <Compile Remove="France/*.cs;Hybrid/*.cs;Invoices/*.cs" />
     <Compile Include="Invoices/InvoiceIssuer.cs;Invoices/ValidatedInvoiceWriter.cs" />
     <ProjectReference Include="../EInvoice.Core/EInvoice.Core.csproj" />
