@@ -59,3 +59,9 @@ observations; it records `nativeReferenceAvailable=false` and leaves decision
 matches unset instead of manufacturing a comparison.
 PHIVE's [upstream registry and rule-module documentation](https://github.com/phax/phive-rules/tree/0f6050b613195bcc07dcd9107290164e8ffc4c51)
 describes the registered XRechnung sets and their separate rule-asset notices.
+
+### Sample quality and attribution
+
+Matched native runs must use the same OS, framework, processor count, concurrency, version and document sequence. For each distinct input, both runs require at least five observations and a median absolute deviation no greater than 75% of the median. An incomplete or excessively noisy run fails the comparison. The latency, throughput, memory and diagnostic gates still apply independently. Large-input percentiles based on five observations are descriptive only.
+
+Candidate raw JSON records manifest identity, build identity, input lengths, phase timings and the managed heap estimate at the end of sampling. Timings are grouped by cold start, warmup and steady operation. XML reading includes XSD checks. XSLT compilation, snapshot copying and hashing, transform execution and schema compilation are separate activities. Parent activities include child time. The SDK benchmark runs in-process, so worker launch is available only to listeners in an isolated host. No worker survives its configured lifetime. External fresh-process observations retain their own machine and input metadata and cannot establish equivalent validation.

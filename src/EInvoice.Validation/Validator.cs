@@ -157,6 +157,7 @@ public sealed class Validator
             }
         }
         catch (XmlSchemaException e) { return StopWith(new Issue("configuration", "error", "Schema compilation failed") { Line = e.LineNumber, Column = e.LinePosition }); }
+        using var schemaStage = ValidationTelemetry.Source.StartActivity("xml.parse-and-schema");
         var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = InputLimits.MaxCharacters, ValidationType = ValidationType.Schema, Schemas = schemas };
         settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
         settings.ValidationEventHandler += (_, e) =>
@@ -239,6 +240,7 @@ public sealed class Validator
         catch (DiagnosticLimitException) { return DiagnosticLimit(); }
         if (issues.Any(x => x.Severity == "error"))
             return new Result(issues, false) { RejectedDuringSchema = true };
+        schemaStage?.Stop();
         XNamespace svrl = "http://purl.oclc.org/dsdl/svrl";
         for (int index = 0; index < stylesheets.Count; index++)
         {

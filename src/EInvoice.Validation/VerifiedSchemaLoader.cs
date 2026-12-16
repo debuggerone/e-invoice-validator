@@ -9,6 +9,7 @@ namespace EInvoice.Validation;
 /// <summary>Loads schema dependencies only from checksum-verified files in a trusted local bundle.</summary>
 public static class VerifiedSchemaLoader
 {
+    private static readonly System.Diagnostics.ActivitySource Timing = new("EInvoice.Validation.Runtime");
     public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry, IReadOnlyList<string>? preloadedSchemas, IReadOnlyList<string>? trustedInternalDtdSchemas) =>
      Load(directory, manifest, entry, preloadedSchemas, trustedInternalDtdSchemas, null);
     public static XmlSchemaSet Load(string directory, RuleAssetManifest manifest, string entry, IReadOnlyList<string>? preloadedSchemas = null, IReadOnlyList<string>? trustedInternalDtdSchemas = null, IReadOnlyList<string>? declaredDependencies = null, IReadOnlyDictionary<string, string>? aliases = null)
@@ -38,6 +39,7 @@ public static class VerifiedSchemaLoader
         foreach (var path in preloadedSchemas ?? Array.Empty<string>())
             Add(path);
         Add(entry);
+        using var measuredStage = Timing.StartActivity("schema.compile");
         schemas.Compile();
         schemas.XmlResolver = null;
         return schemas;

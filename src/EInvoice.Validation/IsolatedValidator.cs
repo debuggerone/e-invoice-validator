@@ -133,6 +133,7 @@ public sealed record WindowsAppContainerJob(string Sid, string ScratchRoot);
 /// </summary>
 public sealed class IsolatedValidator
 {
+    private static readonly System.Diagnostics.ActivitySource Timing = new("EInvoice.Validation.Runtime");
     private const int MaxMetadata = 16_384, MaxOutput = 8_000_000, MaxError = 1_000_000;
     private readonly ValidationWorkerOptions options;
     /// <summary>Input limits enforced by this isolated worker.</summary>
@@ -395,8 +396,10 @@ public sealed class IsolatedValidator
                 File.WriteAllText(Path.Combine(cgroup, "pids.max"), options.LinuxMaxProcesses.ToString(CultureInfo.InvariantCulture));
                 File.WriteAllText(Path.Combine(cgroup, "cpu.max"), $"{options.LinuxCpuQuotaPercent * 1000} 100000");
             }
+            using var measuredStage = Timing.StartActivity("worker.launch");
             if (!process.Start())
                 return Failure("Validation worker failed to start");
+            measuredStage?.Stop();
             if (windowsJob is not null)
                 WindowsWorkerJob.Assign(windowsJob, process.Handle);
             async Task WriteRequest()

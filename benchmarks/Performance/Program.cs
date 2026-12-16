@@ -12,6 +12,15 @@ if (args.Length != 6 || !int.TryParse(args[3], out var iterations) || iterations
 var files = JsonSerializer.Deserialize<string[]>(File.ReadAllText(args[2])) ?? throw new InvalidDataException("Missing fixtures");
 if (files.Length == 0) throw new InvalidDataException("Empty workload");
 var payloads = files.Select(p => (Path: p, Data: File.ReadAllBytes(p))).ToArray();
+var phases = new ConcurrentQueue<(string Stage, string Phase, double Ms)>();
+var phase = "cold";
+using var listener = new ActivityListener
+{
+    ShouldListenTo = source => source.Name.StartsWith("EInvoice.", StringComparison.Ordinal),
+    Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllData,
+    ActivityStopped = activity => phases.Enqueue((activity.OperationName, phase, activity.Duration.TotalMilliseconds))
+};
+ActivitySource.AddActivityListener(listener);
 using var process = Process.GetCurrentProcess();
 var cpu0 = process.TotalProcessorTime;
 var alloc0 = GC.GetTotalAllocatedBytes(true);
@@ -24,6 +33,7 @@ var firstMs = cold.Elapsed.TotalMilliseconds - initMs;
 if (!first.Complete) throw new InvalidDataException("Cold validation incomplete");
 var coldAllocatedBytes = GC.GetTotalAllocatedBytes(true) - alloc0;
 var coldGcPauseMs = (GC.GetTotalPauseDuration() - pause0).TotalMilliseconds;
+phase = "warmup";
 for (var i = 0; i < Math.Min(5, iterations); i++)
     if (!sdk.Validate(payloads[i % payloads.Length].Data, args[1]).Complete)
         throw new InvalidDataException("Warmup incomplete");
@@ -32,6 +42,7 @@ pause0 = GC.GetTotalPauseDuration();
 cpu0 = process.TotalProcessorTime;
 var samples = new ConcurrentBag<Measurement>();
 var diagnostics = new ConcurrentDictionary<string, string>();
+phase = "warm";
 var started = Stopwatch.StartNew();
 var sampleStop = new CancellationTokenSource();
 long peakRss = 0;
@@ -90,6 +101,15 @@ var output = new
     cpuMs = (process.TotalProcessorTime - cpu0).TotalMilliseconds,
     peakRssBytes = Math.Max(peakRss, process.WorkingSet64),
     peakThreads = Math.Max(peakThreads, process.Threads.Count),
+    retainedManagedBytes = GC.GetTotalMemory(false),
+    manifestSha256 = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(args[0], "manifest.json")))),
+    engine = typeof(EInvoiceSdk).Assembly.ManifestModule.ModuleVersionId,
+    architecture = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString(),
+    sizes = payloads.Select(p => new { p.Path, bytes = p.Data.Length }).ToArray(),
+    phaseCost = phases.GroupBy(x => (x.Phase, x.Stage)).Select(g => new
+    {
+        g.Key.Phase, g.Key.Stage, calls = g.Count(), totalMs = g.Sum(x => x.Ms), samplesMs = g.Select(x => x.Ms).ToArray()
+    }).OrderByDescending(x => x.totalMs).ToArray(),
     samples = samples.OrderBy(x => x.Iteration).ToArray()
 };
 File.WriteAllText(args[5], JsonSerializer.Serialize(output, new JsonSerializerOptions { WriteIndented = true }));

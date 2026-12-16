@@ -34,6 +34,7 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - run: python scripts/test_performance_quality.py
       - name: Prepare pinned XRechnung package
         run: |
           set -euo pipefail

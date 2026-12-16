@@ -54,6 +54,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, 
         }
     }
     private sealed record Prepared(Processor Processor, XsltExecutable Stylesheet, Func<Uri, byte[]> Resolve);
+    private static readonly System.Diagnostics.ActivitySource Timing = new("EInvoice.Schematron");
     private static readonly object CacheGate = new();
     private static readonly Dictionary<string, Lazy<Prepared>> Cache = new(StringComparer.Ordinal);
     private static readonly LinkedList<string> CacheOrder = new();
@@ -131,7 +132,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, 
             if (generation == cacheGeneration)
             {
                 if (ownedSnapshots.Count >= CacheCapacity && !ownedSnapshots.ContainsKey(assets))
-                    ownedSnapshots.Clear();
+                    ownedSnapshots.Remove(ownedSnapshots.Keys.First());
                 ownedSnapshots[assets] = (sheet, generation, prepared);
             }
             return prepared;
@@ -143,6 +144,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, 
         var sheet = new Uri(Path.GetFullPath(stylesheet));
         if (verifiedAssets.Count is 0 or > 1024 || !verifiedAssets.ContainsKey(sheet.AbsoluteUri))
             throw new InvalidDataException("Verified stylesheet requires a bounded asset manifest including the principal stylesheet.");
+        using var capture = Timing.StartActivity("snapshot.copy-and-hash");
         var bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         var hashes = new Dictionary<string, string>(StringComparer.Ordinal);
         long total = 0;
@@ -161,6 +163,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, 
         lock (CacheGate)
             generation = cacheGeneration;
         var identity = generation.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Identity(sheet, hashes);
+        capture?.Stop();
         lock (batchGate)
         if (immutableSnapshots.TryGetValue(identity, out var saved))
             return saved;
@@ -169,11 +172,12 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, 
         using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
         CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
         using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
+        using var compilation = Timing.StartActivity("xslt.compile");
         var prepared = new Prepared(engine, engine.NewXsltCompiler().Compile(reader), Resolve);
         lock (batchGate)
         {
             if (immutableSnapshots.Count >= CacheCapacity && !immutableSnapshots.ContainsKey(identity))
-                immutableSnapshots.Clear();
+                immutableSnapshots.Remove(immutableSnapshots.Keys.First());
             immutableSnapshots[identity] = prepared;
         }
         return prepared;
@@ -444,6 +448,7 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, 
         ArgumentNullException.ThrowIfNull(xml);
         if (xml.Length > inputLimits.MaxBytes) throw new InvalidDataException("XML input exceeds byte limit.");
         var prepared = snapshot ?? Prepare(trustedStylesheet, verifiedAssets);
+        using var transform = Timing.StartActivity("xslt.evaluate");
         var processor = prepared.Processor;
         using var source = new MemoryStream(xml, writable: false);
         var inputSettings = ReaderSettings();
