@@ -428,6 +428,7 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceAdditionalPayment))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceAdjustment))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceArithmetic))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceCalculation))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceCalculator))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceConversionResult))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Invoices.InvoiceConverter))]

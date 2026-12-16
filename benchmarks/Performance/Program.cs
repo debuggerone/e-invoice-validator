@@ -112,6 +112,30 @@ var output = new
     }).OrderByDescending(x => x.totalMs).ToArray(),
     samples = samples.OrderBy(x => x.Iteration).ToArray()
 };
+// Outside the paired warm interval, recreate an SDK first with the shared cache
+// and then after explicit invalidation. The exact same package and input must agree.
+object Reopen(string label)
+{
+    phase = label;
+    var allocated = GC.GetTotalAllocatedBytes(true);
+    var watch = Stopwatch.StartNew();
+    var next = EInvoiceSdk.FromRulePackage(args[0]);
+    var checkedAgain = next.Validate(payloads[0].Data, args[1]);
+    watch.Stop();
+    if (first.Complete != checkedAgain.Complete || first.IsValid != checkedAgain.IsValid ||
+        !first.Issues.SequenceEqual(checkedAgain.Issues)) throw new InvalidDataException("Reload changed validation.");
+    return new { label, elapsedMs = watch.Elapsed.TotalMilliseconds,
+        allocatedBytes = GC.GetTotalAllocatedBytes(true) - allocated, managedBytes = GC.GetTotalMemory(false),
+        compileCount = phases.Count(x => x.Phase == label && x.Stage == "xslt.compile") };
+}
+// The historical SDK predates explicit invalidation.
+if (typeof(EInvoice.Validation.SaxonSchematron).GetMethod("InvalidateCache", Type.EmptyTypes) is { } invalidate)
+{
+    var shared = Reopen("shared");
+    invalidate.Invoke(null, null);
+    var cleared = Reopen("cleared");
+    File.WriteAllText(args[5] + ".reload.json", JsonSerializer.Serialize(new { shared, cleared }));
+}
 File.WriteAllText(args[5], JsonSerializer.Serialize(output, new JsonSerializerOptions { WriteIndented = true }));
 
 internal sealed record Measurement(int Iteration, string Fixture, string InputSha256, double Milliseconds, bool Valid, string DiagnosticsSha256);

@@ -167,13 +167,18 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, 
         lock (batchGate)
         if (immutableSnapshots.TryGetValue(identity, out var saved))
             return saved;
-        byte[] Resolve(Uri uri) => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency");
-        var engine = ConfigureProcessor(Resolve);
-        using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
-        CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
-        using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
-        using var compilation = Timing.StartActivity("xslt.compile");
-        var prepared = new Prepared(engine, engine.NewXsltCompiler().Compile(reader), Resolve);
+        // A second SDK in the same process can reuse this exact verified closure.
+        // Each validation still creates a fresh transformer and document state.
+        var prepared = SharedCompilation("snapshot:" + identity, () =>
+        {
+            byte[] Resolve(Uri uri) => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency");
+            var engine = ConfigureProcessor(Resolve);
+            using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
+            CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
+            using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
+            using var compilation = Timing.StartActivity("xslt.compile");
+            return new Prepared(engine, engine.NewXsltCompiler().Compile(reader), Resolve);
+        });
         lock (batchGate)
         {
             if (immutableSnapshots.Count >= CacheCapacity && !immutableSnapshots.ContainsKey(identity))
@@ -371,31 +376,36 @@ public sealed class SaxonSchematron : IVerifiedSchematron, ISnapshotSchematron, 
             if (input.Length != length || input.Position != length || !System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(digest, Convert.FromHexString(asset.Value)))
                 throw new InvalidDataException("Stylesheet asset checksum mismatch");
         }
+        return SharedCompilation("file:" + identity, () =>
+        {
+            var bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+            long snapshotSize = 0;
+            foreach (var asset in assets)
+            {
+                var file = ReadVerified(new Uri(asset.Key).LocalPath, asset.Value);
+                snapshotSize += file.Length;
+                if (snapshotSize > 96_000_000)
+                    throw new InvalidDataException("Stylesheet assets exceed byte limit.");
+                bytes.Add(asset.Key, file);
+            }
+            byte[] Resolve(Uri uri) => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency");
+            var engine = ConfigureProcessor(Resolve);
+            CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
+            using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
+            using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
+            return new Prepared(engine, engine.NewXsltCompiler().Compile(reader), Resolve);
+        });
+    }
+
+    private static Prepared SharedCompilation(string identity, Func<Prepared> compile)
+    {
         Lazy<Prepared> pending;
         lock (CacheGate)
         {
             var key = cacheGeneration.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + identity;
             if (!Cache.TryGetValue(key, out pending!))
             {
-                pending = new Lazy<Prepared>(() =>
-                {
-                    var bytes = new Dictionary<string, byte[]>(StringComparer.Ordinal);
-                    long snapshotSize = 0;
-                    foreach (var asset in assets)
-                    {
-                        var file = ReadVerified(new Uri(asset.Key).LocalPath, asset.Value);
-                        snapshotSize += file.Length;
-                        if (snapshotSize > 96_000_000)
-                            throw new InvalidDataException("Stylesheet assets exceed byte limit.");
-                        bytes.Add(asset.Key, file);
-                    }
-                    byte[] Resolve(Uri uri) => bytes.TryGetValue(uri.AbsoluteUri, out var file) ? file : throw new InvalidDataException("Resource is not a declared stylesheet dependency");
-                    var engine = ConfigureProcessor(Resolve);
-                    CheckStylesheet(bytes[sheet.AbsoluteUri], sheet, true);
-                    using var stream = new MemoryStream(bytes[sheet.AbsoluteUri], false);
-                    using var reader = XmlReader.Create(stream, ReaderSettings(), sheet.AbsoluteUri);
-                    return new Prepared(engine, engine.NewXsltCompiler().Compile(reader), Resolve);
-                }, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
+                pending = new Lazy<Prepared>(compile, System.Threading.LazyThreadSafetyMode.ExecutionAndPublication);
                 while (Cache.Count >= CacheCapacity)
                 {
                     var oldest = CacheOrder.First!.Value;
