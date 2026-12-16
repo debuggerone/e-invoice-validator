@@ -41,6 +41,7 @@ internal static class NationalRoutes
                 try
                 {
                     var (check,xml) = await OioUbl.IssueAsync(InvoiceJson.Read(input.Bytes).Document,
+                        request.Query["sellerHouse"].SingleOrDefault() ?? "",request.Query["buyerHouse"].SingleOrDefault() ?? "",
                         (document,token) => domestic(document,request,token),ct);
                     return xml != null ? Results.Bytes(xml,"application/xml") :
                         Results.Json(new { check.Outcome,check.Issues },statusCode:check.Outcome == "rejected" ? 422 : 503);

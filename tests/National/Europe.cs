@@ -73,6 +73,8 @@ internal static class Europe
                 path.Country,"Example Street 1",City:"Example",PostalCode:"1234",CompanyId:number,CompanyScheme:scheme);
             var model = invoice with { Seller=Entity(id),Buyer=Entity(recipient),
                 Payment=new("58","NL91ABNA0417164300",null) };
+            if (name == "norway")
+                model = model with { Seller=model.Seller! with { TaxRegistrationScheme="TAX",TaxRegistrationId="Foretaksregisteret" } };
             Save(name,model);
             if (name == "denmark")
             {

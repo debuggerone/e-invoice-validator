@@ -131,7 +131,7 @@ jobs:
           done
           for name in oioubl oioubl-credit; do
             echo "Issuing $name"
-            "${cli[@]}" oioubl var/ci/oioubl from-json "$dir/$name.json" "$dir/$name.xml" || failed=1
+            "${cli[@]}" oioubl var/ci/oioubl from-json "$dir/$name.json" "$dir/$name.xml" --sellerHouse=12 --buyerHouse=7 || failed=1
           done
           for name in Invoice CreditNote; do
             "${cli[@]}" validate var/ci/oioubl 1.17.2 "var/ci/dk-$name.xml" || { failed=1; dotnet run --project tests/National -c Release --no-build -- report "var/ci/dk-$name.xml" "var/ci/oioubl/$name-svrl.xsl" || true; }
@@ -139,7 +139,7 @@ jobs:
           sed '/<cac:OrderReference>/,/<\/cac:OrderReference>/d' var/ci/dk-Invoice.xml > "$dir/no-order.xml"
           status=0
           "${cli[@]}" validate var/ci/oioubl 1.17.2 "$dir/no-order.xml" > "$dir/rejected.json" || status=$?
-          if [[ "$status" != 2 ]] || ! grep -q 'F-INV002' "$dir/rejected.json"; then
+          if [[ "$status" != 2 ]] || ! grep -q 'F-INV142' "$dir/rejected.json"; then
             cat "$dir/rejected.json"
             failed=1
           fi

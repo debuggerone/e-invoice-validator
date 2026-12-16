@@ -41,6 +41,7 @@ internal static class NationalCommand
                     throw new InvalidDataException("Expected the pinned OIOUBL package.");
                 var sdk = new EInvoiceSdk(package.Registry);
                 var (check,xml) = await OioUbl.IssueAsync(InvoiceJson.Read(bytes).Document,
+                    parameters.GetValueOrDefault("sellerHouse",""),parameters.GetValueOrDefault("buyerHouse",""),
                     (document,_) => Task.FromResult(sdk.Validate(document,package.Version)));
                 Console.Error.WriteLine(JsonSerializer.Serialize(new { check.Outcome,check.Issues }));
                 if (xml == null) return check.Outcome == "rejected" ? 2 : 3;

@@ -20,7 +20,7 @@ static int Usage(int exitCode = 64)
 {
     var output = exitCode == 0 ? Console.Out : Console.Error;
     output.WriteLine("Usage:");
-    output.WriteLine("  einvoice oioubl <oioubl-package> from-json <input> <output>");
+    output.WriteLine("  einvoice oioubl <oioubl-package> from-json <input> <output> --sellerHouse=12 --buyerHouse=7");
     output.WriteLine("  einvoice switzerland - <from-json|pdf|read|validate|render> <input> [output] [--language=de]");
     output.WriteLine("  einvoice <netherlands|belgium|denmark|norway> <peppol-package> <validate|from-json|from-xml|json|ubl|cii> <input> [output] [--allow-lossy]");
     output.WriteLine("  einvoice <italy|hungary|romania|spain|austria> <schema-directory> <validate|from-json|from-xml|json|ubl|cii> <input> [output] [--allow-lossy] [--key=value]");

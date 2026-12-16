@@ -16,7 +16,13 @@ public static class OioUbl
     private static XElement Basic(string name, object? value, params XAttribute[] attributes) =>
         new(C+name,attributes,value ?? throw new InvalidDataException("Missing " + name));
     private static XElement Group(string name, params object?[] items) => new(A+name,items);
-    private static XElement Amount(string name, decimal? value) => Basic(name,value,new XAttribute("currencyID","DKK"));
+    private static XElement Amount(string name, decimal? value)
+    {
+        if (value is not decimal number || name != "PriceAmount" && decimal.Round(number,2) != number)
+            throw new InvalidDataException("Invalid monetary amount.");
+        return Basic(name,number.ToString(name == "PriceAmount" ? "0.00##########################" : "0.00",
+            System.Globalization.CultureInfo.InvariantCulture),new XAttribute("currencyID","DKK"));
+    }
     private static XElement Code(string name,string code,string list) => Basic(name,code,
         new XAttribute("listAgencyID","320"),new XAttribute("listID","urn:oioubl:codelist:"+list+"-1.1"));
     private static XElement Identifier(string name,string code,string scheme) => Basic(name,code,
@@ -26,7 +32,7 @@ public static class OioUbl
         Group("TaxSubtotal",Amount("TaxableAmount",net),Amount("TaxAmount",tax),
             Group("TaxCategory",Identifier("ID","StandardRated","taxcategoryid-1.1"),Basic("Percent",25),Vat())));
 
-    private static XElement Party(InvoiceParty p, bool seller, string? contact)
+    private static XElement Party(InvoiceParty p, bool seller, string? contact, string house)
     {
         if (p.CountryCode != "DK" || p.EndpointScheme != "0184" || p.EndpointId == null ||
             !new DanishBilling().SupportsEndpoint("0184",p.EndpointId))
@@ -38,7 +44,7 @@ public static class OioUbl
                 Group("PartyIdentification",Basic("ID",cvr,new XAttribute("schemeID","DK:CVR"))),
                 Group("PartyName",Basic("Name",p.Name)),
                 Group("PostalAddress",Code("AddressFormatCode","StructuredDK","addressformatcode"),
-                    Basic("StreetName",p.Street),Basic("CityName",p.City),Basic("PostalZone",p.PostalCode),
+                    Basic("StreetName",p.Street),Basic("BuildingNumber",house),Basic("CityName",p.City),Basic("PostalZone",p.PostalCode),
                     Group("Country",Basic("IdentificationCode","DK"))),
                 seller ? Group("PartyTaxScheme",Basic("CompanyID",p.VatId,new XAttribute("schemeID","DK:SE")),Vat()) : null,
                 Group("PartyLegalEntity",Basic("RegistrationName",p.Name),Basic("CompanyID",cvr,new XAttribute("schemeID","DK:CVR"))),
@@ -58,9 +64,11 @@ public static class OioUbl
             Group("Price",Amount("PriceAmount",line.UnitPrice),Basic("BaseQuantity",1,new XAttribute("unitCode",line.UnitCode!))));
     }
 
-    public static async Task<(Result Validation, byte[]? Xml)> IssueAsync(InvoiceDocument d,
+    public static async Task<(Result Validation, byte[]? Xml)> IssueAsync(InvoiceDocument d, string sellerHouse, string buyerHouse,
         Func<byte[],CancellationToken,Task<Result>> validate, CancellationToken ct = default)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(sellerHouse);
+        ArgumentException.ThrowIfNullOrWhiteSpace(buyerHouse);
         bool credit = d.TypeCode == "381";
         if (d.TypeCode is not ("380" or "381") || d.CurrencyCode != "DKK" || d.Seller == null || d.Buyer == null ||
             d.Lines.Count == 0 || d.TaxSubtotals.Count != 1 || d.Totals is not { } totals ||
@@ -89,7 +97,7 @@ public static class OioUbl
             credit ? Group("DiscrepancyResponse",Basic("ReferenceID",d.ReferencedInvoiceId),Basic("Description",d.Note)) : null,
             Group("OrderReference",Basic("ID",d.PurchaseOrderReference)),
             credit ? Group("BillingReference",Group("InvoiceDocumentReference",Basic("ID",d.ReferencedInvoiceId))) : null,
-            Party(d.Seller,true,null),Party(d.Buyer,false,d.BuyerReference),
+            Party(d.Seller,true,null,sellerHouse),Party(d.Buyer,false,d.BuyerReference,buyerHouse),
             credit ? null : Group("PaymentMeans",Basic("ID","1"),Basic("PaymentMeansCode","42"),
                 Basic("PaymentDueDate",d.DueDate?.ToString("yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture)),
                 Code("PaymentChannelCode","DK:BANK","paymentchannelcode"),
