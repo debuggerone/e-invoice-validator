@@ -4,6 +4,7 @@ import importlib.util
 import collections
 import hashlib
 from reference_discrepancies import classify
+from reference_locations import Locations, location_deltas
 import json
 import pathlib
 import re
@@ -127,12 +128,15 @@ def main():
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
             (out / (path.stem + ".external.txt")).write_text(result.stdout)
             (out / (path.stem + ".external.log")).write_text(result.stderr)
+            occurrences = []
+            external_scenario = None
             if engine == "mustang":
                 root = ET.fromstring(result.stdout)
                 summary = root.find("summary")
                 if summary is None or summary.get("status") not in ("valid", "invalid"):
                     raise ValueError("Missing Mustang verdict")
                 valid = summary.get("status") == "valid"
+                external_scenario = summary.get("profile")
                 # Mustang 2.26.0 emits rule IDs in the message suffix, not an
                 # XML attribute. Limit parsing to that version's explicit form.
                 diagnostics = collections.Counter()
@@ -145,7 +149,10 @@ def main():
                     message = "".join(finding.itertext())
                     match = re.search(r"\[ID ([A-Za-z0-9_.-]+)\] from [^\r\n]*\)$", message)
                     if match:
-                        diagnostics[match.group(1), {"error":"error", "warning":"warning", "notice":"information", "exception":"error"}[tag]] += 1
+                        level = {"error":"error", "warning":"warning", "notice":"information", "exception":"error"}[tag]
+                        diagnostics[match.group(1), level] += 1
+                        occurrences.append(dict(rule=match.group(1), raw=tag, level=level,
+                            stage=finding.get("stage"), path=finding.get("location") or finding.get("xpath")))
                     elif tag in ("error", "exception"):
                         if "schema validation fails:" in message.lower():
                             schema_error = True
@@ -187,6 +194,17 @@ def main():
                             level = (finding.get("flag") or finding.get("role") or "").lower()
                         diagnostics[finding["id"], kosit.severity(level)] += 1
                     row["externalSchemaValid"] = not document.get("schema_errors")
+                external_scenario = document.get("profile") or document.get("scenario")
+                for finding in document["findings"]:
+                    if engine == "go" and (finding.get("source") != "schematron" or not finding.get("rule")):
+                        continue
+                    level = finding.get("severity", "").lower()
+                    if level == "other":
+                        level = (finding.get("flag") or finding.get("role") or "").lower()
+                    occurrences.append(dict(rule=finding["rule" if engine == "go" else "id"],
+                        raw=finding.get("flag") or finding.get("role") or finding.get("severity"),
+                        level=kosit.severity(level), stage=finding.get("source") or finding.get("stage"),
+                        path=finding.get("location") or finding.get("xpath")))
                 if valid != (result.returncode == 0):
                     raise ValueError("External exit code disagrees with report")
             raw_diagnostics=diagnostics.copy()
@@ -199,6 +217,14 @@ def main():
             if overrides is not None:
                 diagnostics=collections.Counter()
                 for (rule,level),count in raw_diagnostics.items(): diagnostics[rule,overrides.get(rule,level)]+=count
+            resolver = Locations(path)
+            for occurrence in occurrences:
+                occurrence["level"] = (overrides or {}).get(occurrence["rule"], occurrence["level"])
+                expr = occurrence["path"]
+                occurrence["node"] = resolver.resolve(expr) if isinstance(expr, str) else None
+            delta, unknown = location_deltas(details["nativeOccurrences"], occurrences)
+            row.update(externalScenario=external_scenario, externalOccurrences=occurrences,
+                       externalLocationDifferences=delta, externalUnresolvedLocations=unknown)
             native_diagnostics = collections.Counter((issue["rule"], kosit.severity(issue["severity"]))
                 for issue in report["issues"] if issue["stage"] == "schematron" and issue.get("rule"))
             native_errors = [issue for issue in report["issues"] if issue["severity"] in ("error", "fatal")]

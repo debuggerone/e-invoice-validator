@@ -167,12 +167,18 @@ def extract_official(suite, out):
     return official
 
 def main():
-    jar, config, out, suite = map(lambda p: pathlib.Path(p).resolve(), sys.argv[1:])
+    single = len(sys.argv) == 6 and sys.argv[4] == "--single"
+    jar, config, out = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
     out.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["dotnet", "build", "tests/Smoke"], check=True)
     summary = []
-    official = extract_official(suite, out)
-    all_fixtures = list(fixtures(out)) + [p for p, _ in official]
+    if single:
+        official = []
+        all_fixtures = [pathlib.Path(sys.argv[5]).resolve()]
+    else:
+        subprocess.run(["dotnet", "build", "tests/Smoke"], check=True)
+        official = extract_official(pathlib.Path(sys.argv[4]).resolve(), out)
+        regressions = sorted(pathlib.Path("tests/Conformance/differential").glob("*.xml"))
+        all_fixtures = list(fixtures(out)) + [p for p, _ in official] + [p.resolve() for p in regressions]
     inputs = out / 'native-batch-input.json'
     outputs = out / 'native-batch-output.json'
     inputs.write_text(json.dumps([str(path) for path in all_fixtures]), encoding='utf-8')
@@ -239,6 +245,12 @@ def main():
                 print("  missing: " + json.dumps(item["missing"], sort_keys=True))
                 print("  extra: " + json.dumps(item["extra"], sort_keys=True))
     (out/"comparison.json").write_text(json.dumps(summary, indent=2) + "\n")
+    if not single and any(not row["match"] and "error" not in row for row in summary):
+        from replay_disagreement import minimize_first
+        try:
+            minimize_first(summary, all_fixtures, jar, config, out)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            print("No stable reduction:", exc)
     if not summary or not all(item["match"] for item in summary):
         sys.exit(1)
 

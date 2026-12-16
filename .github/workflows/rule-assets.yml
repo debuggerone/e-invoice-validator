@@ -119,6 +119,7 @@ jobs:
         if: always()
         run: |
           python3 scripts/test_reference_locations.py
+          python3 scripts/test_reduce_disagreement.py
           python3 scripts/compare-kosit.py "$GITHUB_WORKSPACE/var/ci/validator-1.6.3-standalone.jar" var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31 "$GITHUB_WORKSPACE/var/ci/kosit-comparison" "$GITHUB_WORKSPACE/var/ci/xrechnung-testsuite.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
