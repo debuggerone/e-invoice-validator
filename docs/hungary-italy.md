@@ -60,7 +60,7 @@ Use the HTTPS endpoint and client certificate assigned to an [accredited channel
 
 ## Provenance and verification
 
-The application downloads official files without bundling them in packages. NAV and Italian government assets remain subject to their publishers’ terms. No redistribution permission is assumed. The W3C signature schema contains its own [document and software notices](https://www.w3.org/TR/2002/REC-xmldsig-core-20020212/xmldsig-core-schema.xsd). For updates review the dates and schemas, change the acquisition manifest and runtime pins together and run the [integration suite](https://github.com/debuggerone/e-invoice-validator/issues/635). It uses public examples and simulated peers.
+The application downloads official files without bundling them in packages. NAV publishes [Online-Invoice](https://github.com/nav-gov-hu/Online-Invoice/blob/64bfe2d3091ac138c629ba05f0bb229b968ec494/LICENCE.md) and [Common](https://github.com/nav-gov-hu/Common/blob/ab8d7887967492e5f6d6e25447be853fd767add8/LICENCE.md) under MIT, copyright 2019 Nemzeti Adó - és Vámhivatal. Retain the notices with copies. The [Italian portal copyright notice](https://www.fatturapa.gov.it/it/copyright/index.html) reserves rights and restricts redistribution. Obtain appropriate authorization before sharing any copies. The W3C signature schema contains the [W3C Software License notice](https://www.w3.org/TR/2002/REC-xmldsig-core-20020212/xmldsig-core-schema.xsd). For updates review the dates and schemas, change the acquisition manifest and runtime pins together and run the [integration suite](https://github.com/debuggerone/e-invoice-validator/issues/635). It uses public examples and simulated peers.
 
 ## Magyarul
 

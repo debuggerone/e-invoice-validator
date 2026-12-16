@@ -98,7 +98,8 @@ using var nav = new NAVClient(directory,new("tester01","99999999","fakePassword"
     new("123456789012345678","Synthetic","1.0","Tester","test@example.invalid"),handler:new Peer(navXml));
 var transaction = await nav.SubmitAsync(navXml);
 Check(transaction == "T123" && (await nav.StatusAsync(transaction)).Name.LocalName == "QueryTransactionStatusResponse","NAV exchange and status");
-Check(navXml.SequenceEqual((await nav.DownloadAsync("2026-001"))!),"NAV download");
+var retrieved = await nav.DownloadAsync("2026-001");
+Check(retrieved != null && navXml.SequenceEqual(retrieved),"NAV download");
 using var sdi = new SdIClient(directory,new Uri("https://sdi.invalid/receiver"),new Peer(sdiXml));
 var receipt = await sdi.SendAsync("IT01234567890_11111.xml",sdiXml);
 Check(receipt.Identifier == "111" && receipt.Error == null,"SdI submission");
