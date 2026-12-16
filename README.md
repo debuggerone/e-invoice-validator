@@ -34,7 +34,7 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 ## Coverage across 20 countries
 
-![Mercator world map with a European detail view. Blue marks national invoice formats, local rules or payment support in 13 countries. Green marks Peppol PINT profiles in Japan, Australia, New Zealand, Singapore, Malaysia, the United Arab Emirates and Oman.](docs/images/invoice-coverage.svg)
+![World map with a European detail view. Blue marks national invoice formats, local rules or payment support in 13 countries. Green marks Peppol PINT profiles in Japan, Australia, New Zealand, Singapore, Malaysia, the United Arab Emirates and Oman.](docs/images/invoice-coverage.svg)
 
 Explore [European formats, payment parts and delivery channels](docs/europe-coverage.md) or find the [Peppol PINT identifiers and rule versions](docs/pint-profiles.md) for your market. Map data from [Natural Earth](https://www.naturalearthdata.com/).
 

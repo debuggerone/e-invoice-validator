@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1220" viewBox="0 0 1440 1220" font-family="DejaVu Sans, sans-serif">
 <title>Invoice formats and regional profiles across 20 countries</title>
-<desc>Mercator world map and European detail. Thirteen countries have national formats, payment parts or local billing rules. Seven use Peppol PINT profiles. Geography from Natural Earth.</desc>
+<desc>World map and European detail. Thirteen countries have national formats, payment parts or local billing rules. Seven use Peppol PINT profiles. Geography from Natural Earth.</desc>
 <defs><clipPath id="world"><rect y="100" width="1440" height="642"/></clipPath><clipPath id="detail"><rect x="375" y="764" width="690" height="423" rx="20"/></clipPath></defs>
 <rect width="1440" height="1220" fill="#f3f8fc" rx="22"/>
 <text x="40" y="61" text-anchor="start" font-size="40" fill="#102846" font-weight="700">Invoice coverage</text>
@@ -230,7 +230,7 @@
 <text x="1100" y="658" text-anchor="end" font-size="21" fill="#102846" font-weight="700">Australia</text>
 <path d="M1292 716H1328L1404.0 690.9" fill="none" stroke="#102846" stroke-width="2"/><g transform="translate(1404.0 690.9) rotate(-18.3)"><path d="M0 0L-14 -6V6Z" fill="#102846" stroke="white" stroke-width="1"/></g>
 <text x="1280" y="724" text-anchor="end" font-size="21" fill="#102846" font-weight="700">New Zealand</text>
-<text x="44" y="710" text-anchor="start" font-size="16" fill="#46607a" font-weight="700">MERCATOR   /   NATURAL EARTH</text>
+<text x="44" y="710" text-anchor="start" font-size="16" fill="#46607a" font-weight="700">NATURAL EARTH</text>
 <g clip-path="url(#detail)"><rect width="1440" height="1220" fill="#eaf3fa"/>
 <path d="M-655.2 0v1220M0 2709.6h1440" stroke="#d8e6f1" fill="none"/>
 <path d="M-583.2 0v1220M0 2709.6h1440" stroke="#d8e6f1" fill="none"/>
