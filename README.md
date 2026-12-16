@@ -31,7 +31,11 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 **Help wanted** — Independent security reviews are welcome. Choose a component in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) and [report vulnerabilities privately](SECURITY.md).
 
-[European coverage by country](docs/europe-coverage.md) covers national formats, Peppol rules and Swiss integration options.
+## Swiss QR-bills, ebInterface and regional Peppol billing
+
+[Connect six European markets](docs/europe-integration.md) from ERP JSON v1. Render Swiss payment slips with receipts, generate Austrian invoices and credit memos, or validate Peppol documents for Belgium, Denmark, the Netherlands and Norway. Dedicated rule packages cover Dutch NLCIUS and Danish OIOUBL. These modules target 1.1.
+
+[European coverage by country](docs/europe-coverage.md) distinguishes invoice formats, payment parts and delivery channels.
 
 ## Romania and Spain
 

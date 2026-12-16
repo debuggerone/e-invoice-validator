@@ -1062,6 +1062,26 @@
       "supplementalTerms": [],
       "terms": "Apache-2.0",
       "distribution": "unmodified-binary-with-notices"
+    },
+    "codecrete.swissqrbill.core/3.5.1": {
+      "packageSha256": "f2462fabb77c7cdac7c3d94d39b2a4dbd3cc7eb8ea4b5aa53a8b1d424bc18d8b",
+      "copyrightOrAuthors": "Copyright (c) 2018 Manuel Bleichenbacher",
+      "noticeTexts": {
+        "LICENSE.txt": "0b779e4665125a151b77b93a636bfec5ceb2c9ce656408f46a4f312e80745c35"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
+    },
+    "net.codecrete.qrcodegenerator/3.2.1": {
+      "packageSha256": "2a3c3ee507e10ecdb8832948139482f9af35523990368f70d6f35b13044359cc",
+      "copyrightOrAuthors": "Copyright (c) 2018 Manuel Bleichenbacher",
+      "noticeTexts": {
+        "LICENSE.txt": "0b779e4665125a151b77b93a636bfec5ceb2c9ce656408f46a4f312e80745c35"
+      },
+      "supplementalTerms": [],
+      "terms": "MIT",
+      "distribution": "unmodified-binary-with-notices"
     }
   }
 }

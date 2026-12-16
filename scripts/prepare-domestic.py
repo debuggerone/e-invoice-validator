@@ -54,6 +54,11 @@ def wrap(original):
     if original.count(entry) != 1 or original.count('</xsl:stylesheet>') != 1:
         raise ValueError("Unexpected Danish template structure")
     original = original.replace(entry, '<xsl:template name="national-report">')
+    # SaxonCS 13.1 breaks parent pointers when lifting a nested attribute/child
+    # union. Attributes always precede child nodes and these axes are disjoint.
+    original = original.replace('select="@*|*|comment()|processing-instruction()"',
+                                'select="(@*, node()[not(self::text())])"')
+    original = original.replace('select="@*|node()"', 'select="(@*, node())"')
     adapter = """      <xsl:template match="/">
         <xsl:variable name="report"><xsl:call-template name="national-report"/></xsl:variable>
         <xsl:if test="not($report/Schematron/Information) or $report/Schematron/*[not(self::Information or self::Error)]">

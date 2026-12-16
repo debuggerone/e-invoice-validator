@@ -20,6 +20,12 @@ Install the package that fits your application:
 | `EInvoice.Countries.France.Pdf` | French readable and hybrid PDF integration. | `dotnet add package EInvoice.Countries.France.Pdf` |
 | `EInvoice.Countries.Romania` | Generate and check Romanian CIUS-RO invoices in UBL and CII. | `dotnet add package EInvoice.Countries.Romania` |
 | `EInvoice.ANAF` | Upload Romanian reports and retrieve status, messages and archives. | `dotnet add package EInvoice.ANAF` |
+| `EInvoice.Countries.Switzerland` | Create multilingual Swiss QR payment slips and decode payment data. | `dotnet add package EInvoice.Countries.Switzerland` |
+| `EInvoice.Countries.Austria` | Exchange ebInterface 6.1 invoices and credit memos with order references. | `dotnet add package EInvoice.Countries.Austria` |
+| `EInvoice.Countries.Netherlands` | Prepare Dutch SI-UBL and CII invoices and route BIS documents using KVK or OIN. | `dotnet add package EInvoice.Countries.Netherlands` |
+| `EInvoice.Countries.Belgium` | Generate and check Belgian BIS invoices using enterprise numbers. | `dotnet add package EInvoice.Countries.Belgium` |
+| `EInvoice.Countries.Denmark` | Create domestic OIOUBL orders and route BIS documents using CVR or GLN. | `dotnet add package EInvoice.Countries.Denmark` |
+| `EInvoice.Countries.Norway` | Route EHF Billing documents with organisation number and VAT checks. | `dotnet add package EInvoice.Countries.Norway` |
 | `EInvoice.Countries.Spain` | Generate Facturae documents with corrections and DIR3 routing. | `dotnet add package EInvoice.Countries.Spain` |
 | `EInvoice.FACe` | Submit signed invoices and query FACe registrations. | `dotnet add package EInvoice.FACe` |
 | `EInvoice.Countries.Hungary` | Generate and check Hungarian NAV 3.0 reports. | `dotnet add package EInvoice.Countries.Hungary` |

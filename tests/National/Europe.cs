@@ -91,7 +91,7 @@ internal static class Europe
             if (name == "netherlands")
             {
                 Save("nlcius",NlCius.Prepare(model));
-                Save("nlcius-cii",NlCius.Prepare(model,true));
+                Save("nlcius-cii",NlCius.Prepare(model with { DeliveryDate=model.IssueDate },true));
                 Save("nlcius-credit",NlCius.Prepare(model with { TypeCode="381",ReferencedInvoiceId="EX-1",DueDate=null,Payment=null }));
             }
             Save(name+"-credit",model with { TypeCode="381",Syntax=InvoiceSyntax.UblCreditNote,

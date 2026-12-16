@@ -136,4 +136,11 @@ jobs:
           for name in Invoice CreditNote; do
             "${cli[@]}" validate var/ci/oioubl 1.17.2 "var/ci/dk-$name.xml" || { failed=1; dotnet run --project tests/National -c Release --no-build -- report "var/ci/dk-$name.xml" "var/ci/oioubl/$name-svrl.xsl" || true; }
           done
+          sed '/<cac:OrderReference>/,/<\/cac:OrderReference>/d' var/ci/dk-Invoice.xml > "$dir/no-order.xml"
+          status=0
+          "${cli[@]}" validate var/ci/oioubl 1.17.2 "$dir/no-order.xml" > "$dir/rejected.json" || status=$?
+          if [[ "$status" != 2 ]] || ! grep -q 'F-INV002' "$dir/rejected.json"; then
+            cat "$dir/rejected.json"
+            failed=1
+          fi
           exit "$failed"

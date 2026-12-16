@@ -42,7 +42,7 @@ Use a [verified BIS package](../.github/workflows/national.yml) with the pinned 
 
 | Command | NuGet package and class | Domestic route |
 | --- | --- | --- |
-| netherlands | EInvoice.Countries.Netherlands · DutchBilling | KVK 0106 or OIN 0190 |
+| netherlands | EInvoice.Countries.Netherlands · DutchBilling | KVK 0106, OIN 0190 or VAT 9944 |
 | belgium | EInvoice.Countries.Belgium · BelgianBilling | KBO/BCE 0208 with check digits |
 | denmark | EInvoice.Countries.Denmark · DanishBilling | CVR 0184 or GLN 0088 |
 | norway | EInvoice.Countries.Norway · NorwegianBilling | EHF Billing, organisation number 0192 or GLN 0088 |

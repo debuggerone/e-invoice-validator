@@ -35,7 +35,7 @@ Record scope, risk, reason and approver for every exception, with expiry and own
 
 ## National package rollout
 
-For 1.1.0, add `EInvoice.Countries.Poland`, `EInvoice.KSeF`, `EInvoice.Countries.Hungary`, `EInvoice.NAV`, `EInvoice.Countries.Italy`, `EInvoice.SdI`, `EInvoice.Countries.Romania`, `EInvoice.ANAF`, `EInvoice.Countries.Spain` and `EInvoice.FACe` to the external NuGet Trusted Publishing policy before publication. The 17 existing libraries retain their 1.0.0 baseline. All ten new IDs use the additions graph and cross-target checks until the first release establishes their binary baseline. The Poland workflow checks the official template and an in-memory encrypted exchange. Live TEST submission requires a separate explicit dispatch.
+For 1.1.0, add `EInvoice.Countries.Poland`, `EInvoice.KSeF`, `EInvoice.Countries.Hungary`, `EInvoice.NAV`, `EInvoice.Countries.Italy`, `EInvoice.SdI`, `EInvoice.Countries.Romania`, `EInvoice.ANAF`, `EInvoice.Countries.Spain`, `EInvoice.FACe`, `EInvoice.Countries.Switzerland`, `EInvoice.Countries.Austria`, `EInvoice.Countries.Belgium`, `EInvoice.Countries.Netherlands`, `EInvoice.Countries.Denmark` and `EInvoice.Countries.Norway` to the external NuGet Trusted Publishing policy before publication. The 17 existing libraries retain their 1.0.0 baseline. All sixteen new IDs use the additions graph and cross-target checks until the first release establishes their binary baseline. The Poland workflow checks the official template and an in-memory encrypted exchange. Live TEST submission requires a separate explicit dispatch.
 
 ## Release procedure
 
