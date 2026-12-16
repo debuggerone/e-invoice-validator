@@ -112,7 +112,7 @@ jobs:
           cp tests/Examples/invalid-invoice-type.xml "$cli/examples/invalid-invoice-type.xml"
           cp tests/Conformance/licenses/LICENSE-EUPL-1.2.txt "$cli/licenses/"
           cp schemas/*.schema.json "$cli/schemas/"
-          cp docs/europe-coverage.md docs/europe-integration.md docs/romania-spain.md docs/hungary-italy.md docs/poland.md docs/erp-json-integration.md docs/erp-distribution.md docs/hybrid-pdf-dependencies.md docs/native-aot.md docs/licensing.md docs/release.md docs/openapi-erp-v1.yaml "$cli/docs/"
+          cp docs/international-billing.md docs/europe-coverage.md docs/europe-integration.md docs/romania-spain.md docs/hungary-italy.md docs/poland.md docs/erp-json-integration.md docs/erp-distribution.md docs/hybrid-pdf-dependencies.md docs/native-aot.md docs/licensing.md docs/release.md docs/openapi-erp-v1.yaml "$cli/docs/"
           cp LICENSE NOTICE COMMERCIAL-LICENSING.md "$cli/"
           cp docs/cli-release.md "$cli/README.md"
           tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$cli" -czf "$GITHUB_WORKSPACE/var/ci/packages/einvoice-cli.tar.gz" .

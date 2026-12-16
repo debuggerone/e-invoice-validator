@@ -16,7 +16,7 @@ A package must enter the release manifest, pass dependency and compatibility che
 
 ## Proposed country modules
 
-The first nine reuse registered participant schemes or the SWIFT IBAN registry. The next fourteen share XOF or XAF settlement rules. The final group needs individual registration or tax identifier mappings. A country ticket describes cross-border billing and does not imply fiscal clearance.
+All 50 [cross-border routes](../international-billing.md#additional-markets-in-130) ship together in `EInvoice.Erp` from 1.3.0. The proposed IDs below remain available for planning distinct domestic integrations. A country ticket describes cross-border billing and does not imply fiscal clearance.
 
 | Issue | Priority | Market | Proposed ID |
 | --- | --- | --- | --- |

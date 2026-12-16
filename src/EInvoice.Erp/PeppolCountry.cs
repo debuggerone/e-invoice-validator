@@ -31,6 +31,7 @@ public abstract class PeppolCountry(string country)
 
     private sealed class Adapter(PeppolCountry rules) : NationalInvoice
     {
+        internal InvoiceDocument? CheckedDocument { get; private set; }
         public override string Id => Profile;
         protected override InvoiceDocument Prepare(InvoiceDocument d) => d with
         {
@@ -49,6 +50,7 @@ public abstract class PeppolCountry(string country)
             rules.Participant(d.Seller,true);
             rules.Participant(d.Buyer,false);
             rules.CheckPayments(d);
+            CheckedDocument = d;
         }
     }
 
@@ -61,6 +63,11 @@ public abstract class PeppolCountry(string country)
         var xml = converted?.Content ?? input;
         if (!writing) adapter.ReadNative(xml);
         var verdict = await validate(xml,ct);
+        if (this is InternationalBilling market && adapter.CheckedDocument is { } document)
+        {
+            var local = market.InspectMarket(document).ToArray();
+            if (local.Length > 0) verdict = verdict with { Issues = [.. verdict.Issues, .. local] };
+        }
         if (!verdict.IsValid || operation == "validate") return (verdict,null);
         var output = converted ?? adapter.Convert(operation,input,allowLossy);
         var losses = output.Losses.ToList();

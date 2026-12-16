@@ -497,9 +497,57 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/algeria/{operation}:
+    post:
+      operationId: algeriaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/andorra/{operation}:
     post:
       operationId: andorraInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/argentina/{operation}:
+    post:
+      operationId: argentinaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -617,6 +665,30 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/bangladesh/{operation}:
+    post:
+      operationId: bangladeshInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/belarus/{operation}:
     post:
       operationId: belarusInvoice
@@ -644,6 +716,30 @@ paths:
   /v1/invoices/belgium/{operation}:
     post:
       operationId: belgiumInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/benin/{operation}:
+    post:
+      operationId: beninInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -716,6 +812,222 @@ paths:
   /v1/invoices/bulgaria/{operation}:
     post:
       operationId: bulgariaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/burkina-faso/{operation}:
+    post:
+      operationId: burkina_fasoInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/burundi/{operation}:
+    post:
+      operationId: burundiInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/cameroon/{operation}:
+    post:
+      operationId: cameroonInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/canada/{operation}:
+    post:
+      operationId: canadaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/central-african-republic/{operation}:
+    post:
+      operationId: central_african_republicInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/chad/{operation}:
+    post:
+      operationId: chadInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/chile/{operation}:
+    post:
+      operationId: chileInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/china/{operation}:
+    post:
+      operationId: chinaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/colombia/{operation}:
+    post:
+      operationId: colombiaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -881,6 +1193,30 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/ecuador/{operation}:
+    post:
+      operationId: ecuadorInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/egypt/{operation}:
     post:
       operationId: egyptInvoice
@@ -929,9 +1265,57 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/equatorial-guinea/{operation}:
+    post:
+      operationId: equatorial_guineaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/estonia/{operation}:
     post:
       operationId: estoniaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/ethiopia/{operation}:
+    post:
+      operationId: ethiopiaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -977,9 +1361,57 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/gabon/{operation}:
+    post:
+      operationId: gabonInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/georgia/{operation}:
     post:
       operationId: georgiaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/ghana/{operation}:
+    post:
+      operationId: ghanaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -1049,6 +1481,30 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/guinea-bissau/{operation}:
+    post:
+      operationId: guinea_bissauInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/hungary/{operation}:
     post:
       operationId: hungaryInvoice
@@ -1080,6 +1536,54 @@ paths:
   /v1/invoices/iceland/{operation}:
     post:
       operationId: icelandInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/india/{operation}:
+    post:
+      operationId: indiaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/indonesia/{operation}:
+    post:
+      operationId: indonesiaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -1201,6 +1705,30 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/ivory-coast/{operation}:
+    post:
+      operationId: ivory_coastInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/jordan/{operation}:
     post:
       operationId: jordanInvoice
@@ -1228,6 +1756,30 @@ paths:
   /v1/invoices/kazakhstan/{operation}:
     post:
       operationId: kazakhstanInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/kenya/{operation}:
+    post:
+      operationId: kenyaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -1345,6 +1897,30 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/libya/{operation}:
+    post:
+      operationId: libyaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/liechtenstein/{operation}:
     post:
       operationId: liechtensteinInvoice
@@ -1417,6 +1993,30 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/mali/{operation}:
+    post:
+      operationId: maliInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/malta/{operation}:
     post:
       operationId: maltaInvoice
@@ -1444,6 +2044,30 @@ paths:
   /v1/invoices/mauritius/{operation}:
     post:
       operationId: mauritiusInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/mexico/{operation}:
+    post:
+      operationId: mexicoInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -1537,6 +2161,54 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/morocco/{operation}:
+    post:
+      operationId: moroccoInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/nepal/{operation}:
+    post:
+      operationId: nepalInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/netherlands/{operation}:
     post:
       operationId: netherlandsInvoice
@@ -1564,6 +2236,54 @@ paths:
   /v1/invoices/nicaragua/{operation}:
     post:
       operationId: nicaraguaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/niger/{operation}:
+    post:
+      operationId: nigerInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/nigeria/{operation}:
+    post:
+      operationId: nigeriaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -1703,6 +2423,54 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/peru/{operation}:
+    post:
+      operationId: peruInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/philippines/{operation}:
+    post:
+      operationId: philippinesInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/poland/{operation}:
     post:
       operationId: polandInvoice
@@ -1802,6 +2570,30 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/republic-of-the-congo/{operation}:
+    post:
+      operationId: republic_of_the_congoInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/romania/{operation}:
     post:
       operationId: romaniaInvoice
@@ -1829,6 +2621,30 @@ paths:
   /v1/invoices/russia/{operation}:
     post:
       operationId: russiaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/rwanda/{operation}:
+    post:
+      operationId: rwandaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -1898,9 +2714,57 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/sao-tome-and-principe/{operation}:
+    post:
+      operationId: sao_tome_and_principeInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/saudi-arabia/{operation}:
     post:
       operationId: saudi_arabiaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/senegal/{operation}:
+    post:
+      operationId: senegalInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -2018,6 +2882,78 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/somalia/{operation}:
+    post:
+      operationId: somaliaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/south-africa/{operation}:
+    post:
+      operationId: south_africaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/south-korea/{operation}:
+    post:
+      operationId: south_koreaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/spain/{operation}:
     post:
       operationId: spainInvoice
@@ -2034,6 +2970,30 @@ paths:
         - { name: start, in: query, schema: { type: string } }
         - { name: end, in: query, schema: { type: string } }
         - { name: language, in: query, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/sri-lanka/{operation}:
+    post:
+      operationId: sri_lankaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
       requestBody:
         required: true
         content:
@@ -2101,6 +3061,126 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/taiwan/{operation}:
+    post:
+      operationId: taiwanInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/tanzania/{operation}:
+    post:
+      operationId: tanzaniaInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/thailand/{operation}:
+    post:
+      operationId: thailandInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/timor-leste/{operation}:
+    post:
+      operationId: timor_lesteInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/togo/{operation}:
+    post:
+      operationId: togoInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/tunisia/{operation}:
     post:
       operationId: tunisiaInvoice
@@ -2128,6 +3208,30 @@ paths:
   /v1/invoices/turkiye/{operation}:
     post:
       operationId: turkiyeInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/uganda/{operation}:
+    post:
+      operationId: ugandaInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:
@@ -2197,9 +3301,105 @@ paths:
         '413': { description: Input exceeds the configured limit }
         '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
         '503': { description: Incomplete validation or overload }
+  /v1/invoices/united-states/{operation}:
+    post:
+      operationId: united_statesInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/uruguay/{operation}:
+    post:
+      operationId: uruguayInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
   /v1/invoices/vatican-city/{operation}:
     post:
       operationId: vatican_cityInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/vietnam/{operation}:
+    post:
+      operationId: vietnamInvoice
+      x-optional: true
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: operation, in: path, required: true, schema: { type: string, enum: [validate, from-json, from-xml, json, ubl, cii] } }
+        - { name: allowLossy, in: query, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json: { schema: { type: object } }
+      responses:
+        '200':
+          description: Invoice operation result
+          content:
+            application/json: { schema: {} }
+            application/xml: { schema: { type: string } }
+        '400': { description: Invalid input }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Input exceeds the configured limit }
+        '422': { description: Validation or conversion rejected, content: { application/json: { schema: {} }, application/problem+json: { schema: {} } } }
+        '503': { description: Incomplete validation or overload }
+  /v1/invoices/yemen/{operation}:
+    post:
+      operationId: yemenInvoice
       x-optional: true
       security: [{ bearerAuth: [] }]
       parameters:

@@ -36,6 +36,7 @@ The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidenc
 
 | Release | Highlights |
 | --- | --- |
+| [1.3.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.3.0) | 50 additional cross-border markets, local business identifiers, IBAN checks and settlement diagnostics |
 | [1.2.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.2.0) | 35 NuGet packages, KoSIT assessments, reviewable UBL corrections, portfolio comparisons and expanded ERP routing |
 | [1.1.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.1.0) | 33 NuGet packages with 11 new country integrations, Swiss QR payments and dedicated government clients |
 | [1.0.0 LTS](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) | 17 NuGet libraries with 60 months of security fixes, critical fixes and updates to supported standards, catalogues and code lists |
@@ -48,11 +49,11 @@ The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidenc
 
 ## Invoice coverage by market
 
-![World map with a European detail view. Blue marks national formats, payment parts or local rules. Orange marks 20 markets with local IBAN checks. Purple identifies regional BIS addresses, light blue international addresses and green Peppol PINT profiles.](docs/images/invoice-coverage.svg)
+![World map with a European detail view. Blue marks national formats, payment parts or local rules. Orange marks 70 international BIS markets. Purple identifies regional BIS addresses, light blue international addresses and green Peppol PINT profiles.](docs/images/invoice-coverage.svg)
 
-Choose a [European route](docs/europe-coverage.md), check [Peppol PINT profiles](docs/pint-profiles.md) or use [international BIS Billing with local IBAN checks](docs/international-billing.md) across 20 markets in the Americas, Africa and Asia.
+Choose a [European route](docs/europe-coverage.md), check [Peppol PINT profiles](docs/pint-profiles.md) or use [international BIS Billing](docs/international-billing.md) across 70 markets in the Americas, Africa and Asia.
 
-The map follows `main`. Version 1.2.0 includes the expanded European routes and 20 additional international routes. Geography from [Natural Earth](https://www.naturalearthdata.com/).
+[Explore the 50 new markets](docs/international-billing.md#additional-markets-in-130) including the United States, Canada, Mexico, India, China, Taiwan, Nigeria and South Africa. All use EInvoice.Erp. Geography from [Natural Earth](https://www.naturalearthdata.com/).
 
 ## Swiss QR-bills, ebInterface and regional Peppol billing
 
@@ -77,7 +78,7 @@ The [Poland guide](docs/poland.md) covers offline FA(3) validation, JSON v1, UBL
 Run the REST API on your own infrastructure. Send the existing JSON v1 invoice model to the API to receive XRechnung XML or a ZUGFeRD hybrid PDF. The API returns the generated file to the caller.
 
 ```sh
-docker pull ghcr.io/debuggerone/e-invoice-validator:1.2.0
+docker pull ghcr.io/debuggerone/e-invoice-validator:1.3.0
 ```
 
 [Docker and JSON integration guide](docs/erp-json-integration.md#docker-api-json-in-invoice-out) · [Rule package setup](docs/rule-package-updates.md) · [Hybrid PDF dependencies](docs/hybrid-pdf-dependencies.md#docker-compose) · [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml)

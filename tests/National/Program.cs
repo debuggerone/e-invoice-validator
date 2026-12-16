@@ -32,7 +32,12 @@ if (args.Length == 3 && args[0] == "regional")
             {
                 var parsed = InvoiceXml.Read(output.Content).Document;
                 var source = InvoiceJson.Read(input).Document;
-                if (parsed == null || parsed.Syntax != source.Syntax || parsed.Payment?.AccountId != source.Payment?.AccountId ||
+                if (parsed == null || parsed.Syntax != source.Syntax || parsed.CurrencyCode != source.CurrencyCode ||
+                    parsed.Totals?.PayableAmount != source.Totals?.PayableAmount ||
+                    parsed.Seller?.TaxRegistrationId != source.Seller?.TaxRegistrationId ||
+                    parsed.Buyer?.PartyLocalId != source.Buyer?.PartyLocalId ||
+                    parsed.Seller?.CompanyId != source.Seller?.CompanyId || parsed.Buyer?.CompanyId != source.Buyer?.CompanyId ||
+                    parsed.Payment?.AccountId != source.Payment?.AccountId ||
                     parsed.Seller?.EndpointId != source.Seller?.EndpointId || parsed.Buyer?.EndpointId != source.Buyer?.EndpointId)
                     regionalFailures.Add(key + " changed syntax, participant or payment data");
                 else Console.WriteLine("Passed BIS " + key);

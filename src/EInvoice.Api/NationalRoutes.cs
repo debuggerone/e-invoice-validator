@@ -68,6 +68,8 @@ internal static class NationalRoutes
                         if (!check.IsValid || operation == "validate")
                             return Results.Json(new { valid = check.IsValid, check.Outcome, check.Issues },
                                 statusCode:check.IsValid ? 200 : check.Outcome == "rejected" ? 422 : 503);
+                        var marketWarnings = check.Issues.Where(i => i.Stage is "settlement" or "identifier").Select(i => i.Rule).OfType<string>().ToArray();
+                        if (marketWarnings.Length > 0) request.HttpContext.Response.Headers["X-Invoice-Warnings"] = string.Join(",", marketWarnings);
                         if (output?.Content == null || output.Losses.Count != 0)
                             return Results.Json(output,statusCode:output?.Content == null ? 422 : 200);
                         return Results.Bytes(output.Content,operation == "json" ? "application/json" : "application/xml");

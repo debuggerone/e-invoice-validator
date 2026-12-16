@@ -8,6 +8,12 @@ internal static class InternationalRoutes
 {
     private static readonly Dictionary<string, (string Account, string Short)> Vectors = new()
     {
+        ["BI"] = ("BI1412345678901234567890123", "BI571234567890123456789012"),
+        ["LY"] = ("LY37123456789012345678901", "LY1712345678901234567890"),
+        ["SO"] = ("SO861234567890123456789", "SO72123456789012345678"),
+        ["ST"] = ("ST86123456789012345678901", "ST6612345678901234567890"),
+        ["TL"] = ("TL861234567890123456789", "TL72123456789012345678"),
+        ["YE"] = ("YE14TEST1234X0X0X0X0X0X0X0X0X0", "YE48TEST1234X0X0X0X0X0X0X0X0X"),
         ["BH"] = ("BH40TESTA09XA09XA09XA0", "BH76ESTA09XA09XA09XA0"),
         ["BR"] = ("BR40A09XA09X012340123456789AA", "BR0709XA09X012340123456789AA"),
         ["CR"] = ("CR54012301234567890123", "CR5412301234567890123"),
@@ -32,9 +38,14 @@ internal static class InternationalRoutes
 
     internal static async Task Run(InvoiceDocument template, Action<string, InvoiceDocument> save, Action<bool,string> check)
     {
-        check(InternationalBilling.Routes.Count == Vectors.Count, "All international routes have independent vectors");
+        check(InternationalBilling.Routes.Count == 70 && InternationalBilling.Routes.Values.Count(r => r.HasIbanStructure) == Vectors.Count, "All international routes have independent vectors");
         foreach (var (name, route) in InternationalBilling.Routes)
         {
+            if (!route.HasIbanStructure)
+            {
+                MarketCases.Prepare(name, route, template, save, check);
+                continue;
+            }
             var (account, shortAccount) = Vectors[route.Country];
             var corrupt = account[..2] + "00" + account[4..];
             check(route.IsValidIban(account) && !route.IsValidIban(shortAccount) &&
@@ -53,7 +64,7 @@ internal static class InternationalRoutes
             var partner = new InvoiceParty("Synthetic Importer", "0123456749", "0208", "BE0123456749",
                 "BE", "Example Street 2", City:"Example", PostalCode:"1000", CompanyId:"0123456749", CompanyScheme:"0208");
             var invoice = template with { Seller = local, Buyer = partner, Payment = new("30",account,null) };
-            save(name, invoice);
+            save(name, invoice with { CurrencyCode = route.LocalCurrency ?? template.CurrencyCode });
             save(name + "-credit", invoice with
             {
                 Seller = partner, Buyer = local with { EndpointId = "5790001966195", EndpointScheme = "0088" },

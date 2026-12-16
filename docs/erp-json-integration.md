@@ -85,11 +85,11 @@ no new invoicing standard is required.
 
 ## Docker API: JSON in, invoice out
 
-Pull the 1.2.0 image and record its registry digest for reproducible deployments.
+Pull the 1.3.0 image and record its registry digest for reproducible deployments.
 
 ```sh
-docker pull ghcr.io/debuggerone/e-invoice-validator:1.2.0
-docker image inspect ghcr.io/debuggerone/e-invoice-validator:1.2.0 --format '{{index .RepoDigests 0}}'
+docker pull ghcr.io/debuggerone/e-invoice-validator:1.3.0
+docker image inspect ghcr.io/debuggerone/e-invoice-validator:1.3.0 --format '{{index .RepoDigests 0}}'
 ```
 
 [Validated image publications](https://github.com/debuggerone/e-invoice-validator/actions/workflows/docker-release.yml) · [Archive provenance](https://github.com/debuggerone/e-invoice-validator/actions/workflows/attest-container.yml)
