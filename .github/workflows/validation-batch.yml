@@ -44,7 +44,7 @@ jobs:
   packages:
     uses: ./.github/workflows/package.yml
     with:
-      version: ${{ inputs.package_version != '' && inputs.package_version || format('0.0.0-ci.{0}', github.run_number) }}
+      version: ${{ inputs.package_version != '' && inputs.package_version || format('1.1.1-ci.{0}', github.run_number) }}
   soak:
     uses: ./.github/workflows/soak.yml
   as4_interop:
