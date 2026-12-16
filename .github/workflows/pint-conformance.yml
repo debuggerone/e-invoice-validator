@@ -41,7 +41,7 @@ jobs:
           python3 scripts/prepare-pint-package.py om-sb var/upstream/pint/om-sb-1.0.1.zip "$ubl" var/ci/pint/om-sb
       - name: Replay official examples and structural negatives
         run: |
-          mvn -B --no-transfer-progress -Dmaven.repo.local="$GITHUB_WORKSPACE/var/ci/maven" -f tests/Conformance/pint/phive/pom.xml package
+          bash scripts/maven-central-retry.sh --no-transfer-progress -f tests/Conformance/pint/phive/pom.xml package
           dotnet build src/EInvoice.Cli/EInvoice.Cli.csproj
           python3 tests/Conformance/pint/replay.py "$(command -v dotnet)" \
             "$GITHUB_WORKSPACE/src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll" \

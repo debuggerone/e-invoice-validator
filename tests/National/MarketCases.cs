@@ -1,6 +1,7 @@
 // Synthetic compact identifiers exercise field routing. They are never used for delivery.
 using EInvoice.Erp;
 using EInvoice.SDK.Invoices;
+using EInvoice.Validation;
 
 internal static class MarketCases
 {
