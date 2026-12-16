@@ -229,6 +229,9 @@ jobs:
           jq -e '.Accepted == false' var/ci/rejected-kosit.json
           grep -q BR-CL-01 var/ci/adapter/invalid-invoice-type-report.xml
           grep -q BR-CL-01 var/ci/adapter/invalid-invoice-type-report.html
+      - name: Check official HTTP assessments, localized diagnostics and mixed batch outcomes
+        if: ${{ !cancelled() }}
+        run: bash tests/Smoke/official-http-contract.sh
       - name: Compare Peppol rule releases using a pinned acceptance document
         if: ${{ !cancelled() }}
         shell: bash
