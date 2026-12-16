@@ -242,6 +242,8 @@ jobs:
           python3 scripts/fetch-peppol-codelists.py var/ci/peppol-310-codelists
           scripts/compile-peppol-rules.sh var/ci/peppol-310-rules var/ci/schematron var/ci/Saxon-HE-10.9.jar
           python3 scripts/prepare-peppol-package.py var/ci/extracted var/ci/peppol-310-rules var/ci/peppol-310-portable --codelists var/ci/peppol-310-codelists --cen-source var/ci/en16931-uncl4451-source
+          dotnet run --project tests/Smoke --no-build -- --peppol-time var/ci/peppol-portable 3.0.22
+          dotnet run --project tests/Smoke --no-build -- --peppol-time var/ci/peppol-310-portable 3.1.0
           set +e
           dotnet run --project src/EInvoice.Cli --no-build -- compare-rules var/ci/peppol-portable var/ci/peppol-310-portable tests/Conformance/rule-updates/de-r-t02.xml > var/ci/rule-update-comparison.json
           status=$?
