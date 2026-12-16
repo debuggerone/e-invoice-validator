@@ -58,7 +58,7 @@ jobs:
           dotnet run --project tests/Smoke -c Release --no-build
           dotnet test tests/Peppol.Client.Tests/Peppol.Client.Tests.csproj -c Release --no-restore /p:Version="$PACKAGE_VERSION"
           dotnet build examples/ValidateInvoice/ValidateInvoice.csproj -c Release /p:Version="$PACKAGE_VERSION"
-      - name: Verify optional packs outside the publishing inventory
+      - name: Verify standalone KoSIT and Repair packs on both targets
         env:
           PACKAGE_VERSION: ${{ inputs.version }}
         run: |
@@ -91,7 +91,7 @@ jobs:
             baseline="$GITHUB_WORKSPACE/var/ci/compat-packages/$id.$prior.nupkg"
             dotnet pack "src/$project/$project.csproj" -c Release --no-build /p:EnablePackageValidation=true /p:PackageValidationBaselinePath="$baseline" /p:ApiCompatEnableRuleCannotChangeParameterName=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           done
-          for project in EInvoice.Countries.Poland EInvoice.KSeF EInvoice.Countries.Norway EInvoice.Countries.Denmark EInvoice.Countries.Belgium EInvoice.Countries.Netherlands EInvoice.Countries.Switzerland EInvoice.Countries.Austria EInvoice.FACe EInvoice.Countries.Spain EInvoice.ANAF EInvoice.Countries.Romania EInvoice.SdI EInvoice.Countries.Italy EInvoice.NAV EInvoice.Countries.Hungary; do
+          for project in EInvoice.KoSIT EInvoice.Repair EInvoice.Countries.Poland EInvoice.KSeF EInvoice.Countries.Norway EInvoice.Countries.Denmark EInvoice.Countries.Belgium EInvoice.Countries.Netherlands EInvoice.Countries.Switzerland EInvoice.Countries.Austria EInvoice.FACe EInvoice.Countries.Spain EInvoice.ANAF EInvoice.Countries.Romania EInvoice.SdI EInvoice.Countries.Italy EInvoice.NAV EInvoice.Countries.Hungary; do
             dotnet pack "src/$project/$project.csproj" -c Release --no-build /p:EnablePackageValidation=true -o "$GITHUB_WORKSPACE/var/ci/packages" /p:Version="$PACKAGE_VERSION" /p:IncludeSymbols=true /p:SymbolPackageFormat=snupkg
           done
           python3 scripts/check-package-graph.py var/ci/packages "$PACKAGE_VERSION"
@@ -131,7 +131,7 @@ jobs:
             mkdir -p "$source" "$output"
             git archive "$GITHUB_SHA" | tar -x -C "$source"
             dotnet restore "$source/EInvoice.slnx" --locked-mode /p:Version="$PACKAGE_VERSION"
-            for project in EInvoice.Countries.Poland EInvoice.KSeF EInvoice.Countries.Norway EInvoice.Countries.Denmark EInvoice.Countries.Belgium EInvoice.Countries.Netherlands EInvoice.Countries.Switzerland EInvoice.Countries.Austria EInvoice.FACe EInvoice.Countries.Spain EInvoice.ANAF EInvoice.Countries.Romania EInvoice.SdI EInvoice.Countries.Italy EInvoice.NAV EInvoice.Countries.Hungary EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK EInvoice.Edifact EInvoice.Core EInvoice.Pdf EInvoice.Countries.France EInvoice.Countries.France.Pdf EInvoice.Validation.Abstractions EInvoice.Validation.Engine EInvoice.Schematron EInvoice.Formats.Xml EInvoice.Erp EInvoice.Profiles EInvoice.Testing; do
+            for project in EInvoice.KoSIT EInvoice.Repair EInvoice.Countries.Poland EInvoice.KSeF EInvoice.Countries.Norway EInvoice.Countries.Denmark EInvoice.Countries.Belgium EInvoice.Countries.Netherlands EInvoice.Countries.Switzerland EInvoice.Countries.Austria EInvoice.FACe EInvoice.Countries.Spain EInvoice.ANAF EInvoice.Countries.Romania EInvoice.SdI EInvoice.Countries.Italy EInvoice.NAV EInvoice.Countries.Hungary EInvoice.Validation Peppol.Core Peppol.Discovery Peppol.Client EInvoice.SDK EInvoice.Edifact EInvoice.Core EInvoice.Pdf EInvoice.Countries.France EInvoice.Countries.France.Pdf EInvoice.Validation.Abstractions EInvoice.Validation.Engine EInvoice.Schematron EInvoice.Formats.Xml EInvoice.Erp EInvoice.Profiles EInvoice.Testing; do
               dotnet pack "$source/src/$project/$project.csproj" -c Release --no-restore -o "$output" /p:Version="$PACKAGE_VERSION" "/p:PathMap=$source=/_/"
             done
           done

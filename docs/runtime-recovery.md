@@ -7,4 +7,4 @@
 | Batch and repair | `CaptureValidation` binds both HTTP routes to the captured package and validator. | Retry missing batch IDs after a disconnect. Regenerate a repair plan if either digest changes. |
 | Migration | `RulePortfolio` and `PortfolioReport` share one ordered comparison stream. | Use a private per-run directory. Restart from checkpoints using identical verified packages. Treat a missing summary as incomplete. |
 
-Linux production workers retain configured process and cgroup bounds. Windows AppContainer checks remain separate. The Java adapter requires a dedicated local host. The independent Repair and KoSIT projects are packed twice in CI for both .NET targets and checked outside the release inventory. The 1.0.x public API baseline remains unchanged.
+Linux production workers retain configured process and cgroup bounds. Windows AppContainer checks remain separate. The Java adapter requires a dedicated local host. The independent Repair and KoSIT projects are packed twice in CI for both .NET targets and included in the release inventory from 1.2.0. The 1.0.x public API baseline remains unchanged.

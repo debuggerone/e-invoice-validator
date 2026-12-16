@@ -178,6 +178,16 @@ jobs:
           if [[ "$RELEASE_VERSION" == *-* ]]; then args+=(--prerelease); fi
           notes="$GITHUB_WORKSPACE/var/ci/release-notes.md"
           {
+            if [[ "$RELEASE_VERSION" == 1.2.* ]]; then
+              echo "## Invoice review and cross-border billing"
+              echo
+              echo "35 NuGet packages for .NET 10 and 11. Use EInvoice.KoSIT for official scenario assessments and EInvoice.Repair for reviewable UBL corrections with revalidation."
+              echo
+              echo "Compare rule versions across invoice portfolios, process batches through the REST API and explain invoice totals in English or German. ERP routing expands across Europe and 20 further markets."
+              echo
+              echo "[Integration guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/README.md) · [1.0.x LTS scope]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/lts-1.0.md)"
+              echo
+            fi
             if [[ "$RELEASE_VERSION" == 1.1.* ]]; then
               echo "## European invoice formats and government interfaces"
               echo

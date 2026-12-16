@@ -7,6 +7,8 @@ Install the package that fits your application:
 | Package | Purpose | Installation |
 | --- | --- | --- |
 | `EInvoice.Validation` | Validate electronic invoices using configured rule packages. | `dotnet add package EInvoice.Validation` |
+| `EInvoice.KoSIT` | Run official KoSIT scenarios with a local Java runtime and retain the XML assessment. | `dotnet add package EInvoice.KoSIT` |
+| `EInvoice.Repair` | Review proposed corrections to UBL amounts and currency attributes, then revalidate the result. | `dotnet add package EInvoice.Repair` |
 | `EInvoice.Validation.Abstractions` | Shared validation contracts and diagnostics. | `dotnet add package EInvoice.Validation.Abstractions` |
 | `EInvoice.Validation.Engine` | XSD-only validation or XSD and SVRL validation with a caller-supplied Schematron provider. | `dotnet add package EInvoice.Validation.Engine` |
 | `EInvoice.Schematron` | Saxon Schematron execution for trusted rule assets. | `dotnet add package EInvoice.Schematron` |

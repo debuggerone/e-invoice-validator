@@ -1,4 +1,4 @@
-"""Verify both frameworks in standalone optional packs, outside the publishing manifest."""
+"""Verify both frameworks in standalone optional packs before assembling the release."""
 from hashlib import sha256
 from pathlib import Path
 import sys

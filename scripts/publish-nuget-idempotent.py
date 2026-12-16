@@ -29,6 +29,8 @@ MAX_FILE = 200_000_000
 def package_ids(version):
     core = version.split('-', 1)[0]
     numbers = tuple(int(part) for part in core.split('.'))
+    if numbers >= (1, 2, 0):
+        return package_ids('1.1.0') + ('EInvoice.KoSIT', 'EInvoice.Repair')
     if numbers >= (1, 1, 0):
         return BASE_IDS + V060_IDS + ('EInvoice.Countries.Poland', 'EInvoice.KSeF','EInvoice.Countries.Norway','EInvoice.Countries.Denmark','EInvoice.Countries.Belgium','EInvoice.Countries.Netherlands','EInvoice.Countries.Switzerland','EInvoice.Countries.Austria','EInvoice.FACe','EInvoice.Countries.Spain','EInvoice.ANAF','EInvoice.Countries.Romania','EInvoice.SdI','EInvoice.Countries.Italy','EInvoice.NAV','EInvoice.Countries.Hungary')
     return BASE_IDS + V060_IDS if numbers >= (0, 6, 0) else BASE_IDS

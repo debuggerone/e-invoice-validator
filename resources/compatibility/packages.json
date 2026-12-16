@@ -199,6 +199,14 @@
       "dependencies": {
         "EInvoice.Erp": "self"
       }
+    },
+    "EInvoice.KoSIT": {
+      "dependencies": {}
+    },
+    "EInvoice.Repair": {
+      "dependencies": {
+        "EInvoice.Formats.Xml": "self"
+      }
     }
   }
 }

@@ -36,6 +36,7 @@ The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidenc
 
 | Release | Highlights |
 | --- | --- |
+| [1.2.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.2.0) | 35 NuGet packages, KoSIT assessments, reviewable UBL corrections, portfolio comparisons and expanded ERP routing |
 | [1.1.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.1.0) | 33 NuGet packages with 11 new country integrations, Swiss QR payments and dedicated government clients |
 | [1.0.0 LTS](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) | 17 NuGet libraries with 60 months of security fixes, critical fixes and updates to supported standards, catalogues and code lists |
 | [0.6.1](https://github.com/debuggerone/e-invoice-validator/releases/tag/v0.6.1) | Offline browser XML inspection regression coverage |
@@ -76,7 +77,7 @@ The [Poland guide](docs/poland.md) covers offline FA(3) validation, JSON v1, UBL
 Run the REST API on your own infrastructure. Send the existing JSON v1 invoice model to the API to receive XRechnung XML or a ZUGFeRD hybrid PDF. The API returns the generated file to the caller.
 
 ```sh
-docker pull ghcr.io/debuggerone/e-invoice-validator:1.1.0
+docker pull ghcr.io/debuggerone/e-invoice-validator:1.2.0
 ```
 
 [Docker and JSON integration guide](docs/erp-json-integration.md#docker-api-json-in-invoice-out) · [Rule package setup](docs/rule-package-updates.md) · [Hybrid PDF dependencies](docs/hybrid-pdf-dependencies.md#docker-compose) · [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml)

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>EInvoice.Diagnostics</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>jochenschultz</Authors>
     <Description>Turn invoice validation reports into practical English and German guidance. Read SVRL offline or pass findings from your existing validator.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

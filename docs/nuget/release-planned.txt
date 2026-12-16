@@ -1,5 +1,3 @@
-EInvoice.KoSIT
-EInvoice.Repair
 EInvoice.Countries.Nigeria
 EInvoice.Countries.UnitedStates
 EInvoice.Countries.Taiwan

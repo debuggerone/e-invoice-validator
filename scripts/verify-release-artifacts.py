@@ -19,6 +19,8 @@ if core >= (0, 6, 0):
     expected.update({'einvoice.edifact', 'einvoice.core', 'einvoice.pdf', 'einvoice.countries.france', 'einvoice.countries.france.pdf', 'einvoice.validation.abstractions', 'einvoice.validation.engine', 'einvoice.schematron', 'einvoice.formats.xml', 'einvoice.erp', 'einvoice.profiles', 'einvoice.testing'})
 if core >= (1, 1, 0):
     expected.update({'einvoice.countries.poland', 'einvoice.ksef','einvoice.countries.norway','einvoice.countries.denmark','einvoice.countries.belgium','einvoice.countries.netherlands','einvoice.countries.switzerland','einvoice.countries.austria','einvoice.face','einvoice.countries.spain','einvoice.anaf','einvoice.countries.romania','einvoice.sdi','einvoice.countries.italy','einvoice.nav','einvoice.countries.hungary'})
+if core >= (1, 2, 0):
+    expected.update({'einvoice.kosit', 'einvoice.repair'})
 found = set()
 for package in root.glob('*.nupkg'):
     with zipfile.ZipFile(package) as archive:

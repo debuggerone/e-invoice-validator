@@ -56,7 +56,7 @@ jobs:
 
   publish:
     needs: package
-    if: inputs.publish && github.ref == 'refs/tags/diagnostics-v0.1.0'
+    if: inputs.publish && github.ref == 'refs/tags/diagnostics-v0.2.0'
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -74,7 +74,7 @@ jobs:
           dotnet-version: 10.0.405
       - uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
         with:
-          subject-path: feed/EInvoice.Diagnostics.0.1.0.nupkg
+          subject-path: feed/EInvoice.Diagnostics.0.2.0.nupkg
       - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
         id: login
         with:
@@ -82,4 +82,4 @@ jobs:
       - name: Publish standalone MIT package
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push feed/EInvoice.Diagnostics.0.1.0.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+        run: dotnet nuget push feed/EInvoice.Diagnostics.0.2.0.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
