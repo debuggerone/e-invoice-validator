@@ -535,6 +535,7 @@ async Task<Result> ValidateIssuanceAsync(byte[] xml, HttpRequest request, Cancel
     return IssuanceSafety.CheckValidation(xml, original, result);
 }
 
+PolandRoutes.Map(invoices, (request, ct) => ReadBoundedAsync(request, ct));
 invoices.MapGet("/metrics", () => Results.Text(metrics.Render(), "text/plain; version=0.0.4; charset=utf-8"));
 
 invoices.MapPost("/issue-xml", async (HttpRequest request, CancellationToken cancellationToken) =>

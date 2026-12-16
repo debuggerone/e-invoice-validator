@@ -223,6 +223,18 @@
         "dependencies": {
           "Peppol.Core": "[1.0.0, )"
         }
+      },
+      "einvoice.countries.poland": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      },
+      "einvoice.ksef": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Countries.Poland": "[1.0.0, )"
+        }
       }
     }
   }

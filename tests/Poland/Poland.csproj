@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <LiveRoot>../../var/ci/poland</LiveRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/EInvoice.KSeF/EInvoice.KSeF.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="Exists('$(LiveRoot)/SignatureService.cs')">
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Compile Include="$(LiveRoot)/SignatureService.cs;$(LiveRoot)/GuardClauses.cs" />
+    <Using Include="KSeF.Client.Compatibility" />
+  </ItemGroup>
+  <PropertyGroup Condition="Exists('$(LiveRoot)/SignatureService.cs')">
+    <DefineConstants>$(DefineConstants);MINISTRY_SIGNER</DefineConstants>
+  </PropertyGroup>
+</Project>

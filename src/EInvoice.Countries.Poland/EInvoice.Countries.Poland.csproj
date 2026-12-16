@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Read, issue and validate Polish FA(3) invoices offline and convert ERP JSON, UBL and CII with explicit loss reports.</Description>
+    <PackageTags>Poland;KSeF;FA3;invoice;VAT</PackageTags>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Erp/EInvoice.Erp.csproj" />
+  </ItemGroup>
+</Project>

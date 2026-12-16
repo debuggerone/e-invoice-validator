@@ -29,6 +29,8 @@ MAX_FILE = 200_000_000
 def package_ids(version):
     core = version.split('-', 1)[0]
     numbers = tuple(int(part) for part in core.split('.'))
+    if numbers >= (1, 1, 0):
+        return BASE_IDS + V060_IDS + ('EInvoice.Countries.Poland', 'EInvoice.KSeF')
     return BASE_IDS + V060_IDS if numbers >= (0, 6, 0) else BASE_IDS
 
 def fetch(url, missing_ok=False):

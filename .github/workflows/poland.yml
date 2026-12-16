@@ -1,0 +1,67 @@
+name: Poland FA(3) and KSeF
+on:
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      sandbox:
+        description: Submit one synthetic FA(3) to the Ministry TEST environment
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+jobs:
+  poland:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - name: Fetch pinned official FA(3) dependencies and example
+        run: python3 scripts/prepare-poland.py var/ci/poland --example
+      - name: Build libraries and exercise FA(3) and encrypted transport
+        run: |
+          set -euo pipefail
+          dotnet restore src/EInvoice.KSeF --locked-mode
+          dotnet build src/EInvoice.KSeF -c Release --no-restore
+          dotnet run --project tests/Poland -c Release -- var/ci/poland
+      - name: CLI and authenticated REST round trip
+        run: |
+          set -euo pipefail
+          dotnet restore src/EInvoice.Cli --locked-mode
+          dotnet restore src/EInvoice.Api --locked-mode
+          dotnet build src/EInvoice.Cli -c Release --no-restore
+          dotnet build src/EInvoice.Api -c Release --no-restore
+          export EINVOICE_POLAND_SCHEMAS="$PWD/var/ci/poland"
+          dotnet src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll poland var/ci/poland from-json var/ci/poland/source.json var/ci/poland/cli.xml
+          dotnet src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll poland var/ci/poland validate var/ci/poland/cli.xml
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/extract-rule-packages.py
+          export EINVOICE_RULE_PACKAGE_PATH="$PWD/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
+          python3 scripts/prepare-xrechnung-package.py "$EINVOICE_RULE_PACKAGE_PATH"
+          export EINVOICE_API_KEY=synthetic-local EINVOICE_RULE_VERSION=2026-08-31 ASPNETCORE_URLS=http://127.0.0.1:5187
+          dotnet src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll >var/ci/poland/http.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$ASPNETCORE_URLS/healthz" || { tail -30 var/ci/poland/http.log; exit 1; }
+          route="$ASPNETCORE_URLS/v1/invoices/poland"
+          curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/json' --data-binary @var/ci/poland/source.json "$route/from-json" >var/ci/poland/api.xml
+          curl -fsS -H 'Authorization: Bearer synthetic-local' -H 'Content-Type: application/xml' --data-binary @var/ci/poland/api.xml "$route/validate" | jq -e '.valid == true'
+          test "$(curl -s -o /dev/null -w '%{http_code}' --data-binary @var/ci/poland/api.xml "$route/validate")" = 401
+      - name: Authenticate with an ephemeral seal and check a synthetic invoice in KSeF TEST
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sandbox == true && github.ref == 'refs/heads/main' }}
+        run: |
+          set -euo pipefail
+          base=https://raw.githubusercontent.com/CIRFMF/ksef-client-csharp/2.11.0/KSeF.Client
+          curl -fsSL --retry 3 "$base/Api/Services/SignatureService.cs" -o var/ci/poland/SignatureService.cs
+          curl -fsSL --retry 3 "$base/Compatibility/GuardClauses.cs" -o var/ci/poland/GuardClauses.cs
+          echo '5e5bb3d6b1b44da0a5820b15118cd86a523ab59905e28ca984c89433daa3aaed  var/ci/poland/SignatureService.cs' | sha256sum -c
+          echo '8a3c7ba01b59f3e8092120674b057b1dfd4032c95d1047ee04c080a5bdc6a6bf  var/ci/poland/GuardClauses.cs' | sha256sum -c
+          sed -i '1i#nullable disable' var/ci/poland/SignatureService.cs
+          dotnet run --project tests/Poland -c Release -- var/ci/poland --sandbox

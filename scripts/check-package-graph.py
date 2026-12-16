@@ -16,6 +16,8 @@ def require(condition, message):
 def check(folder, version, baseline):
     policy = json.loads(Path("resources/compatibility/packages.json").read_text())
     packages = policy["packages"]
+    if not baseline:
+        packages.update(policy.get("additions", {}))
     expected = {f"{name}.{version}.nupkg" for name in packages}
     actual = {file.name for file in folder.glob("*.nupkg")}
     require(actual == expected, f"Unexpected package inventory delta {actual ^ expected}")

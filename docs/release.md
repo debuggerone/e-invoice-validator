@@ -33,6 +33,10 @@ For stable versions from 1.0, complete #111 and #126. The maintainer posts a pla
 
 Record scope, risk, reason and approver for every exception, with expiry and owner in the linked matrix. A link requires human review of its contents. Keep confidential details in access-controlled records.
 
+## Poland package rollout
+
+For 1.1.0, add `EInvoice.Countries.Poland` and `EInvoice.KSeF` to the external NuGet Trusted Publishing policy before publication. The 17 existing libraries retain their 1.0.0 baseline. Both new IDs use the additions graph and cross-target checks until the first release establishes their binary baseline. The Poland workflow checks the official template and an in-memory encrypted exchange. Live TEST submission requires a separate explicit dispatch.
+
 ## Release procedure
 
 Choose a SemVer package version; use a prerelease suffix until compatibility and release gates are satisfied. Run the package workflow only after the integrated implementation is ready for validation. Retain the package artifact and checksum list together with the source commit, CI run, SDK version, dependency inventory and applicable rule-package provenance. Verify the release artifact independently before signing and publishing all related packages at the same version. Never place registry credentials or signing keys in workflow output. Record published package hashes and maintain a revocation and rollback procedure.

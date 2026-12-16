@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Connect to Poland’s KSeF 2.0 API for encrypted invoice submission, inbox discovery, status and UPO receipts.</Description>
+    <PackageTags>Poland;KSeF;FA3;invoice;VAT</PackageTags>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Countries.Poland/EInvoice.Countries.Poland.csproj" />
+  </ItemGroup>
+</Project>

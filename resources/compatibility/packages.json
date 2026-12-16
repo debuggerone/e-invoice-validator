@@ -117,5 +117,17 @@
         "Peppol.Core": "self"
       }
     }
+  },
+  "additions": {
+    "EInvoice.Countries.Poland": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.KSeF": {
+      "dependencies": {
+        "EInvoice.Countries.Poland": "self"
+      }
+    }
   }
 }

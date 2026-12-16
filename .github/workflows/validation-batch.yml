@@ -18,6 +18,8 @@ on:
 permissions:
   contents: read
 jobs:
+  poland:
+    uses: ./.github/workflows/poland.yml
   browser_offline:
     runs-on: ubuntu-24.04
     steps:
@@ -131,10 +133,11 @@ jobs:
           if-no-files-found: error
   summary:
     if: ${{ always() }}
-    needs: [browser_offline, build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, france_cdar, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
+    needs: [poland, browser_offline, build, packages, soak, as4_interop, rule_hashes, official_assets, peppol_response_reporting, alternative_references, performance, pint_conformance, native_aot, france_cdar, facturx110, zugferd, native_discovery, hybrid_pdf, conformance_inventory]
     runs-on: ubuntu-latest
     env:
       BUILD: ${{ needs.build.result }}
+      POLAND: ${{ needs.poland.result }}
       BROWSER_OFFLINE: ${{ needs.browser_offline.result }}
       PACKAGES: ${{ needs.packages.result }}
       SOAK: ${{ needs.soak.result }}
@@ -159,6 +162,7 @@ jobs:
             echo '## Validation batch'
             echo '| Job | Result |'
             echo '| --- | --- |'
+            echo "| Poland FA(3) and simulated KSeF | $POLAND |"
             echo "| Build and smoke | $BUILD |"
             echo "| Offline browser validation | $BROWSER_OFFLINE |"
             echo "| Package build | $PACKAGES |"
@@ -182,7 +186,7 @@ jobs:
               echo "| Hybrid PDF integration | $HYBRID_PDF |"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "$BROWSER_OFFLINE" != success ] || [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$SOAK" != success ] || [ "$AS4_INTEROP" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ] || [ "$PERFORMANCE" != success ]; then
+          if [ "$POLAND" != success ] || [ "$BROWSER_OFFLINE" != success ] || [ "$BUILD" != success ] || [ "$PACKAGES" != success ] || [ "$SOAK" != success ] || [ "$AS4_INTEROP" != success ] || [ "$HASHES" != success ] || [ "$OFFICIAL" != success ] || [ "$PEPPOL_RESPONSE_REPORTING" != success ] || [ "$ALTERNATIVES" != success ] || [ "$PERFORMANCE" != success ]; then
             exit 1
           fi
           if [ "$ZUGFERD" != success ]; then

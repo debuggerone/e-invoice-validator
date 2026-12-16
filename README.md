@@ -31,6 +31,10 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 **Help wanted** — Independent security reviews are welcome. Choose a component in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) and [report vulnerabilities privately](SECURITY.md).
 
+## Poland and KSeF 2.0
+
+The [Poland guide](docs/poland.md) covers offline FA(3) validation, JSON v1, UBL and CII conversion, encrypted submission, inbox retrieval and UPO receipts. Use `EInvoice.Countries.Poland` for offline processing and add `EInvoice.KSeF` for Ministry connectivity. These modules target the 1.1 release line.
+
 ## Docker REST API
 
 Run the REST API on your own infrastructure. Send the existing JSON v1 invoice model to the API to receive XRechnung XML or a ZUGFeRD hybrid PDF. The API returns the generated file to the caller.

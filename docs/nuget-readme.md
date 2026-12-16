@@ -18,6 +18,8 @@ Install the package that fits your application:
 | `EInvoice.Pdf` | Hybrid invoice PDF adapters. | `dotnet add package EInvoice.Pdf` |
 | `EInvoice.Countries.France` | Selected French invoice, lifecycle and reporting checks. | `dotnet add package EInvoice.Countries.France` |
 | `EInvoice.Countries.France.Pdf` | French readable and hybrid PDF integration. | `dotnet add package EInvoice.Countries.France.Pdf` |
+| `EInvoice.Countries.Poland` | Read, write and validate Polish FA(3) invoices offline. | `dotnet add package EInvoice.Countries.Poland` |
+| `EInvoice.KSeF` | Submit encrypted invoices, retrieve documents and collect KSeF receipts. | `dotnet add package EInvoice.KSeF` |
 | `EInvoice.Edifact` | Read, write and map EDIFACT INVOIC and ORDERS messages for the supported partner profiles. | `dotnet add package EInvoice.Edifact` |
 | `EInvoice.Validator.SDK` | Use the invoice SDK, models and conversion APIs. | `dotnet add package EInvoice.Validator.SDK` |
 | `Peppol.Core` | Use shared Peppol types. | `dotnet add package Peppol.Core` |
