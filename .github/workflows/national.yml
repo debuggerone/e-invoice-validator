@@ -94,14 +94,14 @@ jobs:
           scripts/compile-peppol-rules.sh var/ci/regional-rules var/ci/schematron var/ci/Saxon-HE-10.9.jar
           python3 scripts/prepare-peppol-package.py var/ci/extracted var/ci/regional-rules var/ci/regional --codelists var/ci/regional-codelists --cen-source var/ci/cen
           export EINVOICE_RULE_PACKAGE_PATH="$PWD/var/ci/regional" EINVOICE_RULE_VERSION=3.1.0
-          dotnet run --project tests/National -c Release --no-build -- europe "$dir" "$EINVOICE_RULE_PACKAGE_PATH"
+          dotnet run --project tests/National -c Release --no-build -- regional "$dir" "$EINVOICE_RULE_PACKAGE_PATH"
           export EINVOICE_API_KEY=synthetic-local ASPNETCORE_URLS=http://127.0.0.1:5188
           dotnet src/EInvoice.Api/bin/Release/net10.0/EInvoice.Api.dll >"$dir/regional.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$ASPNETCORE_URLS/healthz" || { tail -30 "$dir/regional.log"; exit 1; }
           failed=0
-          for country in netherlands denmark belgium norway estonia finland united-kingdom croatia kosovo; do
+          for country in netherlands denmark belgium norway estonia finland united-kingdom croatia kosovo brazil saudi-arabia mauritius; do
             route="$ASPNETCORE_URLS/v1/invoices/$country"
             for kind in "" "-credit"; do
               source="$dir/$country$kind.json"

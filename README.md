@@ -34,9 +34,11 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 ## Invoice coverage by market
 
-![World map with a European detail view. Blue marks national formats, payment parts or local rules. Purple identifies regional BIS addresses, light blue international addresses and green Peppol PINT profiles.](docs/images/invoice-coverage.svg)
+![World map with a European detail view. Blue marks national formats, payment parts or local rules. Orange marks 20 markets with local IBAN checks. Purple identifies regional BIS addresses, light blue international addresses and green Peppol PINT profiles.](docs/images/invoice-coverage.svg)
 
-Pick the [European route for your trading partner](docs/europe-coverage.md) or look up [Peppol PINT profiles and rule versions](docs/pint-profiles.md). The map follows the current source tree. The additional regional addressing routes are available after 1.1.0. Geography from [Natural Earth](https://www.naturalearthdata.com/).
+Choose a [European route](docs/europe-coverage.md), check [Peppol PINT profiles](docs/pint-profiles.md) or use [international BIS Billing with local IBAN checks](docs/international-billing.md) across 20 markets in the Americas, Africa and Asia.
+
+The map follows `main`. The expanded European routes and the 20 international routes were added after 1.1.0. Geography from [Natural Earth](https://www.naturalearthdata.com/).
 
 ## Swiss QR-bills, ebInterface and regional Peppol billing
 

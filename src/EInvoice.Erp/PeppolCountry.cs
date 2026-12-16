@@ -12,6 +12,7 @@ public abstract class PeppolCountry(string country)
     public string Country => country;
     public abstract bool SupportsEndpoint(string scheme, string value);
     protected virtual void CheckDomestic(InvoiceParty party, bool seller) { }
+    internal virtual void CheckPayments(InvoiceDocument document) { }
     protected static bool Digits(string? value, int length) => value?.Length == length && value.All(char.IsAsciiDigit);
     protected static bool Gln(string value) => Digits(value,13) &&
         value.Select((c,i) => (c-'0') * (i % 2 == 0 ? 1 : 3)).Sum() % 10 == 0;
@@ -47,6 +48,7 @@ public abstract class PeppolCountry(string country)
                 throw new InvalidDataException("Expected a matching regional Peppol BIS Billing document.");
             rules.Participant(d.Seller,true);
             rules.Participant(d.Buyer,false);
+            rules.CheckPayments(d);
         }
     }
 

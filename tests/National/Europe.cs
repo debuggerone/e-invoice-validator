@@ -27,6 +27,7 @@ internal static class Europe
             PurchaseOrderReference="4500000001", Lines=[new("1","Consulting",2,"C62",50,100,"S",20,"VAT")],
             TaxSubtotals=[new("S",20,100,20,"VAT")], Totals=new(100,100,20,120,null,null,null,null,120)
         };
+        await InternationalRoutes.Run(invoice, Save, check);
         await EuropeanRoutes.Run(invoice, Save, check);
         var at = new EbInterface(directory);
         Save("austria",invoice);

@@ -9,14 +9,16 @@ using EInvoice.SDK.Invoices;
 using EInvoice.Validation;
 
 var directory = args[0];
-if (args.Length == 3 && args[0] == "europe")
+if (args.Length == 3 && args[0] == "regional")
 {
     var rules = PortableRulePackage.LoadWithIdentity(args[2]);
     if (rules.Standard != "peppol" || rules.Version != "3.1.0")
         throw new InvalidDataException("Expected Peppol BIS Billing 3.1.0.");
     var validator = new Validator(new SaxonSchematron());
     var regionalFailures = new List<string>();
-    foreach (var (name, route) in EuropeanBilling.Routes)
+    var routes = EuropeanBilling.Routes.Select(pair => (pair.Key, (PeppolCountry)pair.Value))
+        .Concat(InternationalBilling.Routes.Select(pair => (pair.Key, (PeppolCountry)pair.Value)));
+    foreach (var (name, route) in routes)
     {
         foreach (var suffix in new[] { "", "-credit" })
         {
@@ -26,7 +28,15 @@ if (args.Length == 3 && args[0] == "europe")
                 (xml, _) => Task.FromResult(rules.Registry.Validate(xml, rules.Version, validator)));
             if (!verdict.IsValid || output?.Content == null)
                 regionalFailures.Add(key + " " + string.Join(", ", verdict.Issues.Select(i => i.Rule + " " + i.Message)));
-            else Console.WriteLine("Passed BIS " + key);
+            else
+            {
+                var parsed = InvoiceXml.Read(output.Content).Document;
+                var source = InvoiceJson.Read(input).Document;
+                if (parsed == null || parsed.Syntax != source.Syntax || parsed.Payment?.AccountId != source.Payment?.AccountId ||
+                    parsed.Seller?.EndpointId != source.Seller?.EndpointId || parsed.Buyer?.EndpointId != source.Buyer?.EndpointId)
+                    regionalFailures.Add(key + " changed syntax, participant or payment data");
+                else Console.WriteLine("Passed BIS " + key);
+            }
         }
     }
     if (regionalFailures.Count != 0) throw new Exception(string.Join(Environment.NewLine, regionalFailures));
