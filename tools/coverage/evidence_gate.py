@@ -52,6 +52,30 @@ def regressions(baseline, candidate):
     return failures
 
 
+def witnesses(matrix, root):
+    """Use the actual replay version, including profiles with no eligible boundary seed."""
+    executions = {}
+    for standard in sorted({p["standard"] for p in matrix["profiles"]}):
+        replay = json.loads((root / standard / "corpus-replay.json").read_text())
+        if not replay["version"].strip():
+            raise ValueError(f"Missing replay version for {standard}")
+        executions[standard] = replay
+    for profile in matrix["profiles"]:
+        replay = executions[profile["standard"]]
+        context = [profile[k] for k in ("standard", "syntax", "profile", "document_identifier")]
+        context.append(replay["version"])
+        probes = [p for p in replay["boundaryCases"] if p["profile"] == profile["profile"]]
+        if len(probes) > 1 or any(p["version"] != replay["version"] for p in probes):
+            raise ValueError(f"Ambiguous boundary provenance for {context}")
+        entries = []
+        for rule in sorted(profile["rules"], key=lambda r: r["id"]):
+            seeds = sorted({(f["expected"], f["sha256"]) for f in rule["fixtures"]})
+            identity = json.dumps([*context, rule["id"], seeds], separators=(",", ":")).encode()
+            entries.append(dict(rule=rule["id"], identity=hashlib.sha256(identity).hexdigest(),
+                                seeds=seeds, evidence=STATUS[rule["status"]], reason=rule.get("reason")))
+        yield dict(context=context, rules=entries, boundary=probes[0] if probes else None)
+
+
 def verify(matrix, destination):
     baseline = json.loads(BASELINE.read_text())
     if baseline["source"] != SOURCE_SHA256 or not baseline["groups"]:
@@ -64,6 +88,10 @@ def verify(matrix, destination):
                   baselineSha256=SOURCE_SHA256, counts=Counter(rows.values()),
                   distinctFixtureDigests=len(seeds), regressions=failures)
     destination.write_text(json.dumps(report, indent=2) + "\n")
+    if len(sys.argv) > 3:
+        with Path(sys.argv[3]).open("w", encoding="utf-8") as output:
+            for profile in witnesses(matrix, destination.parent / "corpus"):
+                output.write(json.dumps(profile, separators=(",", ":")) + "\n")
     if failures:
         raise ValueError(f"{len(failures)} rule regressions: {failures[:5]}")
 

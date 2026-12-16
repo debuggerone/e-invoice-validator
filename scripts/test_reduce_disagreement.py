@@ -16,6 +16,23 @@ class Reduction(unittest.TestCase):
         with self.assertRaises(ValueError):
             reduce(b"<x/>", 1, lambda *_: next(answers))
 
+    def test_promotion(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        from promote_disagreement import promote
+        xml = b"<synthetic/>"
+        digest = hashlib.sha256(xml).hexdigest()
+        manifest = {"expected": {"missing": ["R1"]}, "reducedSha256": digest}
+        with tempfile.TemporaryDirectory() as work:
+            for reviewed, result in [(None, None), ("bad", None), (digest, {"missing": ["R1"]})]:
+                with self.assertRaises(ValueError):
+                    promote(xml, manifest, reviewed, lambda _: result, Path(work))
+            self.assertFalse(list(Path(work).iterdir()))
+            for _ in range(2):
+                promote(xml, manifest, digest, lambda _: None, Path(work))
+            self.assertEqual(len(list(Path(work).iterdir())), 1)
+
     def test_budget(self):
         self.assertEqual(reduce(b"<x/>", 1, lambda *_: 1, attempts=3), (b"<x/>", 3))
         with self.assertRaises(ValueError):

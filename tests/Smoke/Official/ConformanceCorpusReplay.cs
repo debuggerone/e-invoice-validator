@@ -400,6 +400,7 @@ internal static class ConformanceCorpusReplay
         if (!string.IsNullOrWhiteSpace(report))
             File.WriteAllText(report, JsonSerializer.Serialize(new
             {
+                version,
                 results,
                 boundaryCases,
                 limitations = new[] { "A positive case without the rule ID does not prove that the rule context fired.", "Native outcomes do not replace independent reference comparison." }

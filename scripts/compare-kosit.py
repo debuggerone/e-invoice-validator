@@ -198,6 +198,8 @@ def main():
         batch_error = str(exc)
     reference_results = reference_batch(jar, config, out, all_fixtures)
     upstream = {path: name for path, name in official}
+    if not single:
+        upstream.update({p.resolve(): 'Reviewed synthetic regression' for p in regressions})
     for fixture in all_fixtures:
         item = {"fixture": fixture.name, "source": upstream.get(fixture, "CEN-derived XRechnung mutation"),
                 "sha256": hashlib.sha256(fixture.read_bytes()).hexdigest()}
