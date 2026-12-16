@@ -355,6 +355,12 @@
         "dependencies": {
           "Peppol.Core": "[1.0.0, )"
         }
+      },
+      "einvoice.repair": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Formats.Xml": "[1.0.0, )"
+        }
       }
     }
   }

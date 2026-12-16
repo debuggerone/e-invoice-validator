@@ -875,24 +875,48 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
     { return Results.BadRequest(new { error = "Invalid French validation request." }); }
 });
 
+(string, string, Func<byte[], CancellationToken, Task<Result>>) CaptureValidation()
+{
+    var active = activationManager?.Capture().Authorization;
+    var version = active?.Version ?? ruleVersion;
+    var digest = active?.ManifestSha256 ?? initialPackage.ManifestSha256;
+    async Task<Result> Verify(byte[] xml, CancellationToken token)
+    {
+        if (active != null)
+            return (await activatedValidator!.ValidateWithExpectedContextAsync(xml, active,
+                ValidationEngineIdentity.Current, token)).Result;
+        return isolatedValidator == null ? sdk.Validate(xml, version) :
+            await isolatedValidator.ValidateWithExpectedContextAsync(xml, packageRoot, version, digest,
+                ValidationEngineIdentity.Current, token);
+    }
+    return (version, digest, Verify);
+}
+
+invoices.MapPost("/repair", async Task<IResult> (HttpRequest request, string? select, string? sourceSha256,
+    string? manifestSha256, CancellationToken ct) =>
+{
+    if (!HasXmlContentType(request)) return Results.StatusCode(415);
+    var input = await ReadBoundedAsync(request, ct, 8_000_000);
+    if (input.Error != null) return ProblemFor(input.Error);
+    var (version, digest, verify) = CaptureValidation();
+    var module = new EInvoice.Repair.InvoiceRepair(version, digest, verify);
+    try
+    {
+        var selected = select?.Split(',') ?? [];
+        var result = await module.RunAsync(input.Bytes!, selected, sourceSha256, manifestSha256, ct);
+        return Results.Json(result, statusCode: result.Validation.Outcome == "incomplete" ? 503 :
+            selected.Length > 0 && result.Xml == null ? 422 : 200);
+    }
+    catch (InvalidDataException ex) { return Results.Problem(statusCode: 422, title: ex.Message); }
+});
+
 invoices.MapPost("/validate-batch", async Task<IResult> (HttpRequest request, ValidationJobs jobs, CancellationToken ct) =>
 {
     if (!request.HasJsonContentType()) return Results.StatusCode(415);
     var input = await ReadBoundedAsync(request, ct, 8_000_000);
     if (input.Error != null) return ProblemFor(input.Error);
-    var active = activationManager?.Capture().Authorization;
-    var version = active?.Version ?? ruleVersion;
-    var digest = active?.ManifestSha256 ?? initialPackage.ManifestSha256;
-    async Task<Result> Verify(BatchValidationDocument doc, CancellationToken token)
-    {
-        if (active != null)
-            return (await activatedValidator!.ValidateWithExpectedContextAsync(doc.Xml, active,
-                ValidationEngineIdentity.Current, token)).Result;
-        return isolatedValidator == null ? sdk.Validate(doc.Xml, version) :
-            await isolatedValidator.ValidateWithExpectedContextAsync(doc.Xml, packageRoot, version, digest,
-                ValidationEngineIdentity.Current, token);
-    }
-    return jobs.Submit(input.Bytes!, version, digest, Verify, request.Headers["Prefer"] == "respond-async");
+    var (version, digest, verify) = CaptureValidation();
+    return jobs.Submit(input.Bytes!, version, digest, (doc, token) => verify(doc.Xml, token), request.Headers["Prefer"] == "respond-async");
 });
 invoices.MapGet("/validation-jobs/{id:guid}", (Guid id, ValidationJobs jobs) => jobs.Read(id));
 

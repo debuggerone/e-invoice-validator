@@ -49,6 +49,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice validate <cache> <invoice.xml> [--version=VERSION]");
     output.WriteLine("  einvoice provision-offline <bundle.zip> <sha256> <new-destination>");
     output.WriteLine("  einvoice offline <installed-assets> <profile-relative-path> <work-directory> <command> [arguments...]");
+    output.WriteLine("  einvoice repair <package> <invoice.xml> [source-sha256 manifest-sha256 change-ids new-output.xml]");
     output.WriteLine("  einvoice compare-portfolio <old> <new> <file-list> <output> [parallelism max-rejections max-severity-changes max-additions]");
     output.WriteLine("  einvoice compare-rules <old-package-root> <new-package-root> [--human] <invoice.xml> [more invoices...]");
     output.WriteLine("  einvoice validate-signed <rule-package-root> <rule-version> <invoice.xml> <public-key.pem> <signature-file>");
@@ -2974,6 +2975,24 @@ try
         key.ImportFromPem(pem);
         _ = PortableRulePackage.LoadSigned(args[1], key, File.ReadAllBytes(args[3]));
         Console.WriteLine("Rule package signature and assets verified.");
+        return 0;
+    }
+
+    if (args.Length is 3 or 7 && args[0] == "repair")
+    {
+        if (CliSharedRules.ActivationConfigured()) throw new InvalidDataException("Use the activated HTTP service for repair.");
+        var package = LoadOfflinePackage(args[1]);
+        var sdk = new EInvoiceSdk(package.Registry);
+        var module = new EInvoice.Repair.InvoiceRepair(package.Version, package.ManifestSha256,
+            (bytes, _) => Task.FromResult(sdk.Validate(bytes, package.Version)));
+        var apply = args.Length == 7;
+        var result = await module.RunAsync(ReadInput(args[2], 8_000_000), apply ? args[5].Split(',') : [],
+            apply ? args[3] : null, apply ? args[4] : null);
+        Console.WriteLine(JsonSerializer.Serialize(new { result.Plan, result.Validation }));
+        if (!apply) return 0;
+        if (result.Xml == null) return result.Validation.Outcome == "incomplete" ? 3 : 2;
+        await using var targetFile = File.Open(args[6], FileMode.CreateNew, FileAccess.Write, FileShare.None);
+        await targetFile.WriteAsync(result.Xml);
         return 0;
     }
 

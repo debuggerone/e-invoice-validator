@@ -9,6 +9,7 @@ internal static class ArithmeticProperties
 {
     internal static void Run()
     {
+        RepairChecks.Run().GetAwaiter().GetResult();
         // Generate reproducible values in minor units. Keep the independent oracle in integers.
         var random = new Random(16931);
         foreach (var (currency, scale, divisor) in new[] { ("JPY", 0, 1m), ("EUR", 2, 100m), ("KWD", 3, 1000m) })

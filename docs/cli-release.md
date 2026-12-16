@@ -69,3 +69,12 @@ einvoice rollback var/rules
 The cache verifies package assets and locks manifest digests before switching. Multiple runtime profiles may follow the archive digest. Automatic selection checks syntax, specification, process policy and version. An ambiguous match stops the operation. Rollback rechecks the previous installation and can recover a missing directory from its cached archive. Keep archives and the lock file together. Signed production activation continues to require its own increasing authorization sequence.
 
 For .NET, install `EInvoice.Validator.SDK` and construct `RuleCache` with a trusted package loader. For Docker, mount the selected verified package read-only at the configured rule root and pin its rule version and signed trust inputs. See the [integration guide](erp-json-integration.md).
+
+### Review corrections on a copy
+
+```bash
+einvoice repair rules invoice.xml
+einvoice repair rules invoice.xml "$SOURCE_SHA256" "$MANIFEST_SHA256" format corrected.xml
+```
+
+The first invocation returns the source digest, rule digest, proposed changes and review rules. Select only reviewed IDs from that plan, including dependencies. UBL line-extension totals support decimal whitespace normalization, copying a missing document currency attribute and reconciling the exact sum of line amounts for BR-CO-10. Tax, payment, signed documents and business decisions are excluded. The second invocation creates a new file only after validation succeeds. HTTP clients can POST the same original XML to `/v1/invoices/repair`, then repeat with `select`, `sourceSha256` and `manifestSha256`. Read the base64 candidate from `xml`. The optional .NET project exposes `InvoiceRepair.RunAsync` with a caller-provided validation function bound to the same rule snapshot.

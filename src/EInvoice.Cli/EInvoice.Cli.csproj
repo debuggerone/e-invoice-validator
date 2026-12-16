@@ -3,6 +3,8 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../EInvoice.Repair/EInvoice.Repair.csproj" />
+    
     <ProjectReference Include="../EInvoice.SDK/EInvoice.SDK.csproj" />
     <ProjectReference Include="../EInvoice.Edifact/EInvoice.Edifact.csproj" />
     <ProjectReference Include="../EInvoice.KSeF/EInvoice.KSeF.csproj" />

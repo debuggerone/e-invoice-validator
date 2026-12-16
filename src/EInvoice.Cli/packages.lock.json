@@ -527,6 +527,12 @@
         "type": "Transitive",
         "resolved": "3.2.1",
         "contentHash": "MLseDo4x2T8+7gbXDt5vLjC4b6v4SavtrwoM+adKjlicnTHAqII4zAWy8VL5D94oB3VA8qz7bvMyOxfVLJnARg=="
+      },
+      "einvoice.repair": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Formats.Xml": "[1.0.0, )"
+        }
       }
     }
   }

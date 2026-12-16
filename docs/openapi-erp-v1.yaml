@@ -378,6 +378,32 @@ paths:
       responses:
         '200': { description: Converted invoice and losses }
         '422': { description: Conversion could not be completed }
+  /v1/invoices/repair:
+    post:
+      operationId: repair
+      security: [{ bearerAuth: [] }]
+      description: Dry run by default. Applying selected changes requires both hashes from the plan.
+      parameters:
+        - { name: select, in: query, schema: { type: string }, description: Comma-separated change IDs }
+        - { name: sourceSha256, in: query, schema: { type: string } }
+        - { name: manifestSha256, in: query, schema: { type: string } }
+      requestBody: { $ref: '#/components/requestBodies/Xml' }
+      responses:
+        '200':
+          description: Review plan or successfully revalidated candidate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  plan: { type: object }
+                  validation: { type: object }
+                  xml: { type: [string, 'null'], contentEncoding: base64 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '413': { description: Maximum 8000000 bytes }
+        '415': { description: XML expected }
+        '422': { description: Unsupported source, stale selection or invalid candidate }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /v1/invoices/validate-batch:
     post:
       operationId: validateBatch
