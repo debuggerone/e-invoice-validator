@@ -65,6 +65,8 @@ if (args.Contains("--sandbox"))
         var code = status.GetProperty("status").GetProperty("code").GetInt32();
         Console.WriteLine($"TEST invoice status {code}");
         if (code is 100 or 150) continue;
+        if (code != 200 && status.GetProperty("status").TryGetProperty("details", out var details))
+            Console.WriteLine("Synthetic invoice diagnostics: " + details.GetRawText());
         Check(code == 200 && status.GetProperty("invoiceHash").GetString() == sent.Sha256, "accepted matching invoice");
         var number = status.GetProperty("ksefNumber").GetString()!;
         var downloaded = await client.DownloadAsync(access, number, ct);
@@ -77,6 +79,19 @@ if (args.Contains("--sandbox"))
 #else
     throw new InvalidOperationException("The pinned Ministry signing helper is required.");
 #endif
+}
+
+Check(!xml.AsSpan().StartsWith(Encoding.UTF8.Preamble), "BOM-free UTF-8 invoice");
+var examples = Directory.GetFiles(Path.Combine(directory, "examples"), "*.xml");
+Check(examples.Length == 26, "complete Ministry FA(3) example set");
+foreach (var file in examples.Order())
+{
+    var input = File.ReadAllBytes(file);
+    var doc = fa.Read(input);
+    var findings = fa.Validate(input);
+    Console.WriteLine(Path.GetFileName(file) + " " + string.Join(", ", findings.Select(x => x.Code).Distinct()));
+    if (findings.Count == 0)
+        Check(XNode.DeepEquals(doc.Root, fa.Read(fa.Write(doc)).Root), "native round trip " + Path.GetFileName(file));
 }
 
 var template = File.ReadAllText(Path.Combine(directory, "invoice-template-fa-3.xml"))

@@ -1,5 +1,6 @@
 """Provision original Ministry FA(3) files without redistributing them."""
 import hashlib
+import zipfile
 from pathlib import Path
 import urllib.request
 import sys
@@ -12,7 +13,9 @@ ASSETS = {
     TYPES+'ElementarneTypyDanych_v10-0E.xsd': '8a531cb181d3e298d11b28766655ae91fee2d7851440095932ffc82137ed2be1',
     TYPES+'KodyKrajow_v10-0E.xsd': '1d41a1b3184188f2d20a51d3afde26204dda182ec5dacf018204dcc9870dc644',
 }
+EXAMPLES = 'https://ksef.podatki.gov.pl/media/e5cia0ey/przykladowe-pliki-dla-struktury-logicznej-e-faktury-fa-3.zip'
 if '--example' in sys.argv:
+    ASSETS[EXAMPLES] = '41ebd3c57144951c65d68a36fbe433285b5791a86a8bd46cb059503e3f8b1e10'
     ASSETS['https://raw.githubusercontent.com/CIRFMF/ksef-client-csharp/2.11.0/KSeF.Client.Tests.Core/Templates/invoice-template-fa-3.xml'] = '9057355fdf2143415a3f4a6639a0664c203eb5fa7505da8439800802316b876b'
 
 if __name__ == '__main__':
@@ -34,3 +37,12 @@ if __name__ == '__main__':
         if hashlib.sha256(data).hexdigest() != digest:
             raise SystemExit(f'Unexpected asset digest for {url}')
         dest.write_bytes(data)
+
+    if EXAMPLES in ASSETS:
+        examples = root / 'examples'
+        examples.mkdir(exist_ok=True)
+        with zipfile.ZipFile(root / EXAMPLES.split('/')[-1]) as archive:
+            for name in archive.namelist():
+                if name.lower().endswith('.xml'):
+                    number = int(Path(name).stem.split('_')[-1])
+                    (examples / f'{number:02}.xml').write_bytes(archive.read(name))

@@ -116,7 +116,8 @@ public sealed partial class Fa3
     public byte[] Write(XDocument document)
     {
         using var output = new MemoryStream();
-        document.Save(output, SaveOptions.DisableFormatting);
+        using (var writer = XmlWriter.Create(output, new XmlWriterSettings { Encoding = new System.Text.UTF8Encoding(false) }))
+            document.Save(writer);
         var bytes = output.ToArray();
         var errors = Validate(bytes);
         if (errors.Count != 0) throw new InvalidDataException(errors[0].Message);

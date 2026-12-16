@@ -19,6 +19,8 @@ class SupplyChain(unittest.TestCase):
   module=load('publish-nuget-idempotent.py')
   self.assertNotIn('EInvoice.Edifact',module.package_ids('0.5.0'))
   self.assertIn('EInvoice.Edifact',module.package_ids('0.6.0-rc.1'))
+  self.assertEqual(len(module.package_ids('1.0.0')),17)
+  self.assertEqual(set(module.package_ids('1.1.0-rc.1'))-set(module.package_ids('1.0.0')),{'EInvoice.Countries.Poland','EInvoice.KSeF'})
  def test_release_artifacts_require_version_specific_edifact_package(self):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    folder=Path(td);script=ROOT/'scripts'/'verify-release-artifacts.py'
@@ -57,7 +59,7 @@ class SupplyChain(unittest.TestCase):
   with tempfile.TemporaryDirectory(dir=ROOT/'var') as td:
    one=Path(td)/'one';two=Path(td)/'two';one.mkdir();two.mkdir()
    for folder in (one,two):
-    for i in range(17):
+    for i in range(19):
      with zipfile.ZipFile(folder/(str(i)+'.nupkg'),'w') as archive: archive.writestr('lib/item.dll',str(i))
    command=[sys.executable,str(ROOT/'scripts'/'check-reproducible-packages.py'),str(one),str(two)]
    self.assertEqual(subprocess.run(command,capture_output=True).returncode,0)
