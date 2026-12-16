@@ -50,14 +50,16 @@ public sealed partial class Fa3
                 Error("DATE", "Fa/DaneFaKorygowanej", "A correction cannot predate its source.");
         }
         var rows = fa.Elements(N + "FaWiersz").ToArray();
-        var ids = new HashSet<int>();
+        var ids = new HashSet<(int Number, bool BeforeCorrection)>();
         var byRate = new Dictionary<string, decimal>();
         bool ordinary = kind == "VAT" && rows.Length > 0;
         for (int i = 0; i < rows.Length; i++)
         {
             var row = rows[i];
             var path = $"Fa/FaWiersz[{i + 1}]/";
-            if (!ids.Add((int)row.Element(N + "NrWierszaFa")!))
+            // A correction can carry both states of the same numbered line.
+            bool before = kind.StartsWith("KOR", StringComparison.Ordinal) && (string?)row.Element(N + "StanPrzed") == "1";
+            if (!ids.Add(((int)row.Element(N + "NrWierszaFa")!, before)))
                 Error("LINE-ID", path + "NrWierszaFa", "Duplicate invoice line number.");
             var rate = Rates.FirstOrDefault(x => x.Rate == (string?)row.Element(N + "P_12"));
             if (rate.Key == null || row.Element(N + "P_11") is not { } amount)
@@ -69,7 +71,7 @@ public sealed partial class Fa3
             byRate[rate.Key] = byRate.GetValueOrDefault(rate.Key) + net;
             if (kind == "VAT" && row.Element(N + "P_8B") is { } qty && row.Element(N + "P_9A") is { } price)
             {
-                decimal expected = Number(qty.Value) * Number(price.Value) - ((decimal?)row.Element(N + "P_10") ?? 0);
+                decimal expected = Number(qty.Value) * (Number(price.Value) - ((decimal?)row.Element(N + "P_10") ?? 0));
                 if (Math.Abs(expected - net) > 0.01m)
                     Error("LINE-NET", path + "P_11", "Reconcile quantity, net unit price and discount.");
             }

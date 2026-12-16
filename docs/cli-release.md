@@ -28,3 +28,7 @@ The command writes one JSON record per invoice, up to 1000 per invocation. Pass 
 For date-based SDK selection, `RuleTimeline` accepts caller-provided publication, effective and retirement dates for exact profile identities. Effective dates are inclusive, retirement dates exclusive, and overlaps or uncovered dates fail. The selected package's captured manifest hash, version and exact registration are checked before returning it. Callers must supply authoritative dates and independently authenticate the packages; a manifest hash is not a signature.
 
 For the versioned JSON input, issuance commands and self-contained portable packaging, consult `docs/erp-json-integration.md` and `docs/erp-distribution.md` in this archive or the source repository. Rule packages and PDF assets require separate provisioning. The new packaging and installer require successful integrated verification before release.
+
+## Polish invoices
+
+Run `python3 scripts/prepare-poland.py var/poland/fa3` once with internet access to obtain the pinned Ministry schemas. Then use `dotnet app/EInvoice.Cli.dll poland var/poland/fa3 validate invoice.xml` offline. See [Poland and KSeF](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/poland.md) for conversion, authentication and submission.

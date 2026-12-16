@@ -8,11 +8,11 @@ Use `EInvoice.Countries.Poland` for documents. It depends on the ERP JSON and XM
 
 ```sh
 python3 scripts/prepare-poland.py var/poland/fa3
-einvoice poland var/poland/fa3 validate invoice.xml
-einvoice poland var/poland/fa3 json invoice.xml invoice.json
-einvoice poland var/poland/fa3 from-json invoice.json generated.xml
-einvoice poland var/poland/fa3 from-xml invoice-ubl.xml generated.xml
-einvoice poland var/poland/fa3 cii invoice.xml invoice-cii.xml --allow-lossy
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 validate invoice.xml
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 json invoice.xml invoice.json
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 from-json invoice.json generated.xml
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 from-xml invoice-ubl.xml generated.xml
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 cii invoice.xml invoice-cii.xml --allow-lossy
 ```
 
 ```csharp
@@ -42,12 +42,12 @@ Install `EInvoice.KSeF` for KSeF API v2. The library uses the Ministry [online s
 export EINVOICE_KSEF_ENVIRONMENT=test
 export EINVOICE_KSEF_NIP="$SYNTHETIC_NIP"
 export EINVOICE_KSEF_TOKEN_FILE=/run/secrets/ksef-token
-einvoice poland var/poland/fa3 send invoice.xml submission.json
-einvoice poland var/poland/fa3 status "$SESSION" "$INVOICE" status.json
-einvoice poland var/poland/fa3 list "$SESSION" session-invoices.json
-einvoice poland var/poland/fa3 upo "$SESSION" "$INVOICE" receipt.xml
-einvoice poland var/poland/fa3 inbox 2026-12-01T00:00:00Z 2026-12-15T00:00:00Z 0 inbox.json
-einvoice poland var/poland/fa3 download "$KSEF_NUMBER" received.xml
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 send invoice.xml submission.json
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 status "$SESSION" "$INVOICE" status.json
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 list "$SESSION" session-invoices.json
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 upo "$SESSION" "$INVOICE" receipt.xml
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 inbox 2026-12-01T00:00:00Z 2026-12-15T00:00:00Z 0 inbox.json
+dotnet app/EInvoice.Cli.dll poland var/poland/fa3 download "$KSEF_NUMBER" received.xml
 ```
 
 Save the session, invoice reference and SHA-256 before further processing. An upload may still be pending. Poll status until code 200 and compare the invoice hash and KSeF number. Retain the original UPO and independently verify its signature where required. On an uncertain submission use the reported session reference and hash to reconcile before retrying. Use `CloseAsync` if closure failed. Respect rate limits, page through received metadata and avoid duplicate submissions. This client uses interactive sessions. Batch ZIP, offline24 and permission administration are separate workflows.
@@ -67,12 +67,18 @@ Enable `EINVOICE_KSEF_ENABLE_HTTP=1` only for a dedicated single-organization in
 
 ## Polski
 
-Pobierz schemat FA(3) poleceniem `python3 scripts/prepare-poland.py var/poland/fa3`. Sprawdź fakturę poleceniem `einvoice poland var/poland/fa3 validate faktura.xml`. Moduł dokumentów działa lokalnie. Oryginał zachowaj do celów dowodowych. Konwersja do JSON, UBL lub CII zgłasza pola bez odpowiednika. Przed włączeniem `--allow-lossy` sprawdź listę strat. Przy korekcie podaj numer KSeF faktury pierwotnej albo potwierdź jej wystawienie poza KSeF.
+Pobierz schemat FA(3) poleceniem `python3 scripts/prepare-poland.py var/poland/fa3`. Sprawdź fakturę poleceniem `dotnet app/EInvoice.Cli.dll poland var/poland/fa3 validate faktura.xml`. Moduł dokumentów działa lokalnie. Oryginał zachowaj do celów dowodowych. Konwersja do JSON, UBL lub CII zgłasza pola bez odpowiednika. Przed włączeniem `--allow-lossy` sprawdź listę strat. Przy korekcie podaj numer KSeF faktury pierwotnej albo potwierdź jej wystawienie poza KSeF.
 
 W środowisku TEST używaj wyłącznie danych fikcyjnych. Po wysłaniu zapisz numer sesji, numer referencyjny i skrót dokumentu. Sprawdź status, numer KSeF i pobierz UPO. W razie przerwania połączenia sprawdź listę faktur w sesji przed ponowieniem. Kod 200 w statusie faktury oznacza przyjęcie. Pliku z tokenem nie umieszczaj w repozytorium.
 
 ## Deutsch
 
-Die vier amtlichen Schemas einmal mit `python3 scripts/prepare-poland.py var/poland/fa3` bereitstellen. Die Prüfung per `einvoice poland var/poland/fa3 validate rechnung.xml` funktioniert danach offline. Für JSON, UBL und CII vor einer verlustbehafteten Ausgabe die gemeldeten Felder prüfen. Bei Korrekturen die KSeF-Nummer der Ursprungsrechnung oder die Ausstellung außerhalb von KSeF ausdrücklich angeben.
+Die vier amtlichen Schemas einmal mit `python3 scripts/prepare-poland.py var/poland/fa3` bereitstellen. Die Prüfung per `dotnet app/EInvoice.Cli.dll poland var/poland/fa3 validate rechnung.xml` funktioniert danach offline. Für JSON, UBL und CII vor einer verlustbehafteten Ausgabe die gemeldeten Felder prüfen. Bei Korrekturen die KSeF-Nummer der Ursprungsrechnung oder die Ausstellung außerhalb von KSeF ausdrücklich angeben.
 
 Im TEST-System ausschließlich fiktive Daten verwenden. Nach dem Versand Sitzung, Referenz und Prüfsumme speichern. Erst nach Status 200, Hash-Abgleich und zugeteilter KSeF-Nummer von einer angenommenen Rechnung ausgehen. UPO separat abrufen und aufbewahren. Bei Verbindungsabbruch zuerst den Sitzungsinhalt abgleichen.
+
+## Verification
+
+The [Ministry TEST run](https://github.com/debuggerone/e-invoice-validator/actions/runs/49698248259) authenticated with an ephemeral self-signed XAdES seal, submitted one synthetic FA(3), received status 200, compared the downloaded bytes and matched the KSeF number in the UPO. This checks receipt correlation. It does not verify the UPO signature or establish production authorization.
+
+The offline suite uses the [Ministry example archive](https://ksef.podatki.gov.pl/pliki-do-pobrania-ksef-20/) pinned by SHA-256 in the provisioning script. All 26 files are schema examples. Example 1 declares PLN 2,051.00 against PLN 2,050.99 in bases and VAT, so the exact reconciliation check reports `PL-GROSS`. Examples 2 and 18 show paired before/after line numbers. Example 4 applies a PLN 100 unit discount to 20 units, giving a PLN 2,000 line allowance.

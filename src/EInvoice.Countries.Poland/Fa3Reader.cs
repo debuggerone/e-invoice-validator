@@ -67,9 +67,14 @@ public sealed partial class Fa3
             var code = Get(row, "P_12");
             var rate = Rates.FirstOrDefault(x => x.Rate == code);
             if (rate.Key == null || code == "np II") losses.Add("/Faktura/Fa/FaWiersz/P_12 (" + code + ")");
+            var quantity = Amount(row, "P_8B");
+            if (code == "np II") losses.Add("/Faktura/Fa/FaWiersz/P_12 (np II)");
             var discount = Amount(row, "P_10");
+            if (discount != null && quantity is null or 0)
+                losses.Add("/Faktura/Fa/FaWiersz/P_10 (unit discount without a nonzero quantity)");
+            discount *= quantity;
             var gtin = Get(row, "GTIN");
-            return new InvoiceLine(Get(row, "NrWierszaFa"), Get(row, "P_7"), Amount(row, "P_8B"),
+            return new InvoiceLine(Get(row, "NrWierszaFa"), Get(row, "P_7"), quantity,
                 Get(row, "P_8A"), Amount(row, "P_9A"), Amount(row, "P_11"), rate.Category, rate.Percent, "VAT",
                 discount == null ? null : [new InvoiceAdjustment(false, discount, null, null, null, null, null, null, null)],
                 SellerItemId: Get(row, "Indeks"), StandardItemId: gtin, StandardItemScheme: gtin == null ? null : "0160");

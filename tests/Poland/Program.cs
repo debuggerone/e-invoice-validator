@@ -82,6 +82,24 @@ if (args.Contains("--sandbox"))
 }
 
 Check(!xml.AsSpan().StartsWith(Encoding.UTF8.Preamble), "BOM-free UTF-8 invoice");
+var altered = Directory.CreateDirectory(Path.Combine(directory, Guid.NewGuid().ToString("N")));
+try
+{
+    foreach (var schema in Directory.GetFiles(directory, "*.xsd"))
+        File.Copy(schema, Path.Combine(altered.FullName, Path.GetFileName(schema)));
+    File.AppendAllText(Path.Combine(altered.FullName, "KodyKrajow_v10-0E.xsd"), " ");
+    try
+    {
+        _ = new Fa3(altered.FullName);
+        throw new Exception("Modified dependency accepted");
+    }
+    catch (InvalidDataException e) when (e.Message.Contains("KodyKrajow"))
+    {
+        Console.WriteLine("Passed rejection of a modified imported schema");
+    }
+}
+finally { altered.Delete(true); }
+
 var examples = Directory.GetFiles(Path.Combine(directory, "examples"), "*.xml");
 Check(examples.Length == 26, "complete Ministry FA(3) example set");
 foreach (var file in examples.Order())
@@ -89,9 +107,16 @@ foreach (var file in examples.Order())
     var input = File.ReadAllBytes(file);
     var doc = fa.Read(input);
     var findings = fa.Validate(input);
-    Console.WriteLine(Path.GetFileName(file) + " " + string.Join(", ", findings.Select(x => x.Code).Distinct()));
-    if (findings.Count == 0)
-        Check(XNode.DeepEquals(doc.Root, fa.Read(fa.Write(doc)).Root), "native round trip " + Path.GetFileName(file));
+    // Example 1 declares PLN 2051.00 while the four components add up to PLN 2050.99.
+    if (Path.GetFileName(file) == "01.xml")
+    {
+        Check(findings is [{ Code: "PL-GROSS" }], "Ministry example 1 gross discrepancy");
+        continue;
+    }
+    Check(findings.Count == 0, "business rules " + Path.GetFileName(file));
+    if (Path.GetFileName(file) == "04.xml")
+        Check(fa.ToModel(input).Document!.Lines[1].Adjustments!.Single().Amount == 2000, "per-unit to line discount");
+    Check(XNode.DeepEquals(doc.Root, fa.Read(fa.Write(doc)).Root), "native round trip " + Path.GetFileName(file));
 }
 
 var template = File.ReadAllText(Path.Combine(directory, "invoice-template-fa-3.xml"))
@@ -122,6 +147,10 @@ foreach (var (field, value, code) in new[] { ("P_15", "124", "PL-GROSS"), ("P_14
 }
 Check(fa.Validate("<!DOCTYPE x><x/>"u8.ToArray()).Count != 0, "reject DTD");
 Check(fa.Validate("<Faktura/>"u8.ToArray()).Count != 0, "reject wrong namespace");
+var duplicate = fa.Read(xml);
+var row = duplicate.Descendants(ns + "FaWiersz").Single();
+row.AddAfterSelf(new XElement(row));
+Check(fa.Validate(Encoding.UTF8.GetBytes(duplicate.ToString())).Any(x => x.Code == "PL-LINE-ID"), "duplicate line in the same state");
 var correction = fa.FromModel(model with { TypeCode = "384", ReferencedInvoiceDate = model.IssueDate,
     ReferencedInvoiceId = "OLD" }, new(true, true));
 Check(correction.Succeeded, "outside-KSeF correction");

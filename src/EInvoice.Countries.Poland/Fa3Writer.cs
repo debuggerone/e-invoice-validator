@@ -54,6 +54,12 @@ public sealed partial class Fa3
     private static XElement Line(InvoiceLine line, int index)
     {
         var discount = line.Adjustments?.Where(a => a.IsCharge == false).Sum(a => a.Amount);
+        // The shared model stores a line allowance. FA(3) example 4 uses a per-unit discount.
+        if (discount is not null and not 0)
+        {
+            if (line.Quantity is null or 0) throw new InvalidDataException("A unit discount requires a nonzero quantity.");
+            discount /= line.Quantity;
+        }
         var number = int.TryParse(line.Id, out var n) && n > 0 ? n : index + 1;
         return E("FaWiersz", E("NrWierszaFa", number), Field("P_7", line.Description), Field("Indeks", line.SellerItemId),
             Field("GTIN", line.StandardItemScheme == "0160" ? line.StandardItemId : null),
@@ -139,6 +145,8 @@ public sealed partial class Fa3
     {
         var source = ToModel(input, syntax);
         var model = source.Document!;
+        if (source.UnsupportedPaths.Count > 0 && (!allowLossy || model.TypeCode == null))
+            return new(null, source.UnsupportedPaths);
         if (json) return Result(InvoiceJson.Write(new("1", model)), source.UnsupportedPaths, allowLossy);
         var output = InvoiceXml.Write(model);
         var replay = InvoiceXml.Read(output);
