@@ -34,7 +34,7 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice edifact-from-xml <source.xml> <envelope.json> <output.edi> [--allow-lossy]");
     output.WriteLine("  einvoice edifact-to-xml <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.edi> <output.xml> [--allow-lossy]");
     output.WriteLine("  einvoice convert <UblInvoice|UblCreditNote|CrossIndustryInvoice> <source.xml> <output.xml> [--allow-lossy] [--large-input]");
-    output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml> [--large-input] [--manifest-sha256=SHA256]");
+    output.WriteLine("  einvoice validate <rule-package-root> <rule-version> <invoice.xml> [--large-input] [--manifest-sha256=SHA256] [--explain-amounts] [--language=de|en]");
     output.WriteLine("  einvoice issue-xml <rule-package-root> <rule-version> <invoice.json|-> <output.xml|->");
     output.WriteLine("  einvoice issue-pdf <rule-package-root> <rule-version> <invoice.json|-> <output.pdf|-> <profile> <icc> <font> <qpdf> <verapdf> <work-directory> [--culture=NAME] [--design=Classic|Modern|Compact]");
     output.WriteLine("  einvoice issue-existing-pdf <rule-package-root> <rule-version> <invoice.json|-> <source.pdf> <output.pdf|-> <profile> <icc> <ghostscript> <qpdf> <verapdf> <pdftotext> <work-directory>");
@@ -3006,10 +3006,14 @@ try
     if (args.Length >= 4 && args[0] == "validate")
     {
         var large = false;
+        bool explainAmounts = false;
+        string? language = null;
         string? trustedHash = null;
         foreach (var option in args.Skip(4))
         {
-            if (option == "--large-input" && !large) large = true;
+            if (option == "--explain-amounts" && !explainAmounts) explainAmounts = true;
+            else if (language is null && option is "--language=de" or "--language=en") language = option[11..];
+            else if (option == "--large-input" && !large) large = true;
             else if (option.StartsWith("--manifest-sha256=", StringComparison.Ordinal) && trustedHash is null && option.Length > "--manifest-sha256=".Length)
                 trustedHash = option["--manifest-sha256=".Length..];
             else return Usage();
@@ -3025,7 +3029,8 @@ try
             result.IsValid,
             outcome = Outcome(result),
             result.Issues,
-            guidance = result.Issues.Select(issue => DiagnosticGuidance.Find(issue, result.Profile)).Where(advice => advice is not null)
+            guidance = DiagnosticGuidance.Report(result, language ?? "en"),
+            calculations = explainAmounts ? InvoiceXml.ExplainCalculations(invoice, result) : null
         }, new JsonSerializerOptions { WriteIndented = true }));
         return ValidationExit(result);
     }

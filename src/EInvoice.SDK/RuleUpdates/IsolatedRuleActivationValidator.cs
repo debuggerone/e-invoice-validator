@@ -39,8 +39,15 @@ public sealed class IsolatedRuleActivationValidator
         => await ValidateWithExpectedContextAsync(invoice, null, null, cancellationToken).ConfigureAwait(false);
 
     /// <summary>Requires a specific authorized snapshot and engine while retaining shared admission limits.</summary>
-    public async Task<ActivatedValidationResult> ValidateWithExpectedContextAsync(byte[] invoice,
-        RuleActivationAuthorization? expectedAuthorization, string? expectedEngineIdentity, CancellationToken cancellationToken = default)
+    public Task<ActivatedValidationResult> ValidateWithExpectedContextAsync(byte[] invoice,
+        RuleActivationAuthorization? expectedAuthorization, string? expectedEngineIdentity, CancellationToken cancellationToken = default) =>
+        ValidateCoreAsync(invoice, expectedAuthorization, expectedEngineIdentity, false, cancellationToken);
+
+    public Task<ActivatedValidationResult> ValidateWithCalculationsAsync(byte[] invoice, CancellationToken cancellationToken = default) =>
+        ValidateCoreAsync(invoice, null, null, true, cancellationToken);
+
+    private async Task<ActivatedValidationResult> ValidateCoreAsync(byte[] invoice,
+        RuleActivationAuthorization? expectedAuthorization, string? expectedEngineIdentity, bool explainAmounts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         var snapshot = manager.Capture();
@@ -74,7 +81,7 @@ public sealed class IsolatedRuleActivationValidator
                 }
                 pinned = worker!;
             }
-            var result = await pinned.ValidateAsync(invoice, deadline.Token).ConfigureAwait(false);
+            var result = await pinned.ValidateAsync(invoice, explainAmounts, deadline.Token).ConfigureAwait(false);
             return new(result, snapshot.Authorization);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)

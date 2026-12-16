@@ -66,6 +66,9 @@ try
     var result = request.FrenchOperation is null
         ? registry.Validate(xml, request.Version, validator)
         : FrenchWorker.Execute(request, package, xml, inputLimits, validator);
+    if (request.ExplainAmounts && request.FrenchOperation == null)
+        result = result with { SupplementaryResult = JsonSerializer.SerializeToElement(
+            EInvoice.SDK.Invoices.InvoiceXml.ExplainCalculations(xml, result), new JsonSerializerOptions(JsonSerializerDefaults.Web)) };
     await JsonSerializer.SerializeAsync(output, new ValidationWorkerResponse(result, null)
         { ManifestSha256 = request.ExpectedManifestSha256 is null ? null : package.ManifestSha256,
           EngineIdentity = request.ExpectedEngineIdentity is null ? null : ValidationEngineIdentity.Current });

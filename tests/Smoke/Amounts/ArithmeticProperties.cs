@@ -43,6 +43,13 @@ internal static class ArithmeticProperties
                             PayableAmount = totals.PayableAmount + 1m / divisor
                         }
                     };
+                    if (scale == 2)
+                    {
+                        var trace = InvoiceArithmetic.Explain(wrong, [new Issue("schematron", "error", "synthetic", "BR-CO-16")]);
+                        if (trace.Count != 1 || trace[0].Difference != 0.01m || trace[0].Expected != totals.PayableAmount ||
+                            InvoiceArithmetic.Explain(wrong, []).Count != 0)
+                            throw new Exception("Payable calculation must match the independent minor-unit oracle.");
+                    }
                     if (!InvoiceArithmetic.Check(wrong, scale).Any(issue => issue.Rule == "INV-ARITH-004"))
                         throw new Exception($"Missed one-minor-unit payable difference: {currency}, sign {sign}, case {index}.");
                 }

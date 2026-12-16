@@ -66,6 +66,9 @@ paths:
   /v1/invoices/validate:
     post:
       operationId: validate
+      parameters:
+        - { name: explainAmounts, in: query, schema: { type: boolean, default: false } }
+        - { name: language, in: query, schema: { type: string, default: en } }
       security: [{ bearerAuth: [] }]
       requestBody: { $ref: '#/components/requestBodies/Xml' }
       responses:
@@ -552,6 +555,20 @@ components:
         ruleActivationSequence: { type: [integer, 'null'], format: int64 }
         operationId: { type: [string, 'null'], format: uuid }
         issues: { $ref: '#/components/schemas/Issues' }
+        calculations:
+          type: [array, 'null']
+          items:
+            type: object
+            properties:
+              rule: { type: string }
+              currency: { type: string }
+              formula: { type: string }
+              operands: { type: array, items: { type: number } }
+              actual: { type: number }
+              expected: { type: number }
+              difference: { type: number }
+              scale: { type: integer }
+              rounding: { type: string }
         guidance:
           type: array
           items:
@@ -562,6 +579,10 @@ components:
               businessTerm: { type: string }
               field: { type: string }
               hint: { type: string }
+              businessGroup: { type: [string, 'null'] }
+              fieldPath: { type: [string, 'null'] }
+              cause: { type: [string, 'null'] }
+              source: { type: [string, 'null'] }
               location: { type: [string, 'null'] }
     ConversionFailure:
       type: object

@@ -21,6 +21,7 @@ public sealed record ValidationWorkerOptions(string Executable, IReadOnlyList<st
     /// <summary>Host-provisioned French artifact paths relative to the signed package root and their trusted descriptor hashes.</summary>
     public FrenchWorkerArtifacts? FrenchArtifacts { get; init; }
     public string? ExpectedFrenchAssemblyId { get; init; }
+    internal bool ExplainAmounts { get; init; }
     internal string? FrenchOperation { get; init; }
     internal string? FrenchContext { get; init; }
 
@@ -83,6 +84,7 @@ public sealed record ValidationWorkerRequest(string PackageRoot, string Version,
 {
     /// <summary>Optional worker input limits; omitted requests use the historical defaults.</summary>
     public XmlInputLimits? InputLimits { get; init; }
+    public bool ExplainAmounts { get; init; }
     public string? FrenchOperation { get; init; }
     public string? FrenchContext { get; init; }
     public FrenchWorkerArtifacts? FrenchArtifacts { get; init; }
@@ -174,6 +176,9 @@ public sealed class IsolatedValidator
         };
         slots = new SemaphoreSlim(options.MaxConcurrency, options.MaxConcurrency);
     }
+
+    public Task<Result> ValidateWithCalculationsAsync(byte[] xml, string packageRoot, string version, CancellationToken cancellationToken = default) =>
+        ValidateCoreAsync(xml, packageRoot, version, options with { ExplainAmounts = true }, cancellationToken);
 
     public Task<Result> ValidateAsync(byte[] xml, string packageRoot, string version, CancellationToken cancellationToken = default) =>
      ValidateCoreAsync(xml, packageRoot, version, options, cancellationToken);
@@ -276,7 +281,7 @@ public sealed class IsolatedValidator
         if (xml.Length > options.InputLimits.MaxBytes)
             return Failure("XML input exceeds byte limit");
         var metadata = JsonSerializer.SerializeToUtf8Bytes(new ValidationWorkerRequest(Path.GetFullPath(packageRoot), version, xml.Length)
-        { InputLimits = options.InputLimits, ExpectedManifestSha256 = options.ExpectedManifestSha256, ExpectedEngineIdentity = options.ExpectedEngineIdentity, FrenchOperation = options.FrenchOperation, FrenchContext = options.FrenchContext, FrenchArtifacts = options.FrenchArtifacts, ExpectedFrenchAssemblyId = options.ExpectedFrenchAssemblyId });
+        { ExplainAmounts = options.ExplainAmounts, InputLimits = options.InputLimits, ExpectedManifestSha256 = options.ExpectedManifestSha256, ExpectedEngineIdentity = options.ExpectedEngineIdentity, FrenchOperation = options.FrenchOperation, FrenchContext = options.FrenchContext, FrenchArtifacts = options.FrenchArtifacts, ExpectedFrenchAssemblyId = options.ExpectedFrenchAssemblyId });
         if (metadata.Length > MaxMetadata)
             return Failure("Worker request metadata exceeds limit");
         var cgroup = options.LinuxCgroupRoot is null ? null : Path.Combine(options.LinuxCgroupRoot, "einvoice-" + Guid.NewGuid().ToString("N"));

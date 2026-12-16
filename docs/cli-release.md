@@ -32,3 +32,11 @@ For the versioned JSON input, issuance commands and self-contained portable pack
 ## Polish invoices
 
 Run `python3 scripts/prepare-poland.py var/poland/fa3` once with internet access to obtain the pinned Ministry schemas. Then use `dotnet app/EInvoice.Cli.dll poland var/poland/fa3 validate invoice.xml` offline. See [Poland and KSeF](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/poland.md) for conversion, authentication and submission.
+
+### Explain validation failures
+
+Use `einvoice validate RULES VERSION invoice.xml --language=de --explain-amounts` or send XML to `POST /v1/invoices/validate?language=de&explainAmounts=true`. English is the default. The structured report retains the original rule ID, location and severity. Guidance includes an English or German explanation, a field path and the applicable business term or group when known.
+
+Amounts are opt-in. BR-CO-10 through BR-CO-16 can include formula, operands, actual amount, expected amount, difference (actual minus expected), currency and XPath rounding. Missing data, unsupported mappings, multiple tax currencies and large operand sets suppress calculations. An empty trace never overrides the validator's decision. In isolated deployments the worker computes the trace.
+
+For SDK callers use `DiagnosticGuidance.Report(result, "de")` and `InvoiceXml.ExplainCalculations(xml, result)` with the exact input that produced the result. See the [standalone MIT examples](../diagnostics/examples.md) for individual field mappings.

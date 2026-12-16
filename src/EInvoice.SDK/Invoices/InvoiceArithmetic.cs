@@ -4,10 +4,44 @@ using EInvoice.Validation;
 
 namespace EInvoice.SDK.Invoices;
 
+public sealed record InvoiceCalculation(string Rule, string Currency, string Formula,
+    IReadOnlyList<decimal> Operands, decimal Actual, decimal Expected, decimal Difference, int Scale, string Rounding);
+
 /// <summary>Checks monetary relationships in the invoice model using the requested rounding scale.</summary>
 public static class InvoiceArithmetic
 {
-    public static IReadOnlyList<Issue> Check(InvoiceDocument invoice, int currencyScale = 2)
+    public static IReadOnlyList<Issue> Check(InvoiceDocument invoice, int currencyScale = 2) =>
+        Evaluate(invoice, currencyScale, null);
+
+    public static IReadOnlyList<InvoiceCalculation> Explain(InvoiceDocument invoice, IReadOnlyList<Issue> findings)
+    {
+        var calculations = new List<InvoiceCalculation>();
+        var totals = invoice.Totals;
+        if (totals == null || string.IsNullOrWhiteSpace(invoice.CurrencyCode) ||
+            invoice.Lines.Count > 256 || invoice.TaxSubtotals.Count > 256 || invoice.Adjustments.Count > 256)
+            return calculations;
+        var reported = findings.Where(x => x.Stage == "schematron").Select(x => x.Rule).ToHashSet();
+        Evaluate(invoice, 2, (rule, actual, expected) =>
+        {
+            (string Id, string Formula, decimal[] Values)? data = rule switch
+            {
+                "INV-ARITH-001" => ("BR-CO-10", "sum(BT-131)", invoice.Lines.Select(x => x.NetAmount!.Value).ToArray()),
+                "INV-ARITH-002" => ("BR-CO-14", "sum(BT-117)", invoice.TaxSubtotals.Select(x => x.TaxAmount!.Value).ToArray()),
+                "INV-ARITH-003" => ("BR-CO-15", "BT-109 + BT-110", new[] { totals.TaxExclusiveAmount!.Value, totals.TaxAmount!.Value }),
+                "INV-ARITH-004" => ("BR-CO-16", "BT-112 - BT-113 + BT-114", new[] { totals.TaxInclusiveAmount!.Value, totals.PrepaidAmount ?? 0m, totals.PayableRoundingAmount ?? 0m }),
+                "INV-ARITH-006" => ("BR-CO-13", "BT-106 - BT-107 + BT-108", new[] { totals.LineExtensionAmount!.Value, totals.AllowanceTotalAmount ?? 0m, totals.ChargeTotalAmount ?? 0m }),
+                "INV-ARITH-007" => ("BR-CO-11", "sum(BT-92)", invoice.Adjustments.Where(x => x.IsCharge == false).Select(x => x.Amount!.Value).ToArray()),
+                "INV-ARITH-008" => ("BR-CO-12", "sum(BT-99)", invoice.Adjustments.Where(x => x.IsCharge == true).Select(x => x.Amount!.Value).ToArray()),
+                _ => null
+            };
+            if (data is { } d && reported.Contains(d.Id))
+                calculations.Add(new(d.Id, invoice.CurrencyCode, d.Formula, d.Values, actual, expected, actual - expected, 2, "XPath round, ties toward positive infinity"));
+        });
+        return calculations;
+    }
+
+    private static IReadOnlyList<Issue> Evaluate(InvoiceDocument invoice, int currencyScale,
+        Action<string,decimal,decimal>? observe)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         if (currencyScale is < 0 or > 6)
@@ -18,9 +52,12 @@ public static class InvoiceArithmetic
         {
             try
             {
-                if (InvoiceRounding.Round(actual, currencyScale) !=
-                    InvoiceRounding.Round(calculate(), currencyScale))
+                decimal expected = InvoiceRounding.Round(calculate(), currencyScale);
+                if (InvoiceRounding.Round(actual, currencyScale) != expected)
+                {
                     issues.Add(new Issue("arithmetic", "error", message, rule));
+                    observe?.Invoke(rule, actual, expected);
+                }
             }
             catch (OverflowException)
             {

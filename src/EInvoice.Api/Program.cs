@@ -873,7 +873,7 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
     { return Results.BadRequest(new { error = "Invalid French validation request." }); }
 });
 
-invoices.MapPost("/validate", async (HttpRequest request, CancellationToken cancellationToken) =>
+invoices.MapPost("/validate", async (HttpRequest request, bool? explainAmounts, string? language, CancellationToken cancellationToken) =>
 {
     if (!HasXmlContentType(request))
         return Results.Problem(statusCode: StatusCodes.Status415UnsupportedMediaType, title: "Expected an XML content type.");
@@ -886,14 +886,18 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
     {
         if (activatedValidator is not null)
         {
-            var validated = await activatedValidator.ValidateWithContextAsync(input.Bytes!, cancellationToken);
+            var validated = explainAmounts == true
+                ? await activatedValidator.ValidateWithCalculationsAsync(input.Bytes!, cancellationToken)
+                : await activatedValidator.ValidateWithContextAsync(input.Bytes!, cancellationToken);
             result = validated.Result;
             usedAuthorization = validated.Authorization;
         }
         else
             result = isolatedValidator is null
                 ? sdk.Validate(input.Bytes!, ruleVersion)
-                : await isolatedValidator.ValidateAsync(input.Bytes!, packageRoot, ruleVersion, cancellationToken);
+                : explainAmounts == true
+                    ? await isolatedValidator.ValidateWithCalculationsAsync(input.Bytes!, packageRoot, ruleVersion, cancellationToken)
+                    : await isolatedValidator.ValidateAsync(input.Bytes!, packageRoot, ruleVersion, cancellationToken);
     }
     catch (Exception ex) when (activatedValidator is not null && ex is not (OutOfMemoryException or StackOverflowException or OperationCanceledException))
     {
@@ -923,7 +927,9 @@ invoices.MapPost("/validate", async (HttpRequest request, CancellationToken canc
         ruleManifestSha256 = usedAuthorization?.ManifestSha256,
         ruleActivationSequence = usedAuthorization?.Sequence,
         result.Issues,
-        guidance = result.Issues.Select(issue => DiagnosticGuidance.Find(issue, result.Profile)).Where(advice => advice is not null),
+        guidance = DiagnosticGuidance.Report(result, language ?? "en"),
+        calculations = explainAmounts != true ? null : activatedValidator is null && isolatedValidator is null
+            ? (object)InvoiceXml.ExplainCalculations(input.Bytes!, result) : result.SupplementaryResult,
         operationId
     });
 });

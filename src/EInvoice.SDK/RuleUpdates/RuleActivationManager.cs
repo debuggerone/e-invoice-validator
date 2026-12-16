@@ -70,7 +70,10 @@ public sealed class IsolatedActiveRuleSnapshot
         this.snapshot = snapshot;
         this.worker = worker;
     }
-    public Task<Result> ValidateAsync(byte[] invoice, CancellationToken cancellationToken = default)
+    public Task<Result> ValidateAsync(byte[] invoice, CancellationToken cancellationToken = default) =>
+        ValidateAsync(invoice, false, cancellationToken);
+
+    internal Task<Result> ValidateAsync(byte[] invoice, bool explainAmounts, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         if (invoice.Length > worker.InputLimits.MaxBytes)
@@ -78,7 +81,9 @@ public sealed class IsolatedActiveRuleSnapshot
         var bytes = (byte[])invoice.Clone();
         if (ProfileDetection.Detect(bytes, worker.InputLimits).Identity != snapshot.Authorization.Profile)
             return Task.FromResult(new Result([new Issue("profile", "error", "Invoice does not match the authorized profile.")], false));
-        return worker.ValidateAsync(bytes, snapshot.PackageRoot, snapshot.Authorization.Version, cancellationToken);
+        return explainAmounts
+            ? worker.ValidateWithCalculationsAsync(bytes, snapshot.PackageRoot, snapshot.Authorization.Version, cancellationToken)
+            : worker.ValidateAsync(bytes, snapshot.PackageRoot, snapshot.Authorization.Version, cancellationToken);
     }
 }
 
