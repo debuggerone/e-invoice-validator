@@ -18,6 +18,10 @@ Install the package that fits your application:
 | `EInvoice.Pdf` | Hybrid invoice PDF adapters. | `dotnet add package EInvoice.Pdf` |
 | `EInvoice.Countries.France` | Selected French invoice, lifecycle and reporting checks. | `dotnet add package EInvoice.Countries.France` |
 | `EInvoice.Countries.France.Pdf` | French readable and hybrid PDF integration. | `dotnet add package EInvoice.Countries.France.Pdf` |
+| `EInvoice.Countries.Romania` | Generate and check Romanian CIUS-RO invoices in UBL and CII. | `dotnet add package EInvoice.Countries.Romania` |
+| `EInvoice.ANAF` | Upload Romanian reports and retrieve status, messages and archives. | `dotnet add package EInvoice.ANAF` |
+| `EInvoice.Countries.Spain` | Generate Facturae documents with corrections and DIR3 routing. | `dotnet add package EInvoice.Countries.Spain` |
+| `EInvoice.FACe` | Submit signed invoices and query FACe registrations. | `dotnet add package EInvoice.FACe` |
 | `EInvoice.Countries.Hungary` | Generate and check Hungarian NAV 3.0 reports. | `dotnet add package EInvoice.Countries.Hungary` |
 | `EInvoice.NAV` | Submit reports, track transactions and retrieve Hungarian invoice data. | `dotnet add package EInvoice.NAV` |
 | `EInvoice.Countries.Italy` | Generate FPA12 and FPR12 invoices and credit notes. | `dotnet add package EInvoice.Countries.Italy` |

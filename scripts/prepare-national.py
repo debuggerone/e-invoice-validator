@@ -1,4 +1,4 @@
-"""Provision hash-pinned NAV and FatturaPA assets from their original publishers."""
+"""Provision hash-pinned national invoice assets from their original publishers."""
 import argparse
 import hashlib
 import json
@@ -8,14 +8,21 @@ import urllib.request
 
 parser = argparse.ArgumentParser()
 parser.add_argument("directory", type=Path)
-parser.add_argument("--country", choices=["hungary", "italy", "both"], default="both")
+parser.add_argument("--country", choices=["hungary", "italy", "spain", "romania", "both", "all"], default="all")
 parser.add_argument("--examples", action="store_true")
 args = parser.parse_args()
 args.directory.mkdir(parents=True, exist_ok=True)
 manifest = Path(__file__).resolve().parents[1] / "resources/national-schemas.json"
 for name, asset in json.loads(manifest.read_text()).items():
     country = "hungary" if "nav-gov-hu/" in asset["url"] else "italy"
-    if args.country not in ("both", country) or (name.endswith(".xml") and not args.examples):
+    if name == "ro-syntax.zip":
+        country = "romania"
+    elif name == "facturae.xsd":
+        country = "spain"
+    selected = args.country == "all" or args.country == country or (
+        args.country == "both" and country in ("hungary", "italy")
+    ) or (args.country == "spain" and name == "dsig.xsd")
+    if not selected or (name.endswith(".xml") and not args.examples):
         continue
     path = args.directory / name
     if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == asset["sha256"]:

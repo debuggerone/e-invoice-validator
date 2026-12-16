@@ -13,7 +13,14 @@ public abstract class NationalInvoice : IInvoiceFormatAdapter
     public abstract string Id { get; }
     protected abstract void Check(XDocument xml);
     protected abstract XDocument Generate(InvoiceDocument model);
-    protected abstract InvoiceDocument Project(XElement root, Fields fields);
+    protected virtual InvoiceDocument Project(XElement root, Fields fields)
+    {
+        var parsed = InvoiceXml.Read(NationalXml.Serialize(new XDocument(root)));
+        if (!parsed.Succeeded) throw new InvalidDataException("Unable to read invoice XML.");
+        fields.UseXmlReaderLosses(parsed.UnsupportedPaths);
+        return parsed.Document!;
+    }
+    protected virtual InvoiceDocument Prepare(InvoiceDocument model) => model;
     protected static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     protected static string Money(decimal? amount) => amount?.ToString("0.00", Inv) ?? throw new InvalidDataException("Missing amount.");
     protected static string Required(string? value) => !string.IsNullOrWhiteSpace(value) ? value : throw new InvalidDataException("Missing mandatory field.");
@@ -56,6 +63,7 @@ public abstract class NationalInvoice : IInvoiceFormatAdapter
         Require(model.Seller != null && model.Buyer != null && model.Totals?.TaxInclusiveAmount != null &&
             model.IssueDate != null && model.Lines is { Count: > 0 } && model.TaxSubtotals is { Count: > 0 },
             "Supply parties, date, lines, taxes and totals.");
+        model = Prepare(model);
         var output = WriteNative(Generate(model));
         var replay = Read(output);
         return Result(output, InvoiceConverter.CompareModel(model, replay.Document!), allowLossy);
@@ -101,6 +109,8 @@ public abstract class NationalInvoice : IInvoiceFormatAdapter
     protected sealed class Fields
     {
         private readonly HashSet<XObject> mapped = [];
+        private string[]? delegated;
+        internal void UseXmlReaderLosses(IReadOnlyList<string> paths) => delegated = paths.ToArray();
         public string? Get(XElement? parent, XName name)
         {
             if (parent?.Element(name) is not { } field) return null;
@@ -112,6 +122,7 @@ public abstract class NationalInvoice : IInvoiceFormatAdapter
         public DateOnly? Date(XElement? parent, XName name) => Get(parent, name) is { } s ? DateOnly.ParseExact(s, "yyyy-MM-dd", Inv) : null;
         public string[] Losses(XElement root)
         {
+            if (delegated != null) return delegated;
             var paths = new HashSet<string>();
             foreach (var e in root.DescendantsAndSelf())
             {

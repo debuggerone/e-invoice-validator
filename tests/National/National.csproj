@@ -3,5 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/EInvoice.NAV/EInvoice.NAV.csproj" />
     <ProjectReference Include="../../src/EInvoice.SdI/EInvoice.SdI.csproj" />
+    <ProjectReference Include="../../src/EInvoice.ANAF/EInvoice.ANAF.csproj" />
+    <ProjectReference Include="../../src/EInvoice.FACe/EInvoice.FACe.csproj" />
   </ItemGroup>
 </Project>

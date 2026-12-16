@@ -138,3 +138,4 @@ try { sdi.ReadNotification(Asset("receipt.xml"),"112",notice.FileName); throw ne
 catch (InvalidDataException) { Console.WriteLine("Passed receipt correlation"); }
 
 Check(failures.Count == 0,"NAV example outcomes");
+await RomaniaSpain.Run(directory);

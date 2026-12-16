@@ -2,6 +2,8 @@
 using System.Globalization;
 using EInvoice.Countries.Hungary;
 using EInvoice.Countries.Italy;
+using EInvoice.Countries.Spain;
+using EInvoice.Countries.Romania;
 using EInvoice.Erp;
 
 internal static class NationalOptions
@@ -11,6 +13,15 @@ internal static class NationalOptions
         string Need(string key) => get(key) ?? throw new ArgumentException("Missing " + key);
         return adapter switch
         {
+            RoFactura ro => ro,
+            Facturae es => es.WithOptions(new SpanishOptions(
+                get("office") != null || get("manager") != null || get("unit") != null ?
+                    new Dir3(Need("office"),Need("manager"),Need("unit")) : null,
+                get("reason") != null || get("method") != null || get("start") != null || get("end") != null ?
+                    new SpanishCorrection(Need("reason"),Need("method"),
+                        DateOnly.ParseExact(Need("start"),"yyyy-MM-dd",CultureInfo.InvariantCulture),
+                        DateOnly.ParseExact(Need("end"),"yyyy-MM-dd",CultureInfo.InvariantCulture)) : null,
+                get("language") ?? "es")),
             FatturaPa it => it.WithTransmission(new(Need("sequence"),Need("regime"),get("transmitter"),get("pec"))),
             OnlineSzamla hu => hu.WithOptions(new(Need("appearance"),
                 decimal.Parse(get("exchange") ?? "1", NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture),

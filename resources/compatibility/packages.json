@@ -148,6 +148,26 @@
       "dependencies": {
         "EInvoice.Countries.Italy": "self"
       }
+    },
+    "EInvoice.Countries.Romania": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.ANAF": {
+      "dependencies": {
+        "EInvoice.Countries.Romania": "self"
+      }
+    },
+    "EInvoice.Countries.Spain": {
+      "dependencies": {
+        "EInvoice.Erp": "self"
+      }
+    },
+    "EInvoice.FACe": {
+      "dependencies": {
+        "EInvoice.Countries.Spain": "self"
+      }
     }
   }
 }

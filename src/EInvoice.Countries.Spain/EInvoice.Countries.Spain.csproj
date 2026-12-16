@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Read, generate and check Spanish Facturae 3.2.2 documents offline. Integrate ERP JSON with field-level loss reports.</Description>
+    <PackageTags>invoice;Spain;FACe;Facturae;XML</PackageTags>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Erp/EInvoice.Erp.csproj" />
+  </ItemGroup>
+</Project>

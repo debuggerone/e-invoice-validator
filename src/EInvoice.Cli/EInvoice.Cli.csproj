@@ -9,5 +9,7 @@
     <ProjectReference Include="../EInvoice.Countries.Hungary/EInvoice.Countries.Hungary.csproj" />
     <ProjectReference Include="../EInvoice.Countries.Italy/EInvoice.Countries.Italy.csproj" />
     <Compile Include="../NationalOptions.cs" Link="NationalOptions.cs" />
+    <ProjectReference Include="../EInvoice.Countries.Romania/EInvoice.Countries.Romania.csproj" />
+    <ProjectReference Include="../EInvoice.Countries.Spain/EInvoice.Countries.Spain.csproj" />
   </ItemGroup>
 </Project>

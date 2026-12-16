@@ -31,6 +31,10 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 **Help wanted** — Independent security reviews are welcome. Choose a component in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) and [report vulnerabilities privately](SECURITY.md).
 
+## Romania and Spain
+
+[Generate Romanian CIUS-RO and Spanish Facturae invoices](docs/romania-spain.md) from ERP JSON v1, check XML offline and review mapping losses. Add the separate ANAF or FACe client for filing and status queries. These modules target 1.1.
+
 ## Hungary and Italy
 
 [Connect ERP JSON to NAV Online Számla and FatturaPA](docs/hungary-italy.md). Generate Hungarian reports or Italian private and public invoices, validate them offline and review conversion losses. The optional NAV and SdI clients handle exchange separately. These modules target 1.1.

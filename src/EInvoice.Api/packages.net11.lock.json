@@ -247,6 +247,18 @@
         "dependencies": {
           "EInvoice.Erp": "[1.0.0, )"
         }
+      },
+      "einvoice.countries.romania": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
+      },
+      "einvoice.countries.spain": {
+        "type": "Project",
+        "dependencies": {
+          "EInvoice.Erp": "[1.0.0, )"
+        }
       }
     }
   }

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Send Romanian CIUS-RO UBL and CII documents through ANAF and retrieve processing status from your application.</Description>
+    <PackageTags>invoice;Romania;ANAF;RoFactura;XML</PackageTags>
+    <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EInvoice.Countries.Romania/EInvoice.Countries.Romania.csproj" />
+  </ItemGroup>
+</Project>

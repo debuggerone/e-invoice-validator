@@ -1,5 +1,7 @@
 // Opt-in offline routes inherit authentication, bounded reads and admission control.
 using EInvoice.Countries.Italy;
+using EInvoice.Countries.Spain;
+using EInvoice.Countries.Romania;
 using EInvoice.Countries.Hungary;
 using EInvoice.Erp;
 
@@ -7,6 +9,10 @@ internal static class NationalRoutes
 {
     public static void Map(RouteGroupBuilder group, Func<HttpRequest, CancellationToken, Task<(byte[]? Bytes,string? Error)>> read)
     {
+        if (Environment.GetEnvironmentVariable("EINVOICE_ROMANIA_SCHEMAS") is { Length: > 0 } ro)
+            Register("romania",new RoFactura(ro));
+        if (Environment.GetEnvironmentVariable("EINVOICE_SPAIN_SCHEMAS") is { Length: > 0 } es)
+            Register("spain",new Facturae(es));
         if (Environment.GetEnvironmentVariable("EINVOICE_ITALY_SCHEMAS") is { Length: > 0 } it)
             Register("italy",new FatturaPa(it,version: Environment.GetEnvironmentVariable("EINVOICE_ITALY_VERSION") ?? "1.2.3"));
         if (Environment.GetEnvironmentVariable("EINVOICE_HUNGARY_SCHEMAS") is { Length: > 0 } hu)

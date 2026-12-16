@@ -1,4 +1,4 @@
-name: Hungary NAV and Italy FatturaPA
+name: National invoices and government interfaces
 on:
   workflow_call:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
-      - name: Verify official examples, mapping, NAV and SdI protocols
+      - name: Verify official examples, mapping and government protocols
         run: |
           set -euo pipefail
           dotnet build tests/National -c Release &
@@ -35,6 +35,7 @@ jobs:
           dotnet build src/EInvoice.Api -c Release --no-restore
           dir=var/ci/national
           export EINVOICE_ITALY_SCHEMAS="$PWD/$dir" EINVOICE_HUNGARY_SCHEMAS="$PWD/$dir"
+          export EINVOICE_ROMANIA_SCHEMAS="$PWD/$dir" EINVOICE_SPAIN_SCHEMAS="$PWD/$dir"
           python3 scripts/fetch-rule-packages.py
           python3 scripts/extract-rule-packages.py
           export EINVOICE_RULE_PACKAGE_PATH="$PWD/var/ci/extracted/xrechnung-3.0.2-validator-configuration-2026-08-31"
@@ -44,12 +45,15 @@ jobs:
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "$ASPNETCORE_URLS/healthz" || { tail -30 var/ci/national/http.log; exit 1; }
-          for country in hungary italy; do
+          for country in hungary italy spain romania; do
             query="appearance=ELECTRONIC"
             options=(--appearance=ELECTRONIC)
             if [[ "$country" == italy ]]; then
               query="sequence=00001&regime=RF01"
               options=(--sequence=00001 --regime=RF01)
+            elif [[ "$country" == spain || "$country" == romania ]]; then
+              query=""
+              options=()
             fi
             cli=(dotnet src/EInvoice.Cli/bin/Release/net10.0/EInvoice.Cli.dll "$country" "$dir")
             "${cli[@]}" from-json "$dir/$country.json" "$dir/cli.xml" "${options[@]}"

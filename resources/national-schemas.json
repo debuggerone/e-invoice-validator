@@ -190,5 +190,13 @@
   "hu30.xml": {
     "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Uj%20kozlekedesi%20eszkoz%20export.xml",
     "sha256": "ed6213ebeaf840a60066dd36e5935f7322c45d23bad85965044f601a9b4aa5af"
+  },
+  "facturae.xsd": {
+    "url": "https://www.facturae.gob.es/content/dam/facturae/formato/versiones/Facturaev3_2_2.xml",
+    "sha256": "b4bbcd587f5fb0a8a906336cca09b0a40d06ffaa78c6a62f6e438c4e6ea86e07"
+  },
+  "ro-syntax.zip": {
+    "url": "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/xrechnung-3.0.2-validator-configuration-2026-08-31.zip",
+    "sha256": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8"
   }
 }

@@ -1,6 +1,8 @@
 // Offline document commands. No government submission is triggered by conversion.
 using System.Text.Json;
 using EInvoice.Countries.Italy;
+using EInvoice.Countries.Spain;
+using EInvoice.Countries.Romania;
 using EInvoice.Countries.Hungary;
 using EInvoice.Erp;
 
@@ -17,8 +19,14 @@ internal static class NationalCommand
             var options = args.Skip(validation ? 4 : 5).ToArray();
             if (options.Any(o => !o.StartsWith("--", StringComparison.Ordinal) || (!o.Contains('=') && o != "--allow-lossy"))) return 64;
             var parameters = options.Where(o => o.Contains('=')).Select(o => o[2..].Split('=',2)).ToDictionary(x => x[0],x => x[1]);
-            NationalInvoice adapter = args[0] == "italy" ? new FatturaPa(args[1], version: parameters.GetValueOrDefault("version","1.2.3"))
-                : new OnlineSzamla(args[1]);
+            NationalInvoice adapter = args[0] switch
+            {
+                "italy" => new FatturaPa(args[1], version: parameters.GetValueOrDefault("version","1.2.3")),
+                "hungary" => new OnlineSzamla(args[1]),
+                "romania" => new RoFactura(args[1]),
+                "spain" => new Facturae(args[1]),
+                _ => throw new ArgumentException("Unknown country.")
+            };
             var bytes = read(args[3],NationalXml.Limit);
             if (validation)
             {
