@@ -4,18 +4,7 @@ work="$(mktemp -d "$(pwd)/var/api-worker-sandbox.XXXXXXXX")"
 pid=''
 cleanup() { if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi; rm -rf "$work"; }
 trap cleanup EXIT
-mkdir -p "$work/package" "$work/worker"
-cat > "$work/package/schema.xsd" <<'XSD'
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="invoice" type="xs:string"/></xs:schema>
-XSD
-cat > "$work/package/rules.xsl" <<'XSL'
-<xsl:stylesheet version="3.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:svrl="http://purl.oclc.org/dsdl/svrl"><xsl:template match="/"><svrl:schematron-output/></xsl:template></xsl:stylesheet>
-XSL
-schema_hash=$(sha256sum "$work/package/schema.xsd" | cut -d' ' -f1)
-rule_hash=$(sha256sum "$work/package/rules.xsl" | cut -d' ' -f1)
-cat > "$work/package/manifest.json" <<JSON
-{"schemaVersion":1,"standard":"zugferd","version":"1","artifacts":{"schema":{"path":"schema.xsd","sha256":"$schema_hash","source":"https://example.org/schema","license":"test","distribution":"bundled"},"rules":{"path":"rules.xsl","sha256":"$rule_hash","source":"https://example.org/rules","license":"test","distribution":"bundled"}},"profiles":{"test":{"syntax":"CrossIndustryInvoice","documentIdentifiers":["test"],"steps":[{"id":"schema","type":"xsd","artifact":"schema","resultFormat":"schema-diagnostics","onFailure":"stop"},{"id":"rules","type":"xslt","artifact":"rules","resultFormat":"svrl","onFailure":"continue"}]}}}
-JSON
+source tests/Smoke/synthetic-rule-package.sh
 cat > "$work/worker/worker" <<'SH'
 #!/bin/sh
 [ ! -e /etc/passwd ] && [ -z "$EINVOICE_API_KEY" ] || exit 1
@@ -68,21 +57,3 @@ with open(sys.argv[1], encoding='utf-8') as f:
     result=json.load(f)
 assert result['complete'] and result['isValid'], result
 PY
-python3 scripts/check_api_inventory.py "$work/routes.json"
-base="http://127.0.0.1:$port/v1/invoices"
-auth='Authorization: Bearer synthetic-key'
-body='[{"id":"one","xml":"PGludm9pY2UvPg=="},{"id":"two","xml":"PGludm9pY2UvPg=="}]'
-curl -fsS -H "$auth" --json "$body" "$base/validate-batch" > "$work/rows"
-jq -se 'length == 2 and (map(.id) | sort) == ["one","two"] and all(.[]; (.ruleManifestSha256 | length) == 64 and (.sha256 | length) == 64)' "$work/rows"
-submit() { curl -fsS -H "$auth" -H 'Prefer: respond-async' --json "$body" "$base/validate-batch" | jq -er .id; }
-job=$(submit)
-test "$job" = "$(submit)"
-for _ in $(seq 1 80); do
-    code=$(curl -sS -H "$auth" -o "$work/job" -w '%{http_code}' "$base/validation-jobs/$job")
-    if [[ "$code" == 200 ]]; then break; fi
-    test "$code" = 202
-    sleep .25
-done
-test "$code" = 200
-diff <(jq -sS 'sort_by(.index)' "$work/rows") <(jq -sS 'sort_by(.index)' "$work/job")
-test "$(curl -sS -H "$auth" -o /dev/null -w '%{http_code}' --json "${body/two/one}" "$base/validate-batch")" = 400

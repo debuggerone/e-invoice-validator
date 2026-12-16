@@ -60,6 +60,14 @@ jobs:
       - name: Verify hardened Compose configuration
         if: ${{ always() && runner.os == 'Linux' && matrix.framework == 'net10.0' }}
         run: python3 tests/security/test_hardened_compose.py
+      - name: Validate OpenAPI routes and five client transports
+        if: ${{ runner.os == 'Linux' && matrix.framework == 'net10.0' }}
+        run: |
+          python3 scripts/regional_contract.py
+          python3 clients/generate.py
+          git diff --exit-code -- docs/openapi-erp-v1.yaml clients
+          python3 tests/security/test_erp_openapi.py
+          bash tests/Smoke/api-clients.sh
       - name: Bubblewrap isolation smoke
         if: ${{ always() && runner.os == 'Linux' }}
         shell: bash
