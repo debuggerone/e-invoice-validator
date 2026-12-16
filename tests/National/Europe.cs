@@ -74,6 +74,12 @@ internal static class Europe
             var model = invoice with { Seller=Entity(id),Buyer=Entity(recipient),
                 Payment=new("58","NL91ABNA0417164300",null) };
             Save(name,model);
+            if (name == "netherlands")
+            {
+                Save("nlcius",NlCius.Prepare(model));
+                Save("nlcius-cii",NlCius.Prepare(model,true));
+                Save("nlcius-credit",NlCius.Prepare(model with { TypeCode="381",ReferencedInvoiceId="EX-1",DueDate=null,Payment=null }));
+            }
             Save(name+"-credit",model with { TypeCode="381",Syntax=InvoiceSyntax.UblCreditNote,
                 ReferencedInvoiceId="EX-1",DueDate=null,Payment=null });
             check(path.Participant(model.Seller,true)==scheme+":"+id && !path.SupportsEndpoint(scheme,id+"0"),name+" endpoint");

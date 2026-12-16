@@ -96,7 +96,7 @@ jobs:
           dotnet publish src/EInvoice.Cli/EInvoice.Cli.csproj -c Release --no-restore -o "$cli/app" /p:Version="$PACKAGE_VERSION"
           python3 scripts/inventory-nuget-licenses.py --publish "$cli/app" --notices "$cli/licenses"
           mkdir -p "$cli/scripts" "$cli/resources" "$cli/examples" "$cli/schemas" "$cli/docs"
-          cp scripts/prepare-national.py scripts/prepare-poland.py scripts/fetch-rule-packages.py scripts/extract-rule-packages.py scripts/prepare-xrechnung-package.py "$cli/scripts/"
+          cp scripts/prepare-domestic.py scripts/prepare-national.py scripts/prepare-poland.py scripts/fetch-rule-packages.py scripts/extract-rule-packages.py scripts/prepare-xrechnung-package.py "$cli/scripts/"
           cp resources/national-schemas.json resources/rule-packages.lock.json "$cli/resources/"
           cp tests/Conformance/generated/xrechnung-ubl-invoice/positive-complete.xml "$cli/examples/valid-xrechnung.xml"
           cp tests/Examples/invalid-invoice-type.xml "$cli/examples/invalid-invoice-type.xml"

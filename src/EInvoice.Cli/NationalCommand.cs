@@ -41,11 +41,12 @@ internal static class NationalCommand
                 var sdk = new EInvoiceSdk(package.Registry);
                 var (check,output) = await region.ExecuteAsync(operation,bytes,
                     (xml,_) => Task.FromResult(sdk.Validate(xml,package.Version)),options.Contains("--allow-lossy"));
-                Console.WriteLine(JsonSerializer.Serialize(new { valid = check.IsValid, check.Outcome, check.Issues, losses = output?.Losses }));
+                (validation ? Console.Out : Console.Error).WriteLine(JsonSerializer.Serialize(new { valid = check.IsValid, check.Outcome, check.Issues, losses = output?.Losses }));
                 if (!check.IsValid) return check.Outcome == "rejected" ? 2 : 3;
                 if (validation) return 0;
                 if (output?.Content == null) return 2;
-                await File.WriteAllBytesAsync(args[4],output.Content);
+                if (args[4] == "-") await Console.OpenStandardOutput().WriteAsync(output.Content);
+                else await File.WriteAllBytesAsync(args[4],output.Content);
                 return 0;
             }
             NationalInvoice adapter = args[0] switch
