@@ -43,7 +43,10 @@ static int Usage(int exitCode = 64)
     output.WriteLine("  einvoice compare-pdf <invoice.pdf|-> <culture> <qpdf> <verapdf> <pdftotext> <work-directory> [3a|3b|3u] [factur-x|germany]");
     output.WriteLine("  einvoice extract-pdf <invoice.pdf|-> <invoice.xml|-> <qpdf> <verapdf> <work-directory> [3a|3b|3u] [factur-x|germany]");
     output.WriteLine("  einvoice render-html <xml|pdf> <input|-> <output.html|-> [culture] [3a|3b|3u] [factur-x|germany]");
-    output.WriteLine("  einvoice doctor <rule-package-root>");
+    output.WriteLine("  einvoice setup|update <cache> <bundle.zip|https-url> <sha256> <runtime-profile> [...]");
+    output.WriteLine("  einvoice rollback <cache>");
+    output.WriteLine("  einvoice doctor <rule-package-root|cache>");
+    output.WriteLine("  einvoice validate <cache> <invoice.xml> [--version=VERSION]");
     output.WriteLine("  einvoice provision-offline <bundle.zip> <sha256> <new-destination>");
     output.WriteLine("  einvoice offline <installed-assets> <profile-relative-path> <work-directory> <command> [arguments...]");
     output.WriteLine("  einvoice compare-portfolio <old> <new> <file-list> <output> [parallelism max-rejections max-severity-changes max-additions]");
@@ -1657,6 +1660,43 @@ try
     if (args.Length > 0 && args[0] == "offline") args = CliOffline.Resolve(args, LoadOfflinePackage);
     if (args.Length == 1 && (args[0] == "--help" || args[0] == "-h"))
         return Usage(0);
+    if (args.Length >= 2 && (args[0] is "setup" or "update" or "rollback" ||
+        (args[0] is "doctor" or "validate" && File.Exists(Path.Combine(args[1], "rules.lock.json")))))
+    {
+        if (CliSharedRules.ActivationConfigured())
+            throw new InvalidDataException("Use signed activation commands for managed installations.");
+        var cache = new RuleCache(args[1], LoadOfflinePackage);
+        try
+        {
+            if (args.Length >= 5 && args[0] is "setup" or "update")
+                Console.WriteLine(JsonSerializer.Serialize(await cache.InstallAsync(args[2], args[3], args[4..], args[0] == "update")));
+            else if (args.Length == 2 && args[0] == "rollback")
+                Console.WriteLine(JsonSerializer.Serialize(cache.Rollback()));
+            else if (args.Length == 2 && args[0] == "doctor")
+                Console.WriteLine(JsonSerializer.Serialize(cache.Current().Select(x => new
+                {
+                    x.Package.Standard, x.Package.Version, x.Package.ManifestSha256,
+                    profiles = new EInvoiceSdk(x.Package.Registry).AvailableProfileRegistrations
+                })));
+            else if (args[0] == "validate" && (args.Length == 3 || (args.Length == 4 && args[3].StartsWith("--version=", StringComparison.Ordinal))))
+            {
+                var bytes = ReadInput(args[2]);
+                var package = cache.Resolve(bytes, args.Length == 4 ? args[3][10..] : null).Package;
+                var result = new EInvoiceSdk(package.Registry).Validate(bytes, package.Version);
+                Console.WriteLine(JsonSerializer.Serialize(new { package.Version, package.ManifestSha256,
+                    outcome = result.Outcome, result.Issues, guidance = DiagnosticGuidance.Report(result, "en") }));
+                return ValidationExit(result);
+            }
+            else return Usage();
+            return 0;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or InvalidDataException or IOException)
+        {
+            Console.Error.WriteLine(JsonSerializer.Serialize(new { outcome = "incomplete", error = ex.GetType().Name,
+                reason = ex is InvalidDataException ? ex.Message : "Check the pinned bundle, installation directory and licensed assets." }));
+            return 3;
+        }
+    }
     if (args.Length == 4 && args[0] == "provision-offline")
     {
         var installed = OfflineAssetInstaller.Install(args[1], args[2], args[3]);

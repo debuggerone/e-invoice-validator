@@ -52,3 +52,20 @@ einvoice compare-portfolio rules/old rules/new invoices.txt var/migration 2 0 0 
 The last four integers set parallelism (1–8), permitted new rejections, severity changes and new findings. Omit all four for one worker and zero tolerance. Exit 2 means a threshold was exceeded. Exit 3 means the comparison was incomplete, cancelled or empty. Read the exit status of the current invocation before using its summary. The JSON Lines, CSV and HTML reports preserve list order. Repeating a line deliberately counts another document. The summary records replay arguments, package hashes and totals by profile, syntax, change and rule.
 
 Resume with the same command after interruption. Checkpoints apply only to matching input bytes, SDK build and both manifests. Delete checkpoints to force fresh validation. The comparison never activates a package. After signed activation or rollback, call `RulePortfolio.ActivationEvidence(outcome)` to correlate the selected package, authorization scope and sequence with the migration.
+
+### A private offline rule cache
+
+Obtain a permitted [offline bundle](erp-distribution.md), its independent SHA-256 and one or more runtime profile paths. For restricted distributions use the locally prepared bundle. For distributable bundles an HTTPS URL works in place of a local path. Keep the cache private and writable only by the installing account.
+
+```bash
+einvoice setup var/rules ./bundle.zip "$SHA256" profiles/runtime.json
+einvoice doctor var/rules
+einvoice validate var/rules invoice.xml
+einvoice update var/rules ./next.zip "$NEXT_SHA256" profiles/runtime.json
+einvoice validate var/rules invoice.xml --version="$RULE_VERSION"
+einvoice rollback var/rules
+```
+
+The cache verifies package assets and locks manifest digests before switching. Multiple runtime profiles may follow the archive digest. Automatic selection checks syntax, specification, process policy and version. An ambiguous match stops the operation. Rollback rechecks the previous installation and can recover a missing directory from its cached archive. Keep archives and the lock file together. Signed production activation continues to require its own increasing authorization sequence.
+
+For .NET, install `EInvoice.Validator.SDK` and construct `RuleCache` with a trusted package loader. For Docker, mount the selected verified package read-only at the configured rule root and pin its rule version and signed trust inputs. See the [integration guide](erp-json-integration.md).

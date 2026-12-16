@@ -58,6 +58,14 @@ internal static class OfflineAssetCases
             }
             var bundle = Bundle("valid.zip", descriptor);
             var digest = Hash(File.ReadAllBytes(bundle));
+            var cachePath = Path.Combine(parent, "cache");
+            var cache = new RuleCache(cachePath, PortableRulePackage.LoadWithIdentity);
+            var active = cache.InstallAsync(bundle, digest, ["profiles/runtime.json"], false).GetAwaiter().GetResult();
+            if (cache.Current().Single().Package.Version != "1") throw new Exception("Cache activation failed.");
+            cache.InstallAsync("absent.zip", digest, ["profiles/runtime.json"], true).GetAwaiter().GetResult();
+            Directory.Delete(Path.Combine(cachePath, digest), true);
+            if (cache.Rollback().ArchiveSha256 != active.ArchiveSha256 || cache.Current().Count != 1)
+                throw new Exception("Offline cache recovery failed.");
             var destination = Path.Combine(parent, "installed");
             var installed = OfflineAssetInstaller.Install(bundle, digest, destination);
             if (installed.FileCount != files.Count || installed.RulePackages.Single() != "rules/example" ||
