@@ -37,12 +37,15 @@ internal sealed class RomanianSchemas : XmlResolver
         }
         schemas.XmlResolver = this;
         schemas.ValidationEventHandler += (_, error) => throw error.Exception;
-        foreach (var path in new[] { Ubl + "maindoc/UBL-Invoice-2.1.xsd", Ubl + "maindoc/UBL-CreditNote-2.1.xsd",
+        // Preload only the pinned signature schema with its internal DTD. External resolution stays disabled.
+        const string signature = Ubl + "common/UBL-xmldsig-core-schema-2.1.xsd";
+        foreach (var path in new[] { signature, Ubl + "maindoc/UBL-Invoice-2.1.xsd", Ubl + "maindoc/UBL-CreditNote-2.1.xsd",
             Cii + "CrossIndustryInvoice_100pD16B.xsd" })
         {
             string uri = "https://schemas.invalid/" + path;
             using var reader = XmlReader.Create(new MemoryStream(files[uri]), new XmlReaderSettings
-                { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, CloseInput = true }, uri);
+                { DtdProcessing = path == signature ? DtdProcessing.Parse : DtdProcessing.Prohibit,
+                  MaxCharactersFromEntities = 8192, XmlResolver = null, CloseInput = true }, uri);
             schemas.Add(null, reader);
         }
         schemas.Compile();
