@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Build Peppol integrations with shared participant, capability, message and document routing models.</Description>
+    <Description>Model Peppol participants, document types and process identifiers in .NET. Share routing and capability data between discovery and delivery.</Description>
+    <PackageTags>einvoice;invoice;Peppol;routing;identifiers</PackageTags>
   </PropertyGroup>
 </Project>

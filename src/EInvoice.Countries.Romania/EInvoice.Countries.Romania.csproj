@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Read, generate and check Romanian CIUS-RO UBL and CII documents offline. Integrate ERP JSON with field-level loss reports.</Description>
-    <PackageTags>invoice;Romania;ANAF;RoFactura;XML</PackageTags>
+    <Description>Create Romanian CIUS-RO invoices and credit notes in UBL or CII. Check XML, totals and county data before submission to RO e-Factura.</Description>
+    <PackageTags>einvoice;invoice;Romania;CIUS-RO;UBL;CII;e-Factura</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Read and generate Danish Peppol invoices and credit notes with CVR and GLN routing.</Description>
-    <PackageTags>invoice;Denmark;ERP;DanishBilling;XML</PackageTags>
+    <Description>Connect Danish invoicing workflows to OIOUBL 2.1 and Peppol BIS Billing. Read and write documents with CVR and GLN routing identifiers.</Description>
+    <PackageTags>einvoice;invoice;Denmark;OIOUBL;CVR;GLN;Peppol</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Read and generate Norwegian EHF Billing invoices and credit notes with organisation number validation.</Description>
-    <PackageTags>invoice;Norway;ERP;NorwegianBilling;XML</PackageTags>
+    <Description>Read and write Norwegian EHF Billing invoices and credit notes. Check organisation numbers and MVA identifiers before delivery.</Description>
+    <PackageTags>einvoice;invoice;Norway;EHF;MVA;Peppol</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

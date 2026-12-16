@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Integrate readable and hybrid PDF invoices with French electronic invoice validation.</Description>
+    <Description>Compare the readable PDF and embedded invoice XML in French hybrid invoices. Bring document consistency checks into your Factur-X workflow.</Description>
+    <PackageTags>einvoice;invoice;France;PDF;Factur-X;XML</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Countries.France/EInvoice.Countries.France.csproj" />

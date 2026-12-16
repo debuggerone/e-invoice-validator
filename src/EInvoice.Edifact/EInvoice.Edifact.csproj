@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Read, generate and convert EDIFACT INVOIC and ORDERS messages for electronic invoice and purchasing workflows.</Description></PropertyGroup>
+  <PropertyGroup><Description>Bridge EDIFACT and .NET invoice workflows. Read and write INVOIC and ORDERS messages for D96A and D22A and surface mapping losses.</Description>
+    <PackageTags>einvoice;invoice;EDI;EDIFACT;INVOIC;ORDERS;D96A;D22A</PackageTags></PropertyGroup>
   <PropertyGroup><PackageId>EInvoice.Edifact</PackageId></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />

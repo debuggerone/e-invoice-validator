@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Create reusable electronic invoice validation cases and compare structured outcomes in .NET.</Description></PropertyGroup>
+  <PropertyGroup><Description>Catch invoice regressions with reusable .NET test cases. Compare structured validation outcomes against expected findings across rule updates.</Description>
+    <PackageTags>einvoice;invoice;testing;regression;validation</PackageTags></PropertyGroup>
   <ItemGroup><ProjectReference Include="../EInvoice.Validation.Abstractions/EInvoice.Validation.Abstractions.csproj" /></ItemGroup>
 </Project>

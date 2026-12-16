@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Exchange Hungarian NAV Online Számla 3.0 documents through the NAV interface and process responses in your application.</Description>
-    <PackageTags>invoice;Hungary;NAV;OnlineSzamla;XML</PackageTags>
+    <Description>Submit Hungarian Online Számla 3.0 reports to NAV, check transaction status and retrieve invoice data directly from .NET.</Description>
+    <PackageTags>einvoice;invoice;Hungary;NAV;OnlineSzamla;API</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

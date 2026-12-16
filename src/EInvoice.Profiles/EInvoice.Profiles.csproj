@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Organize invoice standards, jurisdictions, profiles and rule versions with an extensible .NET registry.</Description></PropertyGroup>
+  <PropertyGroup><Description>Match invoices to the right standard, country profile and rule version. Register new profiles independently of your application release cycle.</Description>
+    <PackageTags>einvoice;invoice;profiles;EN16931;Peppol;registry</PackageTags></PropertyGroup>
   <ItemGroup><ProjectReference Include="../EInvoice.Validation/EInvoice.Validation.csproj" /></ItemGroup>
 </Project>

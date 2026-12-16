@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Read and generate Belgian Peppol invoices and credit notes with enterprise number checks.</Description>
-    <PackageTags>invoice;Belgium;ERP;BelgianBilling;XML</PackageTags>
+    <Description>Generate and read Belgian Peppol invoices and credit notes. Check KBO/BCE enterprise numbers and participant identifiers using scheme 0208.</Description>
+    <PackageTags>einvoice;invoice;Belgium;Peppol;KBO;BCE;UBL</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

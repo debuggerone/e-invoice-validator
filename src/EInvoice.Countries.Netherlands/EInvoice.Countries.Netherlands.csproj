@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Read and generate Dutch Peppol BIS Billing invoices and credit notes with KVK and OIN routing.</Description>
-    <PackageTags>invoice;Netherlands;ERP;DutchBilling;XML</PackageTags>
+    <Description>Handle Dutch invoices and credit notes with Peppol BIS and NLCIUS. Work with SI-UBL, CII and Dutch KVK and OIN identifiers.</Description>
+    <PackageTags>einvoice;invoice;Netherlands;NLCIUS;SI-UBL;KVK;OIN;Peppol</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

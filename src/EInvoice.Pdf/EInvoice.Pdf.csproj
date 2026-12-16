@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Create and process hybrid PDF invoices with XML embedding, extraction and PDF validation integrations.</Description>
+    <Description>Embed invoice XML in PDF/A-3 and extract it from incoming hybrid invoices. Connect PDF validation to your ZUGFeRD and Factur-X workflows.</Description>
+    <PackageTags>einvoice;invoice;PDF;PDF-A;ZUGFeRD;Factur-X;XML</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />

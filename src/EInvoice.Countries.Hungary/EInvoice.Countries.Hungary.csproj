@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Read, generate and validate Hungarian NAV Online Számla 3.0 XML offline. Integrate ERP JSON with field-level loss reports.</Description>
-    <PackageTags>invoice;Hungary;NAV;OnlineSzamla;XML</PackageTags>
+    <Description>Turn Hungarian ERP data into NAV Online Számla 3.0 reporting XML. Read and validate reports offline and identify unmapped fields.</Description>
+    <PackageTags>einvoice;invoice;Hungary;NAV;OnlineSzamla;XML;ERP</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Read and generate Austrian ebInterface 6.1 invoices and credit memos with order references and offline schema checks.</Description>
-    <PackageTags>invoice;Austria;ERP;EbInterface;XML</PackageTags>
+    <Description>Generate Austrian ebInterface 6.1 invoices and credit memos with order references. Read incoming XML and check it offline against the schema.</Description>
+    <PackageTags>einvoice;invoice;Austria;ebInterface;XML</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

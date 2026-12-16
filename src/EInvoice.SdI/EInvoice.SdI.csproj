@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Exchange Italian FatturaPA FPA12 and FPR12 documents through the SdI interface and process responses in your application.</Description>
-    <PackageTags>invoice;Italy;SdI;FatturaPa;XML</PackageTags>
+    <Description>Send Italian FatturaPA invoices to Sistema di Interscambio and match SdI notifications to the original FPA12 or FPR12 document.</Description>
+    <PackageTags>einvoice;invoice;Italy;SdI;FatturaPA;FPA12;FPR12</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

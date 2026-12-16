@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Build French electronic invoicing workflows with invoice checks, lifecycle messages and transaction and payment reporting.</Description>
+    <Description>Process French Factur-X invoices, check CDAR lifecycle messages and prepare transaction and payment reports from invoice data.</Description>
+    <PackageTags>einvoice;invoice;France;Factur-X;CDAR;e-reporting</PackageTags>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />

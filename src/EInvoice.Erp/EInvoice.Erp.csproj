@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Connect ERP systems to electronic invoicing with versioned invoice JSON and existing-PDF input contracts.</Description></PropertyGroup>
+  <PropertyGroup><Description>Turn ERP exports into invoice data with a versioned JSON v1 contract. Bring an existing PDF into the same invoicing workflow.</Description>
+    <PackageTags>einvoice;invoice;ERP;JSON;integration;PDF</PackageTags></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />
     <Compile Include="../EInvoice.SDK/Invoices/InvoiceJson.cs;../EInvoice.SDK/Invoices/ExistingPdfJson.cs" Link="Invoices/%(Filename)%(Extension)" />

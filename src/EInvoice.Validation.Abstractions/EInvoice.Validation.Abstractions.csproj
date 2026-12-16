@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Build invoice validation integrations with shared diagnostics, input limits and extensible validation contracts.</Description></PropertyGroup>
+  <PropertyGroup><Description>Plug a custom invoice validator into .NET applications using shared contracts for inputs, processing limits and diagnostic results.</Description>
+    <PackageTags>einvoice;invoice;validation;interfaces;diagnostics</PackageTags></PropertyGroup>
   <ItemGroup><Compile Include="../EInvoice.Validation/XmlInputLimits.cs" Link="XmlInputLimits.cs" /></ItemGroup>
 </Project>

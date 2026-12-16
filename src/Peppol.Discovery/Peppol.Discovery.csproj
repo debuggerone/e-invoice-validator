@@ -1,2 +1,3 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Discover Peppol endpoints and manage service metadata with SMP and SML integration for .NET.</Description></PropertyGroup><ItemGroup><ProjectReference Include="../Peppol.Core/Peppol.Core.csproj"/></ItemGroup></Project>
+  <PropertyGroup><Description>Find a recipient’s Peppol endpoint before sending an invoice. Resolve SML and SMP records and check the document types and processes the recipient accepts.</Description>
+    <PackageTags>einvoice;invoice;Peppol;SMP;SML;discovery</PackageTags></PropertyGroup><ItemGroup><ProjectReference Include="../Peppol.Core/Peppol.Core.csproj"/></ItemGroup></Project>

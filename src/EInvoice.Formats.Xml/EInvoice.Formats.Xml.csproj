@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Read, write and convert UBL invoices, UBL credit notes and CII documents with a shared .NET invoice model.</Description></PropertyGroup>
+  <PropertyGroup><Description>Convert UBL invoices and credit notes to UN/CEFACT CII and back. Identify fields that would be lost before accepting a conversion.</Description>
+    <PackageTags>einvoice;invoice;UBL;CII;XML;CreditNote;conversion;EN16931</PackageTags></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../EInvoice.Core/EInvoice.Core.csproj" />
     <Compile Include="../EInvoice.SDK/Invoices/InvoiceXml*.cs;../EInvoice.SDK/Invoices/InvoiceConverter.cs" Link="Invoices/%(Filename)%(Extension)" />

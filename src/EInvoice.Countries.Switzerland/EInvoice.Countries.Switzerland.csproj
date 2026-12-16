@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Read and generate Swiss QR-bill payment slips from ERP data with structured addresses, QR references and multilingual PDF output.</Description>
-    <PackageTags>invoice;Switzerland;ERP;SwissQr;XML</PackageTags>
+    <Description>Create Swiss QR-bill payment parts and receipts from ERP data. Read Swiss QR codes as text, check QR references and render multilingual PDFs.</Description>
+    <PackageTags>einvoice;invoice;Switzerland;QR-bill;QR-IBAN;PDF;SIX</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>

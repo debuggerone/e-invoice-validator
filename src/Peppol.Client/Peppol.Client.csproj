@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><Description>Send and receive Peppol business documents with AS4 transport, validation, message tracking and response handling.</Description></PropertyGroup>
+  <PropertyGroup><Description>Send and receive Peppol documents over AS4. Track messages, handle receipts and connect transport responses to your application.</Description>
+    <PackageTags>einvoice;invoice;Peppol;AS4;messaging;receipts</PackageTags></PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="peppol-g3-authorities.json" LogicalName="Peppol.G3Authorities" />
     <ProjectReference Include="../Peppol.Core/Peppol.Core.csproj" />

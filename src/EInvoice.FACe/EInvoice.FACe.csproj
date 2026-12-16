@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Send Spanish Facturae 3.2.2 documents through FACe and retrieve processing status from your application.</Description>
-    <PackageTags>invoice;Spain;FACe;Facturae;XML</PackageTags>
+    <Description>Submit signed Facturae 3.2.2 invoices to Spain’s FACe public-sector service and follow processing status from your .NET application.</Description>
+    <PackageTags>einvoice;invoice;Spain;FACe;Facturae;API</PackageTags>
     <PackageProjectUrl>https://github.com/debuggerone/e-invoice-validator</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>
