@@ -12,6 +12,14 @@ With `calculate` omitted or `false`, supplied amounts are preserved. With `calcu
 
 For a per-document process boundary, construct `new InvoiceBatchIssuer(isolatedValidator, absolutePackageRoot, ruleVersion, options)`. Each input's `RuleVersion` must equal that host-selected version. Configure `ValidationWorkerOptions` with the trusted worker, rule signature or independently protected unsigned package, timeout and applicable sandbox and OS limits. Set `ExpectedManifestSha256` and `ExpectedEngineIdentity` when the batch must bind to a particular captured rules and engine context. The worker terminates on its own deadline or cancellation; queueing and cleanup add time, and its memory monitoring alone is not a hard process-tree limit. Use a delegated cgroup or Windows Job Object where required. This overload isolates validation, not JSON preparation or the calling SDK process; use a supervised host process with OS limits to bound the entire issuance operation.
 
+## Billing by the hour
+
+For 90 minutes at EUR 90 per hour, send `"quantity": 1.5, "unitCode": "HUR", "unitPrice": 90` on the invoice line. The net amount is EUR 135.00. A value of `1.30` means 78 minutes. JSON numbers and XML decimal values require a decimal point. Convert a localized value such as `1,5` before serialization.
+
+With `calculate: true`, the calculator accepts up to six fractional digits for quantity, unit price and price base. It rounds the resulting line net amount to cents. To bill 20 minutes exactly at an hourly rate, use quantity `20`, unit `MIN`, price base quantity `60` and price base unit `MIN`.
+
+A clock time such as `10:15:30.125Z` represents an instant within a day. Peppol billing rule [UBL-CR-006](https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/UBL-CR-006/) warns about the presence of invoice issue time, regardless of fractional precision.
+
 ## CLI
 
 Provision a separately published validation worker executable and set `EINVOICE_VALIDATION_WORKER` to its absolute path. A portable distribution locates its adjacent worker automatically. For example:

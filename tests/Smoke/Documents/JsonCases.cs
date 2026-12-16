@@ -106,6 +106,35 @@ internal static class JsonCases
         try { _ = ExistingPdfJson.Read(Bytes(envelope.Replace("\"pdf\":\"JVBERg==\"", "\"pdf\":\"JVBERg==\",\"pdf\":\"JVBERg==\"", StringComparison.Ordinal))); }
         catch (JsonException) { duplicateEnvelope = true; }
         check(duplicateEnvelope, "Existing PDF envelope rejects duplicate PDF properties");
-        return 17;
+        return 17 + CheckBilledHours(calculatedCii, check);
+    }
+
+    private static int CheckBilledHours(InvoiceDocument template, Action<bool, string> check)
+    {
+        var count = 0;
+        foreach (var syntax in new[] { InvoiceSyntax.CrossIndustryInvoice, InvoiceSyntax.UblInvoice, InvoiceSyntax.UblCreditNote })
+        {
+            foreach (var (hours, net) in new[] { (1.5m, 135m), (1.125m, 101.25m), (0.333333m, 30m), (0.0005m, 0.05m) })
+            {
+                var invoice = template with
+                {
+                    Syntax = syntax,
+                    TypeCode = syntax == InvoiceSyntax.UblCreditNote ? "381" : "380",
+                    Lines = [template.Lines.Single() with { Quantity = hours }]
+                };
+                var xml = InvoiceJson.PrepareXml(InvoiceJson.Read(Input(invoice, calculate: true)));
+                var line = InvoiceXml.Read(xml).Document!.Lines.Single();
+                check(line.Quantity == hours && line.UnitCode == "HUR" && line.NetAmount == net,
+                    $"{syntax} preserves {hours} billed hours and rounds only the line amount");
+                count++;
+            }
+        }
+
+        var excessive = template with { Lines = [template.Lines.Single() with { Quantity = 0.3333333m }] };
+        var rejected = false;
+        try { _ = InvoiceCalculator.Calculate(excessive); }
+        catch (ArgumentException) { rejected = true; }
+        check(rejected, "Calculation rejects a seventh significant decimal place without rounding hours");
+        return count + 1;
     }
 }

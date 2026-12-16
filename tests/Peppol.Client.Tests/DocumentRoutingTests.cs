@@ -107,4 +107,25 @@ public sealed class DocumentRoutingTests
         Assert.Equal("envelope-1", parsed.OriginalEnvelopeId);
         Assert.Equal("AB", parsed.StatusCode);
     }
+
+    [Theory]
+    [InlineData("10:15:30.5")]
+    [InlineData("10:15:30.125Z")]
+    [InlineData("10:15:30.123456+01:00")]
+    public void ResponseTimesPreserveFractionAndZone(string time)
+    {
+        var party = new MessageLevelParty("0088", "1234567890128");
+        var response = new PeppolMessageLevelResponse("response-2", new DateOnly(2026, 1, 2),
+            party, party, "envelope-1", "AB") { IssueTime = time };
+        Assert.Equal(time, PeppolMessageLevelResponse.Parse(response.Write()).IssueTime);
+
+        var sender = new InvoiceResponseParty("0088", "1234567890128", "Buyer");
+        var receiver = new InvoiceResponseParty("0088", "1234567890128", "Seller");
+        var draft = new InvoiceResponseDraft("response-1", response.IssueDate, sender, receiver, "invoice-1", "AP")
+        {
+            DocumentTypeCode = "380",
+            IssueTime = time
+        };
+        Assert.Equal(time, PeppolInvoiceResponse.Parse(PeppolInvoiceResponseWriter.Write(draft)).IssueTime);
+    }
 }
