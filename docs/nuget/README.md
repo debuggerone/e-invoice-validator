@@ -2,15 +2,16 @@
 
 Use one ID per line for owner `jochenschultz`, repository `debuggerone/e-invoice-validator`, environment `release`. Keep the two workflows separate.
 
-| Workflow | Exact IDs |
+| Workflow | Package selection |
 | --- | --- |
 | `release.yml` | [33 published libraries](release-current.txt) |
+| `release.yml` including future modules | [Paste these 23 entries](release-globs.txt) to fit the 1,000-character field |
 | `release.yml` planning | [52 proposed additions](release-planned.txt) or [combined list of 85](release-with-planned.txt) |
 | `diagnostics.yml` | [Standalone MIT package](diagnostics.txt) |
 
-The planned list includes optional KoSIT compatibility, repair and the next 50 country modules. These names are proposals for advance configuration. They do not reserve names on NuGet.org, grant rights over existing packages or change the release inventory. Only add the combined list if you intend to authorize future IDs. Shared regional routes continue to ship inside EInvoice.Erp until a distinct country package provides its own functionality.
+The planned list includes optional KoSIT compatibility, repair and the next 50 country modules. These names are proposals for advance configuration. They do not reserve names on NuGet.org, grant rights over existing packages or change the release inventory. The 85-ID list is an inventory. It exceeds the policy field limit. To authorize these planned modules use [release-globs.txt](release-globs.txt). It combines 22 exact names with `EInvoice.Countries.*`, covering every current and future package under that prefix, including nested IDs. Keep the diagnostics workflow separate. See [NuGet glob patterns](https://learn.microsoft.com/en-us/nuget/nuget-org/scoped-api-keys#use-glob-patterns). Shared regional routes continue to ship inside EInvoice.Erp until a distinct country package provides its own functionality.
 
-A package must enter the release manifest, pass dependency and compatibility checks and be explicitly selected for a release before publication. No wildcard is needed.
+A package must enter the release manifest, pass dependency and compatibility checks and be explicitly selected for a release before publication. Use the exact current IDs for a policy limited to published modules.
 
 
 ## Proposed country modules
