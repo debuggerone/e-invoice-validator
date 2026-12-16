@@ -69,3 +69,5 @@ A sémákat a `python3 scripts/prepare-national.py var/national --country hungar
 ## Italiano
 
 Scaricare gli schemi con `python3 scripts/prepare-national.py var/national --country italy`. Inviare il JSON v1 a `/v1/invoices/italy/from-json?sequence=00001&regime=RF01` indicando il progressivo e il regime fiscale effettivi. Usare il codice destinatario di sei caratteri per FPA12 o di sette per FPR12. Controllare le eventuali perdite prima della conversione. Per la trasmissione tramite SdICoop occorrono un canale accreditato e un certificato. Conservare il file originale e associare le notifiche all’identificativo SdI e al nome del file.
+
+The published Italian FPR02 example puts `ContattiTrasmittente` after `PECDestinatario`. Both pinned schemas require the reverse order. CI asserts rejection of the original and exercises a separately reordered copy in memory. The upstream file remains unchanged.

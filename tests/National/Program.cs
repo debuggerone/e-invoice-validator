@@ -23,6 +23,17 @@ foreach (var profile in new[]{"FPA","FPR"})
     {
         var name = profile + index + ".xml";
         var sample = Asset(name);
+        // The published FPR02 sample places ContattiTrasmittente after PECDestinatario.
+        if (name == "FPR2.xml")
+        {
+            foreach (var schema in new[] { it, next })
+                Check(schema.Validate(sample).Any(x => x.Contains("ContattiTrasmittente")), "reject legacy FPR02 ordering");
+            var reordered = NationalXml.Parse(sample);
+            var contact = reordered.Descendants("ContattiTrasmittente").Single();
+            contact.Remove();
+            reordered.Descendants("PECDestinatario").Single().AddBeforeSelf(contact);
+            sample = NationalXml.Serialize(reordered);
+        }
         var original = it.ReadNative(sample);
         Check(XNode.DeepEquals(original.Root,it.ReadNative(it.WriteNative(original)).Root),name);
         next.ReadNative(sample);
