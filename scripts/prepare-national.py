@@ -20,9 +20,10 @@ for name, asset in json.loads(manifest.read_text()).items():
     path = args.directory / name
     if path.exists() and hashlib.sha256(path.read_bytes()).hexdigest() == asset["sha256"]:
         continue
+    print("Fetching", name, flush=True)
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(asset["url"], timeout=30) as response:
+            with urllib.request.urlopen(urllib.request.Request(asset["url"], headers={"User-Agent": "EInvoice-Validator/1.1 (+https://github.com/debuggerone/e-invoice-validator)"}), timeout=30) as response:
                 data = response.read(2_000_001)
             break
         except OSError:

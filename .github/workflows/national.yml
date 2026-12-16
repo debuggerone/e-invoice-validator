@@ -21,8 +21,11 @@ jobs:
       - name: Verify official examples, mapping, NAV and SdI protocols
         run: |
           set -euo pipefail
-          python3 scripts/prepare-national.py var/ci/national --examples
-          dotnet run --project tests/National -c Release -- var/ci/national
+          dotnet build tests/National -c Release &
+          build=$!
+          python3 scripts/prepare-national.py var/ci/national --examples || { wait "$build"; exit 1; }
+          wait "$build"
+          dotnet run --project tests/National -c Release --no-build -- var/ci/national
       - name: CLI and authenticated REST
         run: |
           set -euo pipefail

@@ -32,6 +32,15 @@ foreach (var profile in new[]{"FPA","FPR"})
             catch (InvalidDataException) { Console.WriteLine("Passed batch preservation"); }
         }
     }
+var reports = Directory.GetFiles(directory,"hu*.xml");
+Check(reports.Length == 30,"NAV example count");
+var failures = new List<string>();
+foreach (var path in reports.Order())
+{
+    var issues = hu.Validate(File.ReadAllBytes(path));
+    if (issues.Count > 0) failures.Add(Path.GetFileName(path) + ": " + issues.First());
+}
+foreach (var issue in failures) Console.WriteLine(issue);
 var navExample = Asset("hu.xml");
 Check(hu.Read(navExample).Document?.Id == "2021/000123","NAV official example");
 var huModel = new InvoiceDocument
@@ -97,3 +106,5 @@ var notice = sdi.ReadNotification(Asset("receipt.xml"),"111","IT01234567890_1111
 Check(notice.Kind == "RicevutaConsegna","official SdI receipt");
 try { sdi.ReadNotification(Asset("receipt.xml"),"112",notice.FileName); throw new Exception("Wrong receipt accepted"); }
 catch (InvalidDataException) { Console.WriteLine("Passed receipt correlation"); }
+
+Check(failures.Count == 0,"NAV example outcomes");

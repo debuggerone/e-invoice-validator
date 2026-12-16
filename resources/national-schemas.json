@@ -74,5 +74,121 @@
   "receipt.xml": {
     "url": "https://www.fatturapa.gov.it/export/documenti/messaggi/v1.0/IT01234567890_11111_RC_001.xml",
     "sha256": "2cbe633b57592eb78f9dde60290ce7fcba8dfd8f33cb61f1a66c1dae8ce4ba9a"
+  },
+  "hu01.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20devizas%20szamla.xml",
+    "sha256": "7d95ed76e7390b5082592fee5bc98e8ee5ddb87331b31841d943af25d05fcf76"
+  },
+  "hu02.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20devizas%20vegszamla%20tobb%20eloleg%20tetel.xml",
+    "sha256": "a84820d0e3c25a2415aab767c8361a8cf8dacf78e14274c7d5e434301935e94d"
+  },
+  "hu03.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20egyszerusitett%20szamla.xml",
+    "sha256": "9f885d2b29d7affe36f668afdd07a44e201e223d4f94c7fc81b182c90bdf04a2"
+  },
+  "hu04.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20elolegszamla%20egysegar%20nelkul%20.xml",
+    "sha256": "92269a42139b862a6b566069d0c84beacaa29d027533556b4ea30b07c92f0785"
+  },
+  "hu05.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20elolegszamla.xml",
+    "sha256": "d2c0118f83532586a6ff6b9129fd6ef04ab49bacc40f46567a4dc085b647dc50"
+  },
+  "hu06.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20ertekesites%20tobb%20AFA%20tipus.xml",
+    "sha256": "315e105e281b0af371c988239b94d45e08943304d6ac455f41484c83b882ec1d"
+  },
+  "hu07.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20termekertekesites%20AFA%20csoportok%20kozott.xml",
+    "sha256": "f7c4d29843cf9fb53f81872e4284bc10b5c0cbe349e2b5d691f7c16090194245"
+  },
+  "hu08.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20termekertekesites%20maganszemelynek.xml",
+    "sha256": "bdd307786e4ac5d3e2db70dbf31a1d4d1466dc21f1977019b9bc383dae45c7a7"
+  },
+  "hu09.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20termekertekesites%20tetelbol%20adott%20engedmennyel.xml",
+    "sha256": "02af0066ffffe5772e198e89f1d03a041afbae19ceabc104d4e8bf98e15f2f7b"
+  },
+  "hu11.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Belfoldi%20vegszamla.xml",
+    "sha256": "9a96fe789961bdc6c1f6439f179abe00cc7642dd599b4b19c05790cddfe81a73"
+  },
+  "hu12.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Eredeti%20szamla%20modositasokhoz.xml",
+    "sha256": "259b5996a4936621aff00496df7710673a43cc9dfc3298ec81aadf190fd733ab"
+  },
+  "hu13.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Gyujtoszamla%201.xml",
+    "sha256": "0a751855c2a800c39d30a7e388d1a047df85c009d016137b10326a1d79bbdb01"
+  },
+  "hu14.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Gyujtoszamla%202.xml",
+    "sha256": "199207f00bb03218068f025c46ceaeeaa0aebda31bc9d95493d2c506a003322d"
+  },
+  "hu15.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Harmadik%20orszagbeli%20devizas%20szamla.xml",
+    "sha256": "3c42bfaabb2f9d59ee5eeca40f4c985fb78a0b75476233a0400cc94719213b67"
+  },
+  "hu16.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Modositas%20es%20ervenytelenites%201.xml",
+    "sha256": "dc2ef9704c99e11a17152ec5e51d28c1f3e51bdf347c543da08d122016ac4fb2"
+  },
+  "hu17.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Modositas%20es%20ervenytelenites%202.xml",
+    "sha256": "1ceed3a18b0d2e72d6d3fdf46f9d2257f43ed0c017d49ed24696fe34eb1b58f7"
+  },
+  "hu18.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Tagorszagi%20devizas%20szamla.xml",
+    "sha256": "d3dbae884c02f3c745a1917afd04488d759b7691fd9bc39dfdae94b78854d971"
+  },
+  "hu19.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Termekdijas%20szamla.xml",
+    "sha256": "f2de3280ddc1dd9a50b83e93ef16b0d6264d873a6176c8c5374a3b5f00282410"
+  },
+  "hu20.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Teteladatok%20modositasa.xml",
+    "sha256": "0ccfe127eb3b10f5a209ce10800640f151a15c132ac6685582f588869e9e6f3e"
+  },
+  "hu21.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Teves%20termek%20helyesbitese%2020.xml",
+    "sha256": "6f6ed817f9aa1b70f844545e1e5866d208192e73610539a906a2cfce157f1ed3"
+  },
+  "hu22.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Teves%20termek%20helyesbitese%2021.xml",
+    "sha256": "026d40c6671b8b1f6bc1c713bbb5edbe292eaf96d3a147cf094cf8589ed4c0ac"
+  },
+  "hu23.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Teves%20termek%20helyesbitese.xml",
+    "sha256": "78f69a82df22ed077aa33d35922ae06ad5c7c47f9ed5a514ba2b7c7bcd855f68"
+  },
+  "hu24.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Tobb%20szamla%20modositasa%20egy%20okirattal%20alap%201.xml",
+    "sha256": "d9b463f8e16775dc53bfd455576856ed2e08d950ec1daa5fdcf1eb1834accdc2"
+  },
+  "hu25.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Tobb%20szamla%20modositasa%20egy%20okirattal%20alap%202.xml",
+    "sha256": "e9bf4e22630cdeccd631605cc55fb0afdf59b64275c3eba530d0020bf7fd8d9a"
+  },
+  "hu26.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Tobb%20szamla%20modositasa%20egy%20okirattal%20alap%203.xml",
+    "sha256": "b194f03232557f77cd2ee2c2a6d8af0892eeb62d0f37207d352fe85bf47572bb"
+  },
+  "hu27.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Tobb%20szamla%20modositasa%20egy%20okirattal.xml",
+    "sha256": "1298d5384f7abd02a25348c5a0b5d02066c4449ddb013c6afefa419f5c530742"
+  },
+  "hu28.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Tobbszoros%20modositas%201.xml",
+    "sha256": "9adae51c943da800dba377382f986523cff7b9e848fadbf388de5e0c694f0bde"
+  },
+  "hu29.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Tobbszoros%20modositas%202.xml",
+    "sha256": "65174c13e8d68169782ba345202dcc4996fd50e65fc462666431cbf7b6c29038"
+  },
+  "hu30.xml": {
+    "url": "https://raw.githubusercontent.com/nav-gov-hu/Online-Invoice/64bfe2d3091ac138c629ba05f0bb229b968ec494/sample/Data%20sample/Uj%20kozlekedesi%20eszkoz%20export.xml",
+    "sha256": "ed6213ebeaf840a60066dd36e5935f7322c45d23bad85965044f601a9b4aa5af"
   }
 }
