@@ -70,7 +70,9 @@ public sealed class OnlineSzamla : NationalInvoice
                 decimal RowSum(string name, string field) => rows.Sum(r =>
                     (decimal?)r.Element(D + "lineAmountsNormal")!.Element(D + name)?.Element(D + field) ?? 0);
                 Require(RowSum("lineNetAmountData","lineNetAmount") == (decimal)normal.Element(D + "invoiceNetAmount")!, "HU-LINE-NET");
-                Require(RowSum("lineVatData","lineVatAmount") == (decimal)normal.Element(D + "invoiceVatAmount")!, "HU-LINE-VAT");
+                // NAV permits omission of lineVatData. Missing VAT is not a declaration of zero.
+                if (rows.All(row => row.Element(D + "lineAmountsNormal")!.Element(D + "lineVatData") != null))
+                    Require(RowSum("lineVatData","lineVatAmount") == (decimal)normal.Element(D + "invoiceVatAmount")!, "HU-LINE-VAT");
             }
         }
     }

@@ -62,6 +62,17 @@ public sealed class FatturaPa : NationalInvoice
                     Require(Math.Abs(((decimal?)row.Element("Quantita") ?? 1) * (decimal)row.Element("PrezzoUnitario")! -
                         (decimal)row.Element("PrezzoTotale")!) <= 0.01m, "IT-LINE-NET");
             }
+            var general = body.Element("DatiGenerali")!.Element("DatiGeneraliDocumento")!;
+            if (!general.Elements("DatiCassaPrevidenziale").Any() && !general.Elements("ScontoMaggiorazione").Any()
+                && vat.All(t => t.Element("SpeseAccessorie") == null && t.Element("Arrotondamento") == null))
+            {
+                foreach (var group in vat.GroupBy(t => ((decimal)t.Element("AliquotaIVA")!, (string?)t.Element("Natura"))))
+                {
+                    var basis = rows.Where(r => (decimal)r.Element("AliquotaIVA")! == group.Key.Item1 &&
+                        (string?)r.Element("Natura") == group.Key.Item2).Sum(r => (decimal)r.Element("PrezzoTotale")!);
+                    Require(Math.Abs(basis - group.Sum(t => (decimal)t.Element("ImponibileImporto")!)) <= 0.01m, "IT-BASE");
+                }
+            }
             foreach (var tax in vat)
                 Require(Math.Abs(Math.Round((decimal)tax.Element("ImponibileImporto")! * (decimal)tax.Element("AliquotaIVA")! / 100,
                     2, MidpointRounding.AwayFromZero) - (decimal)tax.Element("Imposta")!) <= 0.01m, "IT-VAT");

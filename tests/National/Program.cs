@@ -34,6 +34,17 @@ foreach (var profile in new[]{"FPA","FPR"})
             reordered.Descendants("PECDestinatario").Single().AddBeforeSelf(contact);
             sample = NationalXml.Serialize(reordered);
         }
+        if (profile == "FPR" && index is 2 or 3)
+        {
+            // In both examples the first taxable base is 27, while the two lines total 25.
+            foreach (var schema in new[] { it, next })
+                Check(schema.Validate(sample).SequenceEqual(["IT-BASE"]), name + " taxable base discrepancy");
+            var aligned = NationalXml.Parse(sample);
+            aligned.Descendants("ImponibileImporto").First().Value = "25.00";
+            aligned.Descendants("Imposta").First().Value = "5.50";
+            aligned.Descendants("ImportoPagamento").First().Value = "30.50";
+            sample = NationalXml.Serialize(aligned);
+        }
         var original = it.ReadNative(sample);
         Check(XNode.DeepEquals(original.Root,it.ReadNative(it.WriteNative(original)).Root),name);
         next.ReadNative(sample);
@@ -49,7 +60,14 @@ var failures = new List<string>();
 foreach (var path in reports.Order())
 {
     var issues = hu.Validate(File.ReadAllBytes(path));
-    if (issues.Count > 0) failures.Add(Path.GetFileName(path) + ": " + issues.First());
+    var expected = Path.GetFileName(path) switch
+    {
+        "hu06.xml" or "hu15.xml" or "hu18.xml" or "hu30.xml" => "HU-GROSS",
+        "hu13.xml" or "hu19.xml" => "HU-VAT",
+        _ => null
+    };
+    if (expected == null ? issues.Count != 0 : !issues.SequenceEqual([expected]))
+        failures.Add(Path.GetFileName(path) + ": " + string.Join(", ",issues));
 }
 foreach (var issue in failures) Console.WriteLine(issue);
 var navExample = Asset("hu.xml");
