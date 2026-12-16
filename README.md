@@ -31,6 +31,8 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 **Help wanted** — Independent security reviews are welcome. Choose a component in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) and [report vulnerabilities privately](SECURITY.md).
 
+[European coverage by country](docs/europe-coverage.md) covers national formats, Peppol rules and Swiss integration options.
+
 ## Romania and Spain
 
 [Generate Romanian CIUS-RO and Spanish Facturae invoices](docs/romania-spain.md) from ERP JSON v1, check XML offline and review mapping losses. Add the separate ANAF or FACe client for filing and status queries. These modules target 1.1.
