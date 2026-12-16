@@ -112,3 +112,17 @@ status before using a response: a rule rejection returns 422; unavailable or
 incomplete validation and PDF processing return 503. With `calculate: true`,
 calculation is explicit and refuses to replace already supplied booked amounts.
 For ZUGFeRD PDF setup, use the [hybrid Docker instructions](hybrid-pdf-dependencies.md#docker-compose).
+
+### Validate a portfolio over HTTP
+
+Send at most 256 items and 8,000,000 bytes per request. Each ID must be unique within its batch. Supply the original XML bytes as base64. This example streams results in completion order.
+
+```bash
+jq -n --arg xml "$(base64 < invoice.xml | tr -d '\n')" '[{id:"A-17",xml:$xml}]' |
+  curl -fsSN -H "Authorization: Bearer $EINVOICE_API_KEY" --json @- \
+    http://localhost:8080/v1/invoices/validate-batch
+```
+
+Use the zero-based index and ID to reconcile rows. Only `valid` means acceptance. Separate rejected documents from incomplete validation and technical errors. Retry missing items if the connection ends early. Each result includes a document checksum, version, manifest digest, total finding count and up to 32 rule summaries. Use single-document validation for full diagnostics.
+
+For background work, add `-H 'Prefer: respond-async'` and poll the returned Location with the same bearer token. A 202 means processing continues. A 200 contains the result stream. Identical request bytes and rules reuse a job. Four jobs share the authenticated service, with a ten-minute processing limit and fifteen-minute retention from submission. On 429, wait for a slot. After expiry or restart, resubmit the original request. Keep polling on the same instance.

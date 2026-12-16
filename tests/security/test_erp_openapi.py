@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import unittest
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -18,7 +19,11 @@ class OpenApiContractTests(unittest.TestCase):
         grouped = {'/v1/invoices' + route for route in re.findall(r'invoices\.Map(?:Get|Post)\("(/[^" ]+)"', self.source)}
         documented = re.findall(r'^  (/[^:\n]+):$', self.spec, re.MULTILINE)
         self.assertEqual(len(documented), len(set(documented)), 'duplicate OpenAPI path')
-        self.assertEqual(public | grouped, set(documented))
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        from regional_contract import generated, routes
+        self.assertIn(generated(), self.spec)
+        grouped = {path.replace("{id:guid}", "{id}") for path in grouped}
+        self.assertEqual(public | grouped | {path for path, _ in routes()}, set(documented))
 
     def test_component_and_external_references_exist(self):
         self.assertIn('openapi: 3.1.0', self.spec)

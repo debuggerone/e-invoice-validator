@@ -58,7 +58,7 @@ set -e
 [[ "$status" != 0 && "$status" != 124 ]] && grep -q 'must be an absolute path' "$work/error.log"
 export EINVOICE_VALIDATION_WORKER="$work/worker/worker"
 port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')
-ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet run --project src/EInvoice.Api --no-build >"$work/api.log" 2>&1 &
+EINVOICE_ROUTE_INVENTORY="$work/routes.json" ASPNETCORE_URLS="http://127.0.0.1:$port" dotnet run --project src/EInvoice.Api --no-build >"$work/api.log" 2>&1 &
 pid=$!
 for _ in $(seq 1 100); do if curl --silent --fail "http://127.0.0.1:$port/healthz" >/dev/null; then break; fi; kill -0 "$pid"; sleep 0.1; done
 curl --silent --fail -H 'Authorization: Bearer synthetic-key' -H 'Content-Type: application/xml' --data '<invoice/>' "http://127.0.0.1:$port/v1/invoices/validate" > "$work/result.json"
@@ -68,3 +68,21 @@ with open(sys.argv[1], encoding='utf-8') as f:
     result=json.load(f)
 assert result['complete'] and result['isValid'], result
 PY
+python3 scripts/check_api_inventory.py "$work/routes.json"
+base="http://127.0.0.1:$port/v1/invoices"
+auth='Authorization: Bearer synthetic-key'
+body='[{"id":"one","xml":"PGludm9pY2UvPg=="},{"id":"two","xml":"PGludm9pY2UvPg=="}]'
+curl -fsS -H "$auth" --json "$body" "$base/validate-batch" > "$work/rows"
+jq -se 'length == 2 and (map(.id) | sort) == ["one","two"] and all(.[]; (.ruleManifestSha256 | length) == 64 and (.sha256 | length) == 64)' "$work/rows"
+submit() { curl -fsS -H "$auth" -H 'Prefer: respond-async' --json "$body" "$base/validate-batch" | jq -er .id; }
+job=$(submit)
+test "$job" = "$(submit)"
+for _ in $(seq 1 80); do
+    code=$(curl -sS -H "$auth" -o "$work/job" -w '%{http_code}' "$base/validation-jobs/$job")
+    if [[ "$code" == 200 ]]; then break; fi
+    test "$code" = 202
+    sleep .25
+done
+test "$code" = 200
+diff <(jq -sS 'sort_by(.index)' "$work/rows") <(jq -sS 'sort_by(.index)' "$work/job")
+test "$(curl -sS -H "$auth" -o /dev/null -w '%{http_code}' --json "${body/two/one}" "$base/validate-batch")" = 400

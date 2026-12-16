@@ -110,6 +110,9 @@ public sealed class InvoiceBatchValidator
         return (document, _) => Task.FromResult(validate(document));
     }
 
+    public static InvoiceBatchValidator WithValidation(Func<BatchValidationDocument, CancellationToken, Task<Result>> validate,
+        BatchValidationOptions? options = null) => new(validate, options);
+
     internal InvoiceBatchValidator(Func<BatchValidationDocument, CancellationToken, Task<Result>> validate, BatchValidationOptions? options = null)
     {
         this.validate = validate ?? throw new ArgumentNullException(nameof(validate));

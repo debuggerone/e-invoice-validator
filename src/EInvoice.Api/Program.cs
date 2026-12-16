@@ -380,6 +380,8 @@ if (webhookUrl is not null || webhookKey is not null || webhookDirectory is not 
 else if (maxPendingSetting is not null)
     throw new InvalidOperationException("EINVOICE_WEBHOOK_MAX_PENDING requires a configured webhook outbox.");
 var readiness = new RuleReadiness(packageRoot, ruleVersion, webhookOutbox, ruleTrust, activationManager);
+builder.Services.AddSingleton<ValidationJobs>();
+builder.Services.AddHostedService<ValidationJobs>(sp => sp.GetRequiredService<ValidationJobs>());
 var app = builder.Build();
 var metrics = app.Services.GetRequiredService<ApiMetrics>();
 app.Use(async (HttpContext context, RequestDelegate next) =>
@@ -873,6 +875,27 @@ invoices.MapPost("/france/{operation}", async (HttpRequest request, string opera
     { return Results.BadRequest(new { error = "Invalid French validation request." }); }
 });
 
+invoices.MapPost("/validate-batch", async Task<IResult> (HttpRequest request, ValidationJobs jobs, CancellationToken ct) =>
+{
+    if (!request.HasJsonContentType()) return Results.StatusCode(415);
+    var input = await ReadBoundedAsync(request, ct, 8_000_000);
+    if (input.Error != null) return ProblemFor(input.Error);
+    var active = activationManager?.Capture().Authorization;
+    var version = active?.Version ?? ruleVersion;
+    var digest = active?.ManifestSha256 ?? initialPackage.ManifestSha256;
+    async Task<Result> Verify(BatchValidationDocument doc, CancellationToken token)
+    {
+        if (active != null)
+            return (await activatedValidator!.ValidateWithExpectedContextAsync(doc.Xml, active,
+                ValidationEngineIdentity.Current, token)).Result;
+        return isolatedValidator == null ? sdk.Validate(doc.Xml, version) :
+            await isolatedValidator.ValidateWithExpectedContextAsync(doc.Xml, packageRoot, version, digest,
+                ValidationEngineIdentity.Current, token);
+    }
+    return jobs.Submit(input.Bytes!, version, digest, Verify, request.Headers["Prefer"] == "respond-async");
+});
+invoices.MapGet("/validation-jobs/{id:guid}", (Guid id, ValidationJobs jobs) => jobs.Read(id));
+
 invoices.MapPost("/validate", async (HttpRequest request, bool? explainAmounts, string? language, CancellationToken cancellationToken) =>
 {
     if (!HasXmlContentType(request))
@@ -924,7 +947,7 @@ invoices.MapPost("/validate", async (HttpRequest request, bool? explainAmounts, 
         result.IsValid,
         result.Outcome,
         ruleVersion = usedAuthorization?.Version ?? ruleVersion,
-        ruleManifestSha256 = usedAuthorization?.ManifestSha256,
+        ruleManifestSha256 = usedAuthorization?.ManifestSha256 ?? (isolatedValidator is null ? initialPackage.ManifestSha256 : null),
         ruleActivationSequence = usedAuthorization?.Sequence,
         result.Issues,
         guidance = DiagnosticGuidance.Report(result, language ?? "en"),
@@ -1143,6 +1166,17 @@ invoices.MapPost("/edifact/to-xml", async (HttpRequest request, string target, b
     return result.Succeeded ? Results.Ok(result) : Results.UnprocessableEntity(result);
 });
 
+if (Environment.GetEnvironmentVariable("EINVOICE_ROUTE_INVENTORY") is { Length: > 0 } inventory)
+{
+    var endpoints = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints)
+        .OfType<RouteEndpoint>().SelectMany(endpoint =>
+            (endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? Array.Empty<string>())
+            .Select(method => method + " " + endpoint.RoutePattern.RawText)).Order(StringComparer.Ordinal);
+    File.WriteAllText(inventory, System.Text.Json.JsonSerializer.Serialize(new
+    {
+        endpoints, regions = NationalOptions.RegionNames.Order(StringComparer.Ordinal)
+    }));
+}
 app.Run();
 
 static long ReadWorkerLimit(string variable, long defaultValue, long minimum, long maximum)
