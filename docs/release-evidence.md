@@ -4,6 +4,12 @@
 
 **[1.0.x library LTS](lts-1.0.md)** covers the 17 modules below. The [1.0.0 batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/49614484800) passed all 39 jobs. The [release](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) includes the validation index and rule matrix. The CEN and KoSIT comparisons recorded zero mismatches across 1,140 and 94 cases respectively. Historical benchmark and profile observations use the [0.6.1 validation batch](https://github.com/debuggerone/e-invoice-validator/actions/runs/48981393269) at `e5534b6599a6d42661ae54e20db9d0023e871647`. Independent security reviews are voluntary contributions tracked in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103). Evidence from a different revision cannot approve a candidate.
 
+## 1.3.0 feature release
+
+[All 41 jobs passed](https://github.com/debuggerone/e-invoice-validator/actions/runs/49747525812) on `8f708d08`. The [regional suite](https://github.com/debuggerone/e-invoice-validator/actions/runs/49746960654) validated 218 invoices and credit notes across 39 European and 70 international routes using Peppol BIS Billing 3.1.0. The [50 new markets](international-billing.md#additional-markets-in-130) each contributed a local-currency invoice and a EUR credit note. The separate [18-profile matrix](../website/evidence/v1.3.0.json) retains its 3.0.22 Peppol corpus and records zero unresolved entries. CEN and KoSIT comparisons recorded zero differences across 1,140 and 94 cases respectively.
+
+[Time and quantity regression tests](https://github.com/debuggerone/e-invoice-validator/actions/runs/49742978464) cover fractional hours, price bases in minutes, issue times and invalid decimal separators on invoices, negative invoices and credit notes for both Peppol versions.
+
 ## 1.2.0 feature release
 
 [All 41 jobs passed](https://github.com/debuggerone/e-invoice-validator/actions/runs/49737067534) on `99631ffc`. The [35 libraries](nuget/release-current.txt) include standalone KoSIT assessments and UBL repair. [Diagnostics 0.2.0](https://github.com/debuggerone/e-invoice-validator/actions/runs/49738609145) follows the independent MIT release process.
@@ -115,17 +121,17 @@ Archive a row per package × profile/edition × platform with commit, artifact d
 
 The [versioned dashboard](https://debuggerone.github.io/e-invoice-validator/evidence/) exposes aggregate JSON and HTML for each recorded release. Each snapshot identifies the commit and workflow run, source digests, rule versions, platform jobs, coverage categories, reference differences and paired benchmark summaries. Results for unrecorded commits remain available in Actions while their artifacts are retained.
 
-Use the successful validation batch for the release tag. The v1.2.0 example below captures all inputs under the ignored `var/` directory. Run the publication command once for a new version. To regenerate an existing release independently, use a fresh output directory with a copy of the scripts. The publisher refuses to replace an existing JSON snapshot.
+Use the successful validation batch for the release tag. The v1.3.0 example below captures all inputs under the ignored `var/` directory. Run the publication command once for a new version. To regenerate an existing release independently, use a fresh output directory with a copy of the scripts. The publisher refuses to replace an existing JSON snapshot.
 
 ```bash
-run=49737067534
+run=49747525812
 out=var/evidence/$run
 mkdir -p "$out/cen"
 gh run view "$run" --json name,headSha,conclusion,jobs,url,databaseId > "$out/run.json"
 gh run download "$run" -n cen-official-rule-comparison -D "$out/cen"
 gh run download "$run" -p 'performance-native-raw-*' -p 'performance-external-*' \
   -p 'native-rule-witnesses-*' -p 'kosit-reference-comparison' -p 'conformance-matrix' -D "$out"
-python3 scripts/publish_evidence.py v1.2.0 "$out" "$out/conformance-matrix/conformance-matrix.json"
+python3 scripts/publish_evidence.py v1.3.0 "$out" "$out/conformance-matrix/conformance-matrix.json"
 python3 scripts/render_evidence.py
 ```
 
