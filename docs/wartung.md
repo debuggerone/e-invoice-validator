@@ -2,7 +2,9 @@
 
 [Technische Referenz auf Englisch](lts.md) · [Paket- und Plattformmatrix](release-evidence.md) · [Schnittstellen](api-compatibility.md)
 
-**Aktueller Stand.** Mit Veröffentlichung von 1.0.0 gilt für alle 17 NuGet-Pakete die [60-monatige LTS-Zusage](lts-1.0.md) vom 15. Dezember 2026 bis einschließlich 14. Dezember 2031 (UTC). debuggerone übernimmt allein Pflege, Kosten, Regelupdates und Sicherheitsfristen. Bei Abwesenheit organisiert der Maintainer die Vertretung. Serverbetrieb und garantierte Leistungswerte sind ausgenommen. GitHub signiert die Herkunftsnachweise. Unabhängige Sicherheitsprüfungen sind freiwillig und keine Voraussetzung für eine stabile Version oder LTS. Wer mitprüfen möchte, findet in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) Hinweise zum Vorgehen.
+**Aktueller Stand.** Mit Veröffentlichung von 1.0.0 gilt ausschließlich für die 17 ursprünglichen NuGet-Pakete der Linie 1.0.x die [60-monatige LTS-Zusage](lts-1.0.md) vom 15. Dezember 2026 bis einschließlich 14. Dezember 2031 (UTC). debuggerone übernimmt allein Pflege, Kosten, Regelupdates und Sicherheitsfristen. Bei Abwesenheit organisiert der Maintainer die Vertretung. Serverbetrieb und garantierte Leistungswerte sind ausgenommen. GitHub signiert die Herkunftsnachweise. Unabhängige Sicherheitsprüfungen sind freiwillig und keine Voraussetzung für eine stabile Version oder LTS. Wer mitprüfen möchte, findet in [#103](https://github.com/debuggerone/e-invoice-validator/issues/103) Hinweise zum Vorgehen.
+
+Die [Freigabe von 1.3.0](https://github.com/debuggerone/e-invoice-validator/issues/126#issuecomment-7763535636) umfasst 35 NuGet-Bibliotheken und das Docker-Image zur Selbstinstallation. Diese Feature-Veröffentlichung erweitert die bestehende LTS-Zusage nicht und begründet keine neue LTS-Laufzeit. Eine Serverbereitstellung ist nicht freigegeben.
 
 ## Einbindung und Fehlerbehandlung
 
@@ -40,7 +42,7 @@ Eine ausdrücklich benannte LTS-Linie erhält sicherheitsrelevante und kritische
 
 ## Paketgrenzen und Architektur
 
-Jedes Paket hat einen eigenen öffentlichen Vertrag. Derzeit werden die 17 Pakete gemeinsam versioniert. Die [Abhängigkeiten](architecture.md#v060-package-boundaries) beschreiben die direkt benötigten Module. Ein Wechsel einer öffentlich sichtbaren Abhängigkeit kann auch den Vertrag des aufrufenden Moduls ändern. Getrennte Veröffentlichung setzt geprüfte minimale und aktuelle Paketkombinationen voraus.
+Jedes Paket hat einen eigenen öffentlichen Vertrag. Mit 1.3.0 werden die [35 NuGet-Bibliotheken](nuget/release-current.txt) als koordinierter Paketsatz gemeinsam versioniert. Die LTS-Zusage bleibt auf die ursprünglichen 17 Bibliotheken der Linie 1.0.x beschränkt. Die MIT-lizenzierte Bibliothek [EInvoice.Diagnostics](../diagnostics/README.md) wird unabhängig versioniert und veröffentlicht. Die [Abhängigkeiten](architecture.md#v060-package-boundaries) beschreiben die direkt benötigten Module. Ein Wechsel einer öffentlich sichtbaren Abhängigkeit kann auch den Vertrag des aufrufenden Moduls ändern. Getrennte Veröffentlichung setzt geprüfte minimale und aktuelle Paketkombinationen voraus.
 
 | Einsatz | Einstieg | Betrieb |
 | --- | --- | --- |

@@ -2,7 +2,9 @@
 
 [Deutsch](wartung.md) · [Evidence and module matrix](release-evidence.md) · [Public contracts](api-compatibility.md) · [Release procedure](release.md)
 
-**Current status.** The [1.0.x designation](lts-1.0.md) covers all 17 NuGet packages for 60 months from publication. This policy defines the conditions for designation. A candidate, a passing test run and a major version number each carry no support entitlement on their own.
+**Current status.** The [1.0.x designation](lts-1.0.md) covers only the 17 original NuGet packages on the 1.0.x line for 60 months from publication. This policy defines the conditions for designation. A candidate, a passing test run and a major version number each carry no support entitlement on their own.
+
+The [1.3.0 feature release](https://github.com/debuggerone/e-invoice-validator/issues/126#issuecomment-7763535636) ships 35 NuGet libraries as a coordinated set and the Docker image for self-hosting. It neither extends the existing LTS designation nor starts a new LTS term. No server deployment is approved. The [MIT diagnostics library](../diagnostics/README.md) is versioned and released independently.
 
 ## Designating a release
 

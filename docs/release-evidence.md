@@ -6,6 +6,8 @@
 
 ## 1.3.0 feature release
 
+The [release decision of 16 December 2026](https://github.com/debuggerone/e-invoice-validator/issues/126#issuecomment-7763535636) approves 35 NuGet libraries and the Docker image for self-hosting on commit `8f708d08a261250fc28ffc5afc1734374c685be4`. The existing LTS term applies only to the 17 original libraries on 1.0.x. No server deployment or new LTS term is approved. The maintenance and exception scope is carried forward from 1.2.0. See the [package inventory](nuget/release-current.txt), [container attestation](https://github.com/debuggerone/e-invoice-validator/attestations/82099062) and [container archive](https://github.com/debuggerone/e-invoice-validator/actions/runs/49749407505).
+
 [All 41 jobs passed](https://github.com/debuggerone/e-invoice-validator/actions/runs/49747525812) on `8f708d08`. The [regional suite](https://github.com/debuggerone/e-invoice-validator/actions/runs/49746960654) validated 218 invoices and credit notes across 39 European and 70 international routes using Peppol BIS Billing 3.1.0. The [50 new markets](international-billing.md#additional-markets-in-130) each contributed a local-currency invoice and a EUR credit note. The separate [18-profile matrix](../website/evidence/v1.3.0.json) retains its 3.0.22 Peppol corpus and records zero unresolved entries. CEN and KoSIT comparisons recorded zero differences across 1,140 and 94 cases respectively.
 
 [Time and quantity regression tests](https://github.com/debuggerone/e-invoice-validator/actions/runs/49742978464) cover fractional hours, price bases in minutes, issue times and invalid decimal separators on invoices, negative invoices and credit notes for both Peppol versions.
@@ -22,7 +24,7 @@ The [package graph](../resources/compatibility/packages.json) adds 11 country li
 
 ## Package scope
 
-All rows target net10.0 and net11.0. LTS denotes library maintenance. The final column identifies additional qualification work beyond that commitment. Qualify every direct and transitive runtime dependency before designating a row. Package IDs below omit the EInvoice prefix for readability. The [machine-readable graph](../resources/compatibility/packages.json) includes external dependency floors and baseline hashes.
+All rows target net10.0 and net11.0. LTS denotes library maintenance on the 1.0.x line only. This table lists the original 17 libraries, not the full 35-library feature-release inventory. The final column identifies additional qualification work beyond that commitment. Qualify every direct and transitive runtime dependency before designating a row. Package IDs below omit the EInvoice prefix for readability. The [machine-readable graph](../resources/compatibility/packages.json) includes external dependency floors and baseline hashes.
 
 | Module | Maturity | Direct dependencies | Additional evidence required |
 | --- | --- | --- | --- |

@@ -8,7 +8,7 @@ The designation takes effect only upon publication of the final 1.0.0 release. P
 
 ## Coverage
 
-All 17 NuGet IDs in the [module matrix](release-evidence.md#package-scope) are covered, including their public contracts and dependency compatibility. Distribution uses NuGet.org and GitHub Releases. GitHub signs the provenance of the release assets. No separate NuGet author signature is claimed.
+All 17 original NuGet IDs in the [module matrix](release-evidence.md#package-scope) are covered on the 1.0.x line only, including their public contracts and dependency compatibility. Distribution uses NuGet.org and GitHub Releases. GitHub signs the provenance of the release assets. No separate NuGet author signature is claimed. The [1.3.0 feature release](https://github.com/debuggerone/e-invoice-validator/issues/126#issuecomment-7763535636) does not extend this designation to later release lines or additional package IDs and does not change the original term.
 
 The supported rule scope is the [documented EN 16931, XRechnung, ZUGFeRD and Peppol BIS profiles](release-evidence.md#profile-evidence), [PINT editions](pint-profiles.md) and [French flows](france-lts.md) within their documented boundaries. EDIFACT support follows the documented INVOIC and ORDERS subsets. Other profiles and partner customizations require a separate scope decision.
 
