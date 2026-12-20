@@ -16,7 +16,7 @@ E-Invoice Validator is an e-invoicing platform for validation, invoice generatio
 
 The diagram shows the platform's integration paths, components and formats. Availability and coverage depend on the release and selected rule packages; see the [roadmap](#project-roadmap) and [formats and integrations](#formats-and-integrations).
 
-**[1.0.x LTS](docs/lts-1.0.md)** covers the 17 original NuGet packages on .NET 10 and 11 through 14 December 2031. The library commitment includes security updates, critical fixes and regulatory maintenance. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases) include signed provenance, checksums and validation evidence.
+**[1.0.x LTS](docs/lts-1.0.md)** covers the 17 original NuGet packages on .NET 10 and 11 through 14 December 2031. The library commitment includes security updates, critical fixes and regulatory maintenance. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases) include signed provenance, checksums and validation evidence. The [1.3.0 feature release](https://github.com/debuggerone/e-invoice-validator/issues/126#issuecomment-7763535636) includes 35 NuGet libraries and the Docker image for self-hosting; it neither extends the 1.0.x designation nor starts a new LTS term. No server deployment is approved.
 
 **Planning an upgrade?** Start with [API compatibility and migration](docs/api-compatibility.md), [platform and profile evidence](docs/release-evidence.md) and [maintenance and LTS](docs/lts.md) · [Betrieb und Wartung auf Deutsch](docs/wartung.md). For LTS deployments use the latest patch on the 1.0.x line.
 
@@ -36,7 +36,7 @@ The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidenc
 
 | Release | Highlights |
 | --- | --- |
-| [1.3.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.3.0) | 50 additional cross-border markets, local business identifiers, IBAN checks and settlement diagnostics |
+| [1.3.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.3.0) | 35 NuGet packages, 50 additional cross-border markets, local business identifiers, IBAN checks and settlement diagnostics |
 | [1.2.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.2.0) | 35 NuGet packages, KoSIT assessments, reviewable UBL corrections, portfolio comparisons and expanded ERP routing |
 | [1.1.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.1.0) | 33 NuGet packages with 11 new country integrations, Swiss QR payments and dedicated government clients |
 | [1.0.0 LTS](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) | 17 NuGet libraries with 60 months of security fixes, critical fixes and updates to supported standards, catalogues and code lists |
@@ -161,7 +161,7 @@ gh release download --repo debuggerone/e-invoice-validator \
 dotnet restore --source ./var/nuget-feed --source https://api.nuget.org/v3/index.json
 ```
 
-NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. The policy authorizes the 17 package IDs released in v0.6.0. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
+NuGet.org publisher `jochenschultz` uses the `e-invoice-validator-release` trusted publishing policy. The original policy covered the 17 package IDs released in v0.6.0; see the [35-package release inventory](docs/nuget/release-current.txt) and the release procedure for subsequent package additions. The workflow requires a successful validation batch for the tagged commit before publishing. [Release procedure](docs/release.md) · [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases)
 
 ## Use it in C#
 
