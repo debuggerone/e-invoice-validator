@@ -1,8 +1,6 @@
 using System.Text.Json;
 using EInvoice.SDK;
 using EInvoice.SDK.Provisioning;
-using EInvoice.SDK.Persistence;
-using EInvoice.SDK.RuleUpdates;
 using EInvoice.Validation;
 using static IssuanceContext;
 

@@ -1,6 +1,4 @@
 using EInvoice.SDK.Hybrid;
-using EInvoice.SDK.RuleUpdates;
-using EInvoice.SDK.France;
 
 internal static class PresentationOptions
 {

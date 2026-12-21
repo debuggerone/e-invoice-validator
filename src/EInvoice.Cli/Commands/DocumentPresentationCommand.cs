@@ -2,7 +2,6 @@ using System.Text.Json;
 using System.Globalization;
 using EInvoice.SDK.Hybrid;
 using EInvoice.SDK.Rendering;
-using EInvoice.SDK.RuleUpdates;
 using static CliFiles;
 
 internal static class DocumentPresentationCommand

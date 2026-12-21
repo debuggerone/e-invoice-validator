@@ -1,7 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EInvoice.SDK.Edifact;
-using EInvoice.SDK.RuleUpdates;
 using EInvoice.Validation;
 using static CliOutput;
 using static CliFiles;

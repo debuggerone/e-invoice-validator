@@ -2,6 +2,26 @@
 
 Download `einvoice-cli.tar.gz` and `SHA256SUMS` from the same GitHub release. Check the release provenance or signature using the release notes, and verify the checksum before extracting. The archive is framework-dependent: install the .NET 10 runtime and Python 3.11 or newer. Rule assets are fetched separately from their upstream publishers; their applicable licenses and notices remain in the downloaded packages.
 
+## Discover available countries
+
+From the extracted archive, run these commands without downloading rules.
+
+```bash
+dotnet app/EInvoice.Cli.dll countries
+dotnet app/EInvoice.Cli.dll countries FI
+dotnet app/EInvoice.Cli.dll countries france
+dotnet app/EInvoice.Cli.dll countries --json
+```
+
+Two-letter searches match the country code exactly. Longer searches match
+part of the name. The JSON array contains `code`, `country` and `command`.
+Replace `einvoice` in text examples with `dotnet app/EInvoice.Cli.dll` and
+supply the indicated rule package or schema directory. Each row describes
+a route. A country can have multiple routes, for example Denmark with
+Peppol BIS Billing and OIOUBL.
+
+## Validate an XRechnung
+
 From the extracted archive's directory:
 
 ```bash

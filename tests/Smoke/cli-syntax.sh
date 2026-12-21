@@ -5,6 +5,8 @@ trap 'echo "CLI smoke failed at line $LINENO" >&2' ERR
 python3 tests/Smoke/cli-routing.py "$(command -v dotnet)" "$PWD/src/EInvoice.Cli/bin/Debug/${EInvoiceTargetFramework:-net10.0}/EInvoice.Cli.dll"
 python3 tests/Smoke/France/french-external-evidence-cli.py "$(command -v dotnet)" "$PWD/src/EInvoice.Cli/bin/Debug/${EInvoiceTargetFramework:-net10.0}/EInvoice.Cli.dll"
 
+python3 tests/Smoke/erp-offline-cli.py "$PWD/src/EInvoice.Cli/bin/Debug/${EInvoiceTargetFramework:-net10.0}/EInvoice.Cli.dll"
+
 # Numeric enum values are not part of the CLI contract, including defined values.
 for target in 0 999; do
     status=0

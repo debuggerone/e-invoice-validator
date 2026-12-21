@@ -1,6 +1,5 @@
 using System.Text.Json;
 using EInvoice.SDK;
-using EInvoice.SDK.RuleUpdates;
 using static CliOutput;
 using static CliFiles;
 using static IssuanceContext;

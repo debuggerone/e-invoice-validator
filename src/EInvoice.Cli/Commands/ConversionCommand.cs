@@ -1,6 +1,5 @@
 using System.Text.Json;
 using EInvoice.SDK.Invoices;
-using EInvoice.SDK.RuleUpdates;
 using EInvoice.SDK.France;
 using EInvoice.Validation;
 using static CliOutput;

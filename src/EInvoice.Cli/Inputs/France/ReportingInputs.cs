@@ -1,8 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Globalization;
-using EInvoice.SDK.Persistence;
-using EInvoice.SDK.RuleUpdates;
 using EInvoice.SDK.France;
 using static CliFiles;
 

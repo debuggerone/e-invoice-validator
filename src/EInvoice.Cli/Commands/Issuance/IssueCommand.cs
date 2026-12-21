@@ -2,7 +2,6 @@ using System.Text.Json;
 using EInvoice.SDK.Invoices;
 using EInvoice.SDK.Hybrid;
 using EInvoice.SDK.Persistence;
-using EInvoice.SDK.RuleUpdates;
 using EInvoice.Validation;
 using static CliOutput;
 using static CliFiles;
@@ -45,50 +44,50 @@ internal static class IssueCommand
             }
             var issued = await CliIdempotency.ExecuteAsync(fingerprint, async () =>
             {
-            var worker = ValidationWorker();
-            if (string.IsNullOrWhiteSpace(worker) || !Path.IsPathFullyQualified(worker) || !File.Exists(worker))
-                throw new InvalidDataException("EINVOICE_VALIDATION_WORKER must identify an available absolute worker executable.");
-            var xml = InvoiceJson.PrepareXml(InvoiceJson.Read(json));
-            var result = await CliValidateIssuanceAsync(worker, args[1], args[2], xml, context);
-            if (!result.IsValid)
-            {
-                return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues }), ValidationExit(result));
-            }
-            byte[] output = xml;
-            if (args[0] == "issue-pdf")
-            {
-                var presentation = CliPresentation(args);
-                var writer = PdfTools.Generated(args).Writer(xml, result);
-                var generated = InvoiceIssuer.IssueValidated(xml, result, new HybridInvoiceGenerator(writer), args[5], icc!, font!,
-                    presentation.Culture, presentation.Design);
-                if (!generated.Succeeded)
+                var worker = ValidationWorker();
+                if (string.IsNullOrWhiteSpace(worker) || !Path.IsPathFullyQualified(worker) || !File.Exists(worker))
+                    throw new InvalidDataException("EINVOICE_VALIDATION_WORKER must identify an available absolute worker executable.");
+                var xml = InvoiceJson.PrepareXml(InvoiceJson.Read(json));
+                var result = await CliValidateIssuanceAsync(worker, args[1], args[2], xml, context);
+                if (!result.IsValid)
                 {
-                    return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", generated.Issues }), 3);
+                    return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues }), ValidationExit(result));
                 }
-                output = generated.Pdf!;
-            }
-            if (args[0] == "issue-existing-pdf")
-            {
-                var tools = PdfTools.Existing(args);
-                var (converter, writer) = tools.ExistingWriter(xml, result, icc!);
-                var generated = new ExistingPdfHybridIssuer(converter, writer).Issue(sourcePdf!, xml, args[6]);
-                if (!generated.Succeeded)
+                byte[] output = xml;
+                if (args[0] == "issue-pdf")
                 {
-                    return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", generated.Issues }), 3);
+                    var presentation = CliPresentation(args);
+                    var writer = PdfTools.Generated(args).Writer(xml, result);
+                    var generated = InvoiceIssuer.IssueValidated(xml, result, new HybridInvoiceGenerator(writer), args[5], icc!, font!,
+                        presentation.Culture, presentation.Design);
+                    if (!generated.Succeeded)
+                    {
+                        return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", generated.Issues }), 3);
+                    }
+                    output = generated.Pdf!;
                 }
-                output = generated.Pdf!;
-            }
-            if (args[0] == "embed-pdf")
-            {
-                var writer = PdfTools.Embedded(args).Writer(xml, result);
-                var embedded = writer.Write(sourcePdf!, xml, args[6]);
-                if (!embedded.Succeeded)
+                if (args[0] == "issue-existing-pdf")
                 {
-                    return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", embedded.Issues }), 3);
+                    var tools = PdfTools.Existing(args);
+                    var (converter, writer) = tools.ExistingWriter(xml, result, icc!);
+                    var generated = new ExistingPdfHybridIssuer(converter, writer).Issue(sourcePdf!, xml, args[6]);
+                    if (!generated.Succeeded)
+                    {
+                        return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", generated.Issues }), 3);
+                    }
+                    output = generated.Pdf!;
                 }
-                output = embedded.Pdf!;
-            }
-            return new CliIssueArtifact(output, JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues }), 0);
+                if (args[0] == "embed-pdf")
+                {
+                    var writer = PdfTools.Embedded(args).Writer(xml, result);
+                    var embedded = writer.Write(sourcePdf!, xml, args[6]);
+                    if (!embedded.Succeeded)
+                    {
+                        return new CliIssueArtifact(null, JsonSerializer.Serialize(new { outcome = "incomplete", embedded.Issues }), 3);
+                    }
+                    output = embedded.Pdf!;
+                }
+                return new CliIssueArtifact(output, JsonSerializer.Serialize(new { outcome = result.Outcome, result.Complete, result.Issues }), 0);
             }, shared: shared, checkContext: shared ? () =>
             {
                 if (CliSharedContext(args[1], args[2]) != context) throw new InvalidOperationException("Shared validation context changed.");

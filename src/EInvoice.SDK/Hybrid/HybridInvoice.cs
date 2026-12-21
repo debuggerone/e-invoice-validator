@@ -115,7 +115,9 @@ public sealed class HybridInvoiceReader
                 return Failure("Associated-file relationship is not supported for the declared hybrid profile.");
             var pdfa = validator.Validate((byte[])snapshot.Clone());
             if (!pdfa.Complete || !pdfa.IsConformant)
-                return new(null, null, pdfa, [new Issue("pdfa", "error", "Independent PDF/A validation failed or was incomplete.")]);
+                return new(null, null, pdfa, [new Issue("pdfa", "error", pdfa.Complete
+                    ? "The PDF failed independent PDF/A validation."
+                    : "Independent PDF/A validation is unavailable or incomplete.")]);
             return new(xml, invoice.Document, pdfa, Array.Empty<Issue>())
             {
                 Metadata = contents.Metadata

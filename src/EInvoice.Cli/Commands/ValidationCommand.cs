@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using EInvoice.SDK;
 using EInvoice.SDK.Invoices;
 using EInvoice.SDK.RuleUpdates;
-using EInvoice.SDK.France;
 using EInvoice.Validation;
 using static CliOutput;
 using static CliFiles;

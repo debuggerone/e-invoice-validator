@@ -48,7 +48,10 @@ internal static class ManagedRoundTrip
         }
 
         Reject(() => backend.Embed(embedded, xml, "MINIMUM", limits));
-        Reject(() => backend.Read(Replace(embedded, "/AF [8 0 R]", "/AF [8 8 R]"), limits));
+        // Preserve the xref offsets while introducing a second association with the same invoice.
+        const string association = "/AF [8 0 R] /Names << /EmbeddedFiles << /Names [";
+        var duplicate = "/AF[8 0 R 8 0 R]/Names<</EmbeddedFiles<</Names[";
+        Reject(() => backend.Read(Replace(embedded, association, duplicate.PadRight(association.Length)), limits));
         Reject(() => backend.Read(Replace(embedded, "fx:DocumentType", "fx:DocumentTypX"), limits));
         Reject(() => backend.Read(embedded, limits with { MaxAttachmentBytes = xml.Length - 1 }));
         Reject(() => backend.Read(embedded, limits with { MaxTotalAttachmentBytes = xml.Length - 1 }));

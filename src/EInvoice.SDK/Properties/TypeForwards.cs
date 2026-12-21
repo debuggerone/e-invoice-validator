@@ -412,6 +412,8 @@ using System.Runtime.CompilerServices;
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Hybrid.IPdfA3Converter))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Hybrid.IPdfAValidator))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Hybrid.IPdfLayoutVerifier))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Hybrid.InProcessPdfAValidator))]
+[assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Hybrid.ManagedHybridPdf))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Hybrid.PdfA3Level))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Hybrid.PdfA3TemplateGenerator))]
 [assembly: TypeForwardedTo(typeof(global::EInvoice.SDK.Hybrid.PdfAValidationResult))]

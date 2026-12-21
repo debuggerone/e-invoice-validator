@@ -18,6 +18,7 @@ assert len(routes) > 150
 for code, target in [('FR', 'france-'), ('DE', 'validate '), ('IT', 'italy '), ('PL', 'poland '),
                      ('FI', 'finland '), ('DK', 'oioubl '), ('JP', 'validate ')]:
     rows = json.loads(invoke(0, 'countries', code, '--json').stdout)
+    assert all(r["code"] == code for r in rows), rows
     assert any(r['code'] == code and r['command'].startswith(target) for r in rows), rows
 assert invoke(64, 'countries', 'unknown-country').stderr
 assert not invoke(64, 'offline').stdout

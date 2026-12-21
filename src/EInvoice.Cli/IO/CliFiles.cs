@@ -1,6 +1,4 @@
 using System.Globalization;
-using EInvoice.SDK.Persistence;
-using EInvoice.SDK.RuleUpdates;
 using EInvoice.Validation;
 
 internal static class CliFiles
