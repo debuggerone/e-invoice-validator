@@ -100,6 +100,22 @@ with tempfile.TemporaryDirectory(prefix='fr-evidence-cli-', dir='var') as tempor
     paris_path.write_text(json.dumps({'message': True, 'status': True}))
     def cdar_run(*options):
         return run('france-1.5-cdar', package, cdar_path, '--public-platform', '--manifest-sha256=' + manifest_hash, '--status-time-context=' + str(time_path), '--paris-timestamps=' + str(paris_path), *options)[1]
+    reference = root / 'reference.json'
+    def check_reference(data):
+        reference.write_text(data, encoding='utf-8')
+        return run('france-1.5-cdar', package, cdar_path, '--public-platform',
+                   '--manifest-sha256=' + manifest_hash, '--status-subject=invoice',
+                   '--reference-context=' + str(reference))
+
+    valid = json.dumps({'inputSha256': digest(cdar), 'subject': 'Invoice', 'references': {'1': {'identifier': 'INV'}}})
+    assert 'Issues' in check_reference(valid.ljust(1_000_000))[1]
+    for malformed in [valid.replace('"1":', '"01":'), valid.replace('"1":', '"0":'),
+                      valid.replace('"identifier":', '"identifier":"A","identifier":'),
+                      '[]', 'null', 'true', '1', '"bad"', valid.ljust(1_000_001)]:
+        code, result = check_reference(malformed)
+        assert code == 3 and result == {'outcome': 'incomplete', 'error': 'InvalidDataException'}, result
+    code, result = check_reference('{"a":' + '[' * 8 + '0' + ']' * 8 + '}')
+    assert code == 3 and result['outcome'] == 'incomplete' and 'Json' in result['error']
     result = cdar_run()
     assert not errors(result, 'BR-FR-CDV-18') and any(i.get('Rule') == 'BR-FR-CDV-18' and i.get('Severity') == 'information' for i in result['Issues'])
     assert not errors(cdar_run('--status-time-cet'), 'BR-FR-CDV-18')

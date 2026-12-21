@@ -107,6 +107,20 @@ The second command is an intentional failure. Look for `BR-CL-01` in the JSON `I
 
 Download `einvoice-cli.tar.gz` and `SHA256SUMS` from a release that includes the CLI archive, verify the release provenance and the archive checksum, and extract it into a writable directory. The archive includes the CLI, rule setup scripts and two examples; it requires the .NET 10 runtime and Python 3.11 or newer. Follow the [release CLI guide](docs/cli-release.md) for rule setup, example commands and rule-update comparisons.
 
+### Find a country command
+
+Run `einvoice countries` for the full list, including national formats, regional Peppol routes and package-based validation. Search by country name or ISO code. Each row shows the command and its required inputs.
+
+```bash
+einvoice countries FI
+einvoice countries poland
+einvoice countries FR
+einvoice countries --json
+einvoice finland ./peppol-package validate invoice.xml
+```
+
+French reporting and CDAR have additional commands in `einvoice --help`. A regional Peppol route covers cross-border billing. Domestic filing and authority connections are separate capabilities. See the [CLI contributor guide](src/EInvoice.Cli/README.md).
+
 ## Read an electronic invoice locally
 
 An existing application can send invoice XML to the locally running API and

@@ -17,6 +17,12 @@ cleanup() {
 }
 trap cleanup EXIT
 EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-pdf "$rules" "$version" "$invoice" "$scratch/cli.pdf" XRECHNUNG "$icc" "$font" "$qpdf" "$vera" "$scratch/work" --culture=de-DE --design=Modern
+for tool in relative-qpdf "$scratch/missing-qpdf"; do
+  status=0
+  EINVOICE_VALIDATION_WORKER="$worker" dotnet "$cli" issue-pdf "$rules" "$version" "$invoice" "$scratch/failed.pdf" XRECHNUNG "$icc" "$font" "$tool" "$vera" "$scratch/work" >"$scratch/out" 2>"$scratch/error" || status=$?
+  test "$status" = 3 && test ! -s "$scratch/out" && test ! -e "$scratch/failed.pdf" || exit 1
+  python3 -c 'import json,sys; assert json.loads(open(sys.argv[1]).read().splitlines()[-1])["outcome"] == "incomplete"' "$scratch/error"
+done
 env -u EINVOICE_GHOSTSCRIPT_PATH EINVOICE_API_KEY=synthetic-test EINVOICE_RULE_PACKAGE_PATH="$rules" EINVOICE_RULE_VERSION="$version" EINVOICE_VALIDATION_WORKER="$worker" EINVOICE_TRUST_MODE=development EINVOICE_IDEMPOTENCY_PATH="$scratch/idempotency" EINVOICE_QPDF_PATH="$qpdf" EINVOICE_VERAPDF_PATH="$vera" EINVOICE_PDFTOTEXT_PATH="$pdftext" EINVOICE_HYBRID_ICC_PATH="$icc" EINVOICE_HYBRID_FONT_PATH="$font" EINVOICE_HYBRID_WORK_PATH="$scratch/api-work" ASPNETCORE_URLS='http://127.0.0.1:15850' dotnet "$api" > "$scratch/api.log" 2>&1 &
 api_pid=$!
 ready=false

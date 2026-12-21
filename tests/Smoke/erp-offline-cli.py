@@ -65,6 +65,27 @@ with tempfile.TemporaryDirectory(prefix='erp-offline-', dir=scratch_root) as tem
     if build.returncode != 0 or not archive.is_file():
         raise SystemExit('Offline bundle construction failed: ' + build.stderr.decode('utf-8', 'replace'))
     digest = sha(archive.read_bytes())
+    cache = scratch / 'cache'
+    def cached(operation, *args, status=0, settings=environment):
+        proc = subprocess.run(['dotnet', sys.argv[1], operation, str(cache), *args],
+                              env=settings, capture_output=True, timeout=60)
+        assert proc.returncode == status, (operation, proc.returncode, proc.stderr[:300])
+        assert not (proc.stdout if status else proc.stderr)
+        return json.loads(proc.stderr if status else proc.stdout)
+
+    assert cached('rollback', status=3)['reason'] == 'No previous installation.'
+    assert cached('setup', str(archive), digest, 'profiles/runtime.json')['ArchiveSha256'] == digest
+    lock = cache / 'rules.lock.json'
+    original = lock.read_bytes()
+    assert cached('doctor')[0]['Version'] == '1'
+    assert cached('doctor', status=3, settings=dict(environment, EINVOICE_ACTIVATION_SCOPE='test'))['outcome'] == 'incomplete'
+    assert cached('validate', str(scratch / 'missing.xml'), status=3)['outcome'] == 'incomplete'
+    assert cached('update', str(archive), '0' * 64, 'profiles/runtime.json', status=3)['outcome'] == 'incomplete'
+    assert lock.read_bytes() == original
+    cached('update', str(archive), digest, 'profiles/runtime.json')
+    cached('rollback')
+    assert lock.read_bytes() == original
+
     installed = scratch / 'installed'
     result = subprocess.run(['dotnet', sys.argv[1], 'provision-offline', str(archive), digest, str(installed)],
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=environment, timeout=45, check=False)
