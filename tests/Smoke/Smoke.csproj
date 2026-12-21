@@ -1,3 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup>
+    <Compile Include="../../src/EInvoice.Cli/Adapters/Pdf/PdfTools.cs" Link="Hybrid/PdfTools.cs" />
     <ProjectReference Include="../../src/EInvoice.Repair/EInvoice.Repair.csproj" />
     <ProjectReference Include="../../src/EInvoice.SDK/EInvoice.SDK.csproj"/><ProjectReference Include="../../src/EInvoice.Edifact/EInvoice.Edifact.csproj"/><ProjectReference Include="../../src/EInvoice.Testing/EInvoice.Testing.csproj"/><Compile Include="../../src/EInvoice.Api/IssuanceSafety.cs" Link="Api/IssuanceSafety.cs"/><Compile Include="../../src/EInvoice.Api/ApiHybridReadLimits.cs" Link="Api/ApiHybridReadLimits.cs"/><Compile Include="../../src/EInvoice.Api/ApiModelIsolation.cs" Link="Api/ApiModelIsolation.cs"/></ItemGroup></Project>

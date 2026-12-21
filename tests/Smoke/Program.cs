@@ -6,6 +6,8 @@ using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Linq;
 using System.Text;
+if (args is ["--managed-roundtrip", var iccFile, var invoiceFile, var outputPdf]) { SmokeCases.Hybrid.ManagedRoundTrip.Run(iccFile, invoiceFile, outputPdf); return; }
+if (args.Length == 6 && args[0] == "--managed-verify") { SmokeCases.Hybrid.ManagedRoundTrip.Verify(args[1], args[2], args[3], args[4], args[5]); return; }
 static void Check(bool ok, string name) { if (!ok) throw new Exception("Failed: " + name); Console.WriteLine("Passed: " + name); }
 var suiteFailures = new List<string>();
 int TraceSuite(string name, Func<int> run)

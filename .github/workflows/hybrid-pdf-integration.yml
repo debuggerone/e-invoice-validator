@@ -96,6 +96,9 @@ jobs:
           python3 scripts/hybrid/verify-versions.py
       - name: Build integration runner
         run: dotnet build tests/Smoke/Smoke.csproj
+      - name: Round-trip without PDF tools or child processes and verify independently
+        if: ${{ !inputs.bundle_url }}
+        run: bash tests/Smoke/Hybrid/managed-roundtrip.sh
       - name: Exercise qpdf and veraPDF on a real hybrid invoice
         shell: bash
         run: |

@@ -103,6 +103,8 @@ dotnet run --project src/EInvoice.Cli -- validate "$rules" 2026-08-31 tests/Exam
 
 The second command is an intentional failure. Look for `BR-CL-01` in the JSON `Issues` array. The CLI exits with `0` for a valid invoice, `2` for a rejected invoice and `3` for an incomplete or operational failure. The JSON `outcome` reports the same distinction; `Complete` remains false when schema rejection stops later business rules. [Example invoice](tests/Examples/invalid-invoice-type.xml) · [Rule package setup](docs/rule-package-updates.md)
 
+For ZUGFeRD and Factur-X in restricted .NET hosts, see [in-process PDF attachment handling and verified issuance](docs/managed-hybrid-pdf.md).
+
 ## CLI from a release
 
 Download `einvoice-cli.tar.gz` and `SHA256SUMS` from a release that includes the CLI archive, verify the release provenance and the archive checksum, and extract it into a writable directory. The archive includes the CLI, rule setup scripts and two examples; it requires the .NET 10 runtime and Python 3.11 or newer. Follow the [release CLI guide](docs/cli-release.md) for rule setup, example commands and rule-update comparisons.
