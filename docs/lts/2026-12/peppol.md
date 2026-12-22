@@ -1,0 +1,11 @@
+# Peppol LTS migration · 22 December 2026
+
+[Billing](https://docs.peppol.eu/poacc/billing/3.0/2026-Q4/release-notes/) and [Self-Billing](https://docs.peppol.eu/poacc/self-billing/3.0/2026-Q4/release-notes/) 3.1.0 become mandatory on 22 February 2027. Stage by 8 February. For Billing set `PEPPOL_RULE_VERSION=3.1.0` for fetch, compile and preparation. For Self-Billing pass `--edition 3.1.0` to prepare-peppol-self-billing.py and supply the matching version to the validator. Keep separate directories for 3.0.22 and 3.0.2. Their selectors remain available. Never relabel a historical package.
+
+* [Billing applicability](billing-applicability.md) supplements the 213 upstream snippet cases. Both generations retain the German domestic exception for 326, 384 and 389 and the Slovak domestic exception for 384 only.
+* [Self-Billing delta](self-billing-delta.json) records the CEN and separate Self-Billing changes. The description revisions for 0208 and VATEX-FR-CGI261D-3 preserve the identifiers. Validate by code.
+* [PINT releases](https://peppol.org/documentation/technical-documentation/post-award-documentation/) are mandatory on 8 March 2027. Stage by 22 February. Use `--edition 1.1.4` on fetch-pint-packages.py and prepare-pint-package.py for A-NZ 1.1.4, Singapore 1.5.0 and Malaysia 1.3.2. The historical catalog remains 1.1.3. Keep the prior JP, AE and OM bindings. Apply Singapore envelope checks only to the SBDH wrapper.
+
+The [PINT catalog](../../../resources/pint-1.1.4/sources.json) pins archive and individual shared and national members. Mutable publication URLs must fail on digest drift. Retain the OpenPeppol notices on each jurisdiction and shared rule, the CEN EUPL notice where applicable and the KoSIT source terms for UBL. No grant to republish the archives or examples is inferred. Store the downloaded copies privately for historical replay.
+
+[Full-document evidence](https://github.com/debuggerone/e-invoice-validator/actions/runs/51135299741) covers the original 1.0.0 CLI, standalone Saxon-J, missing-ID rejection and wrong-process handling for both document types across all five candidates. The Java run executes the official rules independently of the .NET pipeline. It is not a second standard implementation.
