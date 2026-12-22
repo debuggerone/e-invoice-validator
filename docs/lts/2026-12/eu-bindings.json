@@ -1,0 +1,291 @@
+{
+  "en16931-cii-1.3.16": {
+    "ICD": {
+      "matched": 243,
+      "referenceOnly": [
+        "0249",
+        "0250",
+        "0251"
+      ],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 177,
+      "referenceOnly": [
+        "STN"
+      ],
+      "bindingOnly": [
+        "STD"
+      ]
+    },
+    "EAS": {
+      "matched": 102,
+      "referenceOnly": [
+        "9960"
+      ],
+      "bindingOnly": [
+        "0219",
+        "0220"
+      ]
+    },
+    "VATEX": {
+      "matched": 88,
+      "referenceOnly": [
+        "VATEX-ES-IGIC11",
+        "VATEX-ES-IGIC12",
+        "VATEX-ES-IGIC13",
+        "VATEX-ES-IGIC1TR",
+        "VATEX-ES-IGIC25",
+        "VATEX-ES-IGIC47",
+        "VATEX-ES-IGIC90",
+        "VATEX-ES-IPSI7",
+        "VATEX-ES-IPSI8",
+        "VATEX-ES-IVA140BIS",
+        "VATEX-ES-IVA20",
+        "VATEX-ES-IVA21",
+        "VATEX-ES-IVA22",
+        "VATEX-ES-IVA23/24",
+        "VATEX-ES-IVA25",
+        "VATEX-ES-N1",
+        "VATEX-ES-N2",
+        "VATEX-ES-OTROS"
+      ],
+      "bindingOnly": []
+    }
+  },
+  "en16931-cii-1.3.17": {
+    "ICD": {
+      "matched": 246,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 178,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "EAS": {
+      "matched": 103,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "VATEX": {
+      "matched": 106,
+      "referenceOnly": [],
+      "bindingOnly": []
+    }
+  },
+  "en16931-ubl-1.3.16": {
+    "ICD": {
+      "matched": 243,
+      "referenceOnly": [
+        "0249",
+        "0250",
+        "0251"
+      ],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 177,
+      "referenceOnly": [
+        "STN"
+      ],
+      "bindingOnly": [
+        "STD"
+      ]
+    },
+    "EAS": {
+      "matched": 102,
+      "referenceOnly": [
+        "9960"
+      ],
+      "bindingOnly": [
+        "0219",
+        "0220"
+      ]
+    },
+    "VATEX": {
+      "matched": 88,
+      "referenceOnly": [
+        "VATEX-ES-IGIC11",
+        "VATEX-ES-IGIC12",
+        "VATEX-ES-IGIC13",
+        "VATEX-ES-IGIC1TR",
+        "VATEX-ES-IGIC25",
+        "VATEX-ES-IGIC47",
+        "VATEX-ES-IGIC90",
+        "VATEX-ES-IPSI7",
+        "VATEX-ES-IPSI8",
+        "VATEX-ES-IVA140BIS",
+        "VATEX-ES-IVA20",
+        "VATEX-ES-IVA21",
+        "VATEX-ES-IVA22",
+        "VATEX-ES-IVA23/24",
+        "VATEX-ES-IVA25",
+        "VATEX-ES-N1",
+        "VATEX-ES-N2",
+        "VATEX-ES-OTROS"
+      ],
+      "bindingOnly": []
+    }
+  },
+  "en16931-ubl-1.3.17": {
+    "ICD": {
+      "matched": 246,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 178,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "EAS": {
+      "matched": 103,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "VATEX": {
+      "matched": 106,
+      "referenceOnly": [],
+      "bindingOnly": []
+    }
+  },
+  "billing-3.1.0": {
+    "ICD": {
+      "matched": 246,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 178,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "EAS": {
+      "matched": 103,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "VATEX": {
+      "matched": 106,
+      "referenceOnly": [],
+      "bindingOnly": []
+    }
+  },
+  "self-billing-3.1.0": {
+    "ICD": {
+      "matched": 246,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 178,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "EAS": {
+      "matched": 103,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "VATEX": {
+      "matched": 106,
+      "referenceOnly": [],
+      "bindingOnly": []
+    }
+  },
+  "aunz": {
+    "ICD": {
+      "matched": 246,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 178,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "EAS": {
+      "matched": 91,
+      "referenceOnly": [
+        "0147",
+        "0170",
+        "0194",
+        "0203",
+        "0205",
+        "0217",
+        "0225",
+        "AN",
+        "AQ",
+        "AS",
+        "AU",
+        "EM"
+      ],
+      "bindingOnly": []
+    },
+    "VATEX": null
+  },
+  "sg": {
+    "ICD": {
+      "matched": 246,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 178,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "EAS": {
+      "matched": 91,
+      "referenceOnly": [
+        "0147",
+        "0170",
+        "0194",
+        "0203",
+        "0205",
+        "0217",
+        "0225",
+        "AN",
+        "AQ",
+        "AS",
+        "AU",
+        "EM"
+      ],
+      "bindingOnly": []
+    },
+    "VATEX": null
+  },
+  "my": {
+    "ICD": {
+      "matched": 246,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "Currency": {
+      "matched": 178,
+      "referenceOnly": [],
+      "bindingOnly": []
+    },
+    "EAS": {
+      "matched": 91,
+      "referenceOnly": [
+        "0147",
+        "0170",
+        "0194",
+        "0203",
+        "0205",
+        "0217",
+        "0225",
+        "AN",
+        "AQ",
+        "AS",
+        "AU",
+        "EM"
+      ],
+      "bindingOnly": []
+    },
+    "VATEX": null
+  }
+}

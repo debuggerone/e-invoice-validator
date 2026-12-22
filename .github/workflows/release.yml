@@ -180,6 +180,7 @@ jobs:
           {
             if [[ "$RELEASE_VERSION" == 1.0.* && "$RELEASE_VERSION" != *-* ]]; then
               echo "## 1.0.x LTS"
+              echo "This patch includes Taiwan 9960 checks, DGFiP 3.3 UBL and reporting schemas, and version-selectable Peppol rule preparation. See the [migration guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/lts/2026-12/peppol.md)."
               echo
               echo "All 17 NuGet libraries receive security updates, critical fixes and regulatory maintenance through 14 December 2031. Server operation and guaranteed performance are outside this commitment."
               echo
@@ -219,7 +220,7 @@ jobs:
             cmp "$previous/SHA256SUMS" "$release_dir/SHA256SUMS"
           else
             gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
-              --notes-file "$notes" "${args[@]}" "$release_dir"/*
+              --latest=false --notes-file "$notes" "${args[@]}" "$release_dir"/*
           fi
       - name: Authenticate the NuGet publisher
         if: ${{ inputs.publish && env.HAS_NUGET_KEY != 'true' }}
