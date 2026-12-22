@@ -35,7 +35,7 @@ def bis(name):
     source = "CEN-EN16931-UBL.sch"
     before, after = rules(old / source), rules(directory / source)
     def vatex(table):
-        return set(re.findall(r"VATEX-[A-Za-z0-9-]+", table["BR-CL-22"]))
+        return set(re.findall(r"VATEX-[A-Za-z0-9/-]+", table["BR-CL-22"]))
     additions = vatex(after) - vatex(before)
     require(len(additions) == 18, (name, sorted(additions)))
     root = invoice(name)
@@ -71,6 +71,8 @@ def billing_types():
             for side in ("Supplier", "Customer"):
                 party = root.find(CAC + "Accounting" + side + "Party")
                 party.find(".//" + CAC + "PostalAddress/" + CAC + "Country/" + CBC + "IdentificationCode").text = country
+                for vat_id in party.findall(".//" + CAC + "PartyTaxScheme/" + CBC + "CompanyID"):
+                    vat_id.text = country + "123456789"
             for code in ("384", "326", "389"):
                 root.find(CBC + "InvoiceTypeCode").text = code
                 findings = probe(root, CI / folder / "PEPPOL-EN16931-UBL.xslt")
@@ -88,8 +90,11 @@ def pint():
         for kind in ("invoice", "creditnote"):
             directory = CI / key / "pint" / ("trn-" + kind) / "schematron"
             shared = rules(directory / "PINT-UBL-validation-preprocessed.sch")
-            for rule, codes in (("10", ["0249", "0250", "0251"]), ("25", ["9960"]), ("04", ["XXX"]), ("16", ["69"])):
+            for rule, codes in (("10", ["0249", "0250", "0251"]), ("25", ["9960"]), ("04", ["XXX"])):
                 require(all(" " + code + " " in shared["ibr-cl-" + rule] for code in codes), (key, kind, codes))
+
+
+            require((" 69 " in shared["ibr-cl-16"]) == (key == "my"), (key, kind, "UNCL4461 69"))
 
 
 def aligned(name):
@@ -98,14 +103,13 @@ def aligned(name):
 
 def australia():
     root = invoice("aunz")
-    ET.SubElement(root, CAC + "TaxRepresentativeParty")
+    root.find(CAC + "TaxRepresentativeParty").clear()
     amount = root.find(".//" + CBC + "PayableAmount")
-    amount.set("currencyID", "JPY")
-    amount.text = "1.1"
-    bad = probe(root, aligned("aunz"))
-    require({"aligned-ibrp-005", "aligned-ibr-006-aunz"} <= bad.keys(), "A-NZ JPY and tax representative")
-    amount.set("currencyID", "KWD")
+    amount.set("currencyID", "AUD")
     amount.text = "1.123"
+    bad = probe(root, aligned("aunz"))
+    require({"aligned-ibrp-005", "aligned-ibr-006-aunz"} <= bad.keys(), ("A-NZ AUD and tax representative", bad))
+    amount.set("currencyID", "KWD")
     require("aligned-ibrp-005" not in probe(root, aligned("aunz")), "A-NZ KWD")
 
 
