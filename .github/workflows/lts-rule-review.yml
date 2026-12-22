@@ -1,0 +1,73 @@
+name: LTS rule review
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
+      DOTNET_CLI_HOME: ${{ github.workspace }}/var/ci/dotnet-home
+      TMPDIR: ${{ github.workspace }}/var/ci/tmp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: 3d6a2362d01dd8de44c20af7a21a88717ab5f307
+          path: var/lts/base
+      - run: mkdir -p var/ci/tmp var/ci/dotnet-home var/ci/pint
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.405
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Check eDEC against the LTS transport with the Taiwan fix
+        run: |
+          cp -r tests/LtsReview var/lts/base/tests/
+          cp src/Peppol.Core/{TaiwanBusinessNumber,PeppolSchemeFormats}.cs var/lts/base/src/Peppol.Core/
+          python3 scripts/fetch-peppol-identifiers.py
+          dotnet run --project var/lts/base/tests/LtsReview -- "$PWD/var/peppol-codelists-9.8"
+      - name: Compile the LTS validator
+        if: always() && !cancelled()
+        run: dotnet build var/lts/base/src/EInvoice.Cli/EInvoice.Cli.csproj
+      - name: Prepare pinned UBL and both generations of BIS
+        if: always() && !cancelled()
+        run: |
+          python3 scripts/fetch-rule-packages.py
+          python3 scripts/extract-rule-packages.py
+          export PEPPOL_RULE_VERSION=3.1.0
+          python3 scripts/fetch-en16931-uncl4451-source.py var/ci/cen
+          python3 scripts/fetch-peppol-rules.py var/ci/regional-rules
+          python3 scripts/fetch-peppol-codelists.py var/ci/regional-codelists
+          git init var/ci/schematron
+          git -C var/ci/schematron fetch --depth=1 https://github.com/Schematron/schematron.git 77dcd36c53d12ed786c144ece3b2af7694abdc56
+          git -C var/ci/schematron checkout --detach FETCH_HEAD
+          python3 scripts/fetch-public-maven.py saxon var/ci/Saxon-HE-10.9.jar
+          scripts/compile-peppol-rules.sh var/ci/regional-rules var/ci/schematron var/ci/Saxon-HE-10.9.jar
+          python3 scripts/prepare-peppol-package.py var/ci/extracted var/ci/regional-rules var/ci/billing --codelists var/ci/regional-codelists --cen-source var/ci/cen
+          ubl=var/ci/downloads/xrechnung-3.0.2-validator-configuration-2026-08-31.zip
+          export PEPPOL_RULE_VERSION=3.0.22
+          python3 scripts/fetch-peppol-rules.py var/ci/old
+          scripts/compile-peppol-rules.sh var/ci/old var/ci/schematron var/ci/Saxon-HE-10.9.jar
+          python3 scripts/prepare-peppol-self-billing.py "$ubl" var/ci/schematron var/ci/Saxon-HE-10.9.jar var/ci/sb --edition 3.1.0
+          python3 scripts/prepare-peppol-self-billing.py "$ubl" var/ci/schematron var/ci/Saxon-HE-10.9.jar var/ci/sb-old
+      - name: Prepare PINT specializations
+        if: always() && !cancelled()
+        run: |
+          ubl=var/ci/downloads/xrechnung-3.0.2-validator-configuration-2026-08-31.zip
+          python3 scripts/fetch-pint-packages.py --edition 1.1.4 --jurisdiction aunz --jurisdiction sg --jurisdiction my
+          for pair in aunz:1.1.4 sg:1.5.0 my:1.3.2; do
+            python3 scripts/prepare-pint-package.py "${pair%:*}" "var/upstream/pint/${pair%:*}-${pair#*:}.zip" "$ubl" "var/ci/${pair%:*}" --edition 1.1.4
+          done
+      - name: Replay full documents and compare with standalone Java Saxon
+        if: always() && !cancelled()
+        run: python3 tests/LtsReview/replay.py

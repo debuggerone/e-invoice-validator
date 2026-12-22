@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "version": "1.1.4",
+  "ubl": {
+    "url": "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/tag/v2026-08-31",
+    "sha256": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8",
+    "prefix": "resources/ubl/2.1/xsd/"
+  },
+  "jurisdictions": {
+    "jp": {
+      "version": "1.1.3",
+      "url": "https://docs.peppol.eu/poac/jp/pint-jp/resources.zip",
+      "sha256": "2d0bb36c14106649f8c14c3e2377c0bd027fb434bd908afeb06900ee620aa570",
+      "specificationId": "urn:peppol:pint:billing-1@jp-1",
+      "additionalSpecificationIds": [
+        "urn:fdc:peppol:jp:billing:3.0"
+      ],
+      "processId": "urn:peppol:bis:billing",
+      "additionalProcessIds": [
+        "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
+      ],
+      "transactions": [
+        "invoice",
+        "creditnote"
+      ]
+    },
+    "aunz": {
+      "version": "1.1.4",
+      "url": "https://docs.peppol.eu/poac/aunz/upcoming/pint-aunz/resources.zip",
+      "sha256": "c5eee1a940443adef1565fba33886ccd58757f7990550fb2391783a0346aa2d8",
+      "specificationId": "urn:peppol:pint:billing-1@aunz-1",
+      "processId": "urn:peppol:bis:billing",
+      "transactions": [
+        "invoice",
+        "creditnote"
+      ],
+      "notice": "OpenPeppol PINT and jurisdiction terms, private preparation only. Preserve source notices.",
+      "members": {
+        "trn-creditnote/codelist/Aligned-TaxCategoryCodes.gc": "db18c2e78447f53ed3aad61e28cdf6ba5fa8918d92e1b442fac2c1c401737754",
+        "trn-creditnote/codelist/ICD.gc": "ae312a2c10056d9cce1de5615611dde87191cadaddee1f121114e66ff912c6de",
+        "trn-creditnote/codelist/ISO3166.gc": "03e3a0b4d25bd7e39072b462ac87a5c648c9031f08c05932d142c6f1bd95bd34",
+        "trn-creditnote/codelist/ISO4217.gc": "b1ec7ccbeba28781a2c1a54ce03daeaa6b64e2038d6f5cd1d806bd9153c0ca51",
+        "trn-creditnote/codelist/MimeCode.gc": "62a3e38fa67881ff4524cce38458fc18bb48d7e19245ee4d43578c80cd53a4ac",
+        "trn-creditnote/codelist/SEPA.gc": "cb5a4c09b07b2d421e493aa143e7e44554ece0c27a00a21a2caf57c80d080432",
+        "trn-creditnote/codelist/UNCL1001-cn.gc": "3c618b030481c1006669e003989e568450cc7ba205e8c8444269948dcb3ab756",
+        "trn-creditnote/codelist/UNCL1153.gc": "157057276b3de6b60008c3a43d85767d12f62a475e0bf5e6dfdc57d01faf1f84",
+        "trn-creditnote/codelist/UNCL2005.gc": "915073876e4b30a3379554f05a1b607350214128dc06fcadde87a3fc5fd61394",
+        "trn-creditnote/codelist/UNCL4461.gc": "7e08fb6dae5d0aced03f36d3f400cfcc0e6b80f98bfe995d248b003d5e43a7ba",
+        "trn-creditnote/codelist/UNCL5189.gc": "e18eac1beb970d0f224711e236f9c4639efc75f8889bec390330df24ea4059c6",
+        "trn-creditnote/codelist/UNCL7143.gc": "bbb18ce8908c82370caef1f321eecff4f3a5d009522b47c3be5336104cb4e24a",
+        "trn-creditnote/codelist/UNCL7161.gc": "fc4320ff08586a171a252a538a5f67601b088642511c42ed4b59ac4938f4fc6c",
+        "trn-creditnote/codelist/UNECERec20.gc": "07d4d8f8b327307bddd269d21574698d77873946209188da85d46c5e9cc28c2e",
+        "trn-creditnote/codelist/eas.gc": "7acd423fd81f0246d51587a0c49c0af39fd6c8f2eafeb3e397c8824b1acc4f27",
+        "trn-creditnote/schematron/PINT-UBL-validation-preprocessed.sch": "c42fbcec978f96c53e5e64e1f29c932a641dca666144eeaea7831d0fe8deb1fc",
+        "trn-creditnote/schematron/PINT-UBL-validation-preprocessed.xslt": "74f7d8d6274885c7de29caf24cfdd0a3b3e2e35dcdfe0032d2184796e5cd1c4d",
+        "trn-creditnote/schematron/PINT-jurisdiction-aligned-rules.sch": "2005d97326645a095379ef738fa386136bd82b7a5ebdabc22f46948b3ff4596a",
+        "trn-creditnote/schematron/PINT-jurisdiction-aligned-rules.xslt": "08c250d637b651b5e30739fb900baabf75356f850e9a55e65aeaa1da445945c3",
+        "trn-invoice/codelist/Aligned-TaxCategoryCodes.gc": "db18c2e78447f53ed3aad61e28cdf6ba5fa8918d92e1b442fac2c1c401737754",
+        "trn-invoice/codelist/ICD.gc": "ae312a2c10056d9cce1de5615611dde87191cadaddee1f121114e66ff912c6de",
+        "trn-invoice/codelist/ISO3166.gc": "03e3a0b4d25bd7e39072b462ac87a5c648c9031f08c05932d142c6f1bd95bd34",
+        "trn-invoice/codelist/ISO4217.gc": "b1ec7ccbeba28781a2c1a54ce03daeaa6b64e2038d6f5cd1d806bd9153c0ca51",
+        "trn-invoice/codelist/MimeCode.gc": "62a3e38fa67881ff4524cce38458fc18bb48d7e19245ee4d43578c80cd53a4ac",
+        "trn-invoice/codelist/SEPA.gc": "cb5a4c09b07b2d421e493aa143e7e44554ece0c27a00a21a2caf57c80d080432",
+        "trn-invoice/codelist/UNCL1001-inv.gc": "5bf55fd923627b37677b7719c099c49c4f11b89dbc131bbe180934cd6d0785cf",
+        "trn-invoice/codelist/UNCL1153.gc": "157057276b3de6b60008c3a43d85767d12f62a475e0bf5e6dfdc57d01faf1f84",
+        "trn-invoice/codelist/UNCL2005.gc": "915073876e4b30a3379554f05a1b607350214128dc06fcadde87a3fc5fd61394",
+        "trn-invoice/codelist/UNCL4461.gc": "7e08fb6dae5d0aced03f36d3f400cfcc0e6b80f98bfe995d248b003d5e43a7ba",
+        "trn-invoice/codelist/UNCL5189.gc": "e18eac1beb970d0f224711e236f9c4639efc75f8889bec390330df24ea4059c6",
+        "trn-invoice/codelist/UNCL7143.gc": "bbb18ce8908c82370caef1f321eecff4f3a5d009522b47c3be5336104cb4e24a",
+        "trn-invoice/codelist/UNCL7161.gc": "fc4320ff08586a171a252a538a5f67601b088642511c42ed4b59ac4938f4fc6c",
+        "trn-invoice/codelist/UNECERec20.gc": "07d4d8f8b327307bddd269d21574698d77873946209188da85d46c5e9cc28c2e",
+        "trn-invoice/codelist/eas.gc": "7acd423fd81f0246d51587a0c49c0af39fd6c8f2eafeb3e397c8824b1acc4f27",
+        "trn-invoice/schematron/PINT-UBL-validation-preprocessed.sch": "c42fbcec978f96c53e5e64e1f29c932a641dca666144eeaea7831d0fe8deb1fc",
+        "trn-invoice/schematron/PINT-UBL-validation-preprocessed.xslt": "74f7d8d6274885c7de29caf24cfdd0a3b3e2e35dcdfe0032d2184796e5cd1c4d",
+        "trn-invoice/schematron/PINT-jurisdiction-aligned-rules.sch": "2005d97326645a095379ef738fa386136bd82b7a5ebdabc22f46948b3ff4596a",
+        "trn-invoice/schematron/PINT-jurisdiction-aligned-rules.xslt": "08c250d637b651b5e30739fb900baabf75356f850e9a55e65aeaa1da445945c3"
+      }
+    },
+    "sg": {
+      "version": "1.5.0",
+      "url": "https://docs.peppol.eu/poac/sg/upcoming/pint-sg/resources.zip",
+      "sha256": "27f07f8cda663d08184fe9f9c32fe3fa53b5893fcc7a9f8b66c8d7553308a642",
+      "specificationId": "urn:peppol:pint:billing-1@sg-1",
+      "processId": "urn:peppol:bis:billing",
+      "transactions": [
+        "invoice",
+        "creditnote"
+      ],
+      "notice": "OpenPeppol PINT and jurisdiction terms, private preparation only. Preserve source notices.",
+      "members": {
+        "trn-creditnote/codelist/Aligned-TaxCategoryCodes.gc": "758d65597fbec9c7f4b000ab3a47bcc5c603cb1f734af5aec5d3f4fae8d10920",
+        "trn-creditnote/codelist/ICD.gc": "ae312a2c10056d9cce1de5615611dde87191cadaddee1f121114e66ff912c6de",
+        "trn-creditnote/codelist/ISO3166.gc": "03e3a0b4d25bd7e39072b462ac87a5c648c9031f08c05932d142c6f1bd95bd34",
+        "trn-creditnote/codelist/ISO4217.gc": "b1ec7ccbeba28781a2c1a54ce03daeaa6b64e2038d6f5cd1d806bd9153c0ca51",
+        "trn-creditnote/codelist/MimeCode.gc": "98bfc9af324312235ee0235dd39f7eb38e0ace943af2736a5458387f8eeaa0a4",
+        "trn-creditnote/codelist/SEPA.gc": "cb5a4c09b07b2d421e493aa143e7e44554ece0c27a00a21a2caf57c80d080432",
+        "trn-creditnote/codelist/UNCL1001-cn.gc": "3c618b030481c1006669e003989e568450cc7ba205e8c8444269948dcb3ab756",
+        "trn-creditnote/codelist/UNCL1153.gc": "157057276b3de6b60008c3a43d85767d12f62a475e0bf5e6dfdc57d01faf1f84",
+        "trn-creditnote/codelist/UNCL2005.gc": "915073876e4b30a3379554f05a1b607350214128dc06fcadde87a3fc5fd61394",
+        "trn-creditnote/codelist/UNCL4461.gc": "7e08fb6dae5d0aced03f36d3f400cfcc0e6b80f98bfe995d248b003d5e43a7ba",
+        "trn-creditnote/codelist/UNCL5189.gc": "e18eac1beb970d0f224711e236f9c4639efc75f8889bec390330df24ea4059c6",
+        "trn-creditnote/codelist/UNCL7143.gc": "bbb18ce8908c82370caef1f321eecff4f3a5d009522b47c3be5336104cb4e24a",
+        "trn-creditnote/codelist/UNCL7161.gc": "fc4320ff08586a171a252a538a5f67601b088642511c42ed4b59ac4938f4fc6c",
+        "trn-creditnote/codelist/UNECERec20.gc": "07d4d8f8b327307bddd269d21574698d77873946209188da85d46c5e9cc28c2e",
+        "trn-creditnote/codelist/eas.gc": "7acd423fd81f0246d51587a0c49c0af39fd6c8f2eafeb3e397c8824b1acc4f27",
+        "trn-creditnote/schematron/PINT-UBL-validation-preprocessed.sch": "c42fbcec978f96c53e5e64e1f29c932a641dca666144eeaea7831d0fe8deb1fc",
+        "trn-creditnote/schematron/PINT-UBL-validation-preprocessed.xslt": "74f7d8d6274885c7de29caf24cfdd0a3b3e2e35dcdfe0032d2184796e5cd1c4d",
+        "trn-creditnote/schematron/PINT-jurisdiction-aligned-rules.sch": "23be1963fea6e86ca41db541e71df82da2e1dd5ee49ce37be58733542f1ebed4",
+        "trn-creditnote/schematron/PINT-jurisdiction-aligned-rules.xslt": "4927dadbfebb477d783e9544968f91efc636daeafe8db11901d2d7e287c6c2f4",
+        "trn-creditnote/schematron/SG-Envelope-Rules.sch": "0b0950e8dfc249e312b5e2e1d1d7b87979cb37d2bbf69b001dbf931f711c1526",
+        "trn-creditnote/schematron/SG-Envelope-Rules.xslt": "58602298566565a2ac88adecb51b3b28b2b1e256541fced4ccabca381c81069d",
+        "trn-invoice/codelist/Aligned-TaxCategoryCodes.gc": "758d65597fbec9c7f4b000ab3a47bcc5c603cb1f734af5aec5d3f4fae8d10920",
+        "trn-invoice/codelist/ICD.gc": "ae312a2c10056d9cce1de5615611dde87191cadaddee1f121114e66ff912c6de",
+        "trn-invoice/codelist/ISO3166.gc": "03e3a0b4d25bd7e39072b462ac87a5c648c9031f08c05932d142c6f1bd95bd34",
+        "trn-invoice/codelist/ISO4217.gc": "b1ec7ccbeba28781a2c1a54ce03daeaa6b64e2038d6f5cd1d806bd9153c0ca51",
+        "trn-invoice/codelist/MimeCode.gc": "98bfc9af324312235ee0235dd39f7eb38e0ace943af2736a5458387f8eeaa0a4",
+        "trn-invoice/codelist/SEPA.gc": "cb5a4c09b07b2d421e493aa143e7e44554ece0c27a00a21a2caf57c80d080432",
+        "trn-invoice/codelist/UNCL1001-inv.gc": "5bf55fd923627b37677b7719c099c49c4f11b89dbc131bbe180934cd6d0785cf",
+        "trn-invoice/codelist/UNCL1153.gc": "157057276b3de6b60008c3a43d85767d12f62a475e0bf5e6dfdc57d01faf1f84",
+        "trn-invoice/codelist/UNCL2005.gc": "915073876e4b30a3379554f05a1b607350214128dc06fcadde87a3fc5fd61394",
+        "trn-invoice/codelist/UNCL4461.gc": "7e08fb6dae5d0aced03f36d3f400cfcc0e6b80f98bfe995d248b003d5e43a7ba",
+        "trn-invoice/codelist/UNCL5189.gc": "e18eac1beb970d0f224711e236f9c4639efc75f8889bec390330df24ea4059c6",
+        "trn-invoice/codelist/UNCL7143.gc": "bbb18ce8908c82370caef1f321eecff4f3a5d009522b47c3be5336104cb4e24a",
+        "trn-invoice/codelist/UNCL7161.gc": "fc4320ff08586a171a252a538a5f67601b088642511c42ed4b59ac4938f4fc6c",
+        "trn-invoice/codelist/UNECERec20.gc": "07d4d8f8b327307bddd269d21574698d77873946209188da85d46c5e9cc28c2e",
+        "trn-invoice/codelist/eas.gc": "7acd423fd81f0246d51587a0c49c0af39fd6c8f2eafeb3e397c8824b1acc4f27",
+        "trn-invoice/schematron/PINT-UBL-validation-preprocessed.sch": "c42fbcec978f96c53e5e64e1f29c932a641dca666144eeaea7831d0fe8deb1fc",
+        "trn-invoice/schematron/PINT-UBL-validation-preprocessed.xslt": "74f7d8d6274885c7de29caf24cfdd0a3b3e2e35dcdfe0032d2184796e5cd1c4d",
+        "trn-invoice/schematron/PINT-jurisdiction-aligned-rules.sch": "23be1963fea6e86ca41db541e71df82da2e1dd5ee49ce37be58733542f1ebed4",
+        "trn-invoice/schematron/PINT-jurisdiction-aligned-rules.xslt": "4927dadbfebb477d783e9544968f91efc636daeafe8db11901d2d7e287c6c2f4",
+        "trn-invoice/schematron/SG-Envelope-Rules.sch": "0b0950e8dfc249e312b5e2e1d1d7b87979cb37d2bbf69b001dbf931f711c1526",
+        "trn-invoice/schematron/SG-Envelope-Rules.xslt": "58602298566565a2ac88adecb51b3b28b2b1e256541fced4ccabca381c81069d"
+      }
+    },
+    "my": {
+      "version": "1.3.2",
+      "url": "https://docs.peppol.eu/poac/my/upcoming/pint-my/resources.zip",
+      "sha256": "930f690078e55891ad9aaaa59b82693150f2983cdef5d230c7e2557c5cd8294f",
+      "specificationId": "urn:peppol:pint:billing-1@my-1",
+      "processId": "urn:peppol:bis:billing",
+      "transactions": [
+        "invoice",
+        "creditnote"
+      ],
+      "notice": "OpenPeppol PINT and jurisdiction terms, private preparation only. Preserve source notices.",
+      "members": {
+        "trn-creditnote/codelist/Aligned-TaxCategoryCodes.gc": "25ace714c3e3ab8a9974253615b8b1e7d353f83650103b093cfef0776c28ac02",
+        "trn-creditnote/codelist/ICD.gc": "ae312a2c10056d9cce1de5615611dde87191cadaddee1f121114e66ff912c6de",
+        "trn-creditnote/codelist/ISO3166.gc": "03e3a0b4d25bd7e39072b462ac87a5c648c9031f08c05932d142c6f1bd95bd34",
+        "trn-creditnote/codelist/ISO4217.gc": "b1ec7ccbeba28781a2c1a54ce03daeaa6b64e2038d6f5cd1d806bd9153c0ca51",
+        "trn-creditnote/codelist/MimeCode.gc": "98bfc9af324312235ee0235dd39f7eb38e0ace943af2736a5458387f8eeaa0a4",
+        "trn-creditnote/codelist/SEPA.gc": "cb5a4c09b07b2d421e493aa143e7e44554ece0c27a00a21a2caf57c80d080432",
+        "trn-creditnote/codelist/UNCL1001-cn.gc": "3c618b030481c1006669e003989e568450cc7ba205e8c8444269948dcb3ab756",
+        "trn-creditnote/codelist/UNCL1153.gc": "157057276b3de6b60008c3a43d85767d12f62a475e0bf5e6dfdc57d01faf1f84",
+        "trn-creditnote/codelist/UNCL2005.gc": "915073876e4b30a3379554f05a1b607350214128dc06fcadde87a3fc5fd61394",
+        "trn-creditnote/codelist/UNCL4461.gc": "7e08fb6dae5d0aced03f36d3f400cfcc0e6b80f98bfe995d248b003d5e43a7ba",
+        "trn-creditnote/codelist/UNCL5189.gc": "e18eac1beb970d0f224711e236f9c4639efc75f8889bec390330df24ea4059c6",
+        "trn-creditnote/codelist/UNCL7143.gc": "bbb18ce8908c82370caef1f321eecff4f3a5d009522b47c3be5336104cb4e24a",
+        "trn-creditnote/codelist/UNCL7161.gc": "fc4320ff08586a171a252a538a5f67601b088642511c42ed4b59ac4938f4fc6c",
+        "trn-creditnote/codelist/UNECERec20.gc": "07d4d8f8b327307bddd269d21574698d77873946209188da85d46c5e9cc28c2e",
+        "trn-creditnote/codelist/eas.gc": "7acd423fd81f0246d51587a0c49c0af39fd6c8f2eafeb3e397c8824b1acc4f27",
+        "trn-creditnote/schematron/PINT-UBL-validation-preprocessed.sch": "486e625b20ba0a89e9d6c6f093aebba846047218c50477b1ec5dca4dc6757989",
+        "trn-creditnote/schematron/PINT-UBL-validation-preprocessed.xslt": "cfcfd08ab024d2caf3d8cdad4f8927a96aa1cf873cf238ddd83c41ff52c625ce",
+        "trn-creditnote/schematron/PINT-jurisdiction-aligned-rules.sch": "5968a1feb50c50431afc930d968aa6b14a2ffa271bc366cd8de3529769d5de6b",
+        "trn-creditnote/schematron/PINT-jurisdiction-aligned-rules.xslt": "8c194605d6d680edd020e75a2d27eb5caecbaa8660b41454501ce1e81d2022bf",
+        "trn-invoice/codelist/Aligned-TaxCategoryCodes.gc": "25ace714c3e3ab8a9974253615b8b1e7d353f83650103b093cfef0776c28ac02",
+        "trn-invoice/codelist/ICD.gc": "ae312a2c10056d9cce1de5615611dde87191cadaddee1f121114e66ff912c6de",
+        "trn-invoice/codelist/ISO3166.gc": "03e3a0b4d25bd7e39072b462ac87a5c648c9031f08c05932d142c6f1bd95bd34",
+        "trn-invoice/codelist/ISO4217.gc": "b1ec7ccbeba28781a2c1a54ce03daeaa6b64e2038d6f5cd1d806bd9153c0ca51",
+        "trn-invoice/codelist/MimeCode.gc": "98bfc9af324312235ee0235dd39f7eb38e0ace943af2736a5458387f8eeaa0a4",
+        "trn-invoice/codelist/SEPA.gc": "cb5a4c09b07b2d421e493aa143e7e44554ece0c27a00a21a2caf57c80d080432",
+        "trn-invoice/codelist/UNCL1001-inv.gc": "5bf55fd923627b37677b7719c099c49c4f11b89dbc131bbe180934cd6d0785cf",
+        "trn-invoice/codelist/UNCL1153.gc": "157057276b3de6b60008c3a43d85767d12f62a475e0bf5e6dfdc57d01faf1f84",
+        "trn-invoice/codelist/UNCL2005.gc": "915073876e4b30a3379554f05a1b607350214128dc06fcadde87a3fc5fd61394",
+        "trn-invoice/codelist/UNCL4461.gc": "7e08fb6dae5d0aced03f36d3f400cfcc0e6b80f98bfe995d248b003d5e43a7ba",
+        "trn-invoice/codelist/UNCL5189.gc": "e18eac1beb970d0f224711e236f9c4639efc75f8889bec390330df24ea4059c6",
+        "trn-invoice/codelist/UNCL7143.gc": "bbb18ce8908c82370caef1f321eecff4f3a5d009522b47c3be5336104cb4e24a",
+        "trn-invoice/codelist/UNCL7161.gc": "fc4320ff08586a171a252a538a5f67601b088642511c42ed4b59ac4938f4fc6c",
+        "trn-invoice/codelist/UNECERec20.gc": "07d4d8f8b327307bddd269d21574698d77873946209188da85d46c5e9cc28c2e",
+        "trn-invoice/codelist/eas.gc": "7acd423fd81f0246d51587a0c49c0af39fd6c8f2eafeb3e397c8824b1acc4f27",
+        "trn-invoice/schematron/PINT-UBL-validation-preprocessed.sch": "486e625b20ba0a89e9d6c6f093aebba846047218c50477b1ec5dca4dc6757989",
+        "trn-invoice/schematron/PINT-UBL-validation-preprocessed.xslt": "cfcfd08ab024d2caf3d8cdad4f8927a96aa1cf873cf238ddd83c41ff52c625ce",
+        "trn-invoice/schematron/PINT-jurisdiction-aligned-rules.sch": "5968a1feb50c50431afc930d968aa6b14a2ffa271bc366cd8de3529769d5de6b",
+        "trn-invoice/schematron/PINT-jurisdiction-aligned-rules.xslt": "8c194605d6d680edd020e75a2d27eb5caecbaa8660b41454501ce1e81d2022bf"
+      }
+    },
+    "ae": {
+      "version": "1.0.5",
+      "url": "https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae/resources.zip",
+      "sha256": "93197ec3f64e644a71ca0753e830a99f859054797d149556970e1e1c1741fbb9",
+      "specificationId": "urn:peppol:pint:billing-1@ae-1",
+      "processId": "urn:peppol:bis:billing",
+      "transactions": [
+        "invoice",
+        "creditnote"
+      ]
+    },
+    "om": {
+      "version": "1.0.1",
+      "url": "https://docs.peppol.eu/poac/om/pint-om/resources.zip",
+      "sha256": "023f57b9cc13ae641dab0c1726fc8167b86c125837875da98274cc6c0aaf8402",
+      "specificationId": "urn:peppol:pint:billing-1@om-1",
+      "processId": "urn:peppol:bis:billing",
+      "transactions": [
+        "invoice",
+        "creditnote"
+      ]
+    },
+    "ae-sb": {
+      "version": "1.0.5",
+      "url": "https://docs.peppol.eu/poac/ae/v1.0.5/pint-ae-sb/resources.zip",
+      "sha256": "27041c5076da1b436a77b1171afc065c1f3cfbbe588869018c3f7f259db5c2a9",
+      "specificationId": "urn:peppol:pint:selfbilling-1@ae-1",
+      "processId": "urn:peppol:bis:selfbilling",
+      "transactions": [
+        "invoice",
+        "creditnote"
+      ]
+    },
+    "om-sb": {
+      "version": "1.0.1",
+      "url": "https://docs.peppol.eu/poac/om/pint-om-sb/resources.zip",
+      "sha256": "0f8095fecc15393d792cfddfd4cfc56b58e6fc3588b02b0e7c47df9de5fb532b",
+      "specificationId": "urn:peppol:pint:selfbilling-1@om-1",
+      "processId": "urn:peppol:bis:selfbilling",
+      "transactions": [
+        "invoice",
+        "creditnote"
+      ]
+    }
+  }
+}

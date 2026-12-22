@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Download pinned official PINT archives into project-local private storage."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -8,14 +9,25 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = json.loads((ROOT / 'resources/pint-1.1.3/sources.json').read_text(encoding='utf-8'))
+
 DESTINATION = ROOT / 'var/upstream/pint'
 LIMIT = 100_000_000
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--jurisdiction', action='append', default=[])
+    parser.add_argument('--edition', choices=('1.1.3', '1.1.4'), default='1.1.3')
+    args = parser.parse_args()
+    config = json.loads((ROOT / f'resources/pint-{args.edition}/sources.json').read_text(encoding='utf-8'))
+    if config['version'] != args.edition:
+        raise ValueError('PINT lock edition mismatch')
     DESTINATION.mkdir(parents=True, exist_ok=True)
-    for name, info in CONFIG['jurisdictions'].items():
+    if set(args.jurisdiction) - config['jurisdictions'].keys():
+        parser.error('Unknown jurisdiction')
+    for name, info in config['jurisdictions'].items():
+        if args.jurisdiction and name not in args.jurisdiction:
+            continue
         path = DESTINATION / (name + '-' + info['version'] + '.zip')
         if path.exists() or path.is_symlink():
             if path.is_symlink() or not path.is_file() or path.stat().st_size > LIMIT:

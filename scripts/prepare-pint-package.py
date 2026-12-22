@@ -9,7 +9,7 @@ import zipfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = json.loads((ROOT / 'resources/pint-1.1.3/sources.json').read_text(encoding='utf-8'))
+
 
 
 def verified_archive(path, expected):
@@ -36,11 +36,15 @@ def member(archive, name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('jurisdiction', choices=sorted(CONFIG['jurisdictions']))
+    parser.add_argument('jurisdiction', type=str)
     parser.add_argument('pint_archive', type=Path)
     parser.add_argument('ubl_archive', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--edition', choices=('1.1.3', '1.1.4'), default='1.1.3')
     args = parser.parse_args()
+    config = json.loads((ROOT / f'resources/pint-{args.edition}/sources.json').read_text(encoding='utf-8'))
+    if config['version'] != args.edition:
+        raise ValueError('PINT lock edition mismatch')
     var = (ROOT / 'var').resolve()
     output = args.output.resolve()
     if not output.is_relative_to(var) or output == var or output.exists():
@@ -48,17 +52,19 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.pint-', dir=output.parent) as temporary:
         staging = Path(temporary) / 'bundle'
-        source = CONFIG['jurisdictions'][args.jurisdiction]
+        if args.jurisdiction not in config['jurisdictions']:
+            parser.error('Unknown jurisdiction')
+        source = config['jurisdictions'][args.jurisdiction]
         assets = {}
-        with verified_archive(args.pint_archive, source['sha256']) as pint, verified_archive(args.ubl_archive, CONFIG['ubl']['sha256']) as ubl:
-            prefix = CONFIG['ubl']['prefix']
+        with verified_archive(args.pint_archive, source['sha256']) as pint, verified_archive(args.ubl_archive, config['ubl']['sha256']) as ubl:
+            prefix = config['ubl']['prefix']
             schemas = sorted(item.filename for item in ubl.infolist() if item.filename.startswith(prefix) and item.filename.endswith('.xsd'))
             if not schemas or len(schemas) > 200:
                 raise ValueError('Unexpected UBL schema inventory')
             plan = []
             for name in schemas:
                 rel = PurePosixPath('syntax/ubl') / PurePosixPath(name[len(prefix):])
-                plan.append((ubl, name, rel, CONFIG['ubl']['url'], 'See upstream KoSIT and UBL terms'))
+                plan.append((ubl, name, rel, config['ubl']['url'], 'See upstream KoSIT and UBL terms'))
             for transaction in source['transactions']:
                 # Japan's published bundle ships one shared pair of stylesheets for
                 # invoice and credit note; both document roots are covered by them.
@@ -70,6 +76,8 @@ def main():
                 if not names or len(names) > 100:
                     raise ValueError('Unexpected PINT transaction inventory')
                 for name in names:
+                    if 'members' in source and source['members'].get(name) != hashlib.sha256(member(pint, name)).hexdigest():
+                        raise ValueError('PINT member checksum mismatch: ' + name)
                     plan.append((pint, name, PurePosixPath('pint') / PurePosixPath(name), source['url'], 'OpenPeppol; see upstream terms'))
             if len(plan) > 500:
                 raise ValueError('Too many package assets')
