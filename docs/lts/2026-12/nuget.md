@@ -1,0 +1,5 @@
+# Original 1.0.x library inventory · 22 December 2026
+
+All 17 libraries in the [v1.0.0 release](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.0.0) have a single 1.0.x version on NuGet.org. Each registration reports 1.0.0 as listed and has no deprecation notice. The repository has one matching tag, v1.0.0 at 3d6a2362d01dd8de44c20af7a21a88717ab5f307. The [publication job](https://github.com/debuggerone/e-invoice-validator/actions/runs/49616522138/job/152799871131) and the release inventory agree with the feed. Keep this baseline for the December rules review.
+
+[Per-package observations](nuget.json) include UTC retrieval times, direct flat-container and registration URLs, release asset digests and all returned 1.0.x entries. The query included unlisted versions by reading the complete indexes and registration pages without a search visibility filter. A deleted version absent from both endpoints cannot be inferred. Release digests describe the GitHub files before NuGet repository signing. Later additions and feature releases are outside this review.
