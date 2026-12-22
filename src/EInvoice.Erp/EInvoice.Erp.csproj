@@ -2,6 +2,7 @@
   <PropertyGroup><Description>Connect ERP systems to cross-border invoice and credit note workflows. Use JSON v1, UBL and CII with 108 international BIS Billing routes, regional European profiles, business identifiers and payment checks.</Description>
     <PackageTags>einvoice;invoice;ERP;JSON;integration;PDF</PackageTags></PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Peppol.Core/TaiwanBusinessNumber.cs" Link="TaiwanBusinessNumber.cs" />
     <ProjectReference Include="../EInvoice.Formats.Xml/EInvoice.Formats.Xml.csproj" />
     <Compile Include="../EInvoice.SDK/Invoices/InvoiceJson.cs;../EInvoice.SDK/Invoices/ExistingPdfJson.cs" Link="Invoices/%(Filename)%(Extension)" />
     <None Include="../../schemas/invoice-input-v1.schema.json;../../schemas/existing-pdf-input-v1.schema.json" Pack="true" PackagePath="schemas/" />

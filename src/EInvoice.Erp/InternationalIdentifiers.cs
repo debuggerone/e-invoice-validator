@@ -17,7 +17,7 @@ public sealed partial class InternationalBilling
         {
             "NG" => NigerianOrganization(value),
             "US" => UsEmployer(value),
-            "TW" => TaiwanBusinessNumber(value),
+            "TW" => EInvoice.Identifiers.TaiwanBusinessNumber.IsValid(value),
             "CA" or "TZ" or "RW" or "LK" or "NP" => Digits(value, 9),
             "AR" or "PE" => Digits(value, 11),
             "MX" => Matches(value, "[A-ZÑ&]{3}[0-9]{6}[A-Z0-9]{3}"),
@@ -55,19 +55,6 @@ public sealed partial class InternationalBilling
             sum += product / 10 + product % 10;
         }
         return sum % 10 == 0;
-    }
-
-    private static bool TaiwanBusinessNumber(string value)
-    {
-        if (!Digits(value, 8)) return false;
-        ReadOnlySpan<int> weights = [1, 2, 1, 2, 1, 2, 4, 1];
-        var sum = 0;
-        for (int i = 0; i < weights.Length; i++)
-        {
-            int product = (value[i] - '0') * weights[i];
-            sum += product / 10 + product % 10;
-        }
-        return sum % 5 == 0 || (value[6] == '7' && (sum + 1) % 5 == 0);
     }
 
     /// <summary>Maps an explicitly supplied local business reference without replacing other party data.</summary>

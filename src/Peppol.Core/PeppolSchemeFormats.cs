@@ -49,6 +49,7 @@ public static class PeppolSchemeFormats
             "0246" => "DE[0-9]{9}(-[0-9]{5})?(\\.[0-9A-Z]{1,8})?",
             "0248" => "OM[0-9]{10}",
             "9910" => "HU[0-9]{8}",
+            "9960" => "[0-9]{8}",
             "9915" => "[A-Z][A-Z0-9]*",
             _ => null
         };
@@ -72,6 +73,7 @@ public static class PeppolSchemeFormats
             "0208" => int.Parse(s[8..], System.Globalization.CultureInfo.InvariantCulture) ==
                 97 - int.Parse(s[..8], System.Globalization.CultureInfo.InvariantCulture) % 97,
             "0211" => Italian(s),
+            "9960" => EInvoice.Identifiers.TaiwanBusinessNumber.IsValid(s),
             "9910" => Hungarian(s[2..]),
             _ => true
         };
