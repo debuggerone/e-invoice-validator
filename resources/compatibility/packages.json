@@ -1,72 +1,72 @@
 {
-  "baseline": "0.6.1",
+  "baseline": "1.0.0",
   "packages": {
     "EInvoice.Core": {
-      "sha256": "584385eb6361b781a20db4845c896ecfe697b8cf442ef8e960b2bdb2a9c39314",
+      "sha256": "6c8fe2cee1515ded8272a677f2900bd0efd173fbf15424e2dd340ccb0019c7cb",
       "dependencies": {
         "EInvoice.Validation.Abstractions": "self"
       }
     },
     "EInvoice.Countries.France": {
-      "sha256": "18dcc551c94469534eeb803a4204b2533aa7ed096ad1cc0ea6d3560b45b68ac7",
+      "sha256": "d3497ac2586baf4dac883c7ad480e545a0dc1f436dd4b5793e18c315b724b15c",
       "dependencies": {
         "EInvoice.Formats.Xml": "self",
         "EInvoice.Validation": "self"
       }
     },
     "EInvoice.Countries.France.Pdf": {
-      "sha256": "64496a3b73942d14800be914c058fcaa374838bcc2df4b1ff0b31e3a7edde2cf",
+      "sha256": "2bc55d5c9f5facac2f563baf9e96018104f21f4d2663e30d73c8d56be1b8c7be",
       "dependencies": {
         "EInvoice.Countries.France": "self",
         "EInvoice.Pdf": "self"
       }
     },
     "EInvoice.Edifact": {
-      "sha256": "0799a89f586d0d80757e40e514e6399b139d2d7e6354b226bb32384f801f2cd6",
+      "sha256": "a031cc8734abe7b175de3947644ca10b64e7459e7561cb48fbe025b8013763c4",
       "dependencies": {
         "EInvoice.Formats.Xml": "self",
         "indice.Edi": "1.12.0"
       }
     },
     "EInvoice.Erp": {
-      "sha256": "40d584256b9f463302ef17b65757038f0d16827ee61a8c3ab4273abeb55ad92d",
+      "sha256": "1206f3149f2ac7880c5f06a44de4744f7de97a99a24e96a3391b4755c8dd1da7",
       "dependencies": {
         "EInvoice.Formats.Xml": "self"
       }
     },
     "EInvoice.Formats.Xml": {
-      "sha256": "a12eace60c2f5ce7feaec46afb1f45b45b51037bcdb0fdc5ca51b4ae90b01499",
+      "sha256": "2b09670ab75e9ff767f05744065bbe04bce04a81766026634fa6011ea9b4d353",
       "dependencies": {
         "EInvoice.Core": "self"
       }
     },
     "EInvoice.Pdf": {
-      "sha256": "6a26da4f57d4c4ef6b44ce9c5d24df6432d515a1c990a8b809fc7b345f9ad86f",
+      "sha256": "d1ce484e731de19a81ce24dba0d96d76d0c8a170ae3c0545934791cbfd519d11",
       "dependencies": {
         "EInvoice.Formats.Xml": "self"
       }
     },
     "EInvoice.Profiles": {
-      "sha256": "985c67c0130c64a7e221ed592da3a8c6d2e75d00700c7d701ca36297d3e63f78",
+      "sha256": "86c9819de6f3d84f595d4ada3ad546d9b7de485dce8a7e890516d0b3e5d22e1b",
       "dependencies": {
         "EInvoice.Validation": "self"
       }
     },
     "EInvoice.Schematron": {
-      "sha256": "826f041b9482af4bb036620c06c794deaf023e7603e634c3299e35c2eb40281a",
+      "sha256": "184a918bffd631ada364ff4b445e685def191218ae794a3dd8e6f55fc9ab6d9b",
       "dependencies": {
         "EInvoice.Validation.Abstractions": "self",
         "SaxonCS-HE": "13.1.0"
       }
     },
     "EInvoice.Testing": {
-      "sha256": "b559e2b0534080d19f57757bd4321399aa8d9b989219de551d083d71d91a32ca",
+      "sha256": "26c86315f5cc3586a306ae60b7d3877ae8ec1e82d17d3eef77beaaada02be9e4",
       "dependencies": {
         "EInvoice.Validation.Abstractions": "self"
       }
     },
     "EInvoice.Validation": {
-      "sha256": "530c4ca676201b748520d0d4c99d953724e1ef89523683ea15bb4e3dbd78c519",
+      "sha256": "98a9b04fd81ca775f657b143087f03c89a71ad372b49aed9f7a888e08a0a47c8",
       "dependencies": {
         "EInvoice.Schematron": "self",
         "EInvoice.Validation.Abstractions": "self",
@@ -74,17 +74,17 @@
       }
     },
     "EInvoice.Validation.Abstractions": {
-      "sha256": "39bed04bda97f8db81c9fae44a6539c0695c78f325e3bcbe936b62f9a3063fcf",
+      "sha256": "a42a35d98e860975f3ea914bd8f31187655cf9d256e439b9f2e3348bf80efef3",
       "dependencies": {}
     },
     "EInvoice.Validation.Engine": {
-      "sha256": "77557d8886f96220d0c2611c46864b109d33f54602ad040acbd48b2e93b8ac04",
+      "sha256": "815e60f12002c65b11cdfa34d9515dc07f680fbec10f1b3aa072773a6a145b22",
       "dependencies": {
         "EInvoice.Validation.Abstractions": "self"
       }
     },
     "EInvoice.Validator.SDK": {
-      "sha256": "12b012eedf90c215afc59c5d4056ed528dc7b6035242ef5f8b31ecf377a2dbd2",
+      "sha256": "c3d3261d8d53c05a00460ffd173dd2f20f84cec0289240395ed4bb6fcb287752",
       "dependencies": {
         "EInvoice.Core": "self",
         "EInvoice.Countries.France.Pdf": "self",
@@ -99,7 +99,7 @@
       }
     },
     "Peppol.Client": {
-      "sha256": "ca581ae0754ef73a60d73c1ccc506afb6c3d874067f2059e24056bacd0a7d3a7",
+      "sha256": "5083348ebca8844f752157e03cfbe7beded734c9d7863c16a58d874bb9d4fbac",
       "dependencies": {
         "EInvoice.Validation": "self",
         "Peppol.Core": "self",
@@ -108,11 +108,11 @@
       }
     },
     "Peppol.Core": {
-      "sha256": "35dc409161a89ab02661b8d03be2821b7f8e13dae725e500632edb48dbd877a4",
+      "sha256": "b94ed73e697fa1fa209200e350cd533ed4bfcb394523421a969920a0a14c55b1",
       "dependencies": {}
     },
     "Peppol.Discovery": {
-      "sha256": "fe522c3cdee61edc2c7c2093da2016662e64419cc1f3e3ac2c01fed30247c2b6",
+      "sha256": "e4746f28a6c067bb0877d912d4b243a435bb02dda8efe34c947dd00a8bd362b4",
       "dependencies": {
         "Peppol.Core": "self"
       }

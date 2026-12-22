@@ -60,3 +60,8 @@ Profil, Syntax, Prüftag und authentisierte Paketversion getrennt festlegen. Feh
 Pour les factures et les messages CDAR, le périmètre décrit repose sur la norme XP Z12-012 de décembre 2026. Les échanges publics utilisent les spécifications DGFiP 3.2 du 30 avril 2026. FNFE 1.4.0.04 reste la base exécutable historique. La réception concerne les entreprises assujetties dès le 1er septembre 2026. L’émission et la transmission des données commencent à cette date pour les grandes entreprises et les ETI, puis le 1er septembre 2027 pour les PME et les microentreprises.
 
 Sélectionner séparément le profil, la syntaxe, la date de contrôle et la version authentifiée du paquet. En l’absence de données d’annuaire, de factures antérieures, d’historique des statuts ou de décisions de répartition, le contrôle concerné reste incomplet. Les autres erreurs restent visibles. La génération du rapport refuse les textes trop longs. L’opérateur assure la transmission et les démarches d’agrément. La version LTS désignée bénéficie de 60 mois de maintenance de sécurité, de corrections critiques et de mises à jour réglementaires dans le périmètre défini ci-dessus. Les tableaux anglais font référence pour les détails techniques.
+
+## December public platform update
+
+Use [the 3.3 selection guide](lts/2026-12/france.md) for DGFiP 3.3 F1 UBL and public F10.
+The historical default remains 3.2. The two CII 3.3 packages lack required imports.

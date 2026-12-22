@@ -30,7 +30,13 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--document-identifier', action='append', metavar='ID',
                         help='Exact independently approved invoice profile identifier; repeat for each binding')
+    parser.add_argument('--edition', choices=('3.2', '3.3'), default='3.2')
     args = parser.parse_args()
+    current = args.edition == '3.3'
+    if current and args.variant.endswith('-cii'):
+        parser.error('DGFiP 3.3 omits the imported CII ReusableAggregateBusinessInformationEntity schema')
+    digest = 'fb3409c72ed61ff0346837dc6fa6dbec4f5c70f64f2e303970a87bd6b54c7be2' if current else SHA256
+    url = URL.replace('specifications-externes-v3.2.zip', 'specifications-externes-fe_v3.3.zip') if current else URL
     identifiers = args.document_identifier
     if identifiers is not None and (args.variant == 'ereporting' or len(identifiers) > 100 or
             any(not value.strip() or len(value) > 1024 or value != value.strip() for value in identifiers) or
@@ -43,16 +49,21 @@ def main():
     if args.archive.is_symlink() or not args.archive.is_file() or args.archive.stat().st_size > 200_000_000:
         raise ValueError('Invalid source archive')
     snapshot = args.archive.read_bytes()
-    if len(snapshot) > 200_000_000 or hashlib.sha256(snapshot).hexdigest() != SHA256:
+    if len(snapshot) > 200_000_000 or hashlib.sha256(snapshot).hexdigest() != digest:
         raise ValueError('French public-platform archive identity mismatch')
     prefix, entry, ubl = VARIANTS[args.variant]
     archive_prefix = '3- XSD_v3.2/1 - E-reporting/' if args.variant == 'ereporting' else PREFIX + prefix
+    if current:
+        archive_prefix = archive_prefix.replace('_v3.2/', '_v3.3/').replace(' - E-', '- E-')
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='.france-', dir=output.parent) as tmp, zipfile.ZipFile(io.BytesIO(snapshot)) as source:
         infos = source.infolist()
         if len(infos) > 20_000 or sum(item.file_size for item in infos) > 256_000_000:
             raise ValueError('French archive exceeds extraction limits')
         selected = [item for item in infos if item.filename.startswith(archive_prefix) and item.filename.endswith('.xsd')]
+        if args.variant == 'ereporting':
+            # Only public F10 files. The nested complete draft is a different contract.
+            selected = [item for item in selected if '/' not in item.filename[len(archive_prefix):]]
         if not selected or len(selected) > 200:
             raise ValueError('Unexpected schema inventory')
         bundle = Path(tmp) / 'bundle'
@@ -84,9 +95,9 @@ def main():
         aliases = {'common/UBL-CommonBasicComponents-2.1.xsd': canonical_basic} if ubl else {}
         if ubl and (canonical_basic.casefold() not in seen or 'common/ubl-commonbasiccomponents-2.1.xsd' in seen):
             raise ValueError('Unexpected UBL common basic schema inventory')
-        descriptor = {'Manifest': {'Version': 'DGFiP-3.2-' + args.variant, 'Source': URL,
-                      'License': 'License terms not identified in the supplied DGFiP v3.2 reporting or invoice archive', 'Assets': assets},
-                      'SourceArchiveSha256': SHA256,
+        descriptor = {'Manifest': {'Version': f'DGFiP-{args.edition}-' + args.variant, 'Source': url,
+                      'License': f'License terms not identified in the supplied DGFiP v{args.edition} reporting or invoice archive', 'Assets': assets},
+                      'SourceArchiveSha256': digest,
                       'Entry': entry, 'RootName': root_name, 'RootNamespace': root_namespace,
                       'PreloadedSchemas': [signature] if ubl else [],
                       'TrustedInternalDtdSchemas': [signature] if ubl else [], 'SchemaAliases': aliases}
