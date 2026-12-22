@@ -1,0 +1,342 @@
+[
+  {
+    "id": "EInvoice.Core",
+    "checked": "2026-12-22T18:15:14.730349+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.core/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.core/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:19.13+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Core.1.0.0.nupkg",
+    "githubDigest": "sha256:6c8fe2cee1515ded8272a677f2900bd0efd173fbf15424e2dd340ccb0019c7cb"
+  },
+  {
+    "id": "EInvoice.Countries.France",
+    "checked": "2026-12-22T18:15:14.742526+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.countries.france/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.countries.france/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:21.88+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Countries.France.1.0.0.nupkg",
+    "githubDigest": "sha256:d3497ac2586baf4dac883c7ad480e545a0dc1f436dd4b5793e18c315b724b15c"
+  },
+  {
+    "id": "EInvoice.Countries.France.Pdf",
+    "checked": "2026-12-22T18:15:14.770702+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.countries.france.pdf/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.countries.france.pdf/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:23.387+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Countries.France.Pdf.1.0.0.nupkg",
+    "githubDigest": "sha256:2bc55d5c9f5facac2f563baf9e96018104f21f4d2663e30d73c8d56be1b8c7be"
+  },
+  {
+    "id": "EInvoice.Edifact",
+    "checked": "2026-12-22T18:15:14.962489+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.edifact/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.edifact/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:17.9+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Edifact.1.0.0.nupkg",
+    "githubDigest": "sha256:a031cc8734abe7b175de3947644ca10b64e7459e7561cb48fbe025b8013763c4"
+  },
+  {
+    "id": "EInvoice.Erp",
+    "checked": "2026-12-22T18:15:14.767624+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.erp/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.erp/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:29.65+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Erp.1.0.0.nupkg",
+    "githubDigest": "sha256:1206f3149f2ac7880c5f06a44de4744f7de97a99a24e96a3391b4755c8dd1da7"
+  },
+  {
+    "id": "EInvoice.Formats.Xml",
+    "checked": "2026-12-22T18:15:15.153083+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.formats.xml/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.formats.xml/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:28.447+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Formats.Xml.1.0.0.nupkg",
+    "githubDigest": "sha256:2b09670ab75e9ff767f05744065bbe04bce04a81766026634fa6011ea9b4d353"
+  },
+  {
+    "id": "EInvoice.Pdf",
+    "checked": "2026-12-22T18:15:15.222665+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.pdf/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.pdf/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:20.403+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Pdf.1.0.0.nupkg",
+    "githubDigest": "sha256:d1ce484e731de19a81ce24dba0d96d76d0c8a170ae3c0545934791cbfd519d11"
+  },
+  {
+    "id": "EInvoice.Profiles",
+    "checked": "2026-12-22T18:15:15.222473+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.profiles/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.profiles/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:30.87+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Profiles.1.0.0.nupkg",
+    "githubDigest": "sha256:86c9819de6f3d84f595d4ada3ad546d9b7de485dce8a7e890516d0b3e5d22e1b"
+  },
+  {
+    "id": "EInvoice.Schematron",
+    "checked": "2026-12-22T18:15:15.227616+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.schematron/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.schematron/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:27.053+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Schematron.1.0.0.nupkg",
+    "githubDigest": "sha256:184a918bffd631ada364ff4b445e685def191218ae794a3dd8e6f55fc9ab6d9b"
+  },
+  {
+    "id": "EInvoice.Testing",
+    "checked": "2026-12-22T18:15:15.359990+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.testing/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.testing/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:32.29+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Testing.1.0.0.nupkg",
+    "githubDigest": "sha256:26c86315f5cc3586a306ae60b7d3877ae8ec1e82d17d3eef77beaaada02be9e4"
+  },
+  {
+    "id": "EInvoice.Validation",
+    "checked": "2026-12-22T18:15:15.701163+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.validation/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.validation/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:11.41+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Validation.1.0.0.nupkg",
+    "githubDigest": "sha256:98a9b04fd81ca775f657b143087f03c89a71ad372b49aed9f7a888e08a0a47c8"
+  },
+  {
+    "id": "EInvoice.Validation.Abstractions",
+    "checked": "2026-12-22T18:15:15.675428+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.validation.abstractions/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.validation.abstractions/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:24.613+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Validation.Abstractions.1.0.0.nupkg",
+    "githubDigest": "sha256:a42a35d98e860975f3ea914bd8f31187655cf9d256e439b9f2e3348bf80efef3"
+  },
+  {
+    "id": "EInvoice.Validation.Engine",
+    "checked": "2026-12-22T18:15:15.617292+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.validation.engine/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.validation.engine/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:25.833+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Validation.Engine.1.0.0.nupkg",
+    "githubDigest": "sha256:815e60f12002c65b11cdfa34d9515dc07f680fbec10f1b3aa072773a6a145b22"
+  },
+  {
+    "id": "EInvoice.Validator.SDK",
+    "checked": "2026-12-22T18:15:15.669927+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/einvoice.validator.sdk/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/einvoice.validator.sdk/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:16.577+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/EInvoice.Validator.SDK.1.0.0.nupkg",
+    "githubDigest": "sha256:c3d3261d8d53c05a00460ffd173dd2f20f84cec0289240395ed4bb6fcb287752"
+  },
+  {
+    "id": "Peppol.Client",
+    "checked": "2026-12-22T18:15:15.800426+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/peppol.client/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/peppol.client/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:15.21+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/Peppol.Client.1.0.0.nupkg",
+    "githubDigest": "sha256:5083348ebca8844f752157e03cfbe7beded734c9d7863c16a58d874bb9d4fbac"
+  },
+  {
+    "id": "Peppol.Core",
+    "checked": "2026-12-22T18:15:16.086578+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/peppol.core/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/peppol.core/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:12.633+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/Peppol.Core.1.0.0.nupkg",
+    "githubDigest": "sha256:b94ed73e697fa1fa209200e350cd533ed4bfcb394523421a969920a0a14c55b1"
+  },
+  {
+    "id": "Peppol.Discovery",
+    "checked": "2026-12-22T18:15:16.149647+00:00",
+    "index": "https://api.nuget.org/v3/flatcontainer/peppol.discovery/index.json",
+    "registration": "https://api.nuget.org/v3/registration5-gz-semver2/peppol.discovery/index.json",
+    "versions": [
+      "1.0.0"
+    ],
+    "metadata": [
+      {
+        "version": "1.0.0",
+        "listed": true,
+        "deprecation": null,
+        "published": "2026-12-15T18:37:13.877+00:00"
+      }
+    ],
+    "latest": "1.0.0",
+    "github": "https://github.com/debuggerone/e-invoice-validator/releases/download/v1.0.0/Peppol.Discovery.1.0.0.nupkg",
+    "githubDigest": "sha256:e4746f28a6c067bb0877d912d4b243a435bb02dda8efe34c947dd00a8bd362b4"
+  }
+]
