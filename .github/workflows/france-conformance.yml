@@ -74,6 +74,9 @@ jobs:
           curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 200000000 --max-time 180 --output var/ci/france/dgfip.zip https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/specification_externes_b2b/specifications-externes-v3.2.zip
           echo 'cd8f6e817e37f329e6f62a35aa131b78a51379bec953445b774fa8adbaaa3862  var/ci/france/dgfip.zip' | sha256sum --check
           python3 tests/Conformance/france/exchange.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france var/ci/france/dgfip.zip
+          curl --fail --location --retry 3 --proto '=https' --proto-redir '=https' --max-filesize 200000000 --max-time 180 --output var/ci/france/dgfip33.zip https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/specification_externes_b2b/specifications-externes-fe_v3.3.zip
+          echo 'fb3409c72ed61ff0346837dc6fa6dbec4f5c70f64f2e303970a87bd6b54c7be2  var/ci/france/dgfip33.zip' | sha256sum --check
+          python3 tests/Conformance/france/exchange.py src/EInvoice.Cli/bin/Debug/net10.0/EInvoice.Cli.dll var/ci/france/33 var/ci/france/dgfip33.zip 3.3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -81,6 +84,7 @@ jobs:
           path: |
             var/ci/france/results/summary.json
             var/ci/france/exchange-summary.json
+            var/ci/france/33/exchange-summary.json
           if-no-files-found: warn
           retention-days: 14
       - name: Require all French profile checks
