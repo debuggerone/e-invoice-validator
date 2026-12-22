@@ -178,7 +178,16 @@ jobs:
           if [[ "$RELEASE_VERSION" == *-* ]]; then args+=(--prerelease); fi
           notes="$GITHUB_WORKSPACE/var/ci/release-notes.md"
           {
-            if [[ "$RELEASE_VERSION" == 1.3.* ]]; then
+            if [[ "$RELEASE_VERSION" == 1.3.2 ]]; then
+              echo "## French reporting and Peppol updates"
+              echo
+              echo "Select DGFiP 3.3 for BASE and FULL UBL invoices, credit notes and public F10 reports. Existing 3.2 packages remain selectable."
+              echo
+              echo "Validate Taiwan 9960 participant checksums and stage the Q4 Peppol BIS Billing, Self-Billing and PINT editions alongside historical packages."
+              echo
+              echo "[French selection guide]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/lts/2026-12/france.md) · [Peppol migration]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/docs/lts/2026-12/peppol.md)"
+              echo
+            elif [[ "$RELEASE_VERSION" == 1.3.* ]]; then
               echo "## Cross-border billing in 50 more markets"
               echo
               echo "EInvoice.Erp now includes 70 international BIS Billing routes. Generate and read invoices and credit notes with the .NET SDK, CLI or authenticated REST API."
