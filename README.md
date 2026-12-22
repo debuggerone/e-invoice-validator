@@ -1,7 +1,7 @@
 # E-Invoice Validator for .NET
 
 [![Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml/badge.svg?branch=main&v=20261210)](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml)
-[![Release evidence](https://img.shields.io/badge/release_evidence-v1.3.0-176b54)](https://debuggerone.github.io/e-invoice-validator/evidence/)
+[![Release evidence](https://img.shields.io/badge/release_evidence-latest-176b54)](https://github.com/debuggerone/e-invoice-validator/releases/latest)
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/download/dotnet/10.0)
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![.NET SDK 11.0.101](https://img.shields.io/badge/.NET_SDK-11.0.101-512BD4)](global.json)
@@ -16,7 +16,7 @@ E-Invoice Validator is an e-invoicing platform for validation, invoice generatio
 
 The diagram shows the platform's integration paths, components and formats. Availability and coverage depend on the release and selected rule packages; see the [roadmap](#project-roadmap) and [formats and integrations](#formats-and-integrations).
 
-**[1.0.x LTS](docs/lts-1.0.md)** covers the 17 original NuGet packages on .NET 10 and 11 through 14 December 2031. The library commitment includes security updates, critical fixes and regulatory maintenance. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases) include signed provenance, checksums and validation evidence. The [1.3.0 feature release](https://github.com/debuggerone/e-invoice-validator/issues/126#issuecomment-7763535636) includes 35 NuGet libraries and the Docker image for self-hosting; it neither extends the 1.0.x designation nor starts a new LTS term. No server deployment is approved.
+**[1.0.x LTS](docs/lts-1.0.md)** covers the 17 original NuGet packages on .NET 10 and 11 through 14 December 2031. The library commitment includes security updates, critical fixes and regulatory maintenance. [GitHub Releases](https://github.com/debuggerone/e-invoice-validator/releases) include signed provenance, checksums and validation evidence. The [1.3 series](https://github.com/debuggerone/e-invoice-validator/releases/latest) includes 35 NuGet libraries and the Docker image for self-hosting; it neither extends the 1.0.x designation nor starts a new LTS term. No server deployment is approved.
 
 **Planning an upgrade?** Start with [API compatibility and migration](docs/api-compatibility.md), [platform and profile evidence](docs/release-evidence.md) and [maintenance and LTS](docs/lts.md) · [Betrieb und Wartung auf Deutsch](docs/wartung.md). For LTS deployments use the latest patch on the 1.0.x line.
 
@@ -36,6 +36,8 @@ The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidenc
 
 | Release | Highlights |
 | --- | --- |
+| [1.3.2](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.3.2) | DGFiP 3.3 UBL and reporting schemas, Taiwan participant checks and [Peppol rule migration](docs/lts/2026-12/peppol.md) |
+| [1.3.1](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.3.1) | 108 international billing routes, CLI country discovery and managed hybrid PDF support |
 | [1.3.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.3.0) | 35 NuGet packages, 50 additional cross-border markets, local business identifiers, IBAN checks and settlement diagnostics |
 | [1.2.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.2.0) | 35 NuGet packages, KoSIT assessments, reviewable UBL corrections, portfolio comparisons and expanded ERP routing |
 | [1.1.0](https://github.com/debuggerone/e-invoice-validator/releases/tag/v1.1.0) | 33 NuGet packages with 11 new country integrations, Swiss QR payments and dedicated government clients |
@@ -78,7 +80,7 @@ The [Poland guide](docs/poland.md) covers offline FA(3) validation, JSON v1, UBL
 Run the REST API on your own infrastructure. Send the existing JSON v1 invoice model to the API to receive XRechnung XML or a ZUGFeRD hybrid PDF. The API returns the generated file to the caller.
 
 ```sh
-docker pull ghcr.io/debuggerone/e-invoice-validator:1.3.0
+docker pull ghcr.io/debuggerone/e-invoice-validator:1.3.2
 ```
 
 [Docker and JSON integration guide](docs/erp-json-integration.md#docker-api-json-in-invoice-out) · [Rule package setup](docs/rule-package-updates.md) · [Hybrid PDF dependencies](docs/hybrid-pdf-dependencies.md#docker-compose) · [Validation batch](https://github.com/debuggerone/e-invoice-validator/actions/workflows/validation-batch.yml)
