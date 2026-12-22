@@ -71,3 +71,6 @@ jobs:
       - name: Replay full documents and compare with standalone Java Saxon
         if: always() && !cancelled()
         run: python3 tests/LtsReview/replay.py
+      - name: Check regulatory boundaries and historical selection
+        if: always() && !cancelled()
+        run: python3 tests/LtsReview/boundaries.py
