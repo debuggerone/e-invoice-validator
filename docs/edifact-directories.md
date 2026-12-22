@@ -50,3 +50,24 @@ D96A has a practical source-availability advantage: the pinned archive is alread
 D22A matches the supplied UNECE reference and has newer element definitions, including longer text fields and separate total-with/without-VAT qualifiers used by this mapping. Its pinned archive comes from an open Smooks contribution rather than the merged upstream tree, and has not been compared with a directly obtained UNECE original. D96A's shorter fields and different subdivision representation can require explicit loss reporting when mapping the shared model.
 
 Neither version is selected as the default. `EdifactEnvelope.Directory` must be supplied for generation; both versions still need integration-time directory, partner and interoperability evidence. No EdiFabric template is included or required.
+
+## LTS directory review · 22 December 2026
+
+Both private third-party copies match the D96A and D22A hashes above. The [UNECE download index](https://unece.org/trade/uncefact/unedifact/download) lists both editions. Direct archive retrieval was denied during the review. No equivalence to the originals, current directory designation or correction history has been established. Keep explicit directory selection. When authorized originals are available, compare each edition offline and retain the output privately.
+
+```sh
+python3 scripts/compare-edifact-original.py D96A var/edifact-directories/d96a.zip var/unece/d96a.zip
+python3 scripts/compare-edifact-original.py D22A var/edifact-directories/d22a.zip var/unece/d22a.zip
+```
+
+The [GS1 July 2026 workbook](https://ref.gs1.org/standards/eancom/2022/codelist/2026-07/EANCOM-072026.xlsx) has SHA-256 `89792fce548ce6cea39cc44ab6df8a560cfb0a5aad3d06aed65210a36807ef57`. Its 4,818 CodeValues rows have no populated change flags. Direct membership review found the following core values for D01B EAN010.
+
+| Data element | INVOIC and ORDERS subset values present |
+| --- | --- |
+| 1001, 1225, 2005 | 380/381 and 220, function 9, date 137 |
+| 3035, 0007, 1153 | BY/SU, 14, ON |
+| 6063, 6411, 7143 | 47/21, H87 and KGM, SRV/SA/IN |
+| 6347, 6343, 5125 | 2, 4/9, AAA |
+| 5025, 5305, 5463 | 203/9/79/77, S/E, A/C |
+
+No change to the typed defaults follows from these entries. PCE is absent from 6411. Do not silently convert partner-supplied units or claim full GS1 validation. Confirm the qualifier set, applicable directory, message guide and cutover date separately with each trading partner. No universal effective date follows from workbook publication. Keep the workbook and licensed directories outside distribution.
