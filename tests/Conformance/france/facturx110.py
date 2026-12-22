@@ -18,7 +18,33 @@ for profile in ('minimum', 'basicwl', 'basic', 'en16931', 'extended'):
         document.remove(identifier)
         negative = work / 'examples' / (profile + '-negative.xml')
         ET.ElementTree(root).write(negative, encoding='utf-8', xml_declaration=True)
-        for path, expected, label in ((source, 0, 'official'), (negative, 2, 'missing-id')):
+        cases = [(source, 0, 'official'), (negative, 2, 'missing-id')]
+        if profile == 'en16931':
+            database = next((package / 'EN16931').rglob('*_codedb.xml'))
+            lists = {group.get('id'): {code.get('value') for code in group} for group in ET.parse(database).getroot()}
+            for key in ('5', '15', '16'):
+                if not {'0249', '0250', '0251'} <= lists[key]:
+                    raise ValueError('Missing ICD additions')
+            if '9960' not in lists['17']:
+                raise ValueError('Missing EAS 9960')
+            for key in ('24', '31', '32'):
+                if 'STN' not in lists[key] or 'STD' in lists[key]:
+                    raise ValueError('Currency snapshot changed')
+            for label, field, value, expected in (
+                ('currency-stn', 'InvoiceCurrencyCode', 'STN', 0),
+                ('currency-retired', 'InvoiceCurrencyCode', 'STD', 2),
+                ('excess-precision', 'GrandTotalAmount', '23.540', 2),
+            ):
+                variant = ET.fromstring(source.read_bytes())
+                for element in variant.iter():
+                    if element.tag.endswith('}' + field):
+                        element.text = value
+                    if field == 'InvoiceCurrencyCode' and element.get('currencyID') == 'EUR':
+                        element.set('currencyID', value)
+                path = work / 'examples' / (label + '.xml')
+                ET.ElementTree(variant).write(path, encoding='utf-8', xml_declaration=True)
+                cases.append((path, expected, label))
+        for path, expected, label in cases:
             process = subprocess.run(['dotnet', str(cli), 'validate', str(package), '2.6.0', str(path)],
                                      capture_output=True, timeout=120)
             result = {'profile': profile, 'case': label, 'expectedExit': expected, 'actualExit': process.returncode}
