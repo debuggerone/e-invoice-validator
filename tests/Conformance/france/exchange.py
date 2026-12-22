@@ -7,17 +7,29 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-cli, work, archive = map(Path, sys.argv[1:])
+cli, work, archive = map(Path, sys.argv[1:4])
+edition = sys.argv[4] if len(sys.argv) > 4 else "3.2"
+work.mkdir(parents=True, exist_ok=True)
 root = Path(__file__).resolve().parents[3]
 variants = ('base-cii', 'full-cii', 'base-invoice', 'base-creditnote', 'full-invoice', 'full-creditnote', 'ereporting')
 results = []
 for variant in variants:
     package = work / ('schema-' + variant)
     try:
-        subprocess.run([sys.executable, str(root / 'scripts/prepare-france-exchange-schema.py'), variant, str(archive), str(package)],
-                       check=True, capture_output=True, timeout=90)
+        prepared = subprocess.run([sys.executable, str(root / 'scripts/prepare-france-exchange-schema.py'), variant, str(archive), str(package), "--edition", edition],
+                       capture_output=True, timeout=90)
+        if edition == "3.3" and variant.endswith("-cii"):
+            if prepared.returncode != 2 or b"omits the imported CII" not in prepared.stderr or package.exists():
+                raise ValueError("Incomplete CII archive accepted")
+            results.append({"variant": variant, "blockedMissingImport": True})
+            continue
+        prepared.check_returncode()
         descriptor = (package / 'schema-definition.json').read_bytes()
         meta = json.loads(descriptor)
+        if meta["Manifest"]["Version"] != f"DGFiP-{edition}-{variant}":
+            raise ValueError("Incorrect edition selected")
+        if variant == "ereporting" and len(meta["Manifest"]["Assets"]) != 5:
+            raise ValueError("Unexpected F10 asset set")
         document = work / ('empty-' + variant + '.xml')
         root_tag = ('{' + meta['RootNamespace'] + '}' if meta['RootNamespace'] else '') + meta['RootName']
         ET.ElementTree(ET.Element(root_tag)).write(document, encoding='utf-8', xml_declaration=True)
