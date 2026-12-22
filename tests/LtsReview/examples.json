@@ -1,0 +1,18 @@
+{
+  "billing": {
+    "url": "https://docs.peppol.eu/poacc/billing/3.0/2026-Q4/files/BIS-Billing3-Examples.zip",
+    "sha256": "3c941767d185bd7293ccc11af5907812f2f2856b2bf0578613a5fc12c4e3854a",
+    "examples": [
+      "rules/examples/base-example.xml",
+      "rules/examples/base-creditnote-correction.xml"
+    ]
+  },
+  "sb": {
+    "url": "https://docs.peppol.eu/poacc/self-billing/3.0/2026-Q4/files/BIS-SelfBilling-Examples.zip",
+    "sha256": "4c7590928db69ff1ca628ebf84d4e7f4518423e0702a3e4d4a10d76a057962b2",
+    "examples": [
+      "rules/examples/Self-billing examples/SB-base-example.xml",
+      "rules/examples/Self-billing examples/SB-base-creditnote-correction.xml"
+    ]
+  }
+}

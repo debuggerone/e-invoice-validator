@@ -1,0 +1,24 @@
+{
+  "version": "3.1.0",
+  "publication": "https://docs.peppol.eu/poacc/self-billing/3.0/2026-Q4/release-notes/",
+  "files": [
+    {
+      "name": "CEN-EN16931-UBL.sch",
+      "url": "https://docs.peppol.eu/poacc/self-billing/3.0/2026-Q4/files/CEN-EN16931-UBL.sch",
+      "size": 311581,
+      "sha256": "de31bef0801327aa86f991a2b3ffdd474c797cf299293fea270c5fce3c3066e9",
+      "notice": "EUPL-1.2"
+    },
+    {
+      "name": "PEPPOL-EN16931-UBL-SB.sch",
+      "url": "https://docs.peppol.eu/poacc/self-billing/3.0/2026-Q4/files/PEPPOL-EN16931-UBL-SB.sch",
+      "size": 80121,
+      "sha256": "4a6f5df7e6369661505aa93c03bcc252c732aa4f54d0ed89b6d5138098f74eb0",
+      "notice": "OpenPeppol Self-Billing with CEN business terms reproduced under permission. Retain the source notice. No redistribution inferred."
+    }
+  ],
+  "ublArchive": "https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/tag/v2026-08-31",
+  "ublSha256": "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8",
+  "compilerCommit": "77dcd36c53d12ed786c144ece3b2af7694abdc56",
+  "saxonSha256": "491d8edf4ec811d15c2b2417b007218b9b938f15e4dfbad004025beb4e70e960"
+}
