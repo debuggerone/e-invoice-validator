@@ -2,7 +2,7 @@
 
 [Buy the EInvoice SDK licence from Allinvoice](https://allinvoice.de/en/e-rechnung/lizenz/) · [Deutsch](https://allinvoice.de/e-rechnung/lizenz/)
 
-**€250 per company per year, excluding VAT.** Online purchase requires a German business billing address. At 19% VAT (€47.50), the annual total is **€297.50 including VAT**.
+**€250 per company per year, excluding VAT.** Businesses worldwide can use the same online checkout. Stripe calculates applicable taxes from your billing details and displays the total before you pay. For example, with 19% German VAT (€47.50), the annual total is **€297.50**.
 
 ## What the annual licence covers
 
@@ -12,8 +12,8 @@ The licence covers the project's own contributions for which the licensor holds 
 
 ## Purchase, renewal and cancellation
 
-1. Verify your company email on [Allinvoice](https://allinvoice.de/en/e-rechnung/lizenz/), enter the company's German billing address and review the terms.
-2. Complete the annual subscription through Stripe. The licence starts on payment. **Your paid invoice is your proof of licence** for the company and billing period shown.
+1. Verify your company email on [Allinvoice](https://allinvoice.de/en/e-rechnung/lizenz/), enter your company name and review the [terms of sale](https://allinvoice.de/agb-e-rechnung/#sdk).
+2. Enter your billing address and applicable tax ID at Stripe, check the annual total and complete the subscription. The licence starts on payment. **Your paid invoice is your proof of licence** for the company and billing period shown.
 3. The subscription renews automatically every year. Use the billing portal on the same page to download invoices or cancel before renewal. Cancellation takes effect at the end of the paid term.
 
 The published [long-term support policy](docs/lts.md) and [1.0.x coverage and dates](docs/lts-1.0.md) apply. Buying or renewing a licence does not restart a release's support period.
