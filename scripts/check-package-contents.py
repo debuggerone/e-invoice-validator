@@ -34,6 +34,9 @@ for package in packages:
             raise SystemExit(f"Packaged readme differs from the published documentation in {package.name}")
         if root.findtext("{*}metadata/{*}authors") != "jochenschultz":
             raise SystemExit(f"Incorrect NuGet author in {package.name}")
+        commercial = "https://allinvoice.de/en/e-rechnung/lizenz/"
+        if root.findtext("{*}metadata/{*}projectUrl") != commercial or commercial.encode() not in archive.read(readme):
+            raise SystemExit(f"Commercial licence link missing from {package.name}")
         package_id = root.findtext("{*}metadata/{*}id")
         if package_id == "EInvoice.Erp":
             for filename in ("invoice-input-v1.schema.json", "existing-pdf-input-v1.schema.json"):

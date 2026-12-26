@@ -4,7 +4,7 @@ The entire [diagnostics directory](../diagnostics/README.md), including its sour
 
 The maintainer licenses the project’s own contributions in this repository and in the pinned [rules submodule](https://github.com/debuggerone/e-invoice-rules) under AGPL-3.0-only. The maintainer confirmed the rights to the contributions made under the names debuggerone and Jochen Schultz in both repositories. Earlier versions were issued under Apache-2.0. GitHub Actions also appears in the history as an automated author. The inventories below identify the separate terms for upstream material. [Project license](../LICENSE) · [Copyright notice](../NOTICE)
 
-Organizations can request a [paid commercial agreement](../COMMERCIAL-LICENSING.md) for the original contributions in either or both repositories.
+The [annual SDK licence](https://allinvoice.de/en/e-rechnung/lizenz/) covers one company’s own products and SaaS. See the [commercial terms](../COMMERCIAL-LICENSING.md) for pricing, renewal and support.
 
 When distributing this project's software, include the applicable license and notices and provide the corresponding source as required by the AGPL. Section 13 also addresses users interacting with a modified version over a network. Consult the license text for the conditions and preserve separately licensed third-party material and its notices.
 
