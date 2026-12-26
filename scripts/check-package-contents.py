@@ -30,14 +30,22 @@ for package in packages:
         readme = root.findtext("{*}metadata/{*}readme")
         if readme != "README.md" or names.count(readme) != 1:
             raise SystemExit(f"NuGet readme missing or incorrectly declared in {package.name}")
-        if archive.read(readme) != (Path(__file__).resolve().parents[1] / "docs" / "nuget-readme.md").read_bytes():
-            raise SystemExit(f"Packaged readme differs from the published documentation in {package.name}")
+        package_id = root.findtext("{*}metadata/{*}id")
+        guide_name = "EInvoice.SDK" if package_id == "EInvoice.Validator.SDK" else package_id
+        guide = Path(__file__).resolve().parents[1] / "docs" / "nuget" / f"{guide_name}.md"
+        if not package_id or not guide.is_file() or archive.read(readme) != guide.read_bytes():
+            raise SystemExit(f"Missing or mismatched package-specific guide in {package.name}")
+        body = archive.read(readme).decode("utf-8")
+        if not body.startswith(f"# {package_id}\n") or any(token not in body for token in (
+            f"dotnet add package {package_id}\n", "```csharp", "## About Allinvoice",
+            "https://allinvoice.de/en/impressum/", "## Licensing and support",
+        )):
+            raise SystemExit(f"Incomplete package guide for {package_id}")
         if root.findtext("{*}metadata/{*}authors") != "jochenschultz":
             raise SystemExit(f"Incorrect NuGet author in {package.name}")
         commercial = "https://allinvoice.de/en/e-rechnung/lizenz/"
         if root.findtext("{*}metadata/{*}projectUrl") != commercial or commercial.encode() not in archive.read(readme):
             raise SystemExit(f"Commercial licence link missing from {package.name}")
-        package_id = root.findtext("{*}metadata/{*}id")
         if package_id == "EInvoice.Erp":
             for filename in ("invoice-input-v1.schema.json", "existing-pdf-input-v1.schema.json"):
                 schema = Path(__file__).resolve().parents[1] / "schemas" / filename

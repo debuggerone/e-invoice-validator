@@ -20,6 +20,8 @@ The diagram shows the platform's integration paths, components and formats. Avai
 
 **Planning an upgrade?** Start with [API compatibility and migration](docs/api-compatibility.md), [platform and profile evidence](docs/release-evidence.md) and [maintenance and LTS](docs/lts.md) · [Betrieb und Wartung auf Deutsch](docs/wartung.md). For LTS deployments use the latest patch on the 1.0.x line.
 
+[Explore the 35 NuGet package guides](docs/nuget-readme.md) · [Standalone MIT diagnostics](diagnostics/README.md)
+
 ## Integration paths in this checkout
 
 | Goal | Start here |
@@ -30,7 +32,7 @@ The diagram shows the platform's integration paths, components and formats. Avai
 | Use official KoSIT assessments | [CLI, SDK and HTTP adapter](docs/kosit-compatibility.md) |
 | Inspect XML and hybrid PDFs locally | [Browser instructions](docs/browser-validation.md) · [Architecture](docs/architecture.md#selecting-an-integration-path) |
 
-The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidence/) ties every published measurement to its release. Commercial agreements help fund compatibility maintenance, rule updates and continued development. The [MIT diagnostics library](diagnostics/README.md) ships independently as [EInvoice.Diagnostics 0.2.0](https://www.nuget.org/packages/EInvoice.Diagnostics/0.2.0). Third-party standards and tools retain [their own terms](docs/licensing.md).
+The [evidence archive](https://debuggerone.github.io/e-invoice-validator/evidence/) ties every published measurement to its release. Commercial agreements help fund compatibility maintenance, rule updates and continued development. The [MIT diagnostics library](diagnostics/README.md) ships independently as [EInvoice.Diagnostics](https://www.nuget.org/packages/EInvoice.Diagnostics). Third-party standards and tools retain [their own terms](docs/licensing.md).
 
 ## Releases and roadmap
 
