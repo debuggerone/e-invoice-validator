@@ -62,10 +62,10 @@ for package in packages:
             api_spec = Path(__file__).resolve().parents[1] / "docs" / "openapi-erp-v1.yaml"
             if not api_spec.is_file() or api_spec.is_symlink() or names.count("docs/openapi-erp-v1.yaml") != 1 or archive.read("docs/openapi-erp-v1.yaml") != api_spec.read_bytes():
                 raise SystemExit(f"OpenAPI specification missing or changed in {package.name}")
-            project_url = root.findtext("{*}metadata/{*}projectUrl")
-            repository = root.find("{*}metadata/{*}repository")
-            if project_url != "https://github.com/debuggerone/e-invoice-validator" or repository is None or repository.get("type") != "git" or repository.get("url") != project_url:
-                raise SystemExit(f"Incorrect SDK repository metadata in {package.name}")
+        repository = root.find("{*}metadata/{*}repository")
+        if (repository is None or repository.get("type") != "git"
+                or repository.get("url") != "https://github.com/debuggerone/e-invoice-validator"):
+            raise SystemExit(f"Incorrect source repository metadata in {package.name}")
         licenses = [e for e in root.iter() if e.tag.rsplit("}", 1)[-1] == "license"]
         if len(licenses) != 1 or licenses[0].get("type") != "expression" or (licenses[0].text or "").strip() != "AGPL-3.0-only":
             raise SystemExit(f"Incorrect project license metadata in {package.name}")

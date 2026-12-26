@@ -21,3 +21,20 @@ By default the PDF integration job downloads the pinned qpdf, Temurin JRE, veraP
 ```
 
 Only use verified, authorized sources and hashes. `template_is_hybrid` may be set to `true` when the supplied verified PDF is a hybrid example from which the job should derive the template. An incomplete custom configuration fails the PDF job. The summary job reports each independent job and does not report overall success when the ZUGFeRD or PDF evidence is missing. Test and CI evidence is tracked in #81; the batch does not itself establish full rule coverage.
+
+## Replaying French and Polish public inputs during publisher maintenance
+
+The France and Poland jobs can restore pinned test inputs from the GitHub environment `test`. A missing set falls back to the official publisher. A partial set or a digest mismatch fails the job. The same document checks run in either case. The staged material is private CI input and is excluded from release artifacts.
+
+For France, the staging tool first checks the complete original DGFiP 3.2 and 3.3 archive hashes. It preserves the exact selected XSD bytes, names and order in a deterministic schema-only ZIP for each edition. The importer pins each projection independently and retains the original publication digest for provenance. The published 3.3 CII dependency gap is still exercised. No PDF, spreadsheet or complete French archive is staged.
+
+For Poland, the inventory contains the four FA(3) schema files, the official example collection and the pinned Ministry client template. The standard provisioner checks each original digest before use.
+
+To reproduce the private inputs on a trusted Linux workstation, keep the downloads under the ignored `var/` directory. Use a fresh output directory and keep it out of Git.
+
+```sh
+python3 scripts/prepare-poland.py var/poland-ci --example
+python3 scripts/stage-national-fixtures.py var/dgfip32.zip var/dgfip33.zip var/poland-ci --example
+```
+
+Each file under `var/national-fixture-secrets/` corresponds to one identically named environment secret. Rotate a complete set together. The encoding is for transfer only. Keep the files private and discard the staging directory after rotation. Changes to upstream versions require a review of the original and derived digests.
