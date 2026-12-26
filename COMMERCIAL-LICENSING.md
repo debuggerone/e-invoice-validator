@@ -2,6 +2,8 @@
 
 [Buy the EInvoice SDK licence from Allinvoice](https://allinvoice.de/en/e-rechnung/lizenz/) · [Deutsch](https://allinvoice.de/e-rechnung/lizenz/)
 
+**Licensor** — Mariya Kitsis, trading as [Allinvoice](https://allinvoice.de/en/impressum/).
+
 **€250 per company per year, excluding VAT.** Businesses worldwide can use the same online checkout. Stripe calculates applicable taxes from your billing details and displays the total before you pay. For example, with 19% German VAT (€47.50), the annual total is **€297.50**.
 
 ## What the annual licence covers

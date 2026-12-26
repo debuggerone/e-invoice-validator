@@ -2,9 +2,15 @@
 
 The entire [diagnostics directory](../diagnostics/README.md), including its source, tests and documentation, is independently licensed under [MIT](../diagnostics/LICENSE). It can be copied and built separately. The following licensing policy applies to the rest of the repository.
 
-The maintainer licenses the project’s own contributions in this repository and in the pinned [rules submodule](https://github.com/debuggerone/e-invoice-rules) under AGPL-3.0-only. The maintainer confirmed the rights to the contributions made under the names debuggerone and Jochen Schultz in both repositories. Earlier versions were issued under Apache-2.0. GitHub Actions also appears in the history as an automated author. The inventories below identify the separate terms for upstream material. [Project license](../LICENSE) · [Copyright notice](../NOTICE)
+## Author and licensor
 
-The [annual SDK licence](https://allinvoice.de/en/e-rechnung/lizenz/) covers one company’s own products and SaaS. See the [commercial terms](../COMMERCIAL-LICENSING.md) for pricing, renewal and support.
+**Jochen Schultz** is the author of the project. **Mariya Kitsis, trading as [Allinvoice](https://allinvoice.de/en/impressum/), is the licensor** for the project's own contributions.
+
+The project's own contributions in this repository and the pinned [rules submodule](https://github.com/debuggerone/e-invoice-rules) are available under [AGPL-3.0-only](../LICENSE). Earlier versions were released under Apache-2.0. Third-party materials retain their own terms. See the [copyright notice](../NOTICE) and the inventories below.
+
+The [annual SDK licence](https://allinvoice.de/en/e-rechnung/lizenz/) covers one company's own products and SaaS. See the [commercial terms](../COMMERCIAL-LICENSING.md) for pricing, renewal and support.
+
+## Redistribution
 
 When distributing this project's software, include the applicable license and notices and provide the corresponding source as required by the AGPL. Section 13 also addresses users interacting with a modified version over a network. Consult the license text for the conditions and preserve separately licensed third-party material and its notices.
 
@@ -33,4 +39,4 @@ The [dependency review](../resources/dependency-licenses/index.json) identifies 
 
 Saxon's DotNet.Bundle dependency declares no license and contains a build task and MSBuild targets. The Saxon dependency excludes build assets. The release inventory rejects any published DotNet.Bundle runtime asset or task binary. A local restore obtains the build package from NuGet. The project publishes its own NuGet assemblies with dependency references. For the worker and Linux API image, the packaging step reads the actual published dependency manifests, checks exact hashes and places each distributed library's license, attributions and source information under `licenses/`. The base image retains its own runtime and OS notices. New package versions require a matching review before packaging.
 
-The NuGet metadata for the project's own packages uses the SPDX expression `AGPL-3.0-only`, as supported by [NuGet package authoring guidance](https://learn.microsoft.com/nuget/create-packages/package-authoring-best-practices). CI and actual package contents remain to be verified in the consolidated test issue #81.
+The 35 SDK and library packages declare the SPDX expression `AGPL-3.0-only` in their [NuGet metadata](https://learn.microsoft.com/nuget/create-packages/package-authoring-best-practices). [EInvoice.Diagnostics](../diagnostics/README.md) declares `MIT` and is published separately. The [package workflow](../.github/workflows/package.yml) verifies the licence metadata and the contents of the release packages.
