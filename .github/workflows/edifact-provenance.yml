@@ -1,0 +1,22 @@
+name: EDIFACT directory provenance
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Chromium
+        run: |
+          python3 -m pip install --user playwright==1.56.0
+          python3 -m playwright install --with-deps chromium
+      - name: Test downloader with synthetic responses
+        run: python3 tests/Smoke/edifact-download.py
+      - name: Compare UNECE D.96A and D.22A with frozen references
+        run: python3 scripts/download-edifact.py
