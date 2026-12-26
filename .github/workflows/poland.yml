@@ -13,6 +13,9 @@ env:
   NUGET_PACKAGES: ${{ github.workspace }}/var/nuget
 jobs:
   poland:
+    environment:
+      name: test
+      deployment: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,6 +26,16 @@ jobs:
         with:
           global-json-file: global.json
           dotnet-version: 10.0.405
+      - name: Restore verified Poland conformance inputs
+        env:
+          PL_FA3_01: ${{ secrets.PL_FA3_01 }}
+          PL_FA3_02: ${{ secrets.PL_FA3_02 }}
+          PL_FA3_03: ${{ secrets.PL_FA3_03 }}
+          PL_FA3_04: ${{ secrets.PL_FA3_04 }}
+          PL_FA3_05: ${{ secrets.PL_FA3_05 }}
+          PL_FA3_06: ${{ secrets.PL_FA3_06 }}
+          PL_FA3_07: ${{ secrets.PL_FA3_07 }}
+        run: python3 scripts/restore-national-fixtures.py poland
       - name: Fetch pinned official FA(3) dependencies and example
         run: python3 scripts/prepare-poland.py var/ci/poland --example
       - name: Build libraries and exercise FA(3) and encrypted transport

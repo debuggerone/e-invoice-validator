@@ -11,6 +11,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 URL = 'https://www.impots.gouv.fr/sites/default/files/media/1_metier/2_professionnel/EV/2_gestion/290_facturation_electronique/specification_externes_b2b/specifications-externes-v3.2.zip'
 SHA256 = 'cd8f6e817e37f329e6f62a35aa131b78a51379bec953445b774fa8adbaaa3862'
+SHA256_33 = 'fb3409c72ed61ff0346837dc6fa6dbec4f5c70f64f2e303970a87bd6b54c7be2'
 PREFIX = '3- XSD_v3.2/2 - E-invoicing/'
 VARIANTS = {
     'base-cii': ('F1_BASE_CII_D22B/', 'uncefact/data/standard/F1BASE_CrossIndustryInvoice_100pD22B.xsd', False),
@@ -20,6 +21,14 @@ VARIANTS = {
     'full-invoice': ('F1_FULL_UBL_2.1/', 'F1FULL_UBL_invoice-2.1.xsd', True),
     'full-creditnote': ('F1_FULL_UBL_2.1/', 'F1FULL_UBL_CreditNote-2.1.xsd', True),
     'ereporting': ('', 'ereporting.xsd', False),
+}
+
+
+# CI can replay the exact XSD projection of the two authenticated archives.
+# Pinned separately so neither a partial inventory nor a different edition is accepted.
+SCHEMA_SNAPSHOTS = {
+    '3.2': '2197b2d0ff6dbf72686e1fe835714056dfdc53fc2bd7234c31db064654d86057',
+    '3.3': '838e783bb43975110ce48ce12a771f1650b0b0f50b581eb28d398253d20565bd',
 }
 
 
@@ -35,7 +44,7 @@ def main():
     current = args.edition == '3.3'
     if current and args.variant.endswith('-cii'):
         parser.error('DGFiP 3.3 omits the imported CII ReusableAggregateBusinessInformationEntity schema')
-    digest = 'fb3409c72ed61ff0346837dc6fa6dbec4f5c70f64f2e303970a87bd6b54c7be2' if current else SHA256
+    digest = SHA256_33 if current else SHA256
     url = URL.replace('specifications-externes-v3.2.zip', 'specifications-externes-fe_v3.3.zip') if current else URL
     identifiers = args.document_identifier
     if identifiers is not None and (args.variant == 'ereporting' or len(identifiers) > 100 or
@@ -49,8 +58,11 @@ def main():
     if args.archive.is_symlink() or not args.archive.is_file() or args.archive.stat().st_size > 200_000_000:
         raise ValueError('Invalid source archive')
     snapshot = args.archive.read_bytes()
-    if len(snapshot) > 200_000_000 or hashlib.sha256(snapshot).hexdigest() != digest:
+    observed = hashlib.sha256(snapshot).hexdigest()
+    if len(snapshot) > 200_000_000 or observed not in (digest, SCHEMA_SNAPSHOTS[args.edition]):
         raise ValueError('French public-platform archive identity mismatch')
+    if observed != digest:
+        print(f'Using pinned DGFiP {args.edition} schema projection {observed} from source {digest}')
     prefix, entry, ubl = VARIANTS[args.variant]
     archive_prefix = '3- XSD_v3.2/1 - E-reporting/' if args.variant == 'ereporting' else PREFIX + prefix
     if current:
