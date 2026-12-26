@@ -22,6 +22,7 @@ jobs:
     uses: ./.github/workflows/national.yml
   poland:
     uses: ./.github/workflows/poland.yml
+    secrets: inherit
   browser_offline:
     runs-on: ubuntu-24.04
     steps:
@@ -67,6 +68,7 @@ jobs:
     uses: ./.github/workflows/native-aot.yml
   france_cdar:
     uses: ./.github/workflows/france-conformance.yml
+    secrets: inherit
   facturx110:
     uses: ./.github/workflows/facturx110-conformance.yml
     secrets: inherit
