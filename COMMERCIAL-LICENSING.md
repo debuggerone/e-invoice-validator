@@ -2,7 +2,7 @@
 
 [Buy the EInvoice SDK licence from Allinvoice](https://allinvoice.de/en/e-rechnung/lizenz/) · [Deutsch](https://allinvoice.de/e-rechnung/lizenz/)
 
-**€250 per company per year, excluding VAT.** For companies with a German billing address, 19% VAT adds €47.50. The annual total is **€297.50 including VAT**. Companies outside Germany can [request a quote by email](mailto:info@allinvoice.de?subject=EInvoice%20SDK%20licence).
+**€250 per company per year, excluding VAT.** Online purchase requires a German business billing address. At 19% VAT (€47.50), the annual total is **€297.50 including VAT**.
 
 ## What the annual licence covers
 
@@ -21,5 +21,3 @@ The published [long-term support policy](docs/lts.md) and [1.0.x coverage and da
 ## When you can use the SDK for free
 
 Commercial use is also permitted under [AGPL-3.0-only](LICENSE) when you comply with its terms. You can self-host the validator without a per-invoice fee. The standalone [EInvoice.Diagnostics](diagnostics/README.md) component uses the [MIT licence](diagnostics/LICENSE).
-
-For an agreement covering additional companies or different distribution rights, [contact Allinvoice](mailto:info@allinvoice.de?subject=EInvoice%20SDK%20licensing). Keep private deployment and billing information out of public GitHub issues.
