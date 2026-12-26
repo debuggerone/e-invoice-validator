@@ -117,6 +117,7 @@ jobs:
           cp docs/cli-release.md "$cli/README.md"
           tar --sort=name --mtime="@$(git log -1 --format=%ct)" --owner=0 --group=0 --numeric-owner -C "$cli" -czf "$GITHUB_WORKSPACE/var/ci/packages/einvoice-cli.tar.gz" .
           python3 scripts/check-package-contents.py "$GITHUB_WORKSPACE/var/ci/packages"
+          python3 scripts/check-nuget-examples.py "$GITHUB_WORKSPACE/var/ci/packages"
           python3 scripts/inventory-nuget-licenses.py > "$GITHUB_WORKSPACE/var/ci/packages/dependency-license-inventory.json"
           cp "$GITHUB_WORKSPACE/var/ci/security/dependency-sbom.cdx.json" "$GITHUB_WORKSPACE/var/ci/security/vulnerabilities.json" "$GITHUB_WORKSPACE/var/ci/packages/"
           (cd "$GITHUB_WORKSPACE/var/ci/packages" && sha256sum * > SHA256SUMS)
