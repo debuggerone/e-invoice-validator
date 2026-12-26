@@ -1,6 +1,14 @@
 name: Poland FA(3) and KSeF
 on:
   workflow_call:
+    secrets:
+      PL_FA3_01: { required: false }
+      PL_FA3_02: { required: false }
+      PL_FA3_03: { required: false }
+      PL_FA3_04: { required: false }
+      PL_FA3_05: { required: false }
+      PL_FA3_06: { required: false }
+      PL_FA3_07: { required: false }
   workflow_dispatch:
     inputs:
       sandbox:
