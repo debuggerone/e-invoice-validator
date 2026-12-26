@@ -1,5 +1,9 @@
 # e-invoice-validator for .NET
 
+**[Commercial SDK licence · €250 per company per year, excluding VAT](https://allinvoice.de/en/e-rechnung/lizenz/)**
+
+Embed the validator in your proprietary products and SaaS. Your paid invoice is proof of the annual licence. [Terms, renewal and support](https://github.com/debuggerone/e-invoice-validator/blob/main/COMMERCIAL-LICENSING.md). You can also use this package free of charge under [AGPL-3.0-only](https://github.com/debuggerone/e-invoice-validator/blob/main/LICENSE).
+
 .NET libraries for electronic invoice validation, invoice models and Peppol integration. The packages target .NET 10 and .NET 11.
 
 Use **EInvoice.Erp** for 108 international BIS Billing routes. Read and issue invoices and credit notes from JSON v1 with business references, local account checks and settlement diagnostics. [Browse markets and examples](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/international-billing.md).
@@ -50,4 +54,4 @@ Keep package versions aligned across your application. Review the [dependency ma
 
 The SDK package includes version 1 JSON invoice, batch, existing-PDF and offline-asset inventory schemas under `schemas/`. `InvoiceJson` reads and writes the invoice contract; trusted profile rules must validate prepared XML before issuance. `OfflineAssetInstaller` can install an independently hash-pinned, operator-supplied local asset bundle. Hybrid PDF adapters require separately provisioned tools and independent PDF/A validation. See the [ERP integration documentation](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/erp-json-integration.md).
 
-The project is licensed under [AGPL-3.0-only](https://github.com/debuggerone/e-invoice-validator/blob/main/LICENSE). See [licensing information](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/licensing.md) for third-party terms and commercial licensing.
+See [licensing information](https://github.com/debuggerone/e-invoice-validator/blob/main/docs/licensing.md) for third-party terms and commercial licensing.

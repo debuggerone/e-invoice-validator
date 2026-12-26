@@ -1,0 +1,8 @@
+<Project>
+  <!-- Apply after per-project properties. The standalone MIT package keeps its own links. -->
+  <PropertyGroup Condition="'$(PackageLicenseExpression)' == 'AGPL-3.0-only' and '$(PackageReadmeFile)' == 'README.md'">
+    <PackageProjectUrl>https://allinvoice.de/en/e-rechnung/lizenz/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/debuggerone/e-invoice-validator</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+</Project>

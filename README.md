@@ -6,7 +6,7 @@
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![.NET SDK 11.0.101](https://img.shields.io/badge/.NET_SDK-11.0.101-512BD4)](global.json)
 [![License AGPL v3](https://img.shields.io/badge/license-AGPL_v3-blue)](LICENSE)
-[![Commercial licensing](https://img.shields.io/badge/commercial_licensing-available-356650)](COMMERCIAL-LICENSING.md)
+[![Commercial licensing](https://img.shields.io/badge/commercial_licensing-available-356650)](https://allinvoice.de/en/e-rechnung/lizenz/)
 
 A supplier sends an XRechnung. The XML opens, the totals look right, and the receiving system rejects it. In the example below, the entire problem fits in three digits. The supplier entered `999` as the invoice type. Rule `BR-CL-01` tells the developer which field to fix before resubmitting the invoice.
 
@@ -229,7 +229,7 @@ The short comment at the top of each file describes its responsibility; API docu
 
 [`EInvoice.Diagnostics`](diagnostics/README.md) is a standalone [MIT-licensed component](diagnostics/LICENSE), free for commercial use.
 
-The remaining project contributions are available under AGPL-3.0-only. Organizations that need other terms can request a paid commercial agreement covering the SDK, the rules repository or both. [Public license](LICENSE) · [Commercial licensing](COMMERCIAL-LICENSING.md) · [Third-party terms](docs/licensing.md)
+The other project contributions are available under AGPL-3.0-only or a [commercial SDK licence](https://allinvoice.de/en/e-rechnung/lizenz/) for €250 per company per year excluding VAT. See [commercial terms](COMMERCIAL-LICENSING.md) for product distribution, SaaS, renewal and support.
 
 Diese Software ist eine Anwendung der ZUGFeRD-Veröffentlichung. Die hier für die Implementierung wiedergegebenen Profilkennungen und technischen Zuordnungen erfolgen mit der von FeRD beschriebenen Erlaubnis von CEN und DIN. Die originalen FeRD-Schemata, Schematron-Dateien und das Herstellerarchiv werden nicht mit diesem Repository oder den Projektpaketen verteilt; sie sind vom Betreiber nach den [FeRD-Nutzungsbedingungen](https://www.ferd-net.de/ueber-uns/ressourcen-1/veroeffentlichungen/haftungsausschluss-und-nutzungsrechte) gesondert zu beziehen.
 
