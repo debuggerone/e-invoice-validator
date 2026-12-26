@@ -1,7 +1,5 @@
 name: EDIFACT directory provenance
 on:
-  push:
-    branches: [ci/edifact-unece-729]
   workflow_dispatch:
   workflow_call:
 permissions:
