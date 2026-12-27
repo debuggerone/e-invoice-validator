@@ -6,6 +6,12 @@
 
 **€250 per company per year, excluding VAT.** Businesses worldwide can use the same online checkout. Stripe calculates applicable taxes from your billing details and displays the total before you pay. For example, with 19% German VAT (€47.50), the annual total is **€297.50**.
 
+## Commercial SDK terms
+
+You can [buy the standard annual licence directly](https://allinvoice.de/e-rechnung/lizenz/) without negotiating a separate agreement. The [SDK terms and conditions](https://allinvoice.de/agb-e-rechnung/) accepted at checkout govern the purchase, including warranty and liability. This page summarises the licence and does not change those terms.
+
+If your intended use falls outside the standard licence, you can request an individual commercial agreement from Allinvoice.
+
 ## What the annual licence covers
 
 During the paid term, one company may integrate the SDK into its own commercial products, distribute it as part of those products and use it in its own hosted services, including SaaS. The company can keep its proprietary application code private. Reselling the SDK on its own is excluded.
