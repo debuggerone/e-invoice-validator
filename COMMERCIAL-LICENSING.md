@@ -26,6 +26,17 @@ The licence covers the project's own contributions for which the licensor holds 
 
 The published [long-term support policy](docs/lts.md) and [1.0.x coverage and dates](docs/lts-1.0.md) apply. Buying or renewing a licence does not restart a release's support period.
 
+## Validation and limitation of liability
+
+The SDK checks invoices against the supported technical specifications and rule versions. Passing validation does not guarantee that an invoice is factually correct, complies with tax or commercial law, or will be accepted by a recipient or authority. This does not affect the SDK functionality the licensor has agreed to provide.
+
+The following limitation applies only if incorporated into the commercial licence agreement. Publication here alone does not amend the [SDK terms accepted at checkout](https://allinvoice.de/agb-e-rechnung/).
+
+- **Unlimited liability.** No limitation applies to intent or gross negligence, culpably caused death or injury to body or health, fraudulent concealment of a defect, express guarantees within their scope, or mandatory liability, including under the German Product Liability Act.
+- **Ordinary negligence.** Subject to the exceptions above, the licensor is liable for ordinary negligence only if it breaches an essential contractual duty. An essential duty is one that makes proper performance of the contract possible and on which the licensee can reasonably rely. Liability in these cases is limited to damage typical of the contract and foreseeable when it was concluded. All other liability for ordinary negligence is excluded.
+
+The same limitations and exceptions apply to the licensor’s legal representatives, employees and agents performing contractual duties.
+
 ## When you can use the SDK for free
 
 Commercial use is also permitted under [AGPL-3.0-only](LICENSE) when you comply with its terms. You can self-host the validator without a per-invoice fee. The standalone [EInvoice.Diagnostics](diagnostics/README.md) component uses the [MIT licence](diagnostics/LICENSE).
